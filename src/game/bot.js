@@ -25,21 +25,6 @@
       }
       return best;
     }
-    target() {
-      const S = this.S;
-      let best = null, bd = 1e9;
-      for (const e of S.foes) {
-        if (e.dead || e.enter) continue;
-        let d = Math.hypot(e.x, e.y) - (AB.FOES[e.type].boss ? 120 : 0);
-        if (e.type === 'moth') d -= 60;
-        if (d < bd) { bd = d; best = e; }
-      }
-      if (best && bd < 330) return [best.x, best.y];
-      const dark = S.win.panes.filter((p) => !p.on);
-      if (!dark.length) return best ? [best.x, best.y] : [0, -200];
-      const p = this.r.pick(dark);
-      return [p.cx, p.cy];
-    }
     step(dt) {
       const S = this.S;
       this.t -= dt;
@@ -55,14 +40,9 @@
         if (rich) this.goal = [rich.x, rich.y];
         this.move(170, dt);
         const threat = this.k > 0.4 && S.foes.some((e) => !e.dead && Math.hypot(e.x - this.x, e.y - this.y) < e.r + 34);
-        if (threat || S.holdT > 3.2 || (this.t < 0 && (!this.want || S.inPerfect))) {
-          const g = this.target(), a = Math.atan2(g[1] - this.y, g[0] - this.x) + (this.r() - 0.5) * (1 - this.k) * 1.6;
-          this.goal = [this.x + Math.cos(a) * 110, this.y + Math.sin(a) * 110];
-          this.mode = 'flick'; this.t = 0.09;
-        }
-      } else if (this.mode === 'flick') {
-        this.move(1100, dt);
-        if (this.t <= 0) { S.pointer('up', this.x, this.y); this.mode = 'wait'; this.t = this.r.range(0.15, 0.3) + (1 - this.k) * 0.9; }
+        // Patient players wait for the preview to grow, unless something is close to the reactor
+        const close = S.foes.some((e) => !e.dead && !e.enter && Math.hypot(e.x, e.y) < 130), ready = S.aim && S.aim.n >= (this.min || (this.k > 0.5 ? 9 : 1));
+        if (threat || S.holdT > 3.4 || (this.t < 0 && (ready || close))) { S.pointer('up', this.x, this.y); this.mode = 'wait'; this.t = this.r.range(0.12, 0.25) + (1 - this.k) * 0.9; }
       }
     }
   };

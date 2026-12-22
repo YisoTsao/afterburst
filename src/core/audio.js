@@ -53,17 +53,22 @@
     handle(e, S) {
       if (!AC) return;
       switch (e.t) {
-        case 'kill': if (!e.silent && gate('kill', 32)) { this.tone(this.note(S.mult - 1, 6), 0.16, 'triangle', 0.17); this.noise(0.12, 0.1, 3800, 1200, 'highpass'); } break;
-        case 'boom': this.tone(165, 0.42, 'sine', 0.6, 36); this.noise(0.35, 0.34, 1100, 150); break;
-        case 'fling': this.noise(0.28, Math.min(0.4, 0.12 + e.n / 380), { blue: 2600, white: 800, halo: 800 }[e.weapon] || 1500, 380); this.tone(e.weapon === 'white' || e.weapon === 'halo' ? 220 : 640, 0.3, 'sawtooth', 0.07, 90);
-          if (e.perfect) this.seq([this.note(5, 8), this.note(7, 8)], 0.06, 'sine', 0.2); break;
+        case 'kill': if (!e.silent && gate('kill', 32)) this.noise(0.1, 0.09, 3800, 1200, 'highpass'); break;
+        // A reaction climbs the scale, one note per link, so a long one plays a run
+        case 'blast': {
+          const n = Math.min(24, e.link - 1), f = this.root * 4 * Math.pow(2, Math.floor(n / 5) * 12 / 12) * Math.pow(2, [0, 3, 5, 7, 10][n % 5] / 12);
+          if (gate('note', 40)) { this.tone(Math.min(f, 4200), 0.4, 'triangle', e.echo ? 0.07 : 0.17); if (n > 9) this.tone(Math.min(f * 1.5, 5200), 0.3, 'sine', 0.05); }
+          if (gate('thud', 70)) { this.tone(e.core ? 165 : 130 + n * 2, e.core ? 0.42 : 0.24, 'sine', e.core ? 0.6 : 0.34, 36); this.noise(e.core ? 0.35 : 0.2, e.core ? 0.34 : 0.17, e.color === 2 ? 2600 : 1100, 160); }
+          break;
+        }
+        case 'settle': if (e.n >= 6) this.seq([this.note(0, 4), this.note(3, 4), this.note(5, 4), this.note(5 + Math.min(4, e.n / 6 | 0), 4)], 0.055, 'triangle', 0.15); break;
+        case 'dawn': this.tone(98, 1.6, 'sine', 0.7, 28); this.noise(1.3, 0.45, 300, 6000); this.seq([0, 2, 3, 5, 7, 9].map((i) => this.note(i, 8)), 0.05, 'sine', 0.16); this.seq([0, 3, 5].map((i) => this.note(i, 2)), 0, 'sawtooth', 0.06); break;
+        case 'fling': this.noise(0.28, Math.min(0.4, 0.12 + e.n / 380), e.weapon === 'blue' ? 2600 : 1500, 380); this.tone(640, 0.3, 'sawtooth', 0.07, 90);
+          break;
         case 'pane': if (gate('pane', 45)) { const n = e.pane.ring * 2 + e.pane.idx % 4; this.tone(this.note(n, 4), 0.9, 'sine', 0.13); if (e.locked) this.tone(this.note(n, 8), 1.2, 'sine', 0.08); } break;
-        case 'graze': this.tone(2000, 0.07, 'sine', 0.08); break;
         case 'eaten': this.noise(0.25, 0.2, 5000, 1400, 'highpass'); this.tone(300, 0.3, 'triangle', 0.14, 150); break;
         case 'break': this.noise(0.3, 0.3, 2600, 500); this.tone(230, 0.3, 'square', 0.1, 90); break;
         case 'hurt': this.tone(110, 0.6, 'square', 0.28, 40); this.noise(0.5, 0.36, 600, 100); break;
-        case 'mult': this.tone(this.note(e.n, 6), 0.3, 'triangle', 0.18); break;
-        case 'cross': this.seq([this.note(5, 6), this.note(8, 6)], 0.05, 'triangle', 0.2); break;
         case 'bounce': if (gate('bounce', 60)) this.tone(2637, 0.12, 'sine', 0.09); break;
         case 'warn': if (gate('warn', 300)) this.tone(196, 0.35, 'triangle', 0.13, 262); break;
         case 'boss': case 'night': case 'surge': this.tone(98, 1.1, 'sawtooth', 0.14, 65); this.noise(0.9, 0.16, 300, 90); break;

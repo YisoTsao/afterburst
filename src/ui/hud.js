@@ -22,15 +22,16 @@
       set('goal', boss ? t(boss.type) : L.boss ? '' : t('left', { n: S.win.total - S.win.onCount }), (v) => { $('hGoal').textContent = v; $('hBar').style.visibility = v ? '' : 'hidden'; });
       set('bar', frac.toFixed(3), (v) => { $('hBar').firstChild.style.width = v * 100 + '%'; });
       set('score', S.score, (v) => { $('hScore').textContent = v.toLocaleString('en-US'); });
-      set('mult', S.mult, (v) => { const n = $('hMult'); n.textContent = v > 1 ? '×' + v : ''; n.className = v >= 5 ? 'hot' : ''; });
+      set('best', S.bestChain, (v) => { $('hMult').textContent = v >= 3 ? t('longest', { n: v }) : ''; });
       const w = S.weapon;
       set('w', w, () => {
         $('hWeapon').textContent = t('w_' + w);
-        const c = { none: 3, red: 0, green: 1, blue: 2, white: 3 }[w], g = $('hGlyph').getContext('2d');
+        const c = { none: 3, red: 0, green: 1, blue: 2 }[w], g = $('hGlyph').getContext('2d');
         g.clearRect(0, 0, 96, 96); g.beginPath(); g.moveTo(24, 4); g.lineTo(72, 4); g.lineTo(94, 48); g.lineTo(72, 92); g.lineTo(24, 92); g.lineTo(2, 48); g.closePath();
         g.fillStyle = '#0d0a12'; g.fill(); g.strokeStyle = w === 'none' ? '#5a535a' : AB.COLORS[c]; g.lineWidth = 4; g.stroke();
         g.fillStyle = w === 'none' ? '#5a535a' : AB.COLORS[c]; AB.glyph(g, 48, 48, 22, c); g.fill();
       });
+      set('dawn', S.dawnReady, (v) => { if (v && !S.tut) this.hint(t('hintDawn'), 6); });
       set('held', S.held + '/' + S.capacity, (v) => { $('hHeld').textContent = v.replace('/', ' / '); });
       set('ups', JSON.stringify(S.up), () => { $('hUps').innerHTML = AB.UPGRADES.filter((u) => S.up[u.id] && u.id !== 'armor').map((u) => `<div>${AB.icon(u.icon)}${S.up[u.id] > 1 ? `<span>${S.up[u.id]}</span>` : ''}</div>`).join(''); });
     },

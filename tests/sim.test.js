@@ -6,28 +6,51 @@ const run = (S, sec, each) => { for (let i = 0; i < sec * 60; i++) { if (each) e
 test('every pane contains its own centre, for all three designs', () => {
   for (const d of ['petal', 'facet', 'swirl']) { const w = new AB.Rosette(d); for (const p of w.panes) assert.equal(w.paneAt(p.cx, p.cy), p, `${d} pane ${p.id}`); }
 });
-test('matching colour locks a pane; moths cannot darken it', () => {
+const quiet = (id, seed) => { const S = new AB.Sim(level(id), { seed: seed || 1, skipTutorial: true }); S.photons = []; S.cores = []; S.coreT = S.streamT = S.trickleT = S.eventT = 1e9; S.dir.step = S.addCoreRandom = () => {}; return S; };
+const foe = (S, type, x, y, c) => { const e = S.dir.put(type, x, y, c); e.speed = 0; return e; };
+test('the first charge lights a pane, the next gilds it; moths cannot darken gold', () => {
   const w = new AB.Rosette('petal'), a = w.panes[0], b = w.panes[1];
-  assert.equal(w.light(a, a.target, 1), 'locked'); assert.equal(w.darken(a), false);
-  assert.equal(w.light(b, (b.target + 1) % 3, 1), 'lit'); assert.equal(w.darken(b), true); assert.equal(w.onCount, 1);
+  assert.equal(w.light(a, 1), 'lit'); assert.equal(w.light(a, 1.3), 'locked'); assert.equal(w.darken(a), false);
+  w.light(b, 1); assert.equal(w.darken(b), true); assert.equal(w.onCount, 1);
 });
-test('gather then flick throws the weapon of the majority colour', () => {
-  const S = new AB.Sim(level('1-2'), { seed: 1 });
-  S.photons = []; S.cores = []; S.burst(-150, 0, 50, 2, 0, 20, 9);
-  S.pointer('down', -150, 0); run(S, 1);
-  assert.ok(S.held > 30); assert.equal(S.weapon, 'blue');
-  for (let i = 1; i <= 6; i++) { S.pointer('move', -150 + i * 15, 0); S.step(DT); }
-  S.events.length = 0; S.pointer('up', -50, 0);
-  const f = S.events.find((e) => e.t === 'fling');
-  assert.equal(f.weapon, 'blue'); assert.ok(Math.abs(f.dir) < 0.1); assert.equal(S.held, 0);
+test('one kill runs through a whole line of foes, and the chain pays when it burns out', () => {
+  const S = quiet('1-2'), row = Array.from({ length: 8 }, (_, i) => foe(S, 'husk', -280 + i * 80, 200, 0));
+  S.kill(row[0]); run(S, 2.5);
+  const paid = S.events.find((e) => e.t === 'settle');
+  assert.equal(S.stats.kills, 8); assert.equal(S.bestChain, 8); assert.equal(paid.n, 8); assert.equal(paid.pts, 25 * 64);
 });
-test('stopping briefly before letting go still counts as a flick; a slow release does not', () => {
-  for (const [wait, want] of [[8, 'red'], [40, 'weak']]) {
-    const S = new AB.Sim(level('1-2'), { seed: 1 }); S.photons = []; S.cores = []; S.burst(-150, 0, 50, 0, 0, 20, 9);
-    S.pointer('down', -150, 0); run(S, 1);
-    for (let i = 1; i <= 6; i++) { S.pointer('move', -150 + i * 18, 0); S.step(DT); }
-    run(S, wait / 60); S.events.length = 0; S.pointer('up', -42, 0); assert.equal(S.events.find((e) => e.t === 'fling').weapon, want);
-  }
+test('a gap wider than the burst stops the chain', () => {
+  const S = quiet('1-2'), a = foe(S, 'husk', -200, 200, 0); foe(S, 'husk', 0, 200, 0); S.kill(a); run(S, 1); assert.equal(S.stats.kills, 1);
+});
+test('each colour bursts in its own shape', () => {
+  const at = (c) => { const S = quiet('1-2'); for (const [x, y] of [[0, 180], [80, 180], [160, 180], [240, 180], [0, 260]]) foe(S, 'husk', x, y, 0); return S.reach({ x: -80, y: 180, color: c, power: 1 }, (e) => !e.dead); };
+  assert.deepEqual([at(0).shape, at(0).hits.length], ['round', 1]);
+  assert.deepEqual([at(1).shape, at(1).hits.length], ['fork', 2]);
+  assert.deepEqual([at(2).shape, at(2).hits.length], ['beam', 3]);
+});
+test('the preview matches what the release does to a still crowd', () => {
+  const S = quiet('1-2'); for (let i = 0; i < 6; i++) foe(S, 'husk', -40 + i * 62, 210, 0);
+  S.burst(-240, 150, 70, 0, 0, 10, 9); S.pointer('down', -240, 150); run(S, 0.9);
+  assert.equal(S.plan().n, 6); S.pointer('up', -240, 150); run(S, 3); assert.equal(S.stats.kills, 6);
+});
+test('letting go without a flick still throws at the nearest group', () => {
+  const S = quiet('1-2'); foe(S, 'husk', 100, 200, 0); foe(S, 'husk', -300, -100, 0); S.burst(-60, 200, 50, 2, 0, 10, 9);
+  S.pointer('down', -60, 200); run(S, 0.8); S.events.length = 0; S.pointer('up', -60, 200);
+  const f = S.events.find((e) => e.t === 'fling'); assert.equal(f.weapon, 'blue'); assert.ok(Math.abs(f.dir) < 0.1); assert.equal(S.held, 0);
+});
+test('a flick overrides the automatic aim', () => {
+  const S = quiet('1-2'); foe(S, 'husk', 100, 200, 0); foe(S, 'husk', -300, 200, 0); S.burst(-60, 200, 50, 2, 0, 10, 9); S.pointer('down', -60, 200); run(S, 0.8);
+  for (let i = 1; i <= 6; i++) { S.pointer('move', -60 - i * 12, 200); S.step(DT); }
+  S.events.length = 0; S.pointer('up', -132, 200); assert.ok(Math.abs(Math.abs(S.events.find((e) => e.t === 'fling').dir) - Math.PI) < 0.1);
+});
+test('Daybreak sweeps every foe in the window, with or without light in hand', () => {
+  const S = quiet('1-2'); for (let i = 0; i < 10; i++) foe(S, 'husk', Math.cos(i * 0.628) * 260, Math.sin(i * 0.628) * 260, i % 3);
+  S.dawnM = 1; S.pointer('down', 0, -200); S.pointer('up', 0, -200); assert.equal(S.dawnM, 1, 'a tap keeps it'); S.pointer('down', 0, -200); run(S, 0.4); S.pointer('up', 0, -200); run(S, 3); assert.equal(S.stats.kills, 10); assert.equal(S.stats.dawns, 1);
+});
+test('mirror guards turn light from the front, but not explosions', () => {
+  const S = quiet('2-3'), e = foe(S, 'mirror', 200, 0, 0); e.a = Math.PI; const hp = e.hp;
+  assert.equal(S.damage(e, 2, 0, 0, { x: 150, y: 0, vx: 500, vy: 0, color: 0 }), false); assert.equal(e.hp, hp);
+  S.explode({ x: 150, y: 0, color: 0, power: 1, link: 1 }); assert.ok(e.hp < hp);
 });
 test('touching a foe while gathering breaks half the ring', () => {
   const S = new AB.Sim(level('1-2'), { seed: 2 });
@@ -41,7 +64,7 @@ test('held count always matches held photons', () => {
     const h = s.photons.filter((p) => p.state === 'held'); assert.equal(h.length, s.held); assert.equal(s.colors.reduce((a, b) => a + b), s.held); });
 });
 test('lighting the whole window wins; three hits lose', () => {
-  const S = new AB.Sim(level('1-2'), { seed: 1 }); for (const p of S.win.panes) S.win.light(p, p.target, 3); S.step(DT); assert.equal(S.state, 'won'); assert.deepEqual(S.stars(), [true, true, true]);
+  const S = new AB.Sim(level('1-2'), { seed: 1 }); for (const p of S.win.panes) S.win.light(p, 3); S.bestChain = 12; S.step(DT); assert.equal(S.state, 'won'); assert.deepEqual(S.stars(), [true, true, true]);
   const T = new AB.Sim(level('1-2'), { seed: 1 }); for (let i = 0; i < 3; i++) { T.invuln = 0; T.hitReactor(T.dir.put('husk', 0, 0, 0)); } assert.equal(T.state, 'lost');
 });
 test('a boss that reaches the reactor stays in play, so the level can always end', () => {
@@ -50,11 +73,11 @@ test('a boss that reaches the reactor stays in play, so the level can always end
     assert.equal(S.dir.boss.dead, false); assert.equal(S.armor, 3); S.kill(S.dir.boss, 0); assert.equal(S.state, 'won');
   }
 });
-test('the tutorial can be finished with its three gestures', () => {
+test('the tutorial can be finished with tap, hold, release', () => {
   const S = new AB.Sim(level('1-1'), { seed: 3 }); run(S, 1);
-  S.pointer('down', -170, -40); S.pointer('up', -170, -40); assert.equal(S.tut.step, 1);
+  S.pointer('down', -170, -40); run(S, 0.15); S.pointer('up', -170, -40); assert.equal(S.tut.step, 1, 'a tap must not skip the hold lesson');
   run(S, 0.4); S.pointer('down', -170, -40); run(S, 2); assert.equal(S.tut.step, 2);
-  for (let i = 1; i < 6; i++) { S.pointer('move', -170 + i * 20, -40); S.step(DT); } S.pointer('up', -50, -40); assert.equal(S.tut.step, 3);
+  S.pointer('up', -170, -40); assert.equal(S.tut.step, 3);
   run(S, 20); assert.equal(S.tut, null);
 });
 test('both languages define every key the game asks for', () => {

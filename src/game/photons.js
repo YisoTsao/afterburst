@@ -65,7 +65,8 @@
         let best = null, bd = 1e9;
         for (const e of S.foes) {
           if (e.dead || e.enter > 0) continue;
-          const d = Math.hypot(e.x - p.x, e.y - p.y) + S.rng() * 200;
+          const d = Math.hypot(e.x - p.x, e.y - p.y) + S.rng() * 60;
+          if (d > 330) continue;
           if (d < bd) { bd = d; best = e; }
         }
         p.target = best;
@@ -77,10 +78,6 @@
       }
     }
     p.x += p.vx * w; p.y += p.vy * w;
-    // Thrown light soaks into the glass it passes over
-    p.dep -= w;
-    if (p.dep <= 0) { p.dep = 99; S.lightPane(S.win.paneAt(p.x, p.y), p.color, 0.02); }
-
     if (!p.bounced) for (const m of S.mirrors) {
       const ux = Math.cos(m.a), uy = Math.sin(m.a), rx = p.x - m.x, ry = p.y - m.y;
       const along = rx * ux + ry * uy, perp = -rx * uy + ry * ux;

@@ -21,8 +21,7 @@
     },
     title() {
       const n = this.nextLevel(), begun = save.cleared('1-1');
-      const run = AB.SurgeRun.saved(); $('playBtn').textContent = run ? t('s_cont', { id: AB.SURGE.levels[run.i + (run.won ? 1 : 0)].id }) : t('s_play');
-      $('oldBtn').textContent = t('s_oldGo', { id: begun ? (n || t('endless')) : '1-1' });
+      $('playBtn').textContent = begun ? (n ? t('continue', { id: n }) : t('endless')) : t('play');
     },
     map() {
       $('starCount').textContent = t('stars', { n: save.totalStars() });
@@ -72,16 +71,12 @@
     },
     controls(full) {
       const s = save.data.settings, slide = (k) => `<label class="set">${t(k)}<input type="range" id="${full ? 's' : 'p'}_${k}" data-vol="${k}" min="0" max="1" step="0.05" value="${s[k]}" style="--v:${s[k] * 100}%"></label>`;
-      return slide('music') + slide('sfx') + `<div class="set"><span>${t('flash')}</span><button data-act="flash">${t(s.reduceFlash ? 'on' : 'off')}</button></div><div class="set"><span>${t('s_vibe')}</span><button data-act="vibrate">${t(s.vibrate === false ? 'off' : 'on')}</button></div><div class="set"><span>${t('s_mute')}</span><button data-act="mute">${t(AB.audio.muted ? 'on' : 'off')}</button></div>`
+      return slide('music') + slide('sfx') + `<div class="set"><span>${t('flash')}</span><button data-act="flash">${t(s.reduceFlash ? 'on' : 'off')}</button></div>`
         + (full ? `<div class="set"><span>${t('lang')}</span><button data-act="lang">${AB.lang === 'zh' ? 'English' : '中文'}</button></div><div class="set"><button class="danger" data-act="reset">${t('reset')}</button></div><p class="note">${t('keys')}</p>` : '');
     },
     settings() { $('setList').innerHTML = this.controls(true); },
-    pause() {
-      const a = AB.surgeApp; $('pauseSet').innerHTML = this.controls(false);
-      $('retryBtn').textContent = a.on ? t(a.run.practice ? 's_restartLevel' : 's_again') : t('retry'); $('quitBtn').textContent = t(a.on ? 's_back' : 'toMap');
-    },
+    pause() { $('pauseSet').innerHTML = this.controls(false); },
     draftWith(cards) {
-      $('draft').querySelector('h2').textContent = t('draft'); $('draft').querySelector('p').textContent = t('draftSub');
       $('cards').innerHTML = cards.map((u) => `<button class="card t${u.tone}" data-up="${u.id}">${AB.icon(u.icon)}<h3>${t('u_' + u.id)}</h3><p>${t('d_' + u.id)}</p></button>`).join('');
       document.body.dataset.screen = 'draft';
     },
@@ -91,7 +86,7 @@
       $('rTitle').textContent = won ? t(last ? 'wonAll' : L.boss ? 'wonBoss' : 'won') : t('lost');
       $('rSub').textContent = info.best ? t('newBest') : won ? '' : L.endless ? '' : L.boss && S.dir.boss ? t('lostBoss', { name: t(L.boss), n: Math.ceil((1 - S.dir.bossProgress()) * 100) }) : t('lostSub', { n: S.win.total - S.win.onCount });
       $('rStars').innerHTML = L.endless || !won ? '' : S.stars().map((on, i) => `<li class="${on ? 'on' : ''}"><b></b>${goalText(L, i)}</li>`).join('');
-      const rows = [[t('score'), S.score.toLocaleString('en-US')], [t('bestChain'), '×' + S.bestMult], L.endless ? [t('floors'), S.floor - 1] : [t('tunedN'), S.win.lockedCount], [t('earned'), '+' + info.dust]];
+      const rows = [[t('score'), S.score.toLocaleString('en-US')], [t('bestChain'), S.bestChain], L.endless ? [t('floors'), S.floor - 1] : [t('tunedN'), S.win.lockedCount], [t('earned'), '+' + info.dust]];
       $('rStats').innerHTML = rows.map((r) => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
       const next = won && AB.LEVELS[AB.levelIndex(L.id) + 1];
       $('rBtns').innerHTML = (next ? `<button class="btn main" data-res="next">${t('next')}</button><button class="btn" data-res="retry">${t('retry')}</button>` : `<button class="btn main" data-res="retry">${t(won ? 'again' : 'retry')}</button>`) + `<button class="btn" data-res="map">${t('toMap')}</button>`;
