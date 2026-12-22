@@ -10,7 +10,7 @@
   function attract() {
     S = AB.sim = new AB.Sim(AB.LEVELS[2], { seed: (Math.random() * 1e6) | 0 });
     S.immortal = true; S.level = Object.assign({}, S.level, { drafts: [] });
-    S.win.panes.forEach((p) => { if (S.rng() < 0.55) { S.win.light(p, p.target, 2); p.glow = 0; } });
+    S.win.panes.forEach((p) => { if (S.rng() < 0.55) { S.win.light(p, 1.1); p.glow = 0; } });
     bot = new AB.Bot(S, 0.8, 3); R.fx.clear(); audio.root = 87.31; audio.boss = false;
   }
   function go(name) {
@@ -123,9 +123,9 @@
     if (mode === 'play') {
       hud.update(S, dt); audio.hold(S.cur.down && S.state === 'play', S.held);
       if (S.draftDue && !S.cur.down && S.state === 'play') { mode = 'draft'; ui.draftWith(S.draftCards()); audio.seq([660, 880, 1320], 0.09, 'triangle', 0.14); }
-      if (S.state !== 'play' && (endT += dt) > (S.state === 'won' ? 2 : 1.3)) finish();
+      if (S.state !== 'play' && (endT += dt) > (S.state === 'won' ? 2.8 : 1.3)) finish();
     }
-    audio.intensity = mode === 'play' && S.state === 'play' ? Math.min(1, 0.5 + S.win.onCount / S.win.total * 0.25 + (S.mult - 1) * 0.04 + (audio.boss ? 0.2 : 0)) : 0.22;
+    audio.intensity = mode === 'play' && S.state === 'play' ? Math.min(1, 0.5 + S.win.onCount / S.win.total * 0.25 + Math.min(0.3, S.chain * 0.02) + (audio.boss ? 0.2 : 0)) : 0.22;
     audio.tick();
     const wide = !R.tall, o = { demo: !!bot };
     if (mode === 'title') Object.assign(o, wide ? { ox: R.W * 0.23, zoom: 1.08 } : { oy: -R.H * 0.19 });

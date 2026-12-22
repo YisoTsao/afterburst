@@ -73,7 +73,7 @@
       if (!this.stone || this.stoneKey !== ch) this.bakeStone(ch);
       this.syncGlass(S.win);
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-      const sh = fx.shake * (calm ? 0.2 : 1), zoom = opts.zoom || 1, ox = (opts.ox || 0) * this.dpr, oy = (opts.oy || 0) * this.dpr;
+      const sh = fx.shake * (calm ? 0.2 : 1), zoom = (opts.zoom || 1) * (1 + fx.zoom * (calm ? 0.2 : 1)), ox = (opts.ox || 0) * this.dpr, oy = (opts.oy || 0) * this.dpr;
       g.setTransform(k * zoom, 0, 0, k * zoom, this.cx * this.dpr + ox + (Math.random() - 0.5) * sh * k, this.cy * this.dpr + oy + (Math.random() - 0.5) * sh * k);
 
       const frac = S.win.onCount / S.win.total, sw = this.W * this.margin / this.scale, shh = this.H * this.margin / this.scale;
@@ -85,17 +85,20 @@
       for (const m of S.mirrors) this.mirror(m);
       for (const c of S.cores) this.core(c);
       this.reactor(S);
+      for (const v of S.waves) this.wave(v);
+      if (!opts.demo && S.state === 'play' && S.cur.down && S.aim) this.network(S);
       for (const e of S.foes) if (!e.dead) this.foe(e);
+      for (const b of S.blasts) this.fuse(b);
       this.photons(S);
       this.effects();
       if (S.tut && !opts.demo) this.coach(S);
       if (!opts.demo && S.state === 'play') this.player(S);
-      if (!opts.demo) this.words();
-      if (this.quality > 0.45) this.bloom(calm ? 0.35 : 0.62);
+      if (!opts.demo) { this.words(); this.chainWord(S); }
+      if (this.quality > 0.45) this.bloom((calm ? 0.35 : 0.62) * (1 - fx.heat * 0.55));
       this.vignette(S);
     }
     glassLight(S, frac) {
-      const g = this.g, t = this.t;
+      const g = this.g, t = this.t, fx = this.fx;
       g.globalCompositeOperation = 'lighter';
       for (const p of S.win.panes) {
         if (p.glow > 0 && p.on) { AB.panePath(g, p); g.fillStyle = AB.rgba(p.color, p.glow * 0.75); g.fill(); }
@@ -111,9 +114,65 @@
           g.fillStyle = gr; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 760, a, a + 0.2); g.fill();
         }
       }
+      if (fx.heat > 0.05 && S.state !== 'won' && this.quality > 0.5) {           // a long reaction sets the whole window glowing from behind
+        g.globalAlpha = fx.heat * 0.38; g.drawImage(this.layer, -330, -330, 660, 660);
+        for (let i = 0; i < 12; i++) {
+          const a = i / 12 * TAU + t * 0.12, q = fx.heat * (0.1 + 0.05 * Math.sin(t * 3 + i * 2)), gr = g.createRadialGradient(0, 0, 40, 0, 0, 640);
+          gr.addColorStop(0, AB.rgba(i % 3, q)); gr.addColorStop(1, AB.rgba(i % 3, 0));
+          g.globalAlpha = 1; g.fillStyle = gr; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 640, a, a + 0.2); g.fill();
+        }
+        g.globalAlpha = 1;
+      }
       const warm = 250 + frac * 160 + Math.sin(t * 2.3) * 6;
       g.globalAlpha = 0.24 + frac * 0.1; g.drawImage(AB.glowSprites[4], -warm, -warm, warm * 2, warm * 2); g.globalAlpha = 1;
       g.globalCompositeOperation = 'source-over';
+    }
+    /* The promise: every line is a burst that will reach its neighbour. Thicker and faster as the network grows. */
+    network(S) {
+      const g = this.g, A = S.aim, C = S.cur, t = this.t;
+      if (!A.links.length) return;
+      const big = Math.min(1, A.n / 12);
+      g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+      for (const wide of [1, 0]) for (let c = 0; c < 3; c++) {
+        g.beginPath();
+        for (const l of A.links) {
+          if (l.c !== c || l.b.dead || l.a && l.a.dead || (wide && !l.a)) continue;
+          const x = l.a ? l.a.x : C.x, y = l.a ? l.a.y : C.y;
+          g.moveTo(x, y); g.lineTo(l.b.x, l.b.y);
+        }
+        if (wide) { g.strokeStyle = AB.rgba(c, 0.16 + big * 0.14); g.lineWidth = 11 + big * 7; g.stroke(); }
+        else { g.setLineDash([12, 9]); g.lineDashOffset = -t * (70 + big * 160); g.strokeStyle = AB.rgba(c, 0.95); g.lineWidth = 2.6 + big * 1.4; g.stroke(); g.setLineDash([]); }
+      }
+      for (const l of A.links) if (!l.b.dead) { const r = l.b.r * (1.75 + 0.12 * Math.sin(t * 9 + l.b.seed)); g.globalAlpha = 0.45 + big * 0.35; g.drawImage(AB.glowSprites[l.b.color], l.b.x - r * 1.5, l.b.y - r * 1.5, r * 3, r * 3); }
+      g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    }
+    fuse(b) {
+      const g = this.g, k = Math.max(0, 1 - b.t / 0.09), r = 16 + k * 20;
+      if (b.t > 0.1) return;
+      g.globalCompositeOperation = 'lighter'; g.drawImage(AB.glowSprites[3], b.x - r, b.y - r, r * 2, r * 2); g.drawImage(AB.glowSprites[b.color], b.x - r * 2, b.y - r * 2, r * 4, r * 4); g.globalCompositeOperation = 'source-over';
+    }
+    /* Daybreak: rainbow rims ahead of a sheet of warm light. */
+    wave(v) {
+      const g = this.g, f = Math.max(0, 1 - v.r / 700), r = Math.max(1, v.r);
+      g.globalCompositeOperation = 'lighter';
+      const gr = g.createRadialGradient(v.x, v.y, r * 0.35, v.x, v.y, r);
+      gr.addColorStop(0, 'rgba(255,212,135,0)'); gr.addColorStop(0.8, `rgba(255,190,110,${0.1 * f})`); gr.addColorStop(1, `rgba(255,212,135,${0.28 * f})`);
+      g.fillStyle = gr; g.beginPath(); g.arc(v.x, v.y, r, 0, TAU); g.fill();
+      for (let c = 0; c < 4; c++) { g.beginPath(); g.arc(v.x, v.y, Math.max(1, r - (3 - c) * 17), 0, TAU); g.strokeStyle = AB.rgba(c, 0.8 * f); g.lineWidth = c === 3 ? 5 : 11; g.stroke(); }
+      g.globalCompositeOperation = 'source-over';
+    }
+    chainWord(S) {
+      const K = this.fx.chain, g = this.g;
+      if (K.l <= 0 || K.n < 3) return;
+      const u = Math.max(1, 0.8 / this.scale), tier = K.n >= 30 ? 4 : K.n >= 20 ? 3 : K.n >= 12 ? 2 : K.n >= 6 ? 1 : 0;
+      const size = (34 + Math.min(40, K.n * 1.5)) * (1 + K.pop * 0.22) * u, y = -122;
+      const hue = ['#fff6e0', '#ffd487', '#ffb04a', '#ff7f5c', '#ff6fb1'][tier];
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.globalAlpha = Math.min(1, K.l * 2.5);
+      const put = (str, font, yy, col, w) => { g.font = font; g.strokeStyle = 'rgba(6,5,10,.85)'; g.lineWidth = w; g.strokeText(str, 0, yy); g.fillStyle = col; g.fillText(str, 0, yy); };
+      put(String(K.n), `700 ${size}px "AB Gotisch", Georgia, serif`, y, hue, 9);
+      const label = K.pts ? '+' + K.pts.toLocaleString('en-US') : AB.t('tier' + tier);
+      put(label, `900 ${(16 + tier * 3) * u}px ${AB.SERIF}`, y + size * 0.52 + 12 * u, K.pts ? '#ffd487' : hue, 6);
+      g.globalAlpha = 1;
     }
     warnings(S) {
       const g = this.g;
@@ -170,6 +229,14 @@
         if (on) { const gr = g.createLinearGradient(-50, -50, 50, 50); gr.addColorStop(0, '#fff0c4'); gr.addColorStop(0.45, '#e8a23e'); gr.addColorStop(1, '#7c4413'); g.fillStyle = gr; g.fill(); g.strokeStyle = near ? '#ff7a5c' : '#ffe3ad'; }
         else { g.fillStyle = 'rgba(10,8,10,.7)'; g.fill(); g.strokeStyle = 'rgba(233,220,195,.2)'; }
         g.lineWidth = 1.5; g.stroke();
+      }
+      // Daybreak gauge: a rim of light that closes as reactions feed it
+      g.beginPath(); g.arc(0, 0, 62, 0, TAU); g.strokeStyle = 'rgba(8,6,12,.8)'; g.lineWidth = 6; g.stroke();
+      if (S.dawnM > 0) { g.beginPath(); g.arc(0, 0, 62, -Math.PI / 2, -Math.PI / 2 + S.dawnM * TAU); g.strokeStyle = S.dawnReady ? '#fff6e0' : '#ffb04a'; g.lineWidth = 4; g.stroke(); }
+      if (S.dawnReady) {
+        g.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + t * 0.5, l = 92 + 16 * Math.sin(t * 6 + i * 1.7); g.beginPath(); g.moveTo(Math.cos(a - 0.09) * 64, Math.sin(a - 0.09) * 64); g.lineTo(Math.cos(a) * l, Math.sin(a) * l); g.lineTo(Math.cos(a + 0.09) * 64, Math.sin(a + 0.09) * 64); g.fillStyle = 'rgba(255,212,135,.75)'; g.fill(); }
+        g.globalCompositeOperation = 'source-over';
       }
       if (S.invuln > 0 && Math.sin(t * 30) > 0) { g.beginPath(); g.arc(0, 0, 61, 0, TAU); g.strokeStyle = 'rgba(255,227,173,.8)'; g.lineWidth = 2; g.stroke(); }
       // Lantern: six panes of amber glass around a flame
@@ -245,6 +312,20 @@
         g.beginPath(); g.moveTo(s.s, 0); g.lineTo(-s.s * 0.7, s.s * 0.6); g.lineTo(-s.s * 0.3, -s.s * 0.7); g.closePath(); g.fillStyle = '#1b1d2d'; g.fill(); g.strokeStyle = 'rgba(233,220,195,.75)'; g.lineWidth = 1.1; g.stroke(); g.restore();
       }
       g.globalAlpha = 1; g.globalCompositeOperation = 'lighter';
+      // Additive light piles up to plain white in long chains, so share the exposure: colour has to survive
+      const dimF = Math.min(1, 7 / (fx.flares.length + 1)), dimB = Math.min(1, 2.2 / (fx.beams.length + 0.2));
+      for (const s of fx.flares) { const k = s.l * s.l * dimF, r = s.r * (1.5 - s.l * 0.5); g.globalAlpha = k * s.a; g.drawImage(AB.glowSprites[s.c], s.x - r, s.y - r, r * 2, r * 2); }
+      g.globalAlpha = 1; g.lineCap = 'round'; g.lineJoin = 'round';
+      for (const s of fx.beams) {     // blue: a lance of light with a white core
+        const x = s.x + Math.cos(s.a) * s.L, y = s.y + Math.sin(s.a) * s.L;
+        for (const [w, col] of [[2.6, AB.rgba(s.c, s.l * 0.28 * dimB)], [1.2, AB.rgba(s.c, s.l * 0.75 * dimB)], [0.3, `rgba(255,255,255,${s.l * 0.7 * dimB})`]]) { g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(x, y); g.strokeStyle = col; g.lineWidth = s.w * w * (0.35 + 0.65 * s.l); g.stroke(); }
+      }
+      for (const s of fx.bolts) {     // green: a crackling vine
+        const dx = s.u - s.x, dy = s.v - s.y;
+        g.beginPath(); g.moveTo(s.x, s.y);
+        for (let i = 1; i <= 7; i++) { const q = i / 7, bow = Math.sin(q * Math.PI) * s.k + (i < 7 ? Math.sin(s.s + i * 5.1 + this.t * 40) * 0.055 : 0); g.lineTo(s.x + dx * q - dy * bow, s.y + dy * q + dx * bow); }
+        g.strokeStyle = AB.rgba(s.c, s.l * 0.35); g.lineWidth = 13; g.stroke(); g.strokeStyle = AB.rgba(s.c, s.l); g.lineWidth = 5; g.stroke(); g.strokeStyle = `rgba(240,255,245,${s.l})`; g.lineWidth = 1.8; g.stroke();
+      }
       for (const s of fx.sparks) { g.strokeStyle = AB.rgba(s.c, Math.min(1, s.l / s.m * 1.4)); g.lineWidth = 2; g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(s.x - s.vx * 0.035, s.y - s.vy * 0.035); g.stroke(); }
       for (const s of fx.shocks) { g.beginPath(); g.arc(s.x, s.y, s.r, 0, TAU); g.strokeStyle = `rgba(${s.rgb},${s.l * 0.8})`; g.lineWidth = s.w * s.l + 0.5; g.stroke(); }
       for (const s of fx.rays) for (let i = 0; i < 12; i++) {
@@ -267,16 +348,14 @@
           let a = -Math.PI / 2;
           for (let c = 0; c < 3; c++) { const s = S.colors[c] / S.capacity * TAU; if (s > 0.01) { g.beginPath(); g.arc(0, 0, G, a, a + s); g.strokeStyle = AB.COLORS[c]; g.lineWidth = 5 * u; g.stroke(); a += s; } }
           if (full >= 1) { g.beginPath(); g.arc(0, 0, G + 7 * u, 0, TAU); g.strokeStyle = `rgba(255,212,135,${0.6 + 0.4 * Math.sin(t * 12)})`; g.lineWidth = 2; g.stroke(); }
-          if (S.held >= 18) {
-            const p = S.perfectPhase, hit = S.inPerfect, r = R + 24 * u + (1 - p) * 70;
-            g.beginPath(); g.arc(0, 0, r, 0, TAU); g.strokeStyle = hit ? '#ffd487' : 'rgba(233,220,195,.35)'; g.lineWidth = hit ? 5 : 1.8; g.stroke();
+          this.aimAt(S, w, col, R, u);
+          if (S.aim && S.aim.n > 1) {      // how many this release should bring down
+            const n = S.aim.n; g.font = `700 ${(26 + Math.min(22, n * 1.4)) * u}px "AB Gotisch", Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+            g.strokeStyle = 'rgba(6,5,10,.85)'; g.lineWidth = 6; g.strokeText('×' + n, 0, -G - 22 * u); g.fillStyle = n >= 12 ? '#ffb04a' : n >= 6 ? '#ffd487' : '#fff6e0'; g.fillText('×' + n, 0, -G - 22 * u);
           }
-          if (S.holdT > 3.6) { g.beginPath(); g.arc(0, 0, R + 4 + Math.sin(t * 40) * 3, 0, TAU); g.strokeStyle = 'rgba(255,61,85,.85)'; g.lineWidth = 3; g.stroke(); }
-          if (S.circle > 0.3 && S.held >= 15) { g.beginPath(); g.arc(0, 0, R - 10, -Math.PI / 2, -Math.PI / 2 + S.circle * TAU); g.strokeStyle = S.circle >= 1 ? '#fff6e0' : 'rgba(255,246,224,.5)'; g.lineWidth = 4; g.stroke(); }
-          this.aim(S, w, col, R, u);
         }
       }
-      if (S.chain) { g.beginPath(); g.arc(0, 0, 21 * u, -Math.PI / 2, -Math.PI / 2 + S.comboT / S.comboWindow * TAU); g.strokeStyle = S.comboT < 1.2 ? '#ff3d55' : 'rgba(255,212,135,.85)'; g.lineWidth = 3 * u; g.stroke(); }
+      if (S.dawnReady) { g.beginPath(); g.arc(0, 0, 22 * u + Math.sin(t * 9) * 2, 0, TAU); g.strokeStyle = '#ffd487'; g.lineWidth = 3.5 * u; g.stroke(); }
       g.strokeStyle = '#fffaf0'; g.lineWidth = 2.4 * u;
       for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + 0.35; g.beginPath(); g.arc(0, 0, 12 * u, a, a + 0.87); g.stroke(); }
       g.fillStyle = S.held ? AB.COLORS[col] : '#fffaf0'; AB.glyph(g, 0, 0, 4.5 * u, S.held ? col : 3); g.fill();
@@ -295,10 +374,10 @@
         for (let i = 0; i < 4; i++) { const r = S.orbitR + 50 + ((i + k) / 4) * Math.max(60, d - S.orbitR - 90), f = Math.sin((i + k) / 4 * Math.PI); g.save(); g.translate(C.x, C.y); g.rotate(a); g.translate(r, 0); g.beginPath(); g.moveTo(-9, -15); g.lineTo(8, 0); g.lineTo(-9, 15); g.strokeStyle = `rgba(255,212,135,${f})`; g.lineWidth = 6; g.stroke(); g.restore(); }
       }
     }
-    aim(S, w, col, R, u) {
+    aimAt(S, w, col, R, u) {
       const g = this.g;
-      if (S.vel.speed > 170 && w !== 'white') {
-        const a = Math.atan2(S.vel.y, S.vel.x), s = { red: 0.6, green: 0.85, blue: 0.07 }[w], L = w === 'blue' ? 420 : 210;
+      if (S.aim) {
+        const a = S.aim.dir, s = { red: 0.5, green: 0.85, blue: 0.06 }[w], L = w === 'blue' ? 420 : 210;
         const gr = g.createRadialGradient(0, 0, R, 0, 0, L); gr.addColorStop(0, AB.rgba(col, 0.32)); gr.addColorStop(1, AB.rgba(col, 0));
         g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, L, a - s, a + s); g.closePath(); g.fillStyle = gr; g.fill();
         const C = S.cur;
@@ -310,7 +389,7 @@
           const nx = -Math.sin(m.a), ny = Math.cos(m.a), d = dx * nx + dy * ny;
           g.setLineDash([9, 8]); g.beginPath(); g.moveTo(dx * R, dy * R); g.lineTo(dx * h, dy * h); g.lineTo(dx * h + (dx - 2 * d * nx) * 190, dy * h + (dy - 2 * d * ny) * 190); g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 2.4 * u; g.stroke(); g.setLineDash([]);
         }
-      } else { g.beginPath(); g.arc(0, 0, R + 34 * u, 0, TAU); g.setLineDash([5, 11]); g.strokeStyle = AB.rgba(col, 0.55); g.lineWidth = 2; g.stroke(); g.setLineDash([]); }
+      }
     }
     words() {
       const g = this.g, u = Math.max(1, 0.8 / this.scale);

@@ -86,7 +86,7 @@
       $('rTitle').textContent = won ? t(last ? 'wonAll' : L.boss ? 'wonBoss' : 'won') : t('lost');
       $('rSub').textContent = info.best ? t('newBest') : won ? '' : L.endless ? '' : L.boss && S.dir.boss ? t('lostBoss', { name: t(L.boss), n: Math.ceil((1 - S.dir.bossProgress()) * 100) }) : t('lostSub', { n: S.win.total - S.win.onCount });
       $('rStars').innerHTML = L.endless || !won ? '' : S.stars().map((on, i) => `<li class="${on ? 'on' : ''}"><b></b>${goalText(L, i)}</li>`).join('');
-      const rows = [[t('score'), S.score.toLocaleString('en-US')], [t('bestChain'), '×' + S.bestMult], L.endless ? [t('floors'), S.floor - 1] : [t('tunedN'), S.win.lockedCount], [t('earned'), '+' + info.dust]];
+      const rows = [[t('score'), S.score.toLocaleString('en-US')], [t('bestChain'), S.bestChain], L.endless ? [t('floors'), S.floor - 1] : [t('tunedN'), S.win.lockedCount], [t('earned'), '+' + info.dust]];
       $('rStats').innerHTML = rows.map((r) => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
       const next = won && AB.LEVELS[AB.levelIndex(L.id) + 1];
       $('rBtns').innerHTML = (next ? `<button class="btn main" data-res="next">${t('next')}</button><button class="btn" data-res="retry">${t('retry')}</button>` : `<button class="btn main" data-res="retry">${t(won ? 'again' : 'retry')}</button>`) + `<button class="btn" data-res="map">${t('toMap')}</button>`;

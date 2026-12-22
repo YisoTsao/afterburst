@@ -68,23 +68,20 @@
       }
       return null;
     }
-    /* Returns 'lit', 'locked' or null. White light always counts as the matching colour. */
-    light(pane, color, amount) {
-      const c = color === 3 ? pane.target : color;
-      const match = c === pane.target;
+    /* Returns 'lit', 'locked' or null. The first charge lights a pane in its own colour, the next gilds it for good. */
+    light(pane, amount) {
+      if (pane.locked) return null;
+      pane.lit += amount / this.charge;
       if (pane.on) {
-        if (pane.locked || !match) return null;
-        pane.lit += amount * 0.6 / this.charge;      // a lit pane can still be tuned to its own colour
-        if (pane.lit < 2) return null;
-        pane.locked = true; pane.color = c; pane.glow = 1;
+        if (pane.lit < 2.2) return null;
+        pane.locked = true; pane.glow = 1;
         return 'locked';
       }
-      pane.lit += amount * (match ? 1.35 : 1) / this.charge;
-      pane.color = c;
+      pane.color = pane.target;
       if (pane.lit < 1) return null;
-      pane.on = true; pane.lit = 1; pane.locked = match; pane.glow = 1;
+      pane.on = true; pane.lit = 1; pane.glow = 1;
       this.onCount++;
-      return match ? 'locked' : 'lit';
+      return 'lit';
     }
     darken(pane) {
       if (!pane.on || pane.locked) return false;
