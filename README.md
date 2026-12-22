@@ -10,15 +10,7 @@ Catch the light from your last explosion, throw it back, and relight the rose wi
 
 Open `index.html` in a browser. No install, no build step.
 
-標題畫面有兩種玩法：**光子狂潮（V2.1）** 是主按鈕，**原版 12 關** 在下方，存檔互不影響。
-
-## 光子狂潮 V2.1
-
-按住滑過敵群，手指一直滑就一直打。折返收回爆出的光，朝敵人多的方向放手，射出穿透光束。敵人倒在哪一片玻璃，那片就亮；亮板會把光接力到隔壁環，整環全亮會放電。三關一局，關間選一個模組。
-
-數值都在 `src/data/surge.js`。驗收紀錄與未測項目在 [docs/SURGE_V2.1.md](docs/SURGE_V2.1.md)。
-
-## 原版操作 / Original controls
+## 操作 / Controls
 
 | 動作 | 效果 |
 |---|---|
@@ -52,9 +44,7 @@ tools/fonts.mjs   改過文字後，重新產生字型子集
 ```
 
 ```
-node --test tests/*.test.js        # 單元測試（原版 10 項、V2.1 31 項）
-node tests/surge-balance.js 20     # V2.1 機器人試玩
-node tests/surge-stress.js 90      # V2.1 瀏覽器壓力測試，需要 Playwright
+node --test tests/sim.test.js      # 單元測試
 node tests/balance.js 6 1-         # 機器人試玩第一章，每關 6 局
 ```
 

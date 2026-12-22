@@ -24,14 +24,14 @@
       const px = Math.min(this.dpr, 1.5), M = this.margin = 1.7;
       const c = this.stone = AB.canvas(this.W * M * px, this.H * M * px), g = c.getContext('2d'), C = AB.CHAPTERS[ch - 1], r = AB.makeRng(ch * 71);
       this.stoneKey = ch;
-      const k = px * this.scale, F = this.frameR || 366, X = c.width / 2, Y = c.height / 2;
+      const k = px * this.scale, X = c.width / 2, Y = c.height / 2;
       const bg = g.createRadialGradient(X, Y, 200 * k, X, Y, 900 * k);
       bg.addColorStop(0, C.stone[0]); bg.addColorStop(1, C.stone[1]);
       g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height);
       g.setTransform(k, 0, 0, k, X, Y);
       // Masonry courses, drawn as rings around the window
       for (let ring = 0; ring < 9; ring++) {
-        const r0 = F + 6 + ring * 74, n = 18 + ring * 4, off = ring % 2 ? 0.5 : 0;
+        const r0 = 372 + ring * 74, n = 18 + ring * 4, off = ring % 2 ? 0.5 : 0;
         for (let i = 0; i < n; i++) {
           const a0 = (i + off) / n * TAU, a1 = (i + 1 + off) / n * TAU;
           g.beginPath(); g.arc(0, 0, r0 + 71, a0 + 0.004, a1 - 0.004); g.arc(0, 0, r0 + 2, a1 - 0.005, a0 + 0.005, true); g.closePath();
@@ -42,16 +42,16 @@
       // Carved frame: a stone ring with cusps
       const fr = g.createLinearGradient(-300, -350, 300, 350);
       fr.addColorStop(0, '#6d6156'); fr.addColorStop(0.45, '#2e2a2d'); fr.addColorStop(1, '#141217');
-      g.beginPath(); g.arc(0, 0, F, 0, TAU); g.arc(0, 0, 322, 0, TAU, true); g.fillStyle = fr; g.fill();
+      g.beginPath(); g.arc(0, 0, 366, 0, TAU); g.arc(0, 0, 322, 0, TAU, true); g.fillStyle = fr; g.fill();
       g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = 3; g.stroke();
       const n = 24;
       for (let i = 0; i < n; i++) {
-        g.save(); g.rotate((i + 0.5) / n * TAU); g.translate((F + 324) / 2, 0); g.scale((F - 322) / 44, 1);
+        g.save(); g.rotate((i + 0.5) / n * TAU); g.translate(345, 0);
         g.beginPath(); g.moveTo(-11, 0); g.quadraticCurveTo(0, 13, 12, 0); g.quadraticCurveTo(0, -13, -11, 0);
         g.fillStyle = 'rgba(0,0,0,.45)'; g.fill(); g.strokeStyle = 'rgba(233,220,195,.2)'; g.lineWidth = 1.2; g.stroke(); g.restore();
       }
-      g.beginPath(); g.arc(0, 0, 322 + (F - 322) * 0.18, 0, TAU); g.strokeStyle = 'rgba(233,220,195,.26)'; g.lineWidth = 1.2; g.stroke();
-      g.beginPath(); g.arc(0, 0, 322 + (F - 322) * 0.86, 0, TAU); g.stroke();
+      g.beginPath(); g.arc(0, 0, 330, 0, TAU); g.strokeStyle = 'rgba(233,220,195,.26)'; g.lineWidth = 1.2; g.stroke();
+      g.beginPath(); g.arc(0, 0, 360, 0, TAU); g.stroke();
       g.beginPath(); g.arc(0, 0, 323, 0, TAU); g.fillStyle = '#0a0a10'; g.fill();
     }
     /* Glass layer: only panes whose look changed are repainted. */
@@ -112,7 +112,7 @@
         }
       }
       const warm = 250 + frac * 160 + Math.sin(t * 2.3) * 6;
-      g.globalAlpha = (0.24 + frac * 0.1) * (this.warmth || 1); g.drawImage(AB.glowSprites[4], -warm, -warm, warm * 2, warm * 2); g.globalAlpha = 1;
+      g.globalAlpha = 0.24 + frac * 0.1; g.drawImage(AB.glowSprites[4], -warm, -warm, warm * 2, warm * 2); g.globalAlpha = 1;
       g.globalCompositeOperation = 'source-over';
     }
     warnings(S) {

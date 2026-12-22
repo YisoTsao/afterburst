@@ -10,7 +10,7 @@
     dust: 0,
     forge: {},             // permanent upgrade id -> rank
     seen: {},              // codex: foe type -> true
-    settings: { music: 0.7, sfx: 0.8, reduceFlash: false, vibrate: true, lang: null }
+    settings: { music: 0.7, sfx: 0.8, reduceFlash: false, lang: null }
   });
 
   AB.save = {
