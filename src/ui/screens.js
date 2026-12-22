@@ -21,7 +21,8 @@
     },
     title() {
       const n = this.nextLevel(), begun = save.cleared('1-1');
-      $('playBtn').textContent = begun ? (n ? t('continue', { id: n }) : t('endless')) : t('play');
+      const run = AB.SurgeRun.saved(); $('playBtn').textContent = run ? t('s_cont', { id: AB.SURGE.levels[run.i + (run.won ? 1 : 0)].id }) : t('s_play');
+      $('oldBtn').textContent = t('s_oldGo', { id: begun ? (n || t('endless')) : '1-1' });
     },
     map() {
       $('starCount').textContent = t('stars', { n: save.totalStars() });
@@ -71,12 +72,16 @@
     },
     controls(full) {
       const s = save.data.settings, slide = (k) => `<label class="set">${t(k)}<input type="range" id="${full ? 's' : 'p'}_${k}" data-vol="${k}" min="0" max="1" step="0.05" value="${s[k]}" style="--v:${s[k] * 100}%"></label>`;
-      return slide('music') + slide('sfx') + `<div class="set"><span>${t('flash')}</span><button data-act="flash">${t(s.reduceFlash ? 'on' : 'off')}</button></div>`
+      return slide('music') + slide('sfx') + `<div class="set"><span>${t('flash')}</span><button data-act="flash">${t(s.reduceFlash ? 'on' : 'off')}</button></div><div class="set"><span>${t('s_vibe')}</span><button data-act="vibrate">${t(s.vibrate === false ? 'off' : 'on')}</button></div><div class="set"><span>${t('s_mute')}</span><button data-act="mute">${t(AB.audio.muted ? 'on' : 'off')}</button></div>`
         + (full ? `<div class="set"><span>${t('lang')}</span><button data-act="lang">${AB.lang === 'zh' ? 'English' : '中文'}</button></div><div class="set"><button class="danger" data-act="reset">${t('reset')}</button></div><p class="note">${t('keys')}</p>` : '');
     },
     settings() { $('setList').innerHTML = this.controls(true); },
-    pause() { $('pauseSet').innerHTML = this.controls(false); },
+    pause() {
+      const a = AB.surgeApp; $('pauseSet').innerHTML = this.controls(false);
+      $('retryBtn').textContent = a.on ? t(a.run.practice ? 's_restartLevel' : 's_again') : t('retry'); $('quitBtn').textContent = t(a.on ? 's_back' : 'toMap');
+    },
     draftWith(cards) {
+      $('draft').querySelector('h2').textContent = t('draft'); $('draft').querySelector('p').textContent = t('draftSub');
       $('cards').innerHTML = cards.map((u) => `<button class="card t${u.tone}" data-up="${u.id}">${AB.icon(u.icon)}<h3>${t('u_' + u.id)}</h3><p>${t('d_' + u.id)}</p></button>`).join('');
       document.body.dataset.screen = 'draft';
     },

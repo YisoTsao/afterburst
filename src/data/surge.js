@@ -52,10 +52,10 @@
     },
     /* r is the collision radius in R: 13-17 px across for normal foes, 21-25 px for shells, on 360-430 px phones. */
     foes: {
-      moth:    { hp: 60,  speed: 0.13, r: 0.0427, score: 100, drops: 2, art: 'moth',    draw: 0.78 },
-      invader: { hp: 100, speed: 0.16, r: 0.0427, score: 100, drops: 3, art: 'husk',    draw: 1 },
-      shell:   { hp: 180, speed: 0.09, r: 0.0648, score: 160, drops: 5, art: 'bulwark', draw: 1 },
-      swift:   { hp: 100, speed: 0.12, r: 0.0427, score: 100, drops: 3, art: 'dart',    draw: 0.8, dash: { at: 0.45, warn: 0.7, speed: 0.32 }, max: 1 }
+      moth:    { hp: 60,  speed: 0.13, r: 0.0427, score: 100, drops: 2 },
+      invader: { hp: 100, speed: 0.16, r: 0.0427, score: 100, drops: 3 },
+      shell:   { hp: 180, speed: 0.09, r: 0.0648, score: 160, drops: 5 },
+      swift:   { hp: 100, speed: 0.12, r: 0.0427, score: 100, drops: 3, dash: { at: 0.45, warn: 0.7, speed: 0.32 }, max: 1 }
     },
     forms: { arc: { n: 5, gap: 13 }, sides: { n: 3, gap: 14 }, spiral: { step: 26, phi: 38 }, gap: { n: 3, gap: 12 }, lines: { n: 5, gap: 14 }, arcs: { n: 4, gap: 12, clear: 60 } },
     levels: [

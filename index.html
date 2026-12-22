@@ -22,17 +22,33 @@
     <div id="hint" role="status"></div>
     <div id="banner"><b></b><span></span></div>
   </div>
+  <!-- V2.1 HUD: in portrait a strip above and below the disc, in landscape two side columns -->
+  <div id="shud" aria-hidden="true">
+    <div class="s-top"><div class="s-goal"><b id="sLeft"></b><span data-t="s_left"></span></div><div class="s-name"><div id="sName"></div><div id="sArmor"></div></div></div>
+    <div class="s-score"><div id="sScore">0</div><div id="sMult"></div></div>
+    <div id="sMods"></div>
+    <div id="sEnergy"><div class="s-line"><span data-t="s_energy"></span><b id="sNum"></b><em id="sState"></em></div><div id="sBar"><i></i><u></u></div></div>
+    <div id="sHint" role="status"></div>
+    <div id="sBanner"><b></b><span></span></div>
+  </div>
   <button id="pauseBtn" class="icon" data-aria="pause"><svg viewBox="0 0 24 24"><path d="M7 4h4v16H7zM14 4h4v16h-4z"/></svg></button>
 
   <section class="screen" id="title">
     <div class="brand"><h1><canvas id="logo"></canvas></h1><p class="sub" id="logoSub"></p><p data-t="tagline"></p></div>
     <nav>
       <button class="btn main" id="playBtn"></button>
+      <button class="btn" id="menuBtn" data-t="s_menu"></button>
+      <button class="btn" id="oldBtn"></button>
       <button class="btn" id="mapBtn" data-t="mapTitle"></button>
       <button class="btn" id="forgeBtn" data-t="forge"></button>
       <button class="btn" id="codexBtn" data-t="codex"></button>
       <button class="btn" id="setBtn" data-t="settings"></button>
     </nav>
+  </section>
+
+  <section class="screen page" id="surge">
+    <header><button class="back" data-go="title" data-t="back"></button><h2 data-t="s_name"></h2><div class="purse"><span id="sBest"></span></div></header>
+    <div id="sHub"></div>
   </section>
 
   <section class="screen page" id="map">
@@ -65,22 +81,31 @@
   <script src="src/core/save.js"></script>
   <script src="src/core/audio.js"></script>
   <script src="src/data/strings.js"></script>
+  <script src="src/data/surge-strings.js"></script>
   <script src="src/data/foes.js"></script>
   <script src="src/data/levels.js"></script>
   <script src="src/data/upgrades.js"></script>
+  <script src="src/data/surge.js"></script>
   <script src="src/game/rosette.js"></script>
   <script src="src/game/photons.js"></script>
   <script src="src/game/foes.js"></script>
   <script src="src/game/director.js"></script>
   <script src="src/game/sim.js"></script>
   <script src="src/game/bot.js"></script>
+  <script src="src/game/surge-spawner.js"></script>
+  <script src="src/game/surge-sim.js"></script>
+  <script src="src/game/surge-run.js"></script>
+  <script src="src/game/surge-bot.js"></script>
   <script src="src/render/sprites.js"></script>
   <script src="src/render/glass.js"></script>
   <script src="src/render/fx.js"></script>
   <script src="src/render/renderer.js"></script>
+  <script src="src/render/surge-renderer.js"></script>
   <script src="src/ui/logo.js"></script>
   <script src="src/ui/screens.js"></script>
   <script src="src/ui/hud.js"></script>
+  <script src="src/ui/surge-ui.js"></script>
+  <script src="src/ui/surge-app.js"></script>
   <script src="src/main.js"></script>
 </body>
 </html>

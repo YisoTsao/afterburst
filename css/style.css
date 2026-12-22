@@ -18,12 +18,12 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 button:focus-visible, input:focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
 h1, h2, h3 { font-family: var(--serif); font-weight: 900; line-height: 1.15; }
 #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-[data-screen="play"] #game { cursor: none; }
+[data-screen="play"] #game, [data-screen="surge-play"] #game { cursor: none; }
 .c0 { color: #ff7384; } .c1 { color: #5af0a8; } .c2 { color: #86aeff; }
 
 /* ---- screens ---- */
 .screen { position: fixed; inset: 0; z-index: 10; display: none; }
-[data-screen="title"] #title, [data-screen="map"] #map, [data-screen="forge"] #forge, [data-screen="codex"] #codex, [data-screen="settings"] #settings,
+[data-screen="title"] #title, [data-screen="surge"] #surge, [data-screen="map"] #map, [data-screen="forge"] #forge, [data-screen="codex"] #codex, [data-screen="settings"] #settings,
 [data-screen="draft"] #draft, [data-screen="pause"] #pause, [data-screen="result"] #result { display: flex; animation: in .35s ease-out; }
 @keyframes in { from { opacity: 0; transform: translateY(8px); } }
 
@@ -120,7 +120,7 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; transform: ro
 /* ---- HUD ---- */
 #hud { position: fixed; inset: 0; z-index: 5; pointer-events: none; display: none; text-shadow: 0 1px 6px #000, 0 0 2px #000; }
 [data-screen="play"] #hud, [data-screen="draft"] #hud, [data-screen="pause"] #hud { display: block; }
-#pauseBtn { position: fixed; z-index: 6; top: calc(12px + var(--st)); right: calc(12px + var(--sr)); display: none; background: rgba(12, 10, 18, .6); clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); } [data-screen="play"] #pauseBtn { display: grid; }
+#pauseBtn { position: fixed; z-index: 6; top: calc(12px + var(--st)); right: calc(12px + var(--sr)); display: none; background: rgba(12, 10, 18, .6); clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); } [data-screen="play"] #pauseBtn, [data-screen="surge-play"] #pauseBtn { display: grid; }
 .h-level { position: absolute; left: calc(24px + var(--sl)); top: calc(18px + var(--st)); font: 900 22px/1.3 var(--serif); }
 #hArmor { display: flex; gap: 6px; margin-top: 6px; } #hArmor i { width: 17px; height: 22px; clip-path: polygon(50% 0, 100% 24%, 100% 62%, 50% 100%, 0 62%, 0 24%); background: linear-gradient(135deg, #fff0c4, #e8a23e 50%, #7c4413); } #hArmor i.off { background: rgba(120, 110, 105, .35); }
 .h-goal { position: absolute; left: calc(24px + var(--sl)); top: calc(92px + var(--st)); width: 190px; font-size: 15px; font-weight: 700; }
@@ -131,6 +131,36 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; transform: ro
 #hUps { position: absolute; right: calc(20px + var(--sr)); bottom: calc(22px + var(--sb)); display: flex; flex-direction: row-reverse; gap: 8px; } #hUps div { position: relative; width: 38px; height: 38px; padding: 7px; color: #fff; background: rgba(12, 10, 18, .72); border-radius: 50% 50% 3px 3px / 40% 40% 3px 3px; box-shadow: inset 0 0 0 1.5px rgba(233, 220, 195, .35); } #hUps svg { width: 100%; height: 100%; display: block; } #hUps span { position: absolute; right: -4px; bottom: -5px; font: 700 17px/1 var(--num); color: var(--brass); }
 #hint { position: absolute; left: 50%; bottom: calc(18px + var(--sb)); transform: translateX(-50%); width: max-content; max-width: min(560px, calc(100vw - 480px)); padding: 9px 22px; text-align: center; font-size: 18px; line-height: 1.4; background: rgba(10, 8, 15, .82); opacity: 0; transition: opacity .4s; } #hint.on { opacity: 1; } #hint b { font-weight: 700; } #hint b:not([class]) { color: var(--brass); }
 #banner { position: absolute; left: 0; right: 0; top: 19%; text-align: center; opacity: 0; transition: opacity .3s; } #banner.on { opacity: 1; } #banner b { display: block; font: 900 clamp(28px, 5vw, 50px)/1.15 var(--serif); } #banner span { font-size: 18px; font-weight: 700; color: var(--brass); }
+
+/* ---- V2.1 HUD. The disc is laid out in surge-renderer.js from the same numbers: 92 px above, 84 px below, or --side columns ---- */
+#shud { position: fixed; inset: 0; z-index: 5; pointer-events: none; display: none; text-shadow: 0 1px 5px #000; } [data-screen="surge-play"] #shud, .surging[data-screen="draft"] #shud, .surging[data-screen="pause"] #shud { display: block; } .surging #hud { display: none !important; }
+.s-top { position: absolute; left: calc(16px + var(--sl)); top: calc(12px + var(--st)); display: flex; align-items: center; gap: 14px; }
+.s-goal { display: grid; justify-items: center; min-width: 52px; } .s-goal b { font: 700 50px/.86 var(--num); color: var(--brass); } .s-goal span { font-size: 13px; line-height: 1.2; font-weight: 700; }
+.s-name { font: 900 17px/1.3 var(--serif); } #sArmor { display: flex; gap: 5px; margin-top: 5px; } #sArmor i { width: 16px; height: 20px; clip-path: polygon(50% 0, 100% 24%, 100% 62%, 50% 100%, 0 62%, 0 24%); background: linear-gradient(135deg, #fff0c4, #e8a23e 50%, #7c4413); } #sArmor i.off { background: rgba(120, 110, 105, .35); }
+.s-score { position: absolute; right: calc(66px + var(--sr)); top: calc(12px + var(--st)); text-align: right; } #sScore { font: 700 32px/1 var(--num); } #sMult { min-height: 28px; font: 700 18px/1.5 var(--num); color: #cfc3b0; } #sMult b { font-size: 26px; color: var(--brass); margin-right: 4px; } #sMult.hot b { color: #ff9f5a; }
+#sEnergy { position: absolute; left: calc(20px + var(--sl)); right: calc(20px + var(--sr)); bottom: calc(14px + var(--sb)); max-width: 460px; margin-inline: auto; } .s-line { display: flex; align-items: baseline; gap: 8px; font-size: 14px; font-weight: 700; } #sNum { font: 700 24px/1 var(--num); } #sState { margin-left: auto; font-style: normal; font-size: 16px; color: var(--dim); }
+#sBar { position: relative; height: 14px; margin-top: 6px; background: rgba(6, 5, 11, .85); box-shadow: 0 0 0 1.5px rgba(233, 220, 195, .3); } #sBar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #7d6a4a, #b99b66); } #sBar u { position: absolute; left: 15.385%; top: -3px; bottom: -3px; width: 2px; background: var(--bone); }
+#sEnergy.ready i, #sEnergy.ready.live i { background: linear-gradient(90deg, #e8a23e, #ffe9b8); } #sEnergy.ready #sState { color: #e9dcc3; } #sEnergy.live #sState { color: var(--brass); }
+#sEnergy.full i, #sEnergy.full.live i { background: linear-gradient(90deg, #cfe2ff, #fff); } #sEnergy.full #sBar { box-shadow: 0 0 0 2.5px #f0f8ff; } #sEnergy.full #sState { color: #f0f8ff; }
+#sMods { position: absolute; right: calc(16px + var(--sr)); bottom: calc(76px + var(--sb)); display: flex; gap: 6px; } #sMods div { width: 32px; height: 32px; padding: 6px; color: #fff; background: rgba(12, 10, 18, .72); border-radius: 50% 50% 3px 3px / 40% 40% 3px 3px; box-shadow: inset 0 0 0 1.5px rgba(233, 220, 195, .35); } #sMods svg { width: 100%; height: 100%; display: block; }
+#sHint { position: absolute; left: 50%; bottom: calc(124px + var(--sb)); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); padding: 8px 16px; text-align: center; font-size: 17px; line-height: 1.4; background: rgba(10, 8, 15, .86); opacity: 0; transition: opacity .3s; } #sHint.on { opacity: 1; } #sHint b { color: var(--brass); font-weight: 700; }
+#sBanner { position: absolute; left: 0; right: 0; top: calc(92px + var(--st)); text-align: center; opacity: 0; transition: opacity .25s; } #sBanner.on { opacity: 1; } #sBanner b { display: block; font: 900 30px/1.2 var(--serif); } #sBanner span { font-size: 15px; font-weight: 700; color: var(--brass); }
+@media (min-aspect-ratio: 100/105) {
+  .s-top { flex-direction: column; align-items: flex-start; gap: 12px; width: calc(var(--side) - 20px); } .s-goal { justify-items: start; } .s-goal b { font-size: clamp(44px, 9vh, 72px); }
+  .s-score { right: calc(16px + var(--sr)); top: calc(66px + var(--st)); } .s-score, #sMult { max-width: calc(var(--side) - 20px); } #sScore { font-size: clamp(24px, 4.6vh, 40px); }
+  #sEnergy { left: auto; right: calc(16px + var(--sr)); width: calc(var(--side) - 28px); margin: 0; } #sEnergy .s-line { flex-wrap: wrap; } #sState { margin: 0; width: 100%; order: -1; font-size: 15px; }
+  #sMods { right: auto; left: calc(16px + var(--sl)); bottom: calc(14px + var(--sb)); }
+  #sHint, #sBanner { left: calc(14px + var(--sl)); right: auto; transform: none; width: calc(var(--side) - 24px); max-width: none; text-align: left; } #sHint { bottom: calc(62px + var(--sb)); font-size: clamp(14px, 1.25vw, 18px); padding: 8px 10px; } #sBanner { top: 44%; } #sBanner b { font-size: clamp(18px, 2vw, 30px); } #sBanner span { font-size: 14px; }
+}
+@media (min-aspect-ratio: 100/105) and (max-height: 560px) { #sBanner span { display: none; } #sHint { bottom: calc(56px + var(--sb)); line-height: 1.3; } }
+
+#rStats small { font: 700 15px var(--sans); }
+/* V2.1 hub */
+#sHub { display: grid; gap: 14px; max-width: 860px; margin-block: 8px 24px; }
+.s-run { display: grid; gap: 14px; padding: 20px; background: linear-gradient(150deg, #33261f, #15111b); box-shadow: inset 0 2px 0 rgba(233, 220, 195, .2); } .s-run p { font-size: 17px; } .s-run small, .s-level small { color: var(--dim); font-size: 14px; } .s-run .row { justify-content: flex-start; }
+.s-levels { display: grid; gap: 10px; } .s-level { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 12px 16px; background: linear-gradient(150deg, #28222f, #15111b); } .s-level canvas { width: 76px; height: 76px; } .s-level h3 { font-size: 20px; } .s-level h3 i { font: 700 22px/1 var(--num); color: var(--brass); margin-right: 8px; } .s-level p { font-size: 15px; color: #cfc3b0; line-height: 1.4; } .s-level .btn { padding-inline: 20px; }
+.s-test { padding: 6px 16px; background: rgba(20, 16, 27, .9); } .s-test summary, .result summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--dim); } .result details { grid-column: 1 / -1; font-size: 14px; color: #cfc3b0; } .result summary { min-height: 36px; }
+@media (max-width: 480px) { .s-level { grid-template-columns: 52px minmax(0, 1fr) auto; gap: 12px; padding: 12px; } .s-level canvas { width: 52px; height: 52px; } .s-level .btn { padding-inline: 16px; } .s-run .btn { flex: 1 1 100%; } }
 
 /* ---- portrait and small screens ---- */
 @media (max-aspect-ratio: 1/1) {
@@ -149,7 +179,7 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; transform: ro
 @media (max-height: 560px) and (min-aspect-ratio: 1/1) {
   #title { gap: 12px; padding-block: 12px; } .brand .sub { margin-bottom: 4px; } .brand p:last-child { display: none; } #logo { width: 80%; } #title nav { gap: 8px; } .btn { min-height: 44px; padding-block: 6px; font-size: 15px; } .btn.main { min-height: 46px; font-size: 17px; }
   .lancet { padding: 12px 14px 8px; border-radius: 6px; } .lancet canvas { display: none; } .triptych { gap: 10px; flex: none; padding: 4px 0 8px; } .page header { min-height: 36px; } .page { padding-block: calc(6px + var(--st)) calc(6px + var(--sb)); } .lancet h3 { font-size: 16px; } .lancet ol { gap: 3px; } .lvl { min-height: 40px; font-size: 15px; } .brief { padding: 6px 16px; } .brief h3 { font-size: 18px; } .brief p { font-size: 13px; } .goals { font-size: 13px; line-height: 1.4; }
-  .card { padding: 16px 14px 14px; } .card svg { width: 44px; height: 44px; } .plate { gap: 8px; padding: 14px 24px; } .result { gap: 8px; } .result h2 { font-size: 28px; } #rStats { padding: 4px 0; } #rStats dd { font-size: 20px; } #rStars b { width: 16px; height: 21px; } #rStars { gap: 2px; font-size: 14px; }
+  .card { padding: 16px 14px 14px; } .card svg { width: 44px; height: 44px; } .plate { gap: 8px; padding: 14px 24px; } .result { gap: 6px; padding-block: 8px; } .result h2 { font-size: 24px; } .result .btn { min-height: 40px; } #rStats { padding: 4px 0; } #rStats dd { font-size: 18px; } .surging #rStats details { display: none; } #rStars b { width: 16px; height: 21px; } #rStars { gap: 2px; font-size: 14px; }
   .h-weapon b { font-size: 17px; } #hint { font-size: 15px; max-width: calc(100vw - 420px); }
 }
 @media (prefers-reduced-motion: reduce) { .screen, #rStars li.on b { animation: none !important; } }

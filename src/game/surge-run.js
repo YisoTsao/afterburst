@@ -15,7 +15,7 @@
   AB.SurgeRun = class {
     constructor(seed, from) { Object.assign(this, { seed: seed >>> 0, i: 0, modules: [], results: [], practice: false }, from); }
     static practice(levelIndex, seed, modules) { return new AB.SurgeRun(seed, { i: levelIndex, modules: (modules || []).slice(), practice: true }); }
-    static saved() { const r = AB.surgeSave.data.run; return r && r.rule === C.rule ? new AB.SurgeRun(r.seed, { i: r.i, modules: r.modules.slice(), results: r.results.slice() }) : null; }
+    static saved() { const r = AB.surgeSave.data.run; return r && r.rule === C.rule ? new AB.SurgeRun(r.seed, { i: r.i, modules: r.modules.slice(), results: r.results.slice(), won: !!r.won }) : null; }
     get level() { return C.levels[this.i]; }
     get score() { return this.results.reduce((n, r) => n + r.score, 0); }
     get last() { return this.i >= C.levels.length - 1; }
@@ -39,11 +39,12 @@
         if (won) b.cleared = Math.max(b.cleared, this.i + 1);
         out.over = !won || this.last; out.total = this.score;
         if (out.over) { b.runs++; if (this.score > b.run) { out.best = b.run > 0; b.run = this.score; } AB.surgeSave.data.run = null; }
+        else { this.won = true; this.store(); }        // leaving before the draft must not lose the level
       }
       AB.save.write(); return out;
     }
     take(id) { this.modules.push(id); }
-    next() { this.i++; this.store(); }
-    store() { AB.surgeSave.data.run = { rule: C.rule, seed: this.seed, i: this.i, modules: this.modules, results: this.results }; AB.save.write(); }
+    next() { this.i++; this.won = false; this.store(); }
+    store() { AB.surgeSave.data.run = { rule: C.rule, seed: this.seed, i: this.i, modules: this.modules, results: this.results, won: !!this.won }; AB.save.write(); }
   };
 })();
