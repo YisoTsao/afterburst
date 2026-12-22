@@ -1,36 +1,51 @@
 # AFTERBURST《爆後追光》
 
-Grab the light from your own explosion, mix it, and throw it back.
+黑夜熄滅了三座教堂的玫瑰窗。把上一次爆炸的光抓回手裡，甩出去，把窗一片一片重新點亮。
 
-A neon particle arcade game built around one gesture: **hold to vacuum red, green and blue photons into an orbit ring, release to fling it.** The majority color decides the weapon — red spreads, green homes, blue pierces, and a balanced ring becomes a white nova.
+Catch the light from your last explosion, throw it back, and relight the rose windows.
 
-## How to play
+## 開始玩 / Play
 
-- **Tap a colored core** to detonate it into photons.
-- **Hold** (mouse or one finger) to vacuum photons into your orbit ring. Nearby enemies are pulled toward you too — gathering is the risk.
-- **Fling and release** toward where you want to attack. Release in place for a weak nova.
-- **Graze** enemies while gathering for bonus photons and score.
-- Keep the **4-second combo chain** alive to climb from ×1 to ×8, and draft upgrades when your score hits each threshold.
-- Defend the amber core's three armor plates.
+直接用瀏覽器打開 `index.html`。不用安裝、不用建置。`?lang=zh` 或 `?lang=en` 可指定語言。
 
-### Advanced gestures
+Open `index.html` in a browser. No install, no build step.
 
-- **Crossburst** — fling twice in different directions within 1.2 seconds.
-- **Halo Nova** — hold, draw a circle, release for a 360° blast.
-- **Perfect release** — let go inside the golden timing window for +50% power; hold too long and photons leak.
+## 操作 / Controls
 
-## Levels
+| 動作 | 效果 |
+|---|---|
+| 點一下光核 | 引爆，散出光 |
+| 按住 | 把光吸成繞著你的光環，世界變慢，敵人也會被拉過來 |
+| 甩動後放開 | 整環甩出去。紅色散射、綠色追蹤、藍色貫穿、三色均衡是全方位新星 |
+| 細環變金色時放開 | 完美釋放，威力 +50% |
+| 按住畫一圈再放開 | 畫圈新星 |
+| 快速朝不同方向連甩兩次 | 交錯十字 |
 
-1. **Shatterlight Court 裂光庭** — survive 90 seconds.
-2. **Mirror Bay 折鏡灣** — rotating mirror plates reflect photons; mirror armor is immune from the front, so hit it from behind.
-3. **Eclipse Well 日蝕井** — a shrinking safe ring, needle swarms, and the double-ring Eclipse Core boss.
+Esc 暫停，M 靜音，1 到 4 選強化。
 
-Score and drafted upgrades carry across levels. Random events (photon storm, color drought, core pulse), gold-edged elites, and a 126 BPM layered procedural soundtrack that rises with wave intensity and combo.
+## 內容 / Content
 
-## Tech
+三個章節、12 關、三場首領戰，加上無盡的長夜模式。每關三顆光石、13 種關內強化、6 種永久強化、敵人圖鑑、繁中與英文。
 
-Single static HTML file, no build step, no backend. Procedural WebAudio sound, mouse and single-finger touch, automatic quality scaling (decorative effects drop first, gameplay photons never). Includes a reduced-flashing toggle.
+## 專案結構 / Layout
 
-## Status
+玩法、架構、美術與介面規格都在 [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md)。
 
-Playable prototype. Suction feel, fling direction, graze tolerance, cross-slash / circle-nova trigger sensitivity, and boss balance are being tuned from hands-on play.
+```
+index.html        畫面骨架與腳本載入順序
+css/style.css     介面樣式與設計變數
+src/core          工具、存檔、音訊
+src/data          關卡、敵人、強化、文字（調整內容只改這裡）
+src/game          模擬核心，不碰 DOM，可在 Node 執行
+src/render        Canvas 繪圖、玻璃、特效
+src/ui            選單、HUD、標題字
+tests             單元測試與機器人平衡表
+tools/fonts.mjs   改過文字後，重新產生字型子集
+```
+
+```
+node --test tests/sim.test.js      # 單元測試
+node tests/balance.js 6 1-         # 機器人試玩第一章，每關 6 局
+```
+
+字型：Noto Serif TC、Noto Sans TC、Grenze Gotisch，皆為 SIL Open Font License。
