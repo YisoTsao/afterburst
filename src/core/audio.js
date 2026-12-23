@@ -61,9 +61,10 @@
           if (gate('thud', 70)) { this.tone(e.core ? 165 : 130 + n * 2, e.core ? 0.42 : 0.24, 'sine', e.core ? 0.6 : 0.34, 36); this.noise(e.core ? 0.35 : 0.2, e.core ? 0.34 : 0.17, e.color === 2 ? 2600 : 1100, 160); }
           break;
         }
+        case 'milestone': this.seq([0, 3, 5].map((i) => this.note(i + e.tier, 4)), 0.05, 'triangle', 0.13 + e.tier * 0.03); break;
         case 'settle': if (e.n >= 6) this.seq([this.note(0, 4), this.note(3, 4), this.note(5, 4), this.note(5 + Math.min(4, e.n / 6 | 0), 4)], 0.055, 'triangle', 0.15); break;
         case 'dawn': this.tone(98, 1.6, 'sine', 0.7, 28); this.noise(1.3, 0.45, 300, 6000); this.seq([0, 2, 3, 5, 7, 9].map((i) => this.note(i, 8)), 0.05, 'sine', 0.16); this.seq([0, 3, 5].map((i) => this.note(i, 2)), 0, 'sawtooth', 0.06); break;
-        case 'fling': this.noise(0.28, Math.min(0.4, 0.12 + e.n / 380), e.weapon === 'blue' ? 2600 : 1500, 380); this.tone(640, 0.3, 'sawtooth', 0.07, 90);
+        case 'fling': this.noise(0.28, Math.min(0.46, 0.12 + e.n / 380 + (e.boost || 0) * 0.12), e.weapon === 'blue' ? 2600 : 1500, 380); this.tone(640 + (e.boost || 0) * 420, 0.3, 'sawtooth', 0.07, 90);
           break;
         case 'pane': if (gate('pane', 45)) { const n = e.pane.ring * 2 + e.pane.idx % 4; this.tone(this.note(n, 4), 0.9, 'sine', 0.13); if (e.locked) this.tone(this.note(n, 8), 1.2, 'sine', 0.08); } break;
         case 'eaten': this.noise(0.25, 0.2, 5000, 1400, 'highpass'); this.tone(300, 0.3, 'triangle', 0.14, 150); break;

@@ -87,3 +87,34 @@ test('both languages define every key the game asks for', () => {
   const need = [...AB.LEVELS.flatMap((l) => ['l' + l.id, 'b' + l.id, ...(l.teach ? ['teach_' + l.teach] : [])]), ...AB.UPGRADES.flatMap((u) => ['u_' + u.id, 'd_' + u.id]), ...AB.FORGE.flatMap((f) => ['f_' + f.id, 'fd_' + f.id]), ...AB.CODEX_ORDER.flatMap((k) => ['n_' + k, 'x_' + k])];
   for (const k of need) assert.ok(AB.STR.zh[k], k);
 });
+
+test('a fast flick throws harder than a slow drag-release, which still works', () => {
+  const setup = () => { const S = quiet('1-2'); foe(S, 'bulwark', 180, 200, 2); S.burst(-60, 200, 50, 2, 0, 10, 9); S.pointer('down', -60, 200); run(S, 0.8); S.events.length = 0; return S; };
+  const slow = setup(); slow.pointer('up', -60, 200);
+  const slowF = slow.events.find((e) => e.t === 'fling');
+  const fast = setup();
+  for (let i = 1; i <= 6; i++) { fast.pointer('move', -60 + i * 22, 200); fast.step(DT); }
+  fast.pointer('up', 72, 200);
+  const fastF = fast.events.find((e) => e.t === 'fling');
+  assert.equal(slowF.boost, 0); assert.ok(fastF.boost > 0.5, `boost ${fastF.boost}`);
+  const dmg = (S) => Math.max(...S.photons.filter((p) => p.state === 'proj').map((p) => p.dmg));
+  assert.ok(dmg(fast) > dmg(slow) * 1.1);
+});
+
+test('chain milestones fire once at 5, 10 and 15', () => {
+  const S = quiet('1-2');
+  for (let i = 0; i < 16; i++) S.addChain(1);
+  assert.deepEqual(S.events.filter((e) => e.t === 'milestone').map((e) => e.n), [5, 10, 15]);
+});
+
+test('holding over empty glass says so, and tutorial light waits', () => {
+  const S = quiet('1-2'); S.pointer('down', 0, -260); run(S, 0.6);
+  assert.equal(S.emptyHold, true);
+  assert.equal(S.events.filter((e) => e.t === 'empty').length, 1);
+  const T = new AB.Sim(level('1-1'), { seed: 3 }); run(T, 0.5);
+  T.pointer('down', -170, -40); run(T, 0.15); T.pointer('up', -170, -40);
+  assert.equal(T.tut.step, 1);
+  run(T, 4);   // dawdle: the lesson light must still be there to gather
+  assert.ok(T.photons.some((p) => p.state === 'free'));
+  T.pointer('down', -170, -40); run(T, 2); assert.equal(T.tut.step, 2);
+});

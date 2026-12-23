@@ -23,7 +23,7 @@
     gr.addColorStop(0, tint ? '#7d8ea5' : '#2b2e45'); gr.addColorStop(1, '#0b0c14');
     g.fillStyle = gr; g.fill();
     g.strokeStyle = 'rgba(233,220,195,.22)'; g.lineWidth = 0.8; g.stroke();
-    poly(g, pts); g.strokeStyle = BONE; g.globalAlpha = 0.85; g.lineWidth = 1.5; g.lineJoin = 'round'; g.stroke(); g.globalAlpha = 1;
+    poly(g, pts); g.strokeStyle = BONE; g.globalAlpha = 1; g.lineWidth = 2.4; g.lineJoin = 'round'; g.stroke(); g.globalAlpha = 1;
   }
   /* The heart glows in the colour of the light the foe will drop. Shape repeats the colour. */
   function heart(g, x, y, s, color) {

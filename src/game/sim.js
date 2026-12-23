@@ -5,6 +5,7 @@
   const AB = globalThis.AB, TAU = AB.TAU;
   const PHOTON_CAP = 1100, SPAWN_R = 480;
   const CHAIN_GRACE = 1.15, FUSE = 0.085, FOCUS = 2.4;   // seconds
+  AB.CHAIN_GRACE = CHAIN_GRACE;   // HUD countdown reads the same grace the chain uses
   AB.SPAWN_R = SPAWN_R;
   AB.RIM = 366;                    // foes can be hit once they cross the stone frame, so a burst always has glass under it
 
@@ -36,7 +37,7 @@
       this.cur = { x: 0, y: -160, down: false, seen: false };
       this.hist = [];
       this.vel = { x: 0, y: 0, speed: 0 };
-      this.holdT = 0; this.breakCd = 0;
+      this.holdT = 0; this.breakCd = 0; this.emptyHold = false; this.emptySaid = false;
       this.scale = 1; this.stop = 0;
       this.draftsTaken = 0; this.draftDue = false;
       this.killsForEmber = 0; this.turretT = 3;
@@ -63,6 +64,8 @@
     get orbitR() { return Math.min(92, 34 + Math.sqrt(this.held) * 4.2); }
     get lightGain() { return 1 + (this.forge.kiln || 0) * 0.12; }
     get mult() { return Math.min(8, 1 + Math.floor(this.chain / 4)); }
+    /* Flick strength 0..1: a slow drag-release is the baseline, a fast flick is the skill ceiling. */
+    get flickBoost() { return AB.clamp((this.vel.speed - 320) / 900, 0, 1); }
     get dawnReady() { return this.dawnM >= 1; }
     get focus() { return FOCUS + this.up.slow * 1.1; }           // how long gathering keeps the world slow
     /* Longer reactions burn brighter: a lone kill half-lights a pane, the seventh in a chain lights it outright. */
@@ -117,9 +120,11 @@
 
     /* ---- scoring and glass ---- */
     addChain(n) {
+      const before = this.chain;
       this.chain += n; this.chainT = CHAIN_GRACE;
       this.bestChain = Math.max(this.bestChain, this.chain);
       this.emit('chain', { n: this.chain });
+      for (const m of [5, 10, 15]) if (before < m && this.chain >= m) this.emit('milestone', { n: m, tier: m / 5 });
     }
     /* A reaction pays when it burns out: twice as long is worth four times as much. */
     settle() {
@@ -257,7 +262,7 @@
         const off = Math.abs(AB.wrapAngle(Math.atan2(e.y - C.y, e.x - C.x) - dir));
         return d < far && (w === 'blue' ? off < 1.5 && Math.abs(Math.sin(off)) * d < e.r + 14 : off < cone);
       }).sort((p, q) => p[0] - q[0]);
-      let budget = this.held * { red: 0.35, green: 0.25, blue: 1.6 }[w], hit = new Set(), queue = [];
+      let budget = this.held * { red: 0.35, green: 0.25, blue: 1.6 }[w] * (1 + this.flickBoost * 0.3), hit = new Set(), queue = [];
       for (const [, e] of first) { if (budget < e.hp) break; budget -= e.hp; hit.add(e); queue.push(e); A.links.push({ a: null, b: e, c: w === 'red' ? 0 : w === 'green' ? 1 : 2 }); }
       while (queue.length) {
         const e = queue.shift(), node = { x: e.x, y: e.y, color: e.color, power: AB.blastPower(e) };
@@ -306,13 +311,14 @@
       this.explode({ x: c.x, y: c.y, color: c.color, power: 1.5, link: this.chain, core: true, drops: 64 });
       if (this.tut && this.tut.step === 0) this.tutStep(1);
     }
-    launch(p, weapon, dir, from) {
-      const r = this.rng;
+    launch(p, weapon, dir, from, boost) {
+      const r = this.rng, b = boost || 0;
       let a, v;
       p.state = 'proj'; p.homing = false; p.target = null; p.hit = null; p.bounced = false; p.stream = false;
       if (weapon === 'red') { a = dir + r.range(-0.5, 0.5); v = r.range(560, 800); p.dmg = 1.2; p.pierce = 0; p.pt = 0.6; }
       else if (weapon === 'green') { a = dir + r.range(-0.85, 0.85); v = r.range(470, 620); p.dmg = 0.75; p.pierce = 0; p.pt = 0.8; p.homing = true; p.re = r() * 0.1; }
       else { a = dir + r.range(-0.045, 0.045); v = r.range(860, 1080); p.dmg = 1.6; p.pierce = 4; p.pt = 0.75; }
+      v *= 1 + b * 0.35; p.dmg *= 1 + b * 0.3; if (b > 0.66) p.pierce += 1;
       p.vx = Math.cos(a) * v; p.vy = Math.sin(a) * v;
       if (from) { p.x = from.x + Math.cos(p.a) * from.r * 0.55; p.y = from.y + Math.sin(p.a) * from.r * 0.55; }
     }
@@ -325,11 +331,11 @@
         for (const p of this.photons) if (p.state === 'held') this.dropHeld(p, 70);
         this.aim = null; return;
       }
-      const A = this.plan(), weapon = this.weapon, from = { x: C.x, y: C.y, r: this.orbitR };
+      const A = this.plan(), weapon = this.weapon, from = { x: C.x, y: C.y, r: this.orbitR }, boost = this.flickBoost;
       this.stats.flings++;
-      for (const p of this.photons) if (p.state === 'held') this.launch(p, weapon, A.dir, from);
+      for (const p of this.photons) if (p.state === 'held') this.launch(p, weapon, A.dir, from, boost);
       this.held = 0; this.colors = [0, 0, 0]; this.aim = null;
-      this.emit('fling', { x: C.x, y: C.y, weapon, dir: A.dir, n, r: from.r, plan: A.n });
+      this.emit('fling', { x: C.x, y: C.y, weapon, dir: A.dir, n, r: from.r, plan: A.n, boost });
       if (this.tut && this.tut.step === 2 && A.n) this.tutStep(3);
     }
     breakRing(e) {
@@ -406,6 +412,8 @@
       T.t += dt;
       if (T.step === 1 && this.held >= 24 && this.holdT > 0.6) this.tutStep(2);
       if (T.step === 1 || T.step === 2) {
+        // Tutorial light waits for the player: free photons do not expire mid-lesson
+        for (const p of this.photons) if (p.state === 'free') p.life = Math.max(p.life, 2);
         const loose = this.photons.length;
         if (loose < 24 && !this.cores.length) this.addCore(-170, -40, 0, 1e9);
       }
@@ -419,7 +427,7 @@
       const C = this.cur;
       C.seen = true; C.rx = x; C.ry = y; C.ox = ox || 0; C.oy = oy || 0;
       if (type === 'down') {
-        C.down = true; C.x = x; C.y = y;
+        C.down = true; C.x = x; C.y = y; this.emptyHold = false; this.emptySaid = false;
         this.hist = [[x, y]];
         this.holdT = 0; this.aimT = 0; this.aim = null;
         if (this.state !== 'play') return;
@@ -466,12 +474,17 @@
       if (C.down) {
         this.holdT += dt;
         if ((this.aimT -= dt) <= 0) { this.aimT = 0.08; this.aim = this.plan(); }
-      }
+        // Holding over empty glass must say so at once, not after a wasted drag
+        this.emptyHold = this.holdT > 0.4 && !this.held && !this.photons.some((p) => p.state === 'sucked');
+        if (this.emptyHold && !this.emptySaid) { this.emptySaid = true; this.emit('empty', { x: C.x, y: C.y }); }
+      } else this.emptyHold = false;
       this.stepBlasts(dt);
       if (this.state !== 'play') return;
       if (this.tut) this.updateTutorial(dt);
       const calm = this.tut && this.tut.step < 3;
       if (!calm) {
+        // Dead window after a clear: bring the next photon stream in early so hands can pre-gather
+        if (!this.dir.queue.length && this.foes.length < 3 && this.streamT > 1.2) this.streamT = 1.2;
         this.streamT -= dt;
         if (this.streamT <= 0) { this.streamT = r.range(4, 6); this.addStream(); }
         this.trickleT -= dt;

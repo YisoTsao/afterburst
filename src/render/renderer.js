@@ -253,13 +253,17 @@
       const g = this.g, t = this.t, F = AB.FOES[e.type];
       g.save(); g.translate(e.x, e.y);
       // Rim light from the lantern, so black shapes separate from dark glass
-      g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.34; const q = e.r * 1.9; g.drawImage(AB.glowSprites[e.color], -q, -q, q * 2, q * 2); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5; const q = e.r * 1.9; g.drawImage(AB.glowSprites[e.color], -q, -q, q * 2, q * 2); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
       if (e.elite) { g.save(); g.rotate(t * 0.8); g.strokeStyle = '#ffd487'; g.lineWidth = 2.6; for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(0, 0, e.r + 11, i * TAU / 4 + 0.2, i * TAU / 4 + 1.2); g.stroke(); } g.restore(); }
       g.save();
       g.rotate(F.boss && e.type !== 'queen' ? t * 0.25 : e.a);
       if (e.eat > 0) g.translate(Math.sin(t * 40) * 1.4, 0);
       AB.drawFoe(g, e.type, e.r, e.color, e.flash, t + e.seed, e.eat > 0);
       g.restore();
+      if (!F.boss) {   // ivory rim + dark halo: the threat stays readable inside dense light
+        g.beginPath(); g.arc(0, 0, e.r + 4, 0, TAU); g.strokeStyle = 'rgba(5,5,9,.65)'; g.lineWidth = 5; g.stroke();
+        g.beginPath(); g.arc(0, 0, e.r + 4, 0, TAU); g.strokeStyle = 'rgba(233,220,195,.6)'; g.lineWidth = 1.8; g.stroke();
+      }
       if (e.burn) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5; g.drawImage(AB.glowSprites[0], -e.r * 1.5, -e.r * 1.5, e.r * 3, e.r * 3); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
       if (e.plates) for (const p of e.plates) {
         const a = e.rot + p, gr = g.createLinearGradient(Math.cos(a - 0.5) * 80, Math.sin(a - 0.5) * 80, Math.cos(a + 0.5) * 80, Math.sin(a + 0.5) * 80);
@@ -296,7 +300,7 @@
       }
       const big = this.quality > 0.6;
       for (const p of P) {
-        const a = p.state === 'free' && p.life < 1 ? Math.max(0, p.life) : p.state === 'held' ? 0.72 : 1, s = (p.state === 'proj' ? 13 : p.state === 'held' ? 11.5 : 10) * unit;
+        const a = p.state === 'free' ? Math.max(0.18, Math.min(0.85, p.life / 2.2)) : p.state === 'held' ? 0.72 : 1, s = (p.state === 'proj' ? 13 : p.state === 'held' ? 11.5 : 10) * unit;
         g.globalAlpha = a;
         if (big && (p.color === 0 || p.color === 1)) {
           const v = Math.hypot(p.vx, p.vy) || 1, c = p.vx / v, n = p.vy / v;
@@ -341,7 +345,13 @@
       const R = S.orbitR, w = S.weapon, col = { none: 3, red: 0, green: 1, blue: 2, white: 3 }[w], u = Math.max(1, 0.75 / this.scale);
       g.save(); g.translate(C.x, C.y); g.lineCap = 'butt';
       if (C.down) {
-        g.beginPath(); g.arc(0, 0, S.magnetR, 0, TAU); g.strokeStyle = 'rgba(233,220,195,.13)'; g.lineWidth = 1.5; g.stroke();
+        const empty = S.emptyHold;
+        g.beginPath(); g.arc(0, 0, S.magnetR, 0, TAU);
+        g.strokeStyle = empty ? `rgba(255,90,90,${0.35 + 0.3 * Math.sin(t * 14)})` : 'rgba(233,220,195,.13)';
+        g.lineWidth = empty ? 2.6 : 1.5; if (empty) g.setLineDash([10, 8]);
+        g.stroke(); g.setLineDash([]);
+        const boost = S.flickBoost;   // flick strength arc: gold fills as the throw gets faster
+        if (boost > 0.03) { g.beginPath(); g.arc(0, 0, 20 * u, -Math.PI / 2, -Math.PI / 2 + boost * TAU); g.strokeStyle = boost > 0.66 ? '#ffd487' : 'rgba(255,212,135,.55)'; g.lineWidth = 3.4 * u; g.lineCap = 'round'; g.stroke(); g.lineCap = 'butt'; }
         if (S.held) {
           const G = R + 17 * u, full = S.held / S.capacity;
           g.beginPath(); g.arc(0, 0, G, 0, TAU); g.strokeStyle = 'rgba(8,8,14,.55)'; g.lineWidth = 7 * u; g.stroke();
@@ -422,6 +432,7 @@
         r.addColorStop(0, 'rgba(4,3,8,0)'); r.addColorStop(1, 'rgba(4,3,8,.8)'); v.fillStyle = r; v.fillRect(0, 0, W, H);
       }
       g.drawImage(this.vig, 0, 0, W, H);
+      if (this.fx.edge && this.fx.edge.l > 0) { const eg = this.fx.edge, cols = ['255,212,135', '255,176,74', '255,111,177']; const gr = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.32, W / 2, H / 2, Math.hypot(W, H) / 2); gr.addColorStop(0, `rgba(${cols[eg.tier - 1]},0)`); gr.addColorStop(1, `rgba(${cols[eg.tier - 1]},${0.34 * eg.l * (AB.save.data.settings.reduceFlash ? 0.4 : 1)})`); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
       if (this.fx.red > 0) { g.fillStyle = `rgba(190,14,34,${this.fx.red * (AB.save.data.settings.reduceFlash ? 0.12 : 0.34)})`; g.fillRect(0, 0, W, H); }
       if (S.state === 'lost') { g.fillStyle = 'rgba(4,3,8,.45)'; g.fillRect(0, 0, W, H); }
     }

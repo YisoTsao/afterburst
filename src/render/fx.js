@@ -4,7 +4,7 @@
   const AB = globalThis.AB, TAU = AB.TAU, R = Math.random;
   AB.Fx = class {
     constructor() { this.clear(); this.quality = 1; }
-    clear() { this.sparks = []; this.shards = []; this.shocks = []; this.texts = []; this.rays = []; this.shake = 0; this.red = 0; this.blaze = 0; this.beams = []; this.bolts = []; this.flares = []; this.later = []; this.zoom = 0; this.heat = 0; this.chain = { n: 0, l: 0, pop: 0, pts: 0 }; }
+    clear() { this.sparks = []; this.shards = []; this.shocks = []; this.texts = []; this.rays = []; this.shake = 0; this.red = 0; this.blaze = 0; this.beams = []; this.bolts = []; this.flares = []; this.later = []; this.zoom = 0; this.heat = 0; this.chain = { n: 0, l: 0, pop: 0, pts: 0 }; this.edge = { l: 0, tier: 1 }; }
     spark(x, y, n, color, v0, v1, life) {
       n = Math.ceil(n * this.quality);
       for (let i = 0; i < n && this.sparks.length < 420; i++) { const a = R() * TAU, v = v0 + R() * (v1 - v0); this.sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: color, l: life * (0.6 + R() * 0.7), m: life }); }
@@ -44,11 +44,12 @@
           if (AB.FOES[e.type].boss) { this.kick(18); this.shock(e.x, e.y, 420, [255, 212, 135], 9, 0.9); } else this.kick(e.r > 30 ? 5 : 1); break;
         case 'blast': this.blast(e); break;
         case 'chain': { const k = this.chain; k.n = e.n; k.l = 1; k.pop = 1; k.pts = 0; break; }
+        case 'milestone': this.edge = { l: 1, tier: e.tier }; this.shock(0, 0, 300 + e.tier * 70, [255, 212, 135], 5 + e.tier, 1.6); this.kick(3 + e.tier * 2); break;
         case 'settle': { const k = this.chain; k.pts = e.pts; k.l = 1; if (e.n >= 12) this.shock(0, 0, 240 + e.n * 5, [255, 212, 135], 6, 1.4); break; }
         case 'dawn': this.kick(20); this.zoom = 0.07; this.heat = 1; this.text(e.x, e.y - 60, t('dawn'), '#fff6e0', 46, 1.5);
           this.flare(e.x, e.y, 420, 3, 0.7, 2.6); this.flare(e.x, e.y, 640, 4, 0.7, 1.1);
           for (let i = 0; i < 3; i++) this.rays.push({ x: e.x, y: e.y, c: i, l: 1.25, a: i * 0.18, r: 620 }); break;
-        case 'fling': this.kick(2 + e.n / 40); this.shock(e.x, e.y, e.r + 40, AB.RGB[{ red: 0, green: 1, blue: 2 }[e.weapon]], 5, 3); this.flare(e.x, e.y, e.r + 30, { red: 0, green: 1, blue: 2 }[e.weapon], 0.7, 4); break;
+        case 'fling': this.kick(2 + e.n / 40 + (e.boost || 0) * 5); this.shock(e.x, e.y, e.r + 40, AB.RGB[{ red: 0, green: 1, blue: 2 }[e.weapon]], 5, 3); this.flare(e.x, e.y, e.r + 30, { red: 0, green: 1, blue: 2 }[e.weapon], 0.7, 4); break;
         case 'pane': { const p = e.pane; this.spark(p.cx, p.cy, e.locked ? 12 : 6, p.color, 30, 150, 0.7); if (e.locked) this.shock(p.cx, p.cy, 52, [255, 212, 135], 2.5, 2); break; }
         case 'eaten': this.glassBreak(e.pane.cx, e.pane.cy, 7, 30); this.text(e.pane.cx, e.pane.cy, t('eaten'), '#ff9d9d', 15); break;
         case 'break': this.text(e.x, e.y - 46, t('ringbreak'), '#ff8b98', 20); this.shock(e.x, e.y, 110, [255, 61, 85], 5); this.kick(8); break;
@@ -73,6 +74,7 @@
       this.red = Math.max(0, this.red - dt * 1.5);
       this.zoom *= Math.exp(-6 * dt); this.heat *= Math.exp(-1.1 * dt);
       const K = this.chain; K.pop *= Math.exp(-9 * dt); if (K.l > 0) K.l -= dt * (K.pts ? 0.75 : 0.45);
+      if (this.edge.l > 0) this.edge.l = Math.max(0, this.edge.l - dt * 0.9);
       this.later = this.later.filter((q) => { if ((q.t -= dt) > 0) return true; this.blast(q.e); return false; });
       const live = (a, f) => { for (let i = a.length - 1; i >= 0; i--) if (f(a[i]) <= 0) { a[i] = a[a.length - 1]; a.pop(); } };
       live(this.sparks, (s) => { const k = Math.exp(-3 * dt); s.vx *= k; s.vy *= k; s.x += s.vx * dt; s.y += s.vy * dt; return (s.l -= dt); });

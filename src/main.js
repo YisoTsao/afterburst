@@ -130,6 +130,7 @@
     const wide = !R.tall, o = { demo: !!bot };
     if (mode === 'title') Object.assign(o, wide ? { ox: R.W * 0.23, zoom: 1.08 } : { oy: -R.H * 0.19 });
     if (mode === 'result') Object.assign(o, wide ? { ox: -R.W * 0.17, zoom: 0.94 } : { oy: -R.H * 0.22 });
+    if (mode === 'draft') R.fx.chain.l = Math.min(R.fx.chain.l, 0.25);   // rating text yields to the draft cards
     R.draw(S, running ? dt : 0, o);
   }
   AB.debug = { play, go, tick, get mode() { return mode; } };

@@ -16,6 +16,7 @@
       if (bannerT > 0 && (bannerT -= dt) <= 0) $('banner').className = '';
       const L = S.level, boss = S.dir.boss && !S.dir.boss.dead ? S.dir.boss : null;
       set('name', L.endless ? t('floor', { n: S.floor }) : `${L.id}　${t('l' + L.id)}`, (v) => { $('hName').textContent = v; });
+      set('armorLabel', AB.lang, () => { $('hArmorLabel').textContent = t('armorLabel'); });
       set('armor', S.armor + '/' + Math.max(S.armor0, S.armor), () => { let h = ''; for (let i = 0; i < Math.max(S.armor0, S.armor); i++) h += `<i class="${i < S.armor ? '' : 'off'}"></i>`; $('hArmor').innerHTML = h; });
       set('boss', !!boss, (v) => { $('hud').className = v ? 'boss' : ''; });
       const frac = boss ? 1 - S.dir.bossProgress() : S.win.onCount / S.win.total;
@@ -23,6 +24,13 @@
       set('bar', frac.toFixed(3), (v) => { $('hBar').firstChild.style.width = v * 100 + '%'; });
       set('score', S.score, (v) => { $('hScore').textContent = v.toLocaleString('en-US'); });
       set('best', S.bestChain, (v) => { $('hMult').textContent = v >= 3 ? t('longest', { n: v }) : ''; });
+      // Live chain: multiplier plus the actual grace countdown, so the next link feels urgent
+      const chainOn = S.chain >= 2;
+      set('chainOn', chainOn, (v) => { $('hChain').className = v ? 'on' : ''; });
+      if (chainOn) {
+        set('chainText', S.chain + 'x' + S.mult + AB.lang, () => { $('hChainText').textContent = t('chainNow', { n: S.chain, m: S.mult }); });
+        $('hChainFill').style.width = Math.max(0, Math.min(1, S.chainT / AB.CHAIN_GRACE)) * 100 + '%';
+      }
       const w = S.weapon;
       set('w', w, () => {
         $('hWeapon').textContent = t('w_' + w);
@@ -41,6 +49,7 @@
       else if (e.t === 'night' && e.on) this.banner(t('bannerNight'), t('bannerNightSub'));
       else if (e.t === 'event') this.banner(t('ev_' + e.kind), t('ev_' + e.kind + 'Sub', { c: t('c' + e.color) }));
       else if (e.t === 'floor') this.banner(t('bannerFloor', { n: e.n }), '');
+      else if (e.t === 'empty' && !S.tut) this.hint(t('hintEmpty'), 2.5);
     }
   };
 })();
