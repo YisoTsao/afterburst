@@ -2,85 +2,63 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="utf-8">
-  <title>AFTERBURST 爆後追光</title>
-  <meta name="claude:search" content="AFTERBURST is a browser arcade action game about chain reactions. You hold to pull coloured light into a ring and herd obsidian creatures together, watch lines show which ones will set each other off, then let go and relight dark stained-glass rose windows. Twelve levels, three bosses and an endless mode. One finger or mouse, Traditional Chinese and English.">
+  <title>劈哩啪年</title>
+  <meta name="claude:search" content="Pili Pa Nian is a browser arcade action game about firecrackers and the Nian beast of Lunar New Year. You run around a festival yard dragging a string of firecrackers, let monsters chase it, then let go to light it, and circle a crowd to blow up everyone inside. Paper-cut characters, fireworks that light the ground, three holidays, boss fights and an endless mode. One finger, mouse or keyboard. Traditional Chinese and English.">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#0c0a12">
+  <meta name="theme-color" content="#10313b">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-screen="title">
-  <canvas id="game" aria-label="AFTERBURST"></canvas>
+  <canvas id="game"></canvas>
 
-  <div id="hud" aria-hidden="true">
-    <div class="h-level"><div id="hName"></div><div class="h-armor-row"><span id="hArmorLabel"></span><div id="hArmor"></div></div></div>
-    <div class="h-goal"><div id="hGoal"></div><div class="bar" id="hBar"><i></i></div></div>
-    <div class="h-score"><div id="hScore">0</div><div id="hMult"></div><div id="hChain"><span id="hChainText"></span><div class="bar chain-bar"><i id="hChainFill"></i></div></div></div>
-    <div class="h-weapon"><canvas id="hGlyph" width="96" height="96"></canvas><div><b id="hWeapon"></b><span id="hHeld"></span></div></div>
-    <div id="hUps"></div>
+  <div id="hud">
+    <div class="left"><div id="hearts"></div><div class="rope"><i id="len"></i></div></div>
+    <div class="mid"><div class="when"><span id="round"></span><b id="clock">22:00</b></div><div class="bar"><i id="night"></i></div><div id="bossBar" hidden><span data-t="bossName"></span><div class="bar big"><i id="bossFill"></i></div></div></div>
+    <div class="right"><b id="score">0</b></div>
+    <ul id="ups"></ul>
     <div id="hint" role="status"></div>
-    <div id="banner"><b></b><span></span></div>
+    <div id="banner" role="status"></div>
+    <div class="xp"><i id="xp"></i></div>
   </div>
-  <button id="pauseBtn" class="icon" data-aria="pause"><svg viewBox="0 0 24 24"><path d="M7 4h4v16H7zM14 4h4v16h-4z"/></svg></button>
+  <button id="pauseBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg></button>
 
   <section class="screen" id="title">
-    <div class="brand"><h1><canvas id="logo"></canvas></h1><p class="sub" id="logoSub"></p><p data-t="tagline"></p></div>
+    <div class="brand"><h1 aria-label="劈哩啪年"><span><i>劈</i></span><span><i>哩</i></span><span><i>啪</i></span><span><i>年</i></span></h1><p id="sub"></p><p class="tag" data-t="tagline"></p></div>
     <nav>
-      <button class="btn main" id="playBtn"></button>
-      <button class="btn" id="mapBtn" data-t="mapTitle"></button>
-      <button class="btn" id="forgeBtn" data-t="forge"></button>
-      <button class="btn" id="codexBtn" data-t="codex"></button>
-      <button class="btn" id="setBtn" data-t="settings"></button>
+      <button class="lian main" id="startBtn"><span></span></button>
+      <button class="lian" data-go="calendar"><span data-t="stages"></span></button>
+      <button class="lian" data-go="help"><span data-t="help"></span></button>
+      <button class="lian" data-go="settings"><span data-t="settings"></span></button>
     </nav>
   </section>
 
-  <section class="screen page" id="map">
-    <header><button class="back" data-go="title" data-t="back"></button><h2 data-t="mapTitle"></h2><div class="purse"><span id="starCount"></span></div></header>
-    <div class="triptych" id="triptych"></div>
-    <footer class="brief" id="brief"></footer>
-  </section>
+  <section class="screen page" id="calendar" hidden><header><button class="btn" data-go="title" data-t="back"></button><h2 data-t="stages"></h2></header><div id="days"></div></section>
 
-  <section class="screen page" id="forge">
-    <header><button class="back" data-go="title" data-t="back"></button><h2 data-t="forge"></h2><div class="purse"><span id="dustCount"></span></div></header>
-    <p class="lead" data-t="forgeSub"></p><div class="shelf" id="forgeList"></div>
-  </section>
-
-  <section class="screen page" id="codex">
-    <header><button class="back" data-go="title" data-t="back"></button><h2 data-t="codex"></h2><div class="purse"></div></header>
-    <p class="lead" data-t="codexSub"></p><div class="shelf" id="codexList"></div>
-  </section>
-
-  <section class="screen modal" id="draft"><h2 data-t="draft"></h2><p class="lead" data-t="draftSub"></p><div class="cards" id="cards"></div></section>
-
-  <section class="screen modal" id="pause"><div class="plate"><h2 data-t="pause"></h2><div id="pauseSet"></div>
-    <div class="row"><button class="btn main" id="resumeBtn" data-t="resume"></button><button class="btn" id="retryBtn" data-t="retry"></button><button class="btn" id="quitBtn" data-t="toMap"></button></div></div></section>
-
-  <section class="screen modal" id="settings"><div class="plate"><h2 data-t="settings"></h2><div id="setList"></div>
-    <div class="row"><button class="btn main" data-go="title" data-t="back"></button></div></div></section>
-
-  <section class="screen" id="result"><div class="result"><h2 id="rTitle"></h2><p id="rSub"></p><ul id="rStars"></ul><dl id="rStats"></dl><div class="row" id="rBtns"></div></div></section>
+  <section class="screen modal" id="help" hidden><div class="paper"><h2 data-t="help"></h2><ol id="helpList"></ol><p class="fine" data-t="h5"></p><div class="row"><button class="btn main" data-go="title" data-t="back"></button></div></div></section>
+  <section class="screen modal" id="settings" hidden><div class="paper"><h2 data-t="settings"></h2><div id="setList"></div><div class="row"><button class="btn main" data-go="title" data-t="back"></button></div></div></section>
+  <section class="screen modal" id="pause" hidden><div class="paper"><h2 data-t="pause"></h2><div id="pauseSet"></div><div class="row"><button class="btn main" id="resumeBtn" data-t="resume"></button><button class="btn" id="retryBtn" data-t="retry"></button><button class="btn" id="quitBtn" data-t="quit"></button></div></div></section>
+  <section class="screen modal" id="draft" hidden><h2 data-t="draft"></h2><p data-t="draftSub"></p><div id="cards"></div></section>
+  <section class="screen" id="result" hidden><div class="paper"><h2 id="rTitle"></h2><p id="rSub"></p><ul id="rSeals"></ul><dl id="rStats"></dl><div class="row" id="rBtns"></div></div></section>
+  <p id="nogl" hidden data-t="nogl"></p>
 
   <script src="src/core/util.js"></script>
   <script src="src/core/save.js"></script>
   <script src="src/core/audio.js"></script>
   <script src="src/data/strings.js"></script>
   <script src="src/data/foes.js"></script>
-  <script src="src/data/levels.js"></script>
+  <script src="src/data/stages.js"></script>
   <script src="src/data/upgrades.js"></script>
-  <script src="src/game/rosette.js"></script>
-  <script src="src/game/photons.js"></script>
-  <script src="src/game/foes.js"></script>
-  <script src="src/game/director.js"></script>
+  <script src="src/game/string.js"></script>
   <script src="src/game/sim.js"></script>
   <script src="src/game/bot.js"></script>
-  <script src="src/render/sprites.js"></script>
-  <script src="src/render/glass.js"></script>
+  <script src="src/render/atlas.js"></script>
+  <script src="src/render/ground.js"></script>
+  <script src="src/render/gl.js"></script>
   <script src="src/render/fx.js"></script>
   <script src="src/render/renderer.js"></script>
-  <script src="src/ui/logo.js"></script>
-  <script src="src/ui/screens.js"></script>
-  <script src="src/ui/hud.js"></script>
+  <script src="src/ui/ui.js"></script>
   <script src="src/main.js"></script>
 </body>
 </html>

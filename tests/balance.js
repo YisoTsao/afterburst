@@ -1,20 +1,15 @@
-/* Bot-played balance table: node tests/balance.js [runs] [level id prefix]. A guide for tuning, not a substitute for people. */
-const AB = require('./load.js');
-const runs = +(process.argv[2] || 8), DT = 1 / 60;
-const play = (level, skill, seed) => {
-  const S = new AB.Sim(level, { seed }), bot = new AB.Bot(S, skill, seed * 31 + 1), pick = AB.makeRng(seed);
-  while (S.state === 'play' && S.time < (level.endless ? 180 : 240)) {
-    bot.step(DT); S.step(DT); S.events.length = 0;
-    if (S.draftDue && !S.cur.down) S.takeUpgrade(pick.pick(S.draftCards()).id);
+/* Bots play every stage. node tests/balance.js [runs] [stage id] */
+const PN = require('./load.js'), runs = +process.argv[2] || 6, only = process.argv[3];
+for (const st of PN.STAGES) {
+  if (only && st.id !== only) continue;
+  for (const k of [0.2, 0.55, 0.9]) {
+    const a = [];
+    for (let i = 0; i < runs; i++) {
+      const S = new PN.Sim(st, { seed: 100 + i * 7 }), b = new PN.Bot(S, k, i + 1); let bossAt = 0, peak = 0;
+      while (S.state === 'play' && S.t < (st.endless ? 900 : 420)) { b.step(1 / 60); S.step(1 / 60); peak = Math.max(peak, S.foes.length); if (S.boss && !bossAt) bossAt = S.t; S.events.length = 0; }
+      a.push({ won: S.state === 'won', t: S.t, boss: bossAt ? S.t - bossAt : 0, kill: S.bestKill, loop: S.bestLoop, hurt: S.hurts, lv: S.level, peak, score: S.score, round: S.round });
+    }
+    const m = (f) => (a.reduce((s, x) => s + f(x), 0) / a.length).toFixed(1);
+    console.log(st.id, 'skill', k, 'win', a.filter((x) => x.won).length + '/' + runs, 'time', m((x) => x.t), 'boss', m((x) => x.boss), 'best string', m((x) => x.kill), 'best loop', m((x) => x.loop), 'hurt', m((x) => x.hurt), 'level', m((x) => x.lv), 'peak', m((x) => x.peak), 'score', m((x) => x.score), st.endless ? 'round ' + m((x) => x.round) : '');
   }
-  return S;
-};
-const avg = (a) => a.reduce((x, y) => x + y, 0) / (a.length || 1);
-console.log('level  skill  win%  time  hits  tuned  chain  score  breaks dawns');
-const only = process.argv[3] || '';
-for (const level of [...AB.LEVELS, AB.ENDLESS].filter((l) => l.id.startsWith(only))) for (const skill of [0.2, 0.6, 1]) {
-  const rs = Array.from({ length: runs }, (_, i) => play(level, skill, i + 1));
-  console.log(level.id.padEnd(7), skill, String(Math.round(100 * avg(rs.map((s) => (s.state === 'won' ? 1 : 0))))).padStart(6),
-    avg(rs.map((s) => s.time)).toFixed(0).padStart(6), avg(rs.map((s) => s.stats.hits)).toFixed(1).padStart(5), avg(rs.map((s) => s.win.lockedCount)).toFixed(0).padStart(5),
-    avg(rs.map((s) => s.bestChain)).toFixed(1).padStart(6), avg(rs.map((s) => s.score)).toFixed(0).padStart(8), avg(rs.map((s) => s.stats.breaks)).toFixed(1).padStart(6), avg(rs.map((s) => s.stats.dawns)).toFixed(1).padStart(5), level.endless ? 'floor ' + avg(rs.map((s) => s.floor)).toFixed(1) : '');
 }

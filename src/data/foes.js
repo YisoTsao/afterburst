@@ -1,17 +1,12 @@
-/* Foe stats. r and speed are world units (window radius = 322). */
+/* Monsters. Distances are world units, speeds units per second. */
 (function () {
   'use strict';
-  const AB = globalThis.AB;
-  AB.FOES = {
-    husk:    { hp: 3,  r: 23, speed: 38, score: 100, drops: 11 },
-    dart:    { hp: 1,  r: 18, speed: 78, score: 80,  drops: 7 },
-    moth:    { hp: 2,  r: 21, speed: 66, score: 120, drops: 9 },
-    bulwark: { hp: 15, r: 38, speed: 23, score: 300, drops: 24 },
-    mirror:  { hp: 9,  r: 28, speed: 32, score: 350, drops: 20 },
-    needle:  { hp: 1,  r: 14, speed: 112, score: 60, drops: 4 },
-    queen:   { hp: 2300, r: 52, speed: 62, score: 5000, drops: 90, boss: true },
-    prism:   { hp: 1900, r: 50, speed: 30, score: 6000, drops: 90, boss: true },
-    eclipse: { hp: 700, r: 58, speed: 8, score: 8000, drops: 110, boss: true }
+  globalThis.PN.FOES = {
+    little: { hp: 1, r: 15, speed: 98, coin: 1, score: 10, hue: 0 },
+    fat:    { hp: 4, r: 27, speed: 64, coin: 4, score: 40, hue: 1 },
+    thief:  { hp: 1, r: 17, speed: 150, coin: 2, score: 25, hue: 2 },
+    bull:   { hp: 2, r: 20, speed: 96, coin: 3, score: 30, hue: 3 },
+    water:  { hp: 1, r: 17, speed: 88, coin: 2, score: 25, hue: 4 },
+    boss:   { hp: 100, r: 46, speed: 105, coin: 0, score: 1500, hue: 5 }
   };
-  AB.CODEX_ORDER = ['husk', 'dart', 'moth', 'bulwark', 'mirror', 'needle', 'queen', 'prism', 'eclipse'];
 })();

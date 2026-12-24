@@ -1,143 +1,113 @@
-/* Entry point: input, the fixed-step loop, and moving between screens. */
+/* Entry point: input, the fixed-step loop, and moving between screens */
 (function () {
   'use strict';
-  const AB = globalThis.AB, $ = (id) => document.getElementById(id), STEP = 1 / 60;
-  AB.save.load(); AB.lang = AB.pickLang();
-  const R = AB.renderer = new AB.Renderer($('game')), ui = AB.ui, audio = AB.audio, hud = AB.hud;
-  let S, bot = null, mode = 'title', acc = 0, last = performance.now(), ema = 16, endT = 0, pid = null, touch = false, warm = 0;
+  const PN = globalThis.PN, $ = (id) => document.getElementById(id), STEP = 1 / 60, ui = PN.ui, audio = PN.audio, cv = $('game');
+  PN.save.load(); PN.lang = PN.pickLang(); ui.statics();
+  let R, S, bot = null, mode = 'title', acc = 0, last = 0, ema = 16, warm = 0, endT = 0, showT = 0, keyboard = false, met = {};
+  const keys = new Set(), ptr = { id: null, touch: false, ox: 0, oy: 0, x: 0, y: 0 };
 
   /* ---- flow ---- */
-  function attract() {
-    S = AB.sim = new AB.Sim(AB.LEVELS[2], { seed: (Math.random() * 1e6) | 0 });
-    S.immortal = true; S.level = Object.assign({}, S.level, { drafts: [] });
-    S.win.panes.forEach((p) => { if (S.rng() < 0.55) { S.win.light(p, 1.1); p.glow = 0; } });
-    bot = new AB.Bot(S, 0.8, 3); R.fx.clear(); audio.root = 87.31; audio.boss = false;
-  }
-  function go(name) {
-    if (['title', 'map', 'forge', 'codex', 'settings'].includes(name) && !bot) attract();
-    mode = name; ui.show(name); pid = null; audio.hold(false);
-  }
+  function attract() { const st = PN.STAGES[PN.save.cleared('s2') ? 2 : PN.save.cleared('s1') ? 1 : 0]; S = PN.sim = new PN.Sim(Object.assign({}, st, { time: 1e9, set: [[1, 'pack', 'little', 14], [9, 'ring', 'little', 18], [18, 'parade', 'little', 22]] }), { seed: (Math.random() * 1e6) | 0 }); S.p.max = S.p.hp = 99; S.ranks = { boom: 1, long: 1 }; bot = new PN.Bot(S, 0.85, 3); bot.home = 420; R.setLook(st.look); R.fx.clear(); audio.boss = false; }
+  function go(name) { if (!bot) attract(); mode = name; ui.show(name); release(false); }
   function play(id) {
-    const L = id === 'endless' ? AB.ENDLESS : AB.LEVELS[AB.levelIndex(id)];
-    ui.select(id); audio.start();
-    S = AB.sim = new AB.Sim(L, { seed: (Math.random() * 1e9) | 0, forge: AB.save.data.forge });
-    bot = null; R.fx.clear(); R.fx.blaze = 0; hud.reset(); acc = 0; endT = 0;
-    audio.root = AB.CHAPTERS[L.ch - 1].root; audio.boss = false;
-    mode = 'play'; ui.show('play');
-    if (L.tutorial) hud.hint(AB.t('tut0')); else { hud.banner(AB.t('l' + id), L.boss ? '' : AB.t(L.endless ? 'bendless' : 'b' + id), 3.2); if (L.teach) hud.hint(AB.t('teach_' + L.teach), 11); }
+    const st = PN.stage(id); audio.start(); const teach = id === 's1' && !PN.save.data.taught;
+    S = PN.sim = new PN.Sim(st, { seed: (Math.random() * 1e9) | 0, teach }); S.view = R.view(); bot = null; met = {}; acc = endT = 0; R.setLook(st.look); R.fx.clear(); R.cam.x = 0; R.cam.y = 60; audio.boss = false; ui.reset(); mode = 'play'; ui.show('play'); keys.clear(); release(false);
+    if (!teach) ui.banner(PN.t(id), PN.t(id + 'b'), 2.4);
   }
   function finish() {
-    const won = S.state === 'won', L = S.level, d = AB.save.data;
-    let dust = Math.round(S.score / 2500) + (won ? 20 : 4), best = false;
-    if (L.endless) { best = S.score > d.endlessBest; d.endlessBest = Math.max(d.endlessBest, S.score); d.endlessFloor = Math.max(d.endlessFloor, S.floor); dust = Math.min(400, dust); }
-    else if (won) {
-      const old = d.levels[L.id] || { stars: [false, false, false], best: 0 }, st = S.stars();
-      dust += st.filter((x, i) => x && !old.stars[i]).length * 30;
-      best = old.best > 0 && S.score > old.best;
-      d.levels[L.id] = { stars: old.stars.map((x, i) => x || st[i]), best: Math.max(old.best, S.score) };
-    }
-    d.dust += dust; AB.save.write();
-    mode = 'result'; ui.result(S, { dust, best });
+    const d = PN.save.data, st = S.stage; let best = false;
+    if (st.endless) { best = S.score > d.endlessBest && d.endlessBest > 0; d.endlessBest = Math.max(d.endlessBest, S.score); d.endlessTime = Math.max(d.endlessTime, Math.round(S.t)); } else if (S.state === 'won') { const o = d.stages[st.id] || { seals: [false, false, false], best: 0 }, n = S.seals(); best = o.best > 0 && S.score > o.best; d.stages[st.id] = { seals: o.seals.map((x, i) => x || n[i]), best: Math.max(o.best, S.score) }; }
+    PN.save.write(); mode = 'result'; ui.result(S, { best });
   }
-  function pause() { if (mode === 'play' && S.state === 'play') { mode = 'pause'; ui.show('pause'); audio.hold(false); if (S.cur.down) S.pointer('up', S.cur.rx, S.cur.ry); pid = null; } }
-  function resume() { mode = 'play'; ui.show('play'); }
-  function takeCard(id) { if (mode !== 'draft') return; S.takeUpgrade(id); audio.seq([660, 880, 1320], 0.06, 'triangle', 0.16); resume(); }
+  function pause() { if (mode !== 'play' || S.state !== 'play') return; release(false); mode = 'pause'; ui.show('pause'); }
+  function resume() { mode = 'play'; ui.show('play'); last = performance.now(); }
+  function take(id) { if (mode !== 'draft') return; S.take(id); ui.ranks(S.ranks); audio.ui(true); R.fx.ring(S.p.x, S.p.y, 120, [1, 0.8, 0.4], 0.5, 1.6); if (S.draftDue > 0) { const c = S.cards(); if (c.length) { ui.draft(S, c); return; } S.draftDue = 0; } resume(); }
 
-  /* ---- pointer ---- */
-  const cv = $('game');
-  const send = (type, e) => { const [x, y] = R.toWorld(e.clientX, e.clientY); S.pointer(type, x, y, 0, touch ? -46 / R.scale : 0); };
-  cv.addEventListener('pointerdown', (e) => {
-    e.preventDefault(); audio.start();
-    if (mode !== 'play' || pid !== null) return;
-    pid = e.pointerId; touch = e.pointerType === 'touch';
-    try { cv.setPointerCapture(pid); } catch (err) { /* synthetic events */ }
-    send('down', e);
-  });
-  addEventListener('pointermove', (e) => { if (mode === 'play' && (pid === null ? e.pointerType !== 'touch' : pid === e.pointerId)) send('move', e); });
-  const up = (e) => { if (pid !== e.pointerId) return; pid = null; if (mode === 'play') send('up', e); };
-  addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  /* ---- input: hold to run, let go to light ---- */
+  function release(light) { const was = ptr.id !== null; ptr.id = null; if (R) R.stick = null; if (S && !bot) { S.input.x = S.input.y = 0; if (light && was) S.ignite(); } }
+  function steer() {
+    if (!S || bot) return; let x = 0, y = 0;
+    if (ptr.id !== null) {
+      if (ptr.touch) { x = (ptr.x - ptr.ox) / 46; y = (ptr.y - ptr.oy) / 46; const d = Math.hypot(x, y); if (d > 1) { ptr.ox = ptr.x - x / d * 46; ptr.oy = ptr.y - y / d * 46; x /= d; y /= d; } R.stick = [ptr.ox, ptr.oy, x, y]; if (d < 0.16) x = y = 0; } else { const [px, py] = R.toScreen(S.p.x, S.p.y - 14); x = (ptr.x - px) / 60; y = (ptr.y - py) / 60; const d = Math.hypot(x, y); if (d > 1) { x /= d; y /= d; } else if (d < 0.25) x = y = 0; }
+    } else { const on = (...k) => k.some((q) => keys.has(q)); x = (on('ArrowRight', 'KeyD') ? 1 : 0) - (on('ArrowLeft', 'KeyA') ? 1 : 0); y = (on('ArrowDown', 'KeyS') ? 1 : 0) - (on('ArrowUp', 'KeyW') ? 1 : 0); }
+    S.input.x = x; S.input.y = y;
+  }
+  cv.addEventListener('pointerdown', (e) => { e.preventDefault(); audio.start(); if (mode !== 'play' || ptr.id !== null || (e.pointerType === 'mouse' && e.button !== 0)) return; keyboard = false; ptr.id = e.pointerId; ptr.touch = e.pointerType !== 'mouse'; ptr.x = ptr.ox = e.clientX; ptr.y = ptr.oy = e.clientY; try { cv.setPointerCapture(e.pointerId); } catch (err) { /* synthetic events */ } });
+  addEventListener('pointermove', (e) => { if (e.pointerId === ptr.id) { ptr.x = e.clientX; ptr.y = e.clientY; } });
+  addEventListener('pointerup', (e) => { if (e.pointerId === ptr.id) release(mode === 'play'); });
+  addEventListener('pointercancel', (e) => { if (e.pointerId === ptr.id) release(false); });
   addEventListener('contextmenu', (e) => e.preventDefault());
+  addEventListener('blur', () => { keys.clear(); if (mode === 'play' && !document.hasFocus()) pause(); });
+  addEventListener('keydown', (e) => {
+    if (e.code === 'Escape' || e.code === 'KeyP') { if (mode === 'play') pause(); else if (mode === 'pause') resume(); else if (['calendar', 'help', 'settings'].includes(mode)) go('title'); return; }
+    if (e.code === 'KeyM' && !e.repeat) { audio.muted = !audio.muted; audio.apply(); return; }
+    if (mode === 'draft' && /^Digit[1-3]$/.test(e.code)) { const c = $('cards').children[+e.code[5] - 1]; if (c) c.click(); return; }
+    if (mode !== 'play') { const m = $(mode) && $(mode).querySelector('.main'); if (m && e.code === 'Enter' && document.activeElement === document.body) m.click(); return; }
+    if (/^(Arrow|Key[WASD])/.test(e.code)) { keys.add(e.code); keyboard = true; e.preventDefault(); audio.start(); }
+    if (e.code === 'Space' && !e.repeat) { e.preventDefault(); keyboard = true; S.ignite(); }
+  });
+  addEventListener('keyup', (e) => keys.delete(e.code));
 
   /* ---- buttons ---- */
   document.addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b || b.disabled) return;
-    audio.start(); if (!b.dataset.up) audio.ui(b.classList.contains('main'));
-    const d = b.dataset;
-    if (d.go) go(d.go);
-    else if (d.id) { if (ui.selected === d.id) play(d.id); else { ui.select(d.id); document.querySelectorAll('.lvl').forEach((n) => n.classList.toggle('sel', n === b)); ui.brief(); } }
-    else if (d.buy) ui.buy(d.buy);
-    else if (d.up) takeCard(d.up);
-    else if (d.res) { if (d.res === 'map') { bot = null; go('map'); } else play(d.res === 'next' ? AB.LEVELS[AB.levelIndex(S.level.id) + 1].id : S.level.id); }
-    else if (d.act) setting(d.act, b);
-    else ({
-      playBtn: () => play(AB.save.cleared('1-1') ? ui.nextLevel() || 'endless' : '1-1'),
-      mapBtn: () => { ui.select(ui.nextLevel() || '3-4'); go('map'); }, forgeBtn: () => go('forge'), codexBtn: () => go('codex'), setBtn: () => go('settings'),
-      goBtn: () => play(ui.selected), endlessBtn: () => { ui.select('endless'); document.querySelectorAll('.lvl').forEach((n) => n.classList.remove('sel')); ui.brief(); },
-      pauseBtn: pause, resumeBtn: resume, retryBtn: () => play(S.level.id), quitBtn: () => { bot = null; go('map'); }
-    }[b.id] || (() => {}))();
+    const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset; audio.start(); if (!d.up) audio.ui(b.classList.contains('main') || !!d.play);
+    if (d.go) go(d.go); else if (d.play) play(d.play); else if (d.up) take(d.up); else if (d.act) setting(d.act, b);
+    else if (d.res) { if (d.res === 'days') go('calendar'); else play(d.res === 'next' ? PN.STAGES[PN.STAGES.indexOf(S.stage) + 1].id : S.stage.id); } else if (b.id === 'startBtn') play((PN.STAGES.find((s) => !s.endless && !PN.save.cleared(s.id)) || PN.stage('sky')).id);
+    else if (b.id === 'pauseBtn') pause(); else if (b.id === 'resumeBtn') resume(); else if (b.id === 'retryBtn') play(S.stage.id); else if (b.id === 'quitBtn') { attract(); go('calendar'); }
   });
   function setting(act, b) {
-    const s = AB.save.data.settings;
-    if (act === 'flash') { s.reduceFlash = !s.reduceFlash; b.textContent = AB.t(s.reduceFlash ? 'on' : 'off'); }
-    else if (act === 'lang') { AB.lang = s.lang = AB.lang === 'zh' ? 'en' : 'zh'; ui.statics(); ui.settings(); }
-    else if (act === 'reset') { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = AB.t('resetAsk'); return; } AB.save.reset(); ui.settings(); }
-    AB.save.write();
+    const s = PN.save.data.settings;
+    if (act === 'flash') { s.reduceFlash = R.fx.calm = !s.reduceFlash; b.textContent = PN.t(s.reduceFlash ? 'on' : 'off'); } else if (act === 'lang') { PN.lang = s.lang = PN.lang === 'zh' ? 'en' : 'zh'; ui.statics(); ui.draw_settings(); R.rebuild(); } else if (act === 'reset') { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = PN.t('resetAsk'); return; } PN.save.reset(); ui.statics(); ui.draw_settings(); }
+    PN.save.write();
   }
-  document.addEventListener('input', (e) => { const k = e.target.dataset.vol; if (!k) return; AB.save.data.settings[k] = +e.target.value; e.target.style.setProperty('--v', e.target.value * 100 + '%'); audio.start(); audio.apply(); AB.save.write(); });
-  addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' || e.key === 'p') { if (mode === 'play') pause(); else if (mode === 'pause') resume(); else if (['map', 'forge', 'codex', 'settings'].includes(mode)) go('title'); }
-    else if (e.key === 'm') { audio.muted = !audio.muted; audio.apply(); }
-    else if (mode === 'draft' && /[1-4]/.test(e.key)) { const c = document.querySelectorAll('.card')[e.key - 1]; if (c) c.click(); }
-  });
+  document.addEventListener('input', (e) => { const k = e.target.dataset.vol; if (!k) return; PN.save.data.settings[k] = +e.target.value; audio.start(); audio.apply(); PN.save.write(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); audio.suspend(document.hidden); last = performance.now(); });
 
   /* ---- loop ---- */
   function drain() {
     for (const e of S.events) {
-      R.fx.handle(e, S);
-      if (bot) continue;
-      audio.handle(e, S); hud.handle(e, S);
-      if (e.t === 'spawn') AB.save.data.seen[e.type] = true;
-      else if (e.t === 'boss') audio.boss = true;
-      else if (e.t === 'floor') audio.root = AB.CHAPTERS[(e.n - 1) % 3].root;
-      else if (e.t === 'won' || e.t === 'lost') { audio.boss = false; audio.hold(false); }
-      if ((e.t === 'hurt' || e.t === 'break') && navigator.vibrate) navigator.vibrate(e.t === 'hurt' ? 60 : 25);
+      R.fx.handle(e, S); if (bot) continue; audio.handle(e, S);
+      if (e.t === 'teach') ui.hint(PN.t('teach' + e.step + (keyboard || (!matchMedia('(pointer:coarse)').matches && e.step === 0 && keyboard) ? (e.step < 2 ? 'k' : '') : '')), e.step === 3 ? 4 : 60);
+      else if (e.t === 'taught') { PN.save.data.taught = true; PN.save.write(); } else if (e.t === 'formation' && !S.tut && S.clock > 1) ui.banner(PN.t('f_' + e.kind), '', 1.5, 'small');
+      else if (e.t === 'spawn' && e.type !== 'little' && !met[e.type]) { met[e.type] = true; ui.hint(PN.t('new_' + e.type), 6); } else if (e.t === 'boss') ui.banner(PN.t('bossCome'), '', 2.2, 'boss'); else if (e.t === 'round') ui.banner(PN.t('roundN', { n: e.n }), '', 2);
+      else if (e.t === 'won') ui.banner(PN.t('won'), '', 4.5, 'boss'); else if (e.t === 'heal') ui.hint(PN.t('heal'), 2.5);
+      if (navigator.vibrate && (e.t === 'hurt' || e.t === 'hearth')) navigator.vibrate(e.t === 'hurt' ? 70 : 30);
     }
     S.events.length = 0;
   }
-  function frame(now) {
-    const raw = now - last; last = now;
-    tick(Math.min(0.05, raw / 1000));
-    // Shed decoration on slow machines: bloom and sparks first, then resolution
-    ema += (Math.min(80, raw) - ema) * 0.05;
-    if (++warm > 90) { const q = ema > 30 ? Math.max(0.3, R.quality - 0.15) : ema < 18.5 ? Math.min(1, R.quality + 0.05) : R.quality; warm = 45; if (q !== R.quality) { const cut = (q < 0.6) !== (R.quality < 0.6); R.quality = q; if (cut && q < 0.6) R.resize(); } }
-    requestAnimationFrame(frame);
-  }
   function tick(dt) {
-    const running = mode === 'play' || mode === 'result' || bot;
-    if (running) {
-      acc += dt;
-      while (acc >= STEP) { acc -= STEP; if (bot) bot.step(STEP); S.step(STEP); if (bot && S.state !== 'play') { attract(); break; } }
-      drain();
+    const fx = R.fx, live = mode === 'play' || mode === 'result' || bot; let sdt = dt;
+    if (live) {
+      if (fx.stop > 0) { fx.stop -= dt; sdt = dt * 0.12; }
+      S.view = R.view(); steer(); acc += sdt;
+      while (acc >= STEP) { acc -= STEP; if (bot) { bot.step(STEP); if (S.clock > 26) { S.clock = 0; S.setIdx = 0; } } S.step(STEP); }
+      drain(); fx.step(sdt);
     }
     if (mode === 'play') {
-      hud.update(S, dt); audio.hold(S.cur.down && S.state === 'play', S.held);
-      if (S.draftDue && !S.cur.down && S.state === 'play') { mode = 'draft'; ui.draftWith(S.draftCards()); audio.seq([660, 880, 1320], 0.09, 'triangle', 0.14); }
-      if (S.state !== 'play' && (endT += dt) > (S.state === 'won' ? 2.8 : 1.3)) finish();
+      ui.hud(S, dt);
+      if (S.draftDue > 0 && !S.burns.length && !S.rockets.length && S.state === 'play' && !S.tut) { const c = S.cards(); if (c.length) { release(false); mode = 'draft'; ui.draft(S, c); audio.run([0, 2, 4, 7], 0.07, 4, 0.14); } else S.draftDue = 0; }
+      if (S.state !== 'play') { if ((endT += dt) > (S.state === 'won' ? 4.2 : 1.5)) finish(); }
     }
-    audio.intensity = mode === 'play' && S.state === 'play' ? Math.min(1, 0.5 + S.win.onCount / S.win.total * 0.25 + Math.min(0.3, S.chain * 0.02) + (audio.boss ? 0.2 : 0)) : 0.22;
-    audio.tick();
-    const wide = !R.tall, o = { demo: !!bot };
-    if (mode === 'title') Object.assign(o, wide ? { ox: R.W * 0.23, zoom: 1.08 } : { oy: -R.H * 0.19 });
-    if (mode === 'result') Object.assign(o, wide ? { ox: -R.W * 0.17, zoom: 0.94 } : { oy: -R.H * 0.22 });
-    if (mode === 'draft') R.fx.chain.l = Math.min(R.fx.chain.l, 0.25);   // rating text yields to the draft cards
-    R.draw(S, running ? dt : 0, o);
+    if ((S.state === 'won' || mode === 'title') && (showT -= dt) < 0) { showT = bot ? 0.55 : 0.1; const v = R.view(); fx.show(R.cx, R.cy + v.h * 0.35, v.w * 0.9, v.h * 0.7, bot ? 0 : 0.8); }
+    audio.calm = mode !== 'play'; audio.heat = mode === 'play' ? Math.min(1, 0.25 + S.foes.length / 60 + (S.boss ? 0.4 : 0)) : 0.1; audio.tick();
+    const wide = R.W > R.H * 1.05, o = { demo: !!bot || mode === 'draft' || mode === 'result', dim: mode === 'draft' || mode === 'pause' ? 0.8 : bot && mode !== 'title' ? 1 : 0 };
+    if (mode === 'title') Object.assign(o, wide ? { ox: -R.view().w * 0.3 } : { oy: R.view().h * 0.12 }); if (mode === 'result') Object.assign(o, wide ? { ox: R.view().w * 0.36 } : {});
+    R.draw(S, live ? sdt : 0, o);
   }
-  AB.debug = { play, go, tick, get mode() { return mode; } };
+  function frame(now) {
+    const raw = now - last; last = now; tick(Math.min(0.05, raw / 1000));
+    // Slow machine: thin the decoration first, then the resolution. The rules never change.
+    ema += (Math.min(80, raw) - ema) * 0.05;
+    if (++warm > 60) { warm = 0; const q = ema > 24 ? Math.max(0.2, R.quality - 0.2) : ema < 18.5 ? Math.min(1, R.quality + 0.05) : R.quality; if (q !== R.quality) { const cut = q < 0.6 !== R.quality < 0.6 && q < R.quality; R.quality = R.fx.quality = q; if (cut) R.resize(); } }
+    requestAnimationFrame(frame);
+  }
 
-  addEventListener('resize', () => R.resize());
-  R.resize(); attract(); ui.statics(); go('title');
-  // Canvas text needs the fonts loaded before it is drawn
-  if (document.fonts) Promise.all(['900 40px "AB Serif TC"', '700 40px "AB Gotisch"'].map((f) => document.fonts.load(f, '爆A'))).then(() => ui.statics(), () => {});
-  requestAnimationFrame(frame);
+  // Lettering is painted into the sprite sheet, so the fonts must be ready first
+  const fonts = document.fonts ? Promise.race([Promise.all(['900 40px "GoRound TC"', '700 20px "GoRound TC"'].map((f) => document.fonts.load(f, '年A1'))), new Promise((r) => setTimeout(r, 2500))]) : Promise.resolve();
+  fonts.catch(() => {}).then(() => {
+    try { R = PN.view = new PN.Renderer(cv); } catch (e) { $('nogl').hidden = false; $('title').hidden = true; console.error(e); return; }
+    R.fx.calm = PN.save.data.settings.reduceFlash; R.fx.onShell = () => { if (!bot) audio.shell(); }; R.resize(); addEventListener('resize', () => R.resize());
+    PN.debug = { play, go, tick, finish, get mode() { return mode; }, get sim() { return S; } };
+    attract(); go('title'); document.body.classList.add('ready'); last = performance.now(); if (!/[?&]still/.test(location.search)) requestAnimationFrame(frame);
+  });
 })();

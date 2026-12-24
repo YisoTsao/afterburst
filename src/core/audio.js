@@ -1,99 +1,85 @@
-/* Procedural audio: a 126 BPM layered score plus effects. Lit panes play notes, so a window is also a tune. */
+/* Procedural sound: a gong-and-drum band, firecrackers, and a pentatonic run that climbs with every monster caught */
 (function () {
   'use strict';
-  const AB = globalThis.AB, SCALE = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22];
-  let AC = null, music, sfx, master, vac, vacG, vacF, noiseBuf, next = 0, stepN = 0;
-  const last = {};
+  const PN = globalThis.PN, PENTA = [0, 2, 4, 7, 9];
+  let AC = null, master, music, sfx, buf, next = 0, n16 = 0; const last = {};
   const gate = (k, ms) => { const n = performance.now(); if (n - (last[k] || 0) < ms) return false; last[k] = n; return true; };
-
-  const A = AB.audio = {
-    muted: false, root: 87.31, intensity: 0.2, boss: false, duck: 1,
+  const f = (i, oct) => 146.83 * (oct || 1) * Math.pow(2, (Math.floor(i / 5) * 12 + PENTA[((i % 5) + 5) % 5]) / 12);
+  const A = PN.audio = {
+    muted: false, heat: 0, boss: false, calm: true,
     start() {
       if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
       try {
         AC = new (globalThis.AudioContext || globalThis.webkitAudioContext)();
-        master = AC.createGain(); const comp = AC.createDynamicsCompressor(); master.connect(comp); comp.connect(AC.destination);
+        master = AC.createGain(); const c = AC.createDynamicsCompressor(); c.threshold.value = -16; c.ratio.value = 6; master.connect(c); c.connect(AC.destination);
         music = AC.createGain(); sfx = AC.createGain(); music.connect(master); sfx.connect(master);
-        noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
-        const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-        vac = AC.createOscillator(); vac.type = 'sawtooth'; vac.frequency.value = 52;
-        vacF = AC.createBiquadFilter(); vacF.type = 'lowpass'; vacF.frequency.value = 300; vacF.Q.value = 6;
-        vacG = AC.createGain(); vacG.gain.value = 0; vac.connect(vacF); vacF.connect(vacG); vacG.connect(sfx); vac.start();
+        buf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
         this.apply();
       } catch (e) { AC = null; }
     },
-    apply() {
-      if (!AC) return;
-      const s = AB.save.data.settings;
-      master.gain.value = this.muted ? 0 : 0.6; music.gain.value = s.music; sfx.gain.value = s.sfx;
-    },
+    apply() { if (!AC) return; const s = PN.save.data.settings; master.gain.value = this.muted ? 0 : 0.7; music.gain.value = s.music * 0.8; sfx.gain.value = s.sfx; },
     suspend(on) { if (AC) on ? AC.suspend() : AC.resume(); },
-    tone(f, dur, type, vol, to, at, out) {
-      if (!AC) return;
-      const t = at || AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
-      o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + dur);
-      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g); g.connect(out || sfx); o.start(t); o.stop(t + dur + 0.03);
+    tone(fr, dur, type, vol, to, at, out) {
+      if (!AC) return; const t = at || AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+      o.type = type; o.frequency.setValueAtTime(fr, t); if (to) o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(out || sfx); o.start(t); o.stop(t + dur + 0.03);
     },
-    noise(dur, vol, f, to, type, at, out) {
-      if (!AC) return;
-      const t = at || AC.currentTime, s = AC.createBufferSource(), q = AC.createBiquadFilter(), g = AC.createGain();
-      s.buffer = noiseBuf; q.type = type || 'bandpass'; q.Q.value = 0.9; q.frequency.setValueAtTime(f, t); if (to) q.frequency.exponentialRampToValueAtTime(to, t + dur);
-      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      s.connect(q); q.connect(g); g.connect(out || sfx); s.start(t, Math.random() * 0.5, dur + 0.05);
+    noise(dur, vol, fr, to, type, at, out, q) {
+      if (!AC) return; const t = at || AC.currentTime, s = AC.createBufferSource(), b = AC.createBiquadFilter(), g = AC.createGain();
+      s.buffer = buf; b.type = type || 'bandpass'; b.Q.value = q || 0.8; b.frequency.setValueAtTime(fr, t); if (to) b.frequency.exponentialRampToValueAtTime(to, t + dur);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.connect(b); b.connect(g); g.connect(out || sfx); s.start(t, Math.random() * 0.6, dur + 0.05);
     },
-    note(i, oct) { return this.root * (oct || 4) * Math.pow(2, SCALE[i % SCALE.length] / 12); },
-    seq(list, gap, type, vol) { if (AC) list.forEach((f, i) => this.tone(f, 0.45, type, vol, 0, AC.currentTime + i * gap)); },
-    ui(up) { this.tone(up ? 660 : 440, 0.12, 'triangle', 0.14, up ? 880 : 330); },
-    hold(on, held) {
-      if (!AC) return;
-      vacG.gain.setTargetAtTime(on ? 0.05 : 0, AC.currentTime, 0.05);
-      if (on) { vac.frequency.setTargetAtTime(52 + held * 1.2, AC.currentTime, 0.06); vacF.frequency.setTargetAtTime(300 + held * 7, AC.currentTime, 0.06); }
-    },
+    gong(vol, base, at, out) { for (const [m, v, d] of [[1, 1, 1.7], [1.48, 0.6, 1.2], [2.09, 0.5, 0.9], [2.93, 0.3, 0.6], [4.2, 0.16, 0.35]]) this.tone(base * m * 1.03, d, 'sine', vol * v, base * m, at, out); this.noise(0.25, vol * 0.5, 3200, 900, 'bandpass', at, out); },
+    drum(vol, fr, at, out) { this.tone(fr, 0.26, 'sine', vol, fr * 0.42, at, out); this.noise(0.05, vol * 0.4, 900, 300, 'bandpass', at, out); },
+    clash(vol, at, out) { this.noise(0.13, vol, 6200, 4200, 'bandpass', at, out, 1.6); this.tone(1240, 0.12, 'square', vol * 0.1, 1180, at, out); },
+    pluck(i, oct, vol, at, out) { this.tone(f(i, oct), 0.34, 'triangle', vol, 0, at, out); this.tone(f(i, oct) * 2.01, 0.12, 'square', vol * 0.16, 0, at, out); },
+    run(list, gap, oct, vol) { if (AC) list.forEach((i, k) => this.pluck(i, oct, vol, AC.currentTime + k * gap)); },
+    ui(big) { if (big) { this.start(); if (AC) { this.gong(0.2, 190); this.run([0, 2, 4, 5], 0.06, 4, 0.12); } } else this.tone(620, 0.08, 'triangle', 0.13, 820); },
     handle(e, S) {
       if (!AC) return;
       switch (e.t) {
-        case 'kill': if (!e.silent && gate('kill', 32)) this.noise(0.1, 0.09, 3800, 1200, 'highpass'); break;
-        // A reaction climbs the scale, one note per link, so a long one plays a run
-        case 'blast': {
-          const n = Math.min(24, e.link - 1), f = this.root * 4 * Math.pow(2, Math.floor(n / 5) * 12 / 12) * Math.pow(2, [0, 3, 5, 7, 10][n % 5] / 12);
-          if (gate('note', 40)) { this.tone(Math.min(f, 4200), 0.4, 'triangle', e.echo ? 0.07 : 0.17); if (n > 9) this.tone(Math.min(f * 1.5, 5200), 0.3, 'sine', 0.05); }
-          if (gate('thud', 70)) { this.tone(e.core ? 165 : 130 + n * 2, e.core ? 0.42 : 0.24, 'sine', e.core ? 0.6 : 0.34, 36); this.noise(e.core ? 0.35 : 0.2, e.core ? 0.34 : 0.17, e.color === 2 ? 2600 : 1100, 160); }
-          break;
-        }
-        case 'milestone': this.seq([0, 3, 5].map((i) => this.note(i + e.tier, 4)), 0.05, 'triangle', 0.13 + e.tier * 0.03); break;
-        case 'settle': if (e.n >= 6) this.seq([this.note(0, 4), this.note(3, 4), this.note(5, 4), this.note(5 + Math.min(4, e.n / 6 | 0), 4)], 0.055, 'triangle', 0.15); break;
-        case 'dawn': this.tone(98, 1.6, 'sine', 0.7, 28); this.noise(1.3, 0.45, 300, 6000); this.seq([0, 2, 3, 5, 7, 9].map((i) => this.note(i, 8)), 0.05, 'sine', 0.16); this.seq([0, 3, 5].map((i) => this.note(i, 2)), 0, 'sawtooth', 0.06); break;
-        case 'fling': this.noise(0.28, Math.min(0.46, 0.12 + e.n / 380 + (e.boost || 0) * 0.12), e.weapon === 'blue' ? 2600 : 1500, 380); this.tone(640 + (e.boost || 0) * 420, 0.3, 'sawtooth', 0.07, 90);
-          break;
-        case 'pane': if (gate('pane', 45)) { const n = e.pane.ring * 2 + e.pane.idx % 4; this.tone(this.note(n, 4), 0.9, 'sine', 0.13); if (e.locked) this.tone(this.note(n, 8), 1.2, 'sine', 0.08); } break;
-        case 'eaten': this.noise(0.25, 0.2, 5000, 1400, 'highpass'); this.tone(300, 0.3, 'triangle', 0.14, 150); break;
-        case 'break': this.noise(0.3, 0.3, 2600, 500); this.tone(230, 0.3, 'square', 0.1, 90); break;
-        case 'hurt': this.tone(110, 0.6, 'square', 0.28, 40); this.noise(0.5, 0.36, 600, 100); break;
-        case 'bounce': if (gate('bounce', 60)) this.tone(2637, 0.12, 'sine', 0.09); break;
-        case 'warn': if (gate('warn', 300)) this.tone(196, 0.35, 'triangle', 0.13, 262); break;
-        case 'boss': case 'night': case 'surge': this.tone(98, 1.1, 'sawtooth', 0.14, 65); this.noise(0.9, 0.16, 300, 90); break;
-        case 'claspdown': case 'bossdown': this.tone(130, 0.7, 'sine', 0.6, 30); this.noise(0.7, 0.4, 1600, 120); break;
-        case 'event': this.seq([this.note(3, 4), this.note(5, 4)], 0.12, 'triangle', 0.15); break;
-        case 'floor': case 'won': this.seq([0, 2, 3, 5, 7, 8].map((i) => this.note(i, 4)), 0.1, 'triangle', 0.22); this.seq([0, 3, 5].map((i) => this.note(i, 2)), 0, 'sine', 0.2); break;
-        case 'lost': this.tone(196, 1.4, 'triangle', 0.25, 49); break;
+        case 'crack': if (gate('crack', 17)) { const v = 0.24 + Math.min(0.22, e.k * 0.004); this.noise(0.045, v, 2600 + Math.random() * 2600, 700, 'bandpass', 0, 0, 0.6); if (e.k % 3 === 0) this.tone(210 + Math.random() * 90, 0.07, 'square', v * 0.32, 60); } break;
+        case 'kill': if (gate('kill', 26)) this.pluck(Math.min(24, e.n - 1), 2, 0.2); break;
+        case 'boom': if (gate('boom', 40)) { const b = Math.min(1, e.r / 150); if (e.kind === 'drum') { this.drum(0.9, 150); this.gong(0.24, 130); } else { this.tone(150, 0.3 + b * 0.5, 'sine', 0.24 + b * 0.55, 32); this.noise(0.16 + b * 0.5, 0.16 + b * 0.38, 1500, 90, 'lowpass'); } } break;
+        case 'hearth': this.gong(0.3, 165); this.tone(110, 0.8, 'sine', 0.75, 28); this.noise(0.7, 0.42, 2200, 90, 'lowpass'); this.run([0, 2, 4, 5, 7], 0.045, 4, 0.13); break;
+        case 'loop': this.run([4, 7], 0.05, 4, 0.13); break;
+        case 'ignite': this.noise(0.24, 0.2, 1800, 7000, 'highpass'); break;
+        case 'fizzle': this.noise(0.5, 0.24, 5000, 600, 'bandpass'); break;
+        case 'rocket': if (gate('rocket', 60)) { this.tone(500, 0.36, 'sawtooth', 0.045, 1900); this.noise(0.3, 0.07, 2500, 6000); } break;
+        case 'coin': if (gate('coin', 45)) this.tone(1568, 0.09, 'triangle', 0.055, 2093); break;
+        case 'nibble': if (gate('nib', 70)) this.noise(0.04, 0.17, 1500, 600); break;
+        case 'aim': this.tone(330, 0.12, 'square', 0.08); this.tone(330, 0.12, 'square', 0.08, 0, AC.currentTime + 0.18); break;
+        case 'roar': case 'boss': this.tone(105, 1, 'sawtooth', 0.26, 55); this.noise(0.9, 0.24, 500, 160); if (e.t === 'boss') { this.boss = true; this.gong(0.4, 98); } break;
+        case 'wall': case 'land': this.tone(95, 0.55, 'sine', 0.85, 28); this.noise(0.4, 0.4, 700, 80, 'lowpass'); break;
+        case 'bosshit': if (gate('bh', 70)) this.tone(260, 0.08, 'square', 0.07, 160); break;
+        case 'hurt': this.tone(240, 0.45, 'sawtooth', 0.24, 60); this.noise(0.3, 0.3, 900, 200); break;
+        case 'heal': this.run([0, 4, 7, 9], 0.08, 4, 0.18); break;
+        case 'bump': this.tone(240, 0.2, 'triangle', 0.2, 120); break;
+        case 'splash': this.noise(0.3, 0.2, 2400, 500); break;
+        case 'settle': if (e.tier >= 1) { this.gong(0.09 + e.tier * 0.03, 200 + e.tier * 14); this.run([0, 2, 4, 5, 7, 9].slice(0, 2 + e.tier), 0.06, 4, 0.15); } break;
+        case 'formation': this.clash(0.14); this.clash(0.14, AC.currentTime + 0.14); this.drum(0.4, 120, AC.currentTime + 0.28); break;
+        case 'bossdown': this.boss = false; this.gong(0.5, 110); this.tone(90, 1.3, 'sine', 0.9, 24); this.noise(1.2, 0.5, 2600, 80, 'lowpass'); break;
+        case 'won': this.run([0, 2, 4, 5, 4, 5, 7, 9, 10, 12], 0.12, 4, 0.2); break;
+        case 'lost': this.boss = false; this.run([7, 5, 4, 2, 0], 0.17, 2, 0.2); break;
       }
     },
+    shell() { if (AC && gate('shell', 90)) { this.tone(130, 0.5, 'sine', 0.2, 38); this.noise(0.8, 0.09, 5200, 1500, 'bandpass'); } },
     tick() {
       if (!AC || AC.state !== 'running') return;
-      const now = AC.currentTime, d = 60 / 126 / 4;
-      if (next < now) next = now + 0.03;
-      const bass = [0, -1, 0, -1, 3, -1, 0, -1, 5, -1, 3, -1, 7, -1, 10, 7], bells = [7, -1, 10, 12, -1, 10, 7, 5, 7, -1, 10, 12, 15, 12, 10, 7];
-      while (next < now + 0.16) {
-        const s = stepN % 16, bar = Math.floor(stepN / 16) % 4, I = this.intensity, lift = [1, 1, 0.8909, 1.1892][bar], f = (n) => this.root * lift * Math.pow(2, n / 12);
-        if (s === 0) for (const n of [0, 7, 12]) this.tone(f(n) * 2, 1.9, 'sine', 0.035 + 0.02 * I, 0, next, music);        // organ pad
-        if (I > 0.35 && s % 4 === 0) this.tone(125, 0.17, 'sine', 0.5 * I, 40, next, music);
-        if (I > 0.5 && s % 4 === 2) this.noise(0.05, 0.09 * I, 7000, 0, 'highpass', next, music);
-        if (I > 0.7 && s % 8 === 4) this.noise(0.14, 0.14 * I, 1900, 900, 'bandpass', next, music);
-        if (I > 0.3 && bass[s] >= 0) this.tone(f(bass[s]), 0.2, 'triangle', 0.24 * I, 0, next, music);
-        if (bells[s] >= 0 && (I < 0.3 ? s % 2 === 0 : I > 0.55)) this.tone(f(bells[s]) * 4, 0.35, 'sine', 0.035 + 0.03 * I, 0, next, music);
-        if (this.boss && (s === 0 || s === 6 || s === 10)) this.tone(f(1), 0.32, 'sawtooth', 0.07, 0, next, music);
-        stepN++; next += d;
+      const d = 60 / (this.calm ? 104 : this.boss ? 148 : 134) / 4, now = AC.currentTime; if (next < now) next = now + 0.04;
+      const tune = [[4, , , 5, 7, , 5, 4, 2, , 4, , 0, , , ,], [2, , 4, 5, 4, , 2, 0, 2, , , , -1, , , ,], [4, , , 5, 7, , 9, 10, 9, , 7, , 5, , 7, ,], [9, , 7, 5, 4, , 5, 2, 0, , , , 0, , , ,]];
+      while (next < now + 0.18) {
+        const s = n16 % 16, bar = (n16 >> 4) % 4, h = this.heat, m = tune[bar][s];
+        if (m !== undefined && ((n16 >> 6) % 2 === 0 || this.calm || h > 0.6)) { this.pluck(m, this.calm ? 2 : 4, this.calm ? 0.085 : 0.07, next, music); if (h > 0.5) this.tone(f(m, 2), 0.2, 'sawtooth', 0.022, 0, next, music); }
+        if (s % 8 === 0) this.tone(f([0, 3, 1, 0][bar], 0.5), 0.4, 'triangle', 0.17, 0, next, music);
+        if (!this.calm) {
+          if ([0, 3, 6, 8, 11, 14].includes(s)) this.drum((s % 8 ? 0.2 : 0.36) * (0.6 + h * 0.5), s % 8 ? 150 : 105, next, music);
+          if (s === 4 || s === 12) this.clash(0.07 + h * 0.09, next, music);
+          if (h > 0.45 && (s === 10 || s === 15)) this.clash(0.06, next, music);
+          if (s === 0 && bar === 0) this.gong(0.07 + h * 0.05, 175, next, music);
+          if (this.boss && s % 2 === 0) this.drum(0.22, 78, next, music);
+        }
+        n16++; next += d;
       }
     }
   };
