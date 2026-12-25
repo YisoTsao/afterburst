@@ -1,32 +1,23 @@
 /* Stages. To change content, change only this file.
-   flow: [from second, spawns per second, { type: weight }]
-   set:  [second, formation, type, count] with formations ring, pack, parade */
+   total: monsters to clear. alive: [share cleared, how many stand in the yard at once].
+   push: how many dare to attack at once, 1 is the full amount. gift: envelopes before the start.
+   top: the level monsters reach by the end. mix: [share cleared, { type: weight }] */
 (function () {
   'use strict';
   const PN = globalThis.PN;
   PN.STAGES = [
-    {
-      id: 's1', day: '廿九', pace: 0.88, hearts: 4, time: 95, look: 0, boss: 68, moves: ['charge'], props: ['barrel', 'barrel', 'barrel'], goalKill: 15, goalLoop: 8,
-      flow: [[0, 1.2, { little: 1 }], [25, 2.1, { little: 1, fat: 0.05 }], [55, 2.6, { little: 1, fat: 0.07, thief: 0.06 }], [80, 1.4, { little: 1 }]],
-      set: [[12, 'pack', 'little', 10], [32, 'parade', 'little', 16], [48, 'pack', 'little', 16], [68, 'ring', 'little', 18], [82, 'parade', 'little', 20]]
-    },
-    {
-      id: 's2', day: '三十', time: 120, look: 1, boss: 170, moves: ['charge', 'roar'], props: ['barrel', 'crate', 'drum', 'barrel', 'crate'], goalKill: 25, goalLoop: 14,
-      flow: [[0, 1.9, { little: 1, thief: 0.06 }], [25, 2.6, { little: 1, fat: 0.08, bull: 0.08 }], [60, 3.2, { little: 1, fat: 0.09, bull: 0.1, thief: 0.07 }], [100, 2.2, { little: 1, bull: 0.1 }]],
-      set: [[10, 'parade', 'little', 18], [28, 'ring', 'little', 20], [44, 'pack', 'fat', 4], [58, 'parade', 'little', 26], [74, 'ring', 'little', 26], [90, 'pack', 'bull', 6], [105, 'pack', 'little', 28]]
-    },
-    {
-      id: 's3', day: '十五', time: 140, look: 2, boss: 280, moves: ['charge', 'slam', 'roar'], props: ['crate', 'barrel', 'drum', 'crate', 'barrel', 'crate'], goalKill: 35, goalLoop: 20,
-      flow: [[0, 2.4, { little: 1, water: 0.07 }], [30, 3.1, { little: 1, fat: 0.1, water: 0.07, thief: 0.05 }], [70, 3.9, { little: 1, fat: 0.1, bull: 0.1, thief: 0.06, water: 0.07 }], [115, 2.8, { little: 1, bull: 0.12, fat: 0.08 }]],
-      set: [[8, 'pack', 'little', 22], [24, 'parade', 'little', 28], [42, 'ring', 'little', 28], [58, 'pack', 'fat', 7], [72, 'parade', 'bull', 9], [88, 'ring', 'little', 36], [104, 'pack', 'water', 6], [120, 'parade', 'little', 40]]
-    },
-    {
-      id: 'sky', day: '初九', endless: true, time: 90, look: 1, boss: 110, moves: ['charge', 'roar', 'slam'], props: ['barrel', 'crate', 'drum', 'barrel', 'crate', 'crate'],
-      flow: [[0, 2.2, { little: 1, thief: 0.05 }], [30, 2.8, { little: 1, fat: 0.09, bull: 0.08, water: 0.04 }], [60, 3.2, { little: 1, fat: 0.1, bull: 0.1, thief: 0.06, water: 0.05 }]],
-      set: [[10, 'pack', 'little', 18], [26, 'parade', 'little', 24], [44, 'ring', 'little', 24], [62, 'pack', 'fat', 5], [76, 'parade', 'little', 30]]
-    }
+    { id: 's1', day: '廿九', look: 0, push: 0.85, total: 8000, top: 9, boss: 1, moves: ['charge'], goalUlt: 250, goalLoop: 20,
+      alive: [[0, 950], [0.04, 1120], [0.2, 1250], [0.4, 1350]], giants: [0.45],
+      mix: [[0, { little: 1 }], [0.12, { little: 1, quick: 0.1 }], [0.35, { little: 1, quick: 0.12, fat: 0.012 }]] },
+    { id: 's2', day: '三十', look: 1, gift: 2, push: 0.85, total: 12000, top: 13, boss: 1.7, moves: ['charge', 'roar'], goalUlt: 350, goalLoop: 25,
+      alive: [[0, 1020], [0.03, 1200], [0.15, 1350], [0.3, 1550]], giants: [0.3, 0.6],
+      mix: [[0, { little: 1, quick: 0.08 }], [0.1, { little: 1, quick: 0.12, bull: 0.03 }], [0.35, { little: 1, quick: 0.14, bull: 0.05, fat: 0.018 }]] },
+    { id: 's3', day: '十五', look: 2, gift: 4, push: 0.78, total: 16000, top: 18, boss: 2.8, moves: ['charge', 'slam', 'roar'], goalUlt: 420, goalLoop: 30,
+      alive: [[0, 1080], [0.03, 1300], [0.1, 1450], [0.24, 1750]], giants: [0.2, 0.45, 0.7],
+      mix: [[0, { little: 1, quick: 0.1 }], [0.08, { little: 1, quick: 0.12, water: 0.012 }], [0.25, { little: 1, quick: 0.15, bull: 0.05, water: 0.014, fat: 0.02 }]] },
+    { id: 'sky', day: '初九', look: 1, endless: true, gift: 1, push: 0.75, total: 8000, top: 10, boss: 1.4, moves: ['charge', 'roar', 'slam'],
+      alive: [[0, 1000], [0.04, 1200], [0.16, 1350], [0.3, 1650]], giants: [0.4, 0.7],
+      mix: [[0, { little: 1, quick: 0.08 }], [0.15, { little: 1, quick: 0.12, bull: 0.04, water: 0.01 }], [0.4, { little: 1, quick: 0.14, bull: 0.05, water: 0.012, fat: 0.018 }]] }
   ];
   PN.stage = (id) => PN.STAGES.find((s) => s.id === id);
-  /* Praise for one string, by monsters caught */
-  PN.PRAISE = [3, 6, 10, 15, 20, 30, 45];
 })();

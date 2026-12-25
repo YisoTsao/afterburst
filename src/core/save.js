@@ -1,9 +1,9 @@
 /* Progress and settings in localStorage. Falls back to memory when storage is blocked. */
 (function () {
   'use strict';
-  const PN = globalThis.PN, KEY = 'pilipanian.save.v1';
+  const PN = globalThis.PN, KEY = 'pilipanian.save.v2', OLD = 'pilipanian.save.v1';
   const fresh = () => ({
-    v: 1,
+    v: 2,
     stages: {},          // id -> { seals: [bool, bool, bool], best }
     endlessBest: 0, endlessTime: 0,
     taught: false,
@@ -14,7 +14,10 @@
     load() {
       try {
         const raw = JSON.parse(globalThis.localStorage.getItem(KEY));
-        if (raw && raw.v === 1) { const b = fresh(); this.data = Object.assign(b, raw, { settings: Object.assign(b.settings, raw.settings) }); }
+        if (raw && raw.v === 2) { const b = fresh(); this.data = Object.assign(b, raw, { settings: Object.assign(b.settings, raw.settings) }); } else {
+          // The first version had other rules, so only its settings carry over
+          const old = JSON.parse(globalThis.localStorage.getItem(OLD)); if (old && old.settings) Object.assign(this.data.settings, old.settings);
+        }
       } catch (e) { /* first run, private mode or damaged data */ }
       return this.data;
     },

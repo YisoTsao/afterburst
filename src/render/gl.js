@@ -46,9 +46,10 @@ void main(){ vec3 l=texture(light,uv).rgb; vec3 c=texture(scene,uv).rgb*min(l,ve
       const u = {}; for (let i = 0, n = g.getProgramParameter(p, g.ACTIVE_UNIFORMS); i < n; i++) { const a = g.getActiveUniform(p, i).name; u[a] = g.getUniformLocation(p, a); }
       return { p, u };
     }
-    texture(src, mip) {
+    texture(src, mip, lod) {
       const g = this.g, t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, src);
       if (mip) g.generateMipmap(g.TEXTURE_2D);
+      if (lod) g.texParameterf(g.TEXTURE_2D, g.TEXTURE_MAX_LOD, lod);
       g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, mip ? g.LINEAR_MIPMAP_LINEAR : g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
       return t;
     }

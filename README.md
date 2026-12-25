@@ -1,8 +1,8 @@
 # 劈哩啪年 Pili Pa Nian
 
-拖著一串鞭炮在廟口跑，等年獸追成一排，放手點火。繞一圈把牠們圍起來，整圈一起爆。
+一個小女孩，對上滿畫面的年獸。法術會自己放，你只要跑位，在對的時候放炮（中招）和放大招。
 
-Drag a string of firecrackers around the yard, let the Nian beasts chase it, then let go. Circle a crowd and the whole loop goes off at once.
+One little girl against more than a thousand beasts on screen. Spells cast themselves; you steer, and choose when to light the string and when to call the ultimate.
 
 ## 開始玩 / Play
 
@@ -14,10 +14,11 @@ Open `index.html` in a browser with WebGL2. No install, no build step.
 
 | | 手機 | 滑鼠 | 鍵盤 |
 |---|---|---|---|
-| 跑，拖出鞭炮 | 按住拖曳 | 按住左鍵 | 方向鍵或 WASD |
-| 點火 | 放手 | 放開 | 空白鍵 |
+| 跑 | 按住拖曳 | 按住左鍵 | 方向鍵或 WASD |
+| 放炮（中招） | 「放炮」鈕 | 右鍵 | 空白鍵 |
+| 大招 | 「大招」鈕 | 「大招」鈕 | E、Shift 或 Enter |
 
-Esc 暫停，M 靜音，1 到 3 選紅包。
+普通攻擊全部自動。Esc 暫停，M 靜音，1 到 3 選紅包。
 
 ## 專案結構 / Layout
 
@@ -27,7 +28,7 @@ Esc 暫停，M 靜音，1 到 3 選紅包。
 index.html        畫面骨架與腳本載入順序
 css/style.css     選單與遊戲中資訊
 src/core          工具、存檔、音訊
-src/data          關卡、年獸、紅包、文字（調整內容只改這裡）
+src/data          關卡、年獸、法術、文字（調整內容只改這裡）
 src/game          規則，不碰 DOM，可在 Node 執行
 src/render        剪紙圖集、地面、WebGL2 批次繪圖、煙火
 src/ui            選單與讀數

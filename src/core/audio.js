@@ -1,4 +1,4 @@
-/* Procedural sound: a gong-and-drum band, firecrackers, and a pentatonic run that climbs with every monster caught */
+/* Procedural sound: a gong-and-drum band, firecrackers, spells, and a pentatonic pluck for the falling crowd */
 (function () {
   'use strict';
   const PN = globalThis.PN, PENTA = [0, 2, 4, 7, 9];
@@ -39,25 +39,33 @@
       if (!AC) return;
       switch (e.t) {
         case 'crack': if (gate('crack', 17)) { const v = 0.24 + Math.min(0.22, e.k * 0.004); this.noise(0.045, v, 2600 + Math.random() * 2600, 700, 'bandpass', 0, 0, 0.6); if (e.k % 3 === 0) this.tone(210 + Math.random() * 90, 0.07, 'square', v * 0.32, 60); } break;
-        case 'kill': if (gate('kill', 26)) this.pluck(Math.min(24, e.n - 1), 2, 0.2); break;
-        case 'boom': if (gate('boom', 40)) { const b = Math.min(1, e.r / 150); if (e.kind === 'drum') { this.drum(0.9, 150); this.gong(0.24, 130); } else { this.tone(150, 0.3 + b * 0.5, 'sine', 0.24 + b * 0.55, 32); this.noise(0.16 + b * 0.5, 0.16 + b * 0.38, 1500, 90, 'lowpass'); } } break;
+        case 'kill': if (gate('kill', 48)) this.pluck((e.n >> 2) % 20, 2, 0.12); if (e.type === 'giant') { this.gong(0.4, 120); this.noise(1, 0.5, 2000, 80, 'lowpass'); } break;
+        case 'boom':
+          if (e.kind === 'rocket') { if (gate('boom', 65)) { this.tone(170, 0.2, 'sine', 0.24, 45); this.noise(0.17, 0.17, 1700, 160, 'lowpass'); } break; }
+          if (e.kind === 'ult') { if (gate('ultb', 55)) { this.tone(120 + Math.random() * 50, 0.45, 'sine', 0.42, 30); this.noise(0.4, 0.3, 2400, 90, 'lowpass'); this.noise(0.6, 0.05, 6500, 2500); } break; }
+          if (gate('boomb', 60)) { const b = e.kind === 'tail' ? 1 : 0.45; this.tone(150, 0.3 + b * 0.5, 'sine', 0.3 + b * 0.5, 30); this.noise(0.2 + b * 0.5, 0.2 + b * 0.35, 1500, 90, 'lowpass'); } break;
+        case 'bolt': if (gate('bolt', 90)) { this.noise(0.09, 0.32, 5200, 1400, 'highpass'); this.noise(0.45, 0.2, 900, 90, 'lowpass', AC.currentTime + 0.03); } break;
+        case 'bee': if (gate('bee', 200)) for (let i = 0; i < 6; i++) this.noise(0.09, 0.07, 2600 + i * 320, 5200, 'bandpass', AC.currentTime + i * 0.022, 0, 3); break;
+        case 'fountain': if (gate('fount', 400)) this.noise(1.6, 0.09, 3600, 6400, 'highpass'); break;
+        case 'dragon': if (gate('dragon', 300)) { this.tone(190, 1.1, 'sawtooth', 0.09, 420); this.noise(2, 0.17, 500, 1500, 'bandpass'); } break;
+        case 'gong': if (gate('gong', 200)) this.gong(0.13 + e.k * 0.02, 210 - e.k * 8); break;
+        case 'ult': this.gong(0.55, 98); this.tone(70, 1.4, 'sawtooth', 0.2, 140); this.noise(1.2, 0.4, 400, 7000, 'bandpass'); this.run([0, 2, 4, 5, 7, 9, 10, 12], 0.045, 4, 0.17); break;
+        case 'ultend': this.gong(0.6, 88); this.tone(100, 1.6, 'sine', 0.95, 22); this.noise(1.5, 0.55, 2600, 70, 'lowpass'); this.run([12, 10, 9, 7, 9, 12, 14], 0.06, 4, 0.16); break;
+        case 'fall': if (gate('fall', 130)) this.tone(1500, 0.24, 'sine', 0.035, 500); break;
+        case 'levelup': this.run([0, 2, 4, 7], 0.055, 4, 0.18); break;
+        case 'awaken': this.gong(0.4, 150); this.run([0, 4, 7, 9, 12, 14], 0.07, 4, 0.22); break;
+        case 'foelevel': if (e.n > 1) { this.drum(0.5, 110); this.drum(0.5, 90, AC.currentTime + 0.16); } break;
         case 'hearth': this.gong(0.3, 165); this.tone(110, 0.8, 'sine', 0.75, 28); this.noise(0.7, 0.42, 2200, 90, 'lowpass'); this.run([0, 2, 4, 5, 7], 0.045, 4, 0.13); break;
         case 'loop': this.run([4, 7], 0.05, 4, 0.13); break;
         case 'ignite': this.noise(0.24, 0.2, 1800, 7000, 'highpass'); break;
-        case 'fizzle': this.noise(0.5, 0.24, 5000, 600, 'bandpass'); break;
-        case 'rocket': if (gate('rocket', 60)) { this.tone(500, 0.36, 'sawtooth', 0.045, 1900); this.noise(0.3, 0.07, 2500, 6000); } break;
         case 'coin': if (gate('coin', 45)) this.tone(1568, 0.09, 'triangle', 0.055, 2093); break;
-        case 'nibble': if (gate('nib', 70)) this.noise(0.04, 0.17, 1500, 600); break;
         case 'aim': this.tone(330, 0.12, 'square', 0.08); this.tone(330, 0.12, 'square', 0.08, 0, AC.currentTime + 0.18); break;
         case 'roar': case 'boss': this.tone(105, 1, 'sawtooth', 0.26, 55); this.noise(0.9, 0.24, 500, 160); if (e.t === 'boss') { this.boss = true; this.gong(0.4, 98); } break;
         case 'wall': case 'land': this.tone(95, 0.55, 'sine', 0.85, 28); this.noise(0.4, 0.4, 700, 80, 'lowpass'); break;
-        case 'bosshit': if (gate('bh', 70)) this.tone(260, 0.08, 'square', 0.07, 160); break;
-        case 'hurt': this.tone(240, 0.45, 'sawtooth', 0.24, 60); this.noise(0.3, 0.3, 900, 200); break;
+        case 'hurt': if (gate('hurt', 220)) { this.tone(240, 0.3, 'sawtooth', 0.17, 70); this.noise(0.2, 0.2, 900, 200); } break;
         case 'heal': this.run([0, 4, 7, 9], 0.08, 4, 0.18); break;
-        case 'bump': this.tone(240, 0.2, 'triangle', 0.2, 120); break;
-        case 'splash': this.noise(0.3, 0.2, 2400, 500); break;
-        case 'settle': if (e.tier >= 1) { this.gong(0.09 + e.tier * 0.03, 200 + e.tier * 14); this.run([0, 2, 4, 5, 7, 9].slice(0, 2 + e.tier), 0.06, 4, 0.15); } break;
-        case 'formation': this.clash(0.14); this.clash(0.14, AC.currentTime + 0.14); this.drum(0.4, 120, AC.currentTime + 0.28); break;
+        case 'spit': if (gate('spit', 200)) this.noise(0.2, 0.1, 2400, 700); break;
+        case 'giant': this.tone(80, 0.9, 'sawtooth', 0.24, 45); this.gong(0.3, 110); break;
         case 'bossdown': this.boss = false; this.gong(0.5, 110); this.tone(90, 1.3, 'sine', 0.9, 24); this.noise(1.2, 0.5, 2600, 80, 'lowpass'); break;
         case 'won': this.run([0, 2, 4, 5, 4, 5, 7, 9, 10, 12], 0.12, 4, 0.2); break;
         case 'lost': this.boss = false; this.run([7, 5, 4, 2, 0], 0.17, 2, 0.2); break;

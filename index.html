@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>劈哩啪年</title>
-  <meta name="claude:search" content="Pili Pa Nian is a browser arcade action game about firecrackers and the Nian beast of Lunar New Year. You run around a festival yard dragging a string of firecrackers, let monsters chase it, then let go to light it, and circle a crowd to blow up everyone inside. Paper-cut characters, fireworks that light the ground, three holidays, boss fights and an endless mode. One finger, mouse or keyboard. Traditional Chinese and English.">
+  <meta name="claude:search" content="Pili Pa Nian is a browser survivors-style action game set at Lunar New Year. A little girl faces hordes of over a thousand Nian beasts on screen at once. Eight firework spells cast themselves and grow through level-up red envelopes while the beasts level up too. The player steers and triggers two moves: lighting the firecracker string behind her, and a screen-filling fireworks ultimate. Three holidays, boss fights and an endless mode. Touch, mouse or keyboard. Traditional Chinese and English.">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#10313b">
@@ -14,14 +14,16 @@
   <canvas id="game"></canvas>
 
   <div id="hud">
-    <div class="left"><div id="hearts"></div><div class="rope"><i id="len"></i></div></div>
-    <div class="mid"><div class="when"><span id="round"></span><b id="clock">22:00</b></div><div class="bar"><i id="night"></i></div><div id="bossBar" hidden><span data-t="bossName"></span><div class="bar big"><i id="bossFill"></i></div></div></div>
-    <div class="right"><b id="score">0</b></div>
+    <div class="left"><b id="lvBox">Lv <span id="lv">1</span></b><div class="hp"><i id="hp"></i><span id="hpText"></span></div></div>
+    <div class="mid"><div class="when"><span data-t="left"></span><b id="left">0</b></div><div class="bar"><i id="night"></i></div><small id="foeLv"></small><div id="bossBar" hidden><span data-t="bossName"></span><div class="bar big"><i id="bossFill"></i></div></div></div>
+    <div class="right"><b id="score">0</b><small id="combo"></small></div>
     <ul id="ups"></ul>
     <div id="hint" role="status"></div>
     <div id="banner" role="status"></div>
     <div class="xp"><i id="xp"></i></div>
   </div>
+  <button class="cast" id="midBtn"><span class="ico" id="midIco"></span><b data-t="mid"></b><em id="midCd"></em><kbd>Space</kbd></button>
+  <button class="cast" id="ultBtn"><span class="ico" id="ultIco"></span><b data-t="big"></b><kbd>E</kbd></button>
   <button id="pauseBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg></button>
 
   <section class="screen" id="title">

@@ -1,12 +1,17 @@
-/* Monsters. Distances are world units, speeds units per second. */
+/* Monsters at level 1. Distances are world units, speeds units per second. */
 (function () {
   'use strict';
-  globalThis.PN.FOES = {
-    little: { hp: 1, r: 15, speed: 98, coin: 1, score: 10, hue: 0 },
-    fat:    { hp: 4, r: 27, speed: 64, coin: 4, score: 40, hue: 1 },
-    thief:  { hp: 1, r: 17, speed: 150, coin: 2, score: 25, hue: 2 },
-    bull:   { hp: 2, r: 20, speed: 96, coin: 3, score: 30, hue: 3 },
-    water:  { hp: 1, r: 17, speed: 88, coin: 2, score: 25, hue: 4 },
-    boss:   { hp: 100, r: 46, speed: 105, coin: 0, score: 1500, hue: 5 }
+  const PN = globalThis.PN;
+  PN.FOES = {
+    little: { hp: 14, r: 12, speed: 52, xp: 1, hit: 4, score: 10, hue: 0 },
+    quick:  { hp: 10, r: 12, speed: 96, xp: 1, hit: 4, score: 15, hue: 2 },
+    bull:   { hp: 40, r: 17, speed: 58, xp: 3, hit: 6, score: 30, hue: 3 },
+    water:  { hp: 26, r: 14, speed: 50, xp: 3, hit: 5, score: 30, hue: 4 },
+    fat:    { hp: 170, r: 25, speed: 38, xp: 12, hit: 8, score: 120, hue: 1 },
+    giant:  { hp: 1500, r: 50, speed: 46, xp: 60, hit: 14, score: 1500, hue: 1 },
+    boss:   { hp: 3600, r: 46, speed: 95, xp: 0, hit: 20, score: 5000, hue: 5 }
   };
+  /* How much tougher a monster of level n is */
+  PN.foeHp = (n) => 3.2 * (1 + 0.38 * (n - 1) + 0.03 * (n - 1) * (n - 1));
+  PN.foeHit = (n) => 1 + 0.05 * (n - 1);
 })();

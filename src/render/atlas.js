@@ -26,7 +26,7 @@
     for (let i = 0; i < n; i++) { const a = i / n * TAU + 0.2; c.strokeStyle = o.line || 'rgba(255,243,217,.55)'; c.lineWidth = 1.3; c.beginPath(); c.arc(Math.cos(a) * r * 0.86, y + Math.sin(a) * r * 0.82, r * 0.15, a, a + 4.3); c.stroke(); }
     ell(c, 0, y + r * 0.12, r * 0.74, r * 0.66, o.face);
     if (o.horn === 'one') { poly(c, [[-r * 0.2, y - r * 0.62], [r * 0.2, y - r * 0.62], [r * 0.08, y - r * 1.42]], GOLD); line(c, [[-r * 0.12, y - r * 0.85], [r * 0.13, y - r * 0.92]], 1.6, AMBER); }
-    if (o.horn === 'two') for (const s of [-1, 1]) { c.fillStyle = CREAM; c.beginPath(); c.moveTo(s * r * 0.4, y - r * 0.7); c.quadraticCurveTo(s * r * 1.3, y - r * 0.8, s * r * 1.35, y - r * 1.6); c.quadraticCurveTo(s * r * 0.9, y - r * 1.25, s * r * 0.15, y - r * 0.95); c.fill(); line(c, [[s * r * 0.85, y - r * 0.75], [s * r * 0.75, y - r * 1.02]], 1.8, AMBER); }
+    if (o.horn === 'two') for (const s of [-1, 1]) { c.fillStyle = o.tusk || CREAM; c.beginPath(); c.moveTo(s * r * 0.4, y - r * 0.7); c.quadraticCurveTo(s * r * 1.3, y - r * 0.8, s * r * 1.35, y - r * 1.6); c.quadraticCurveTo(s * r * 0.9, y - r * 1.25, s * r * 0.15, y - r * 0.95); c.fill(); line(c, [[s * r * 0.85, y - r * 0.75], [s * r * 0.75, y - r * 1.02]], 1.8, AMBER); }
     if (o.horn === 'drop') { c.fillStyle = '#eafcff'; c.beginPath(); c.moveTo(0, y - r * 1.65); c.quadraticCurveTo(r * 0.42, y - r * 0.95, 0, y - r * 0.72); c.quadraticCurveTo(-r * 0.42, y - r * 0.95, 0, y - r * 1.65); c.fill(); }
     if (o.horn === 'tuft') for (const a of [-0.5, 0, 0.5]) ell(c, Math.sin(a) * r * 0.6, y - r * 0.95, r * 0.13, r * 0.42, o.mane2, a);
     const ey = y - r * 0.02, er = r * (o.scared ? 0.31 : 0.27);
@@ -41,19 +41,26 @@
     for (const s of [-1, 1]) poly(c, [[s * r * 0.33, y + r * 0.4], [s * r * 0.15, y + r * 0.44], [s * r * 0.23, y + r * 0.64]], '#fff');
     if (o.big) ell(c, 0, y + r * 0.66, r * 0.17, r * 0.1, '#ff6f7d');
   }
-  /* The runner: a child in a tiger hat and padded red jacket */
+  /* The girl: twin buns with ribbons, a fur-trimmed red cape, and a sparkler for a wand */
   function kid(c, step) {
-    const f = step * 5;
-    line(c, [[-5, -11], [-6 - f, -2]], 6.5, '#3a2b63'); line(c, [[5, -11], [6 + f, -2]], 6.5, '#3a2b63');
-    ell(c, -5 - f, -1.5, 5, 3.2, INK); ell(c, 7 + f, -1.5, 5, 3.2, INK);
-    rr(c, -12, -28, 24, 20, 8, RED); rr(c, -12, -14, 24, 5, 2.5, GOLD); line(c, [[0, -27], [0, -15]], 2, GOLD); circ(c, 0, -22, 2, GOLD);
-    line(c, [[-10, -23], [-17, -16 + f * 0.6]], 6.5, DEEP); line(c, [[10, -23], [18, -20 - f * 0.6]], 6.5, DEEP); circ(c, 19, -20 - f * 0.6, 3.6, '#ffd9b3');
-    circ(c, 0, -40, 15.5, '#ffb52e');
-    for (const s of [-1, 1]) { circ(c, s * 12, -53, 6, '#ffb52e'); circ(c, s * 12, -53, 3, '#ff7a5c'); line(c, [[s * 9, -40], [s * 14, -41]], 2, '#8a3d10'); line(c, [[s * 9.5, -36], [s * 14, -35]], 2, '#8a3d10'); }
-    ell(c, 1.5, -36, 10.5, 9.5, '#ffe1c2');
-    line(c, [[-3, -52], [3, -52]], 2.2, '#8a3d10'); line(c, [[-2, -49], [2, -49]], 2, '#8a3d10'); line(c, [[0, -54], [0, -48]], 2, '#8a3d10');
-    ell(c, -1.5, -37, 2, 2.7, INK); ell(c, 6.5, -37, 2, 2.7, INK); circ(c, -0.8, -38, 0.8, '#fff'); circ(c, 7.2, -38, 0.8, '#fff');
-    ell(c, -5, -32.5, 2.4, 1.6, '#ff9d8a'); ell(c, 9.5, -32.5, 2, 1.6, '#ff9d8a'); curve(c, [0, -32, 2.8, -29, 5.6, -32], 1.7, DEEP);
+    const f = step * 5, H = '#2b1a33';
+    line(c, [[-4.5, -10], [-5.5 - f, -2]], 5.5, '#ffe1c2'); line(c, [[4.5, -10], [5.5 + f, -2]], 5.5, '#ffe1c2'); ell(c, -5 - f, -1.5, 5, 3.2, DEEP); ell(c, 6.5 + f, -1.5, 5, 3.2, DEEP);
+    line(c, [[14, -20 - f * 0.5], [24, -40 - f * 0.5]], 2.6, AMBER); circ(c, 24.5, -42 - f * 0.5, 4, '#fff6c8'); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; line(c, [[24.5 + Math.cos(a) * 5, -42 - f * 0.5 + Math.sin(a) * 5], [24.5 + Math.cos(a) * 8, -42 - f * 0.5 + Math.sin(a) * 8]], 1.8, GOLD); }
+    c.fillStyle = RED; c.beginPath(); c.moveTo(-7, -29); c.lineTo(7, -29); c.quadraticCurveTo(13, -18, 16, -9); c.quadraticCurveTo(0, -4, -16, -9); c.quadraticCurveTo(-13, -18, -7, -29); c.fill();
+    for (let i = -3; i <= 3; i++) circ(c, i * 5, -8.500 + Math.abs(i) * -0.4 + 1, 3.4, CREAM);
+    line(c, [[0, -26], [0, -13]], 2, GOLD); circ(c, 0, -20, 2, GOLD); line(c, [[9, -24], [15, -20 - f * 0.5]], 6, DEEP); circ(c, 15.5, -20.500 - f * 0.5, 3.4, '#ffe1c2'); line(c, [[-9, -24], [-15, -16 + f * 0.6]], 6, DEEP); circ(c, -15.5, -15 + f * 0.6, 3.2, '#ffe1c2');
+    for (const s of [-1, 1]) { circ(c, s * 13, -54, 8, H); line(c, [[s * 13, -48], [s * (19 + f * 0.3), -40]], 3.4, RED); line(c, [[s * 12, -48], [s * (14 + f * 0.3), -38]], 3.4, RED); circ(c, s * 12.5, -48, 3.6, GOLD); }
+    circ(c, 0, -41, 15.5, H); ell(c, 1.5, -37.5, 11.5, 10.5, '#ffe9d2');
+    c.fillStyle = H; c.beginPath(); c.moveTo(-12, -40); c.quadraticCurveTo(-8, -54, 2, -53); c.quadraticCurveTo(13, -53, 14, -40); c.quadraticCurveTo(9, -47, 5, -45); c.quadraticCurveTo(0, -42, -3, -45); c.quadraticCurveTo(-8, -46, -12, -40); c.fill();
+    circ(c, 1.5, -49, 1.8, RED);
+    for (const x of [-3, 6.5]) { ell(c, x, -37, 2.3, 3.3, H); circ(c, x + 0.8, -38.4, 1, '#fff'); } ell(c, -6.2, -32.8, 2.6, 1.6, '#ff9d8a'); ell(c, 10, -32.8, 2.2, 1.6, '#ff9d8a'); curve(c, [0, -32, 2, -29.4, 4.4, -32], 1.6, DEEP);
+  }
+  /* A festival dragon, seen from the side, breathing sparks */
+  function dragonHead(c) {
+    for (let i = 0; i < 6; i++) poly(c, [[-34, -26 + i * 9], [-58 - (i % 2) * 8, -30 + i * 11], [-30, -14 + i * 8]], i % 2 ? GOLD : RED);
+    ell(c, -8, -2, 33, 25, RED); ell(c, 24, 2, 24, 15, '#ff6a2a'); ell(c, 26, 14, 20, 8, DEEP); poly(c, [[10, 9], [44, 8], [40, 15], [12, 17]], INK);
+    for (const x of [16, 24, 32, 39]) poly(c, [[x - 3, 9], [x + 3, 9], [x, 15]], '#fff'); circ(c, 42, -5, 4, GOLD);
+    for (const y of [0, 7]) line(c, [[-14, -22 + y], [-30, -42 + y], [-50, -42 + y]], 5, GOLD); circ(c, 2, -9, 11, CREAM); circ(c, 5, -9, 6, INK); circ(c, 7, -11, 2, '#fff'); curve(c, [-10, -20, 2, -30, 17, -18], 6, GOLD); curve(c, [38, -2, 58, -14, 66, 2], 3, GOLD);
   }
   function bossHead(c, scared) {
     for (let i = 0; i < 17; i++) { const a = i / 17 * TAU; circ(c, Math.cos(a) * 52, -56 + Math.sin(a) * 47, 17, ['#e2322d', '#ffc23d', '#18a58c'][i % 3]); }
@@ -88,15 +95,22 @@
       const o = el(c.width, c.height), ox = o.getContext('2d'); for (let i = 0; i < 20; i++) ox.drawImage(t, Math.cos(i / 20 * TAU) * edge * k, Math.sin(i / 20 * TAU) * edge * k); ox.drawImage(c, 0, 0);
       put(name, o, box[2], box[3], -box[0] / box[2], -box[1] / box[3]);
     };
+    // Little ones change colour and grow meaner every four levels
     const FO = {
-      little: { r: 15, mane: '#8c3fc2', mane2: '#b65be0', face: '#ffd0e6', horn: 'one' },
-      fat: { r: 27, mane: '#e8622a', mane2: '#ffa53a', face: '#ffe6b8', horn: 'tuft', curls: 14, big: true },
-      thief: { r: 17, mane: '#2f9e4f', mane2: '#8bd450', face: '#efffc4', horn: 'tuft', big: true },
-      bull: { r: 20, mane: '#2f63c8', mane2: '#63a6ff', face: '#dfeeff', horn: 'two' },
-      water: { r: 17, mane: '#1fa3b5', mane2: '#7be8e6', face: '#e2fffb', horn: 'drop' }
+      little0: { r: 12, mane: '#8c3fc2', mane2: '#b65be0', face: '#ffd0e6', horn: 'one' },
+      little1: { r: 12, mane: '#d23a74', mane2: '#ff7aa2', face: '#ffe3d6', horn: 'one' },
+      little2: { r: 12, mane: '#c4301f', mane2: '#ff8a2a', face: '#ffd45e', horn: 'two', tusk: AMBER },
+      little3: { r: 12, mane: '#2a1836', mane2: '#5c3a78', face: '#ff5a48', horn: 'two', tusk: GOLD, brow: GOLD, line: GOLD },
+      quick: { r: 12, mane: '#2f9e4f', mane2: '#8bd450', face: '#efffc4', horn: 'tuft', big: true },
+      bull: { r: 17, mane: '#2f63c8', mane2: '#63a6ff', face: '#dfeeff', horn: 'two' },
+      water: { r: 14, mane: '#1fa3b5', mane2: '#7be8e6', face: '#e2fffb', horn: 'drop' },
+      fat: { r: 25, mane: '#e8622a', mane2: '#ffa53a', face: '#ffe6b8', horn: 'tuft', curls: 14, big: true },
+      giant: { r: 50, mane: '#3a1230', mane2: '#8f1f3a', face: '#ffb84a', horn: 'two', tusk: AMBER, curls: 17, big: true, line: GOLD }
     };
-    for (const k in FO) { const r = FO[k].r, b = [-r * 1.75 - 4, -r * 3 - 6, r * 3.5 + 8, r * 3 + 14]; cut(k, b, 2.4, 2.1, (c) => nian(c, FO[k])); cut(k + '!', b, 2.4, 2.1, (c) => nian(c, Object.assign({}, FO[k], { scared: true }))); }
-    [-1, 0, 1].forEach((s, i) => cut('kid' + i, [-28, -66, 56, 72], 3, 2.2, (c) => kid(c, s)));
+    for (const k in FO) { const r = FO[k].r, b = [-r * 1.75 - 4, -r * 3 - 6, r * 3.5 + 8, r * 3 + 14], q = r > 40 ? 1.8 : 2.4; cut(k, b, q, r > 40 ? 3 : 1.7, (c) => nian(c, FO[k])); cut(k + '!', b, q, r > 40 ? 3 : 1.7, (c) => nian(c, Object.assign({}, FO[k], { scared: true }))); }
+    cut('dragon', [-74, -52, 146, 86], 1.8, 2.6, dragonHead);
+    cut('peach', [-15, -18, 30, 32], 2.6, 1.8, (c) => { circ(c, -4, 0, 9, '#ff8fa3'); circ(c, 4, 0, 9, '#ff8fa3'); poly(c, [[-11, 4], [11, 4], [0, 12]], '#ff8fa3'); circ(c, -5, -2, 3, '#ffd0d8'); ell(c, 5, -11, 6, 3, '#58b24a', -0.5); });
+    [-1, 0, 1].forEach((s, i) => cut('kid' + i, [-32, -68, 68, 74], 2.6, 2.2, (c) => kid(c, s)));
     cut('boss', [-84, -152, 168, 166], 2.1, 3.2, (c) => bossHead(c, false)); cut('boss!', [-84, -152, 168, 166], 2.1, 3.2, (c) => bossHead(c, true));
     const seg = (a, b) => (c) => { for (let i = 0; i < 9; i++) circ(c, -28 + i * 7, -5, 6, i % 2 ? CREAM : GOLD); c.fillStyle = a; c.beginPath(); c.ellipse(0, -22, 33, 25, 0, 0, TAU); c.fill(); c.strokeStyle = b; c.lineWidth = 3; for (const y of [-34, -25, -16]) for (let i = -2; i <= 2; i++) { c.beginPath(); c.arc(i * 12, y + 5, 6, Math.PI, TAU); c.stroke(); } };
     cut('seg0', [-40, -54, 80, 62], 2, 2.8, seg('#e2322d', '#ffc23d')); cut('seg1', [-40, -54, 80, 62], 2, 2.8, seg('#18a58c', '#c8fff0'));
@@ -143,8 +157,7 @@
     const word = (name, s, size, fill, edge) => { const m = el(4, 4).getContext('2d'), f = `900 ${size}px "GoRound TC",sans-serif`; m.font = f; const w = m.measureText(s).width + 18, h = size * 1.3 + 8; cut(name, [-w / 2, -h / 2, w, h], size > 50 ? 1.7 : 2, 4, (c) => { c.font = f; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = fill; c.fillText(s, 0, size * 0.04); }, edge); S[name].adv = w - 18; };
     for (const d of '0123456789') word('n' + d, d, 34, CREAM, '#8f1520');
     word('nx', '×', 26, GOLD, '#8f1520');
-    for (let i = 0; i < 7; i++) word('praise' + i, PN.t('p' + i), PN.lang === 'zh' ? [44, 48, 54, 56, 62, 62, 62][i] : [34, 36, 40, 42, 48, 48, 48][i], i > 3 ? '#ffe27a' : CREAM, i > 3 ? '#c3161f' : '#8f1520');
-    word('wetword', PN.t('wet'), 24, '#dffcff', '#1d5a6b');
+    word('lvup', PN.t('levelup'), 34, '#ffe27a', '#c3161f'); word('awake', PN.t('awaken'), 46, '#ffe27a', '#c3161f');
     return { canvas: cv, S, used: py + row };
   };
 })();
