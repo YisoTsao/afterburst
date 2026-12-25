@@ -54,9 +54,30 @@ test('a boss in mid-air cannot be hit', () => { const S = make(); S.callBoss(); 
 test('the same seed plays the same night', () => { const go = () => { const S = new PN.Sim(PN.stage('s1'), { seed: 12 }), b = new PN.Bot(S, 0.7, 4); run(S, 0); for (let i = 0; i < 1200; i++) { b.step(1 / 60); S.step(1 / 60); } return [S.kills, S.score, S.p.x.toFixed(4)]; }; assert.deepEqual(go(), go()); });
 test('every word exists in both languages', () => {
   const zh = PN.STR.zh, en = PN.STR.en; assert.deepEqual(Object.keys(zh).sort(), Object.keys(en).sort());
+  for (const [o, ks] of [[PN.TRACKS, ['t_', 'td_']], [PN.PETS, ['p_', 'pd_']], [PN.OUTFITS, ['o_', 'od_']], [PN.RELICS, ['r_', 'new_r_']]]) for (const id in o) for (const k of ks) assert.ok(zh[k + id], k + id);
   for (const id in PN.SPELLS) for (const k of ['s_', 'd_', 'a_']) assert.ok(zh[k + id], k + id); for (const id in PN.PASSIVES) for (const k of ['s_', 'd_']) assert.ok(zh[k + id], k + id); for (const f in PN.FOES) if (f !== 'little') assert.ok(zh['new_' + f], f);
 });
 test('the wheel she starts with burns what it touches, shows it, and grows with her', () => {
   const S = make({ wheel: true }); field(S, 200, 160); run(S, 5); assert.ok(S.kills > 20, S.kills); assert.ok(seen(S, 'bite').length > 20); assert.equal(S.wheel.length, 6); assert.equal(new Set(S.wheel.map((o) => o.kind)).size, 3); S.level = 20; run(S, 0.1); assert.equal(S.wheel.length, 11);
 });
 test('touching any kind of monster costs health at once', () => { for (const k in PN.FOES) if (k !== 'boss') { const S = make(); S.spawn(k, 6, 0, { age: 1 }); run(S, 0.05); assert.ok(S.p.hp <= 93.1, k + S.p.hp); assert.equal(seen(S, 'hurt').length, 1); } });
+test('each beast fights by itself, and a grown one hits harder', () => {
+  for (const id in PN.PETS) { const n = [1, 10].map((lv) => { const S = make({}, { meta: { pet: { id, lv } } }); field(S, 260, 260); const all = () => S.foes.reduce((q, e) => q + e.hp, 0), was = all(); run(S, 9); return was - all(); }); assert.ok(n[0] > 800 && n[1] > n[0] * 1.5, `${id} ${n}`); }
+});
+test('the tortoise takes a hit for her, then has to rest', () => { const S = make({}, { meta: { pet: { id: 'tortoise', lv: 1 } } }); S.pet.guard = 0; const hp = S.p.hp; S.hurt(20); assert.equal(S.p.hp, hp); S.p.inv = 0; S.hurt(20); assert.equal(S.p.hp, hp - 20); });
+test('things in the yard go off when stepped on, then rest', () => {
+  for (const kind in PN.RELICS) { const S = make({ relic: [kind] }), q = S.relics[0]; assert.equal(S.relics.length, 2); S.p.x = q.x; S.p.y = q.y; run(S, 1); assert.equal(seen(S, 'relic').length, 0); S.p.x = 0; S.p.y = 0; run(S, 4); S.p.x = q.x; S.p.y = q.y; field(S, 200, 240); S.p.inv = 1e9; run(S, 4); assert.equal(seen(S, 'relic').length, 1, kind); assert.ok(S.kills > 10, `${kind} ${S.kills}`); assert.ok(q.cd > 10); }
+});
+test('lucky money buys training, beasts and clothes, and each one counts in the next night', () => {
+  const d = { money: 100, tracks: {}, pets: { lion: 1 }, pet: 'lion', outfits: { red: true }, outfit: 'red' };
+  assert.ok(PN.buy(d, 'track', 'hp')); assert.equal(d.money, 60); assert.ok(PN.buy(d, 'pet', 'lion')); assert.equal(d.pets.lion, 2); assert.ok(!PN.buy(d, 'track', 'dmg')); assert.ok(!PN.buy(d, 'pet', 'qilin')); assert.ok(!PN.buy(d, 'call', 'qilin'));
+  d.money = 1e6; for (let i = 0; i < 20; i++) for (const id in PN.TRACKS) PN.buy(d, 'track', id); for (const id in PN.TRACKS) assert.equal(d.tracks[id], PN.TRACK_MAX);
+  assert.ok(PN.buy(d, 'wear', 'wuxia')); const left = d.money; assert.ok(PN.buy(d, 'wear', 'red') && PN.buy(d, 'wear', 'wuxia')); assert.equal(d.money, left);
+  const S = make({}, { meta: PN.meta(d) }), P = make(); assert.ok(S.p.max > P.p.max && S.power > P.power && S.haste < P.haste && S.speed > P.speed && S.chargeMax < P.chargeMax); assert.ok(PN.earn(Object.assign(S, { kills: 5000 })) > PN.earn(Object.assign(P, { kills: 5000 })));
+});
+test('clearing a stage brings its beast home, and old saves keep what they earned', () => {
+  const store = {}, keep = globalThis.localStorage; Object.defineProperty(globalThis, 'localStorage', { configurable: true, writable: true, value: { getItem: (k) => store[k] || null, setItem: (k, v) => { store[k] = v; } } });
+  store['pilipanian.save.v2'] = JSON.stringify({ v: 2, stages: { s1: { seals: [true, false, false], best: 5 }, s2: { seals: [true, false, false], best: 5 } }, settings: { music: 0.2 } });
+  const d = PN.save.load(); assert.equal(d.money, 400); assert.equal(d.settings.music, 0.2); assert.deepEqual(Object.keys(d.pets).sort(), ['lion', 'phoenix', 'tortoise']); assert.ok(PN.save.unlocked('cai') && PN.save.unlocked('s3')); PN.save.write(); d.money = 5; PN.save.write(); assert.equal(PN.save.load().money, 5);
+  d.stages.cai = { seals: [true, false, false], best: 1 }; Object.assign(PN.save.data, d); assert.deepEqual(PN.save.adopt(), ['qilin']); assert.deepEqual(PN.save.adopt(), []); PN.save.reset(); assert.equal(PN.save.data.money, 0); Object.defineProperty(globalThis, 'localStorage', { configurable: true, writable: true, value: keep });
+});

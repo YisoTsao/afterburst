@@ -6,16 +6,22 @@
   const HALF = PN.HALF = 740, CELL = 40, COLS = 40, ORG = -800;
   const STRING_CD = 6.5, DASH_CD = 4.5, DASH_TIME = 0.26, VORTEX_CD = 13, VORTEX_TIME = 2.3, MIN_STRING = 12, ULT_TIME = 3.6;
   /* How many monsters one hit of each kind can hurt. Without a limit a packed yard melts in seconds. */
-  const CAP = PN.CAP = { rocket: 5, bomb: 13, fountain: 6, dragon: 12, sparkler: 4, wheel: 4, string: 7, ult: 4, gong: 60, dash: 14, vortex: 10, collapse: 90 };
+  const CAP = PN.CAP = { rocket: 5, bomb: 13, fountain: 6, dragon: 12, sparkler: 4, wheel: 4, string: 7, ult: 4, gong: 60, dash: 14, vortex: 10, collapse: 90, pet: 14, quake: 45, relic: 60 };
+  /* Things in the yard she sets off by stepping on them. cd: seconds until they work again */
+  PN.RELICS = { drum: { cd: 22 }, stall: { cd: 24 }, bowl: { cd: 26 }, lamp: { cd: 24 } };
+  const SPOTS = [[-300, -230], [300, 230], [300, -230], [-300, 230]], PLAIN = { hp: 0, power: 1, haste: 1, charge: 1, speed: 1, purse: 1, wide: 1, dash: 1, petPower: 1, pet: null };
   const cellOf = (v) => (v = ((v - ORG) / CELL) | 0, v < 0 ? 0 : v >= COLS ? COLS - 1 : v);
 
   PN.Sim = class {
     constructor(stage, opt) {
       opt = opt || {};
       this.stage = stage; this.rng = PN.makeRng(opt.seed || 1); this.events = []; this.state = 'play'; this.round = 1;
+      const M = this.meta = Object.assign({}, PLAIN, opt.meta);   // what she trained, wears and brings along
       this.t = 0; this.tick = 0; this.view = { w: 510, h: 510 };   // half of what the camera shows
-      this.p = { x: 0, y: 0, vx: 0, vy: 0, hp: 100, max: 100, inv: 0, face: 1, moving: 0, ax: 1, ay: 0 };
-      this.input = { x: 0, y: 0 };
+      this.p = { x: 0, y: 0, vx: 0, vy: 0, hp: 100 + M.hp, max: 100 + M.hp, inv: 0, face: 1, moving: 0, ax: 1, ay: 0 };
+      this.input = { x: 0, y: 0 }; this.purse = 0;
+      this.pet = M.pet && { id: M.pet.id, lv: M.pet.lv, form: PN.petForm(M.pet.lv), x: -50, y: 10, z: 0, vx: 0, vy: 0, face: 1, moving: 0, mode: 'heel', t: 0, cd: 1.5, guard: 4, balm: 8, left: 0 };
+      { const R = stage.relic || []; this.relics = SPOTS.map(([x, y], i) => ({ kind: R[i % R.length], x, y, cd: 4 + i * 2 })).slice(0, R.length === 1 ? 2 : R.length); }
       this.spells = { rocket: 1 }; this.passives = {}; this.cd = { rocket: 0.4 }; this.level = 1; this.mastered = 1; this.xp = 0; this.spin = 0; this.wheel = [];
       this.foes = []; this.head = new Int32Array(COLS * COLS); this.next = new Int32Array(4096); this.near = [];
       this.shots = []; this.bombs = []; this.fires = []; this.dragons = []; this.blobs = []; this.picks = []; this.burns = []; this.later = [];
@@ -30,13 +36,13 @@
     }
     ev(t, o) { if (this.events.length < 900) { o = o || {}; o.t = t; this.events.push(o); } }
     pass(id) { return this.passives[id] || 0; }
-    get power() { return (1 + 0.14 * this.pass('power')) * (1 + 0.05 * (this.level - 1)); }
-    get haste() { return 1 / (1 + 0.1 * this.pass('haste')); }
-    get wide() { return 1 + 0.09 * this.pass('wide'); }
-    get speed() { return 235 * (1 + 0.08 * this.pass('feet')); }
+    get power() { return this.meta.power * (1 + 0.14 * this.pass('power')) * (1 + 0.05 * (this.level - 1)); }
+    get haste() { return this.meta.haste / (1 + 0.1 * this.pass('haste')); }
+    get wide() { return this.meta.wide * (1 + 0.09 * this.pass('wide')); }
+    get speed() { return 235 * this.meta.speed * (1 + 0.08 * this.pass('feet')); }
     maxString() { return 62 + 12 * this.pass('long'); }
     need() { const l = this.level; return Math.round(10 + l * 8 + l * l * 1.2); }
-    get chargeMax() { return 260 + 130 * Math.min(8, this.ults); }
+    get chargeMax() { return Math.round((260 + 130 * Math.min(8, this.ults)) * this.meta.charge); }
     get left() { return Math.max(0, this.stage.total - this.sent) + this.foes.length; }
     get progress() { return clamp(1 - this.left / this.stage.total, 0, 1); }
 
@@ -200,7 +206,7 @@
     dash() {
       if (!this.canDash) return false;
       const p = this.p, i = this.input, l = Math.hypot(i.x, i.y); if (l > 0.08) { p.ax = i.x / l; p.ay = i.y / l; }
-      this.dashT = DASH_TIME; this.dashCd = this.dashCdMax = DASH_CD * this.haste; this.dashN = 0; p.inv = Math.max(p.inv, DASH_TIME + 0.35); this.ev('dash', { x: p.x, y: p.y, ax: p.ax, ay: p.ay }); return true;
+      this.dashT = DASH_TIME; this.dashCd = this.dashCdMax = DASH_CD * this.haste * this.meta.dash; this.dashN = 0; p.inv = Math.max(p.inv, DASH_TIME + 0.35); this.ev('dash', { x: p.x, y: p.y, ax: p.ax, ay: p.ay }); return true;
     }
     stepDash(dt) {
       const p = this.p, m = this.mastery, v = 1250 * (1 + 0.04 * m); this.dashT -= dt; p.vx = p.ax * v; p.vy = p.ay * v;
@@ -241,6 +247,43 @@
       if (this.ultT <= 0) this.after(0.4, () => { this.blast(this.p.x, this.p.y, 250, 90, 420, 'ult'); this.bestUlt = Math.max(this.bestUlt, this.ultKills); this.ev('ultend', { x: this.p.x, y: this.p.y, n: this.ultKills }); });
     }
     after(s, fn) { this.later.push({ t: s, fn }); }
+
+    /* ---- her beast ---- it keeps to her heels and fights on its own */
+    stepPet(dt) {
+      const g = this.pet, p = this.p; if (!g) return; const m = (1 + 0.13 * (g.lv - 1)) * this.meta.petPower, k = g.form, fly = g.id === 'phoenix';
+      g.t += dt; g.cd -= dt; g.guard -= dt;
+      if (g.mode === 'leap') {
+        const u = Math.min(1, g.t / 0.36); g.x = PN.lerp(g.x0, g.x1, u); g.y = PN.lerp(g.y0, g.y1, u); g.z = Math.sin(u * Math.PI) * 74; g.moving = 1;
+        if (u >= 1) { const r = (74 + g.lv * 3 + k * 14) * this.wide; this.blast(g.x, g.y, r, 74 * m, 260, 'pet'); this.ev('pounce', { x: g.x, y: g.y, r, k }); g.z = 0; g.mode = 'heel'; if (--g.left > 0) this.leap(g); else g.cd = 2.5 * this.haste; } return;
+      }
+      if (g.mode === 'swoop') {
+        const u = Math.min(1, g.t / g.dur); g.x = PN.lerp(g.x0, g.x1, u); g.y = PN.lerp(g.y0, g.y1, u); g.z = 46 - Math.sin(u * Math.PI) * 36; g.moving = 1;
+        if ((g.tick -= dt) <= 0) { g.tick = 0.07; this.blast(g.x, g.y, (40 + k * 8) * this.wide, 17 * m, 90, 'pet'); this.fires.push({ x: g.x, y: g.y, r: (30 + k * 7) * this.wide, dmg: 5 * m, t: 0, dur: 1.3 + k * 0.5, tick: 0.15, low: true }); this.ev('feather', { x: g.x, y: g.y, k }); }
+        if (u >= 1) { g.mode = 'heel'; g.cd = (2.4 - k * 0.3) * this.haste; } return;
+      }
+      // Walk back to her side, faster the further away
+      const tx = p.x - p.face * 50, ty = p.y + 12, dx = tx - g.x, dy = ty - g.y, d = Math.hypot(dx, dy) || 1, s = d < 10 ? 0 : Math.min(620, d * 4.2), q = Math.min(1, dt * 9);
+      if (d > 700) { g.x = tx; g.y = ty; } g.vx += (dx / d * s - g.vx) * q; g.vy += (dy / d * s - g.vy) * q; g.x += g.vx * dt; g.y += g.vy * dt; g.moving = Math.min(1, Math.hypot(g.vx, g.vy) / 120); if (Math.abs(g.vx) > 14) g.face = Math.sign(g.vx); g.z += ((fly ? 46 + Math.sin(this.t * 4) * 5 : 0) - g.z) * q;
+      if (g.id === 'qilin' && (g.balm -= dt) <= 0 && p.hp < p.max) { g.balm = 12 - k * 2; const n = Math.round(5 + g.lv); p.hp = Math.min(p.max, p.hp + n); this.ev('heal', { x: p.x, y: p.y, n }); }
+      if (g.cd > 0) return;
+      if (g.id === 'lion') { g.left = 1 + k; this.leap(g); } else if (fly) {
+        const e = this.dense(320); if (!e) { g.cd = 0.3; return; } const a = Math.atan2(e.y - g.y, e.x - g.x), D = Math.hypot(e.x - g.x, e.y - g.y) + 130; Object.assign(g, { mode: 'swoop', t: 0, tick: 0, x0: g.x, y0: g.y, x1: clamp(g.x + Math.cos(a) * D, -HALF, HALF), y1: clamp(g.y + Math.sin(a) * D, -HALF, HALF), dur: Math.max(0.35, D / 640), face: Math.cos(a) < 0 ? -1 : 1 });
+      } else if (g.id === 'tortoise') { const r = Math.min(198, (128 + g.lv * 4 + k * 12) * this.wide); this.blast(g.x, g.y, r, 30 * m, 150, 'quake'); for (const e of this.around(g.x, g.y, r)) if (e.r < 40) e.stun = Math.max(e.stun, 0.7 + k * 0.3); this.ev('quake', { x: g.x, y: g.y, r, k }); g.cd = 3.6 * this.haste; } else { for (let i = 0; i <= k; i++) { const e = this.pick(360, 6); if (e) this.bolt(e, 5 + g.lv, 115, 60 * m, { x: g.x + g.face * 14, y: g.y - 40 }); } this.ev('horn', { x: g.x, y: g.y, k }); g.cd = 1.5 * this.haste; }
+    }
+    leap(g) { const e = this.dense(300); if (!e) { g.cd = 0.4; g.left = 0; return; } Object.assign(g, { mode: 'leap', t: 0, x0: g.x, y0: g.y, x1: e.x, y1: e.y, face: e.x < g.x ? -1 : 1 }); }
+
+    /* ---- things in the yard ---- */
+    stepRelics(dt) {
+      const p = this.p;
+      for (const q of this.relics) {
+        if (q.cd > 0) { if ((q.cd -= dt) <= 0) this.ev('relicready', { x: q.x, y: q.y, kind: q.kind }); continue; }
+        if (Math.abs(p.x - q.x) > 36 || Math.abs(p.y - q.y) > 32) continue;
+        q.cd = PN.RELICS[q.kind].cd; const x = q.x, y = q.y, lv = 1 + this.level * 0.03; this.ev('relic', { x, y, kind: q.kind });
+        if (q.kind === 'drum') for (let i = 0; i < 3; i++) this.after(i * 0.42, () => { const r = 190 + i * 70; for (const e of this.around(x, y, r)) if (e.r < 40) e.stun = Math.max(e.stun, 1.5); this.blast(x, y, r, 46 * lv, 420, 'relic'); this.ev('beat', { x, y, r, i }); });
+        else if (q.kind === 'stall') for (let i = 0; i < 26; i++) this.after(0.15 + i * 0.1, () => { const a = this.rng() * TAU, d = 60 + this.rng() * 250, e = this.rng() < 0.6 && this.pick(330, 4), bx = e ? e.x : x + Math.cos(a) * d, by = e ? e.y : y + Math.sin(a) * d, r = 62 * this.wide; this.ev('fall', { x: bx, y: by }); this.after(0.24, () => { this.blast(bx, by, r, 44 * lv, 130, 'bomb'); this.ev('boom', { x: bx, y: by, r, kind: 'ult' }); }); });
+        else if (q.kind === 'bowl') { this.purse += 6; this.blast(x, y, 190, 80 * lv, 380, 'relic'); for (let i = 0; i < 18; i++) { const a = i / 18 * TAU, d = 50 + this.rng() * 110; this.drop('coin', x + Math.cos(a) * d, y + Math.sin(a) * d, 6 + this.level * 1.5); } } else { p.hp = Math.min(p.max, p.hp + 18); this.ev('heal', { x: p.x, y: p.y, n: 18 }); for (let i = 0; i < 7; i++) this.after(0.3 + i * 0.16, () => { const e = this.dense(400); if (!e) return; const r = 66 * this.wide; this.blast(e.x, e.y, r, 30 * lv, 0, 'bomb'); this.fires.push({ x: e.x, y: e.y, r, dmg: 13 * lv, t: 0, dur: 3.4, tick: 0.2 }); this.ev('boom', { x: e.x, y: e.y, r, kind: 'bomb' }); }); }
+      }
+    }
 
     /* ---- arrivals ---- */
     spawn(type, x, y, o) {
@@ -330,6 +373,8 @@
     /* ---- the girl ---- */
     hurt(n, by) {
       const p = this.p; if (p.inv > 0 || this.state !== 'play') return;
+      const g = this.pet;
+      if (g && g.id === 'tortoise' && g.guard <= 0) { g.guard = 15 - g.lv * 0.7; p.inv = 0.9; this.ev('block', { x: p.x, y: p.y }); this.blast(p.x, p.y, 130, 20 + g.lv * 6, 460, 'quake'); return; }
       p.hp -= n; p.inv = 0.65; this.ev('hurt', { x: p.x, y: p.y, n, by, hp: p.hp });
       for (const e of this.around(p.x, p.y, 92)) if (e.r < 40) { const dx = e.x - p.x, dy = e.y - p.y, d = Math.sqrt(dx * dx + dy * dy) || 1; e.kx = dx / d * 330; e.ky = dy / d * 330; e.stun = Math.max(e.stun, 0.35); }
       if (p.hp <= 0) { p.hp = 0; this.state = 'lost'; this.ev('lost', { x: p.x, y: p.y }); }
@@ -372,7 +417,7 @@
       this.t += dt; this.tick++; const live = this.state === 'play';
       if (live) { this.stepPlayer(dt); this.direct(dt); } else { this.p.vx *= 0.9; this.p.vy *= 0.9; this.p.moving *= 0.9; }
       this.rebuild();
-      if (live) this.cast(dt); this.stepSpells(dt); this.stepVortex(dt); this.stepUlt(dt); for (const b of this.burns) this.stepBurn(b, dt); this.burns = this.burns.filter((b) => !b.done);
+      if (live) this.cast(dt); this.stepSpells(dt); this.stepVortex(dt); this.stepUlt(dt); if (live) { this.stepPet(dt); this.stepRelics(dt); } for (const b of this.burns) this.stepBurn(b, dt); this.burns = this.burns.filter((b) => !b.done);
       const due = []; for (const l of this.later) if ((l.t -= dt) <= 0) { l.out = true; due.push(l); } if (due.length) { this.later = this.later.filter((l) => !l.out); for (const l of due) l.fn(); }
       this.slowT = Math.max(0, this.slowT - dt); this.stringCd = Math.max(0, this.stringCd - dt); this.dashCd = Math.max(0, this.dashCd - dt); this.vortexCd = Math.max(0, this.vortexCd - dt); if ((this.comboT -= dt) <= 0 && this.combo) this.combo = 0;
       if (this.state !== 'lost') this.stepFoes(dt, this.slowT > 0 ? 0.35 : 1);

@@ -6,7 +6,8 @@
   PN.LOOKS = [
     { base: ['#2b6f78', '#2f7a80', '#27666f', '#33828a'], seam: '#1b4c57', edge: '#4aa2a4', mark: '#5bb8b0', out: '#10313b', roof: '#d8402f', roof2: '#a92a26', wall: '#f0c98a', glyph: '福', amb: [0.74, 0.76, 0.86], tile: 'slab', lamp: [1, 0.6, 0.3] },
     { base: ['#8f4157', '#9a485c', '#833a50', '#a45064'], seam: '#5d2540', edge: '#c06a78', mark: '#d98a86', out: '#32142c', roof: '#1d8f86', roof2: '#146a68', wall: '#ffd79a', glyph: '春', amb: [0.76, 0.68, 0.82], tile: 'brick', lamp: [1, 0.72, 0.35] },
-    { base: ['#3a4f9c', '#4058a8', '#34478e', '#4862b4'], seam: '#25336e', edge: '#6f8ae0', mark: '#86a4f0', out: '#141a44', roof: '#f08a1d', roof2: '#c4611a', wall: '#ffe6b8', glyph: '圓', amb: [0.72, 0.7, 0.88], tile: 'fan', lamp: [1, 0.55, 0.45] }
+    { base: ['#3a4f9c', '#4058a8', '#34478e', '#4862b4'], seam: '#25336e', edge: '#6f8ae0', mark: '#86a4f0', out: '#141a44', roof: '#f08a1d', roof2: '#c4611a', wall: '#ffe6b8', glyph: '圓', amb: [0.72, 0.7, 0.88], tile: 'fan', lamp: [1, 0.55, 0.45] },
+    { base: ['#2f7d62', '#348a6b', '#2a7058', '#3b9676'], seam: '#1c4f42', edge: '#8fd6a8', mark: '#ffd66a', out: '#0f3329', roof: '#c4161c', roof2: '#94121a', wall: '#ffe6b0', glyph: '財', amb: [0.8, 0.76, 0.76], tile: 'cash', lamp: [1, 0.74, 0.32] }
   ];
   PN.paintGround = function (look) {
     const L = PN.LOOKS[look], c = document.createElement('canvas'); c.width = c.height = SPAN;
@@ -17,6 +18,11 @@
     if (L.tile === 'slab') for (let j = 0, b = -E; b < E; b += 58, j++) for (let a = -E - (j % 2) * 48; a < E; a += 96) slab(a, b, 96, 58);
     if (L.tile === 'brick') for (let b = -E, j = 0; b < E; b += 34, j++) for (let a = -E - (j % 2) * 36; a < E; a += 72) slab(a, b, 72, 34);
     if (L.tile === 'fan') for (let j = 0, b = -E; b < E + 80; b += 36, j++) for (let a = -E - (j % 2) * 40; a < E + 80; a += 80) { const f = r.pick(L.base); D.circ(x, a, b, 41, L.seam); D.circ(x, a, b, 38.5, f); x.strokeStyle = L.edge; x.globalAlpha = 0.28; x.lineWidth = 2; for (const q of [28, 17]) { x.beginPath(); x.arc(a, b, q, 0, TAU); x.stroke(); } x.globalAlpha = 1; }
+    // Linked coins, the pattern on every money pouch
+    if (L.tile === 'cash') { for (let b = -E; b < E + 60; b += 60) for (let a = -E; a < E + 60; a += 60) { x.fillStyle = r.pick(L.base); x.fillRect(a, b, 60, 60); } x.strokeStyle = L.seam; x.lineWidth = 5; for (let b = -E; b < E + 60; b += 60) for (let a = -E - (((b + E) / 60) % 2) * 0; a < E + 60; a += 60) { x.beginPath(); x.arc(a, b, 42, 0, TAU); x.stroke(); } x.strokeStyle = L.edge; x.globalAlpha = 0.35; x.lineWidth = 2; for (let b = -E; b < E + 60; b += 60) for (let a = -E; a < E + 60; a += 60) { x.beginPath(); x.arc(a, b, 39, 0, TAU); x.stroke(); D.rr(x, a + 24, b + 24, 12, 12, 2, L.edge); } x.globalAlpha = 1; }
+    // Lucky clouds drift across the paving
+    const cloud = (a, b, s, f) => { x.save(); x.translate(a, b); x.scale(s * f, s); x.strokeStyle = L.mark; x.lineWidth = 6; x.lineCap = 'round'; x.beginPath(); x.moveTo(-86, 22); x.lineTo(70, 22); x.moveTo(-52, 22); x.arc(-40, 4, 18, 1.9, 7.2); x.moveTo(-26, -8); x.arc(0, -16, 27, 2.8, 7.4); x.moveTo(30, -4); x.arc(44, 4, 17, 3.9, 8); x.moveTo(8, -14); x.arc(0, -14, 8, 0, 4.6); x.moveTo(-34, 6); x.arc(-40, 6, 6, 0, 4.6); x.stroke(); x.restore(); };
+    x.globalAlpha = 0.34; for (const [a, b, s, f] of [[-430, -330, 1.3, 1], [440, -400, 1.1, -1], [-470, 330, 1.1, -1], [430, 350, 1.35, 1], [0, -500, 0.95, 1], [-20, 510, 0.95, -1]]) cloud(a, b, s, f);
     // A paper-cut medallion set into the middle
     x.globalAlpha = 0.5; x.strokeStyle = x.fillStyle = L.mark; x.lineWidth = 7;
     for (const q of [236, 214]) { x.beginPath(); x.arc(0, 0, q, 0, TAU); x.stroke(); }

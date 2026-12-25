@@ -7,21 +7,22 @@
   const keys = new Set(), ptr = { id: null, ox: 0, oy: 0, x: 0, y: 0 }, mouse = { on: false, go: false, x: 0, y: 0 };
 
   /* ---- flow ---- */
+  const dress = () => { const d = PN.save.data; R.dress({ outfit: d.outfit, pet: d.pet, form: PN.petForm(d.pets[d.pet] || 0) }); };
   function attract() {
-    const st = PN.STAGES[PN.save.cleared('s2') ? 2 : PN.save.cleared('s1') ? 1 : 0];
-    S = PN.sim = new PN.Sim(Object.assign({}, st, { total: 1e9, alive: [[0, 620], [1, 620]], mix: [[0, { little: 1, quick: 0.12, fat: 0.01 }]], giants: [], push: 0.3 }), { seed: (Math.random() * 1e6) | 0 });
+    const st = PN.STAGES.filter((s) => !s.endless && PN.save.unlocked(s.id)).pop(); dress();
+    S = PN.sim = new PN.Sim(Object.assign({}, st, { total: 1e9, alive: [[0, 620], [1, 620]], mix: [[0, { little: 1, quick: 0.12, fat: 0.01 }]], giants: [], push: 0.3, relic: [] }), { seed: (Math.random() * 1e6) | 0, meta: PN.meta(PN.save.data) });
     S.spells = { rocket: 3, sparkler: 3, bomb: 2, dragon: 2, thunder: 2 }; S.p.max = S.p.hp = 1e6; for (const e of S.foes) e.tier = (Math.random() * 4) | 0; bot = new PN.Bot(S, 0.85, 3); R.setLook(st.look); R.fx.clear(); audio.boss = false;
   }
   function go(name) { if (!bot) attract(); mode = name; ui.show(name); release(); }
   function play(id) {
-    const st = PN.stage(id); audio.start();
-    S = PN.sim = new PN.Sim(st, { seed: (Math.random() * 1e9) | 0 }); S.view = R.view(); bot = null; tips = {}; acc = endT = 0; R.setLook(st.look); R.fx.clear(); R.cam.x = 0; R.cam.y = 60; audio.boss = false; ui.reset(); mode = 'play'; ui.show('play'); keys.clear(); mouse.on = false; release();
+    const st = PN.stage(id); audio.start(); dress();
+    S = PN.sim = new PN.Sim(st, { seed: (Math.random() * 1e9) | 0, meta: PN.meta(PN.save.data) }); S.view = R.view(); bot = null; tips = {}; acc = endT = 0; R.setLook(st.look); R.fx.clear(); R.cam.x = 0; R.cam.y = 60; audio.boss = false; ui.reset(); mode = 'play'; ui.show('play'); keys.clear(); mouse.on = false; release();
     ui.banner(PN.t(id), PN.t('horde', { n: st.total.toLocaleString('en-US') }), 2.4);
   }
   function finish() {
-    const d = PN.save.data, st = S.stage; let best = false;
-    if (st.endless) { best = S.score > d.endlessBest && d.endlessBest > 0; d.endlessBest = Math.max(d.endlessBest, S.score); d.endlessTime = Math.max(d.endlessTime, Math.round(S.t)); } else if (S.state === 'won') { const o = d.stages[st.id] || { seals: [false, false, false], best: 0 }, n = S.seals(); best = o.best > 0 && S.score > o.best; d.stages[st.id] = { seals: o.seals.map((x, i) => x || n[i]), best: Math.max(o.best, S.score) }; }
-    PN.save.write(); mode = 'result'; ui.result(S, { best });
+    const d = PN.save.data, st = S.stage; let best = false, fresh = 0;
+    if (st.endless) { best = S.score > d.endlessBest && d.endlessBest > 0; d.endlessBest = Math.max(d.endlessBest, S.score); d.endlessTime = Math.max(d.endlessTime, Math.round(S.t)); } else if (S.state === 'won') { const o = d.stages[st.id] || { seals: [false, false, false], best: 0 }, n = S.seals(); best = o.best > 0 && S.score > o.best; fresh = n.filter((x, i) => x && !o.seals[i]).length; d.stages[st.id] = { seals: o.seals.map((x, i) => x || n[i]), best: Math.max(o.best, S.score) }; }
+    const money = PN.earn(S, fresh), pets = PN.save.adopt(); d.money += money; PN.save.write(); mode = 'result'; ui.result(S, { best, money, pets });
   }
   function pause() { if (mode !== 'play' || S.state !== 'play') return; release(); mode = 'pause'; ui.show('pause'); }
   function resume() { mode = 'play'; ui.show('play'); last = performance.now(); }
@@ -70,13 +71,13 @@
      forbids it, so the taps themselves are stopped. A stopped tap sends no click, so it is sent here.
      If the page is zoomed anyway, pinching stays free so the player can get back out. */
   const zoomed = () => !!window.visualViewport && visualViewport.scale > 1.02, hard = { passive: false, capture: true };
-  let tapAt = -1e9;
+  let tapAt = -1e9, from = null;
   const isInput = (e) => e.target.closest && e.target.closest('input');
-  document.addEventListener('touchstart', (e) => { if (zoomed() || isInput(e)) return; if (e.cancelable && ((mode === 'play' && !e.target.closest('#pauseBtn')) || e.touches.length > 1)) e.preventDefault(); }, hard);
+  document.addEventListener('touchstart', (e) => { from = e.touches[0]; if (zoomed() || isInput(e)) return; if (e.cancelable && ((mode === 'play' && !e.target.closest('#pauseBtn')) || e.touches.length > 1)) e.preventDefault(); }, hard);
   document.addEventListener('touchmove', (e) => { if (!zoomed() && e.cancelable && (mode === 'play' || e.touches.length > 1)) e.preventDefault(); }, hard);
   document.addEventListener('touchend', (e) => {
     const quick = e.timeStamp - tapAt < 500; tapAt = e.timeStamp; if (!quick || !e.cancelable || isInput(e)) return; e.preventDefault();
-    const b = e.target.closest && e.target.closest('button'), t = e.changedTouches[0]; if (b && !b.classList.contains('cast') && b.contains(document.elementFromPoint(t.clientX, t.clientY))) b.click();
+    const b = e.target.closest && e.target.closest('button'), t = e.changedTouches[0]; if (b && from && Math.hypot(t.clientX - from.clientX, t.clientY - from.clientY) < 14 && !b.classList.contains('cast') && b.contains(document.elementFromPoint(t.clientX, t.clientY))) b.click();
   }, hard);
   for (const n of ['gesturestart', 'gesturechange']) document.addEventListener(n, (e) => { if (!zoomed()) e.preventDefault(); }, hard);
   document.addEventListener('dblclick', (e) => e.preventDefault(), hard);
@@ -84,7 +85,7 @@
   if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (!zoomed()) return; const m = document.querySelector('meta[name=viewport]'), v = m.content; m.content = v.replace('maximum-scale=1', 'maximum-scale=1.001'); setTimeout(() => { m.content = v; }, 60); });
   addEventListener('blur', () => { keys.clear(); if (mode === 'play' && !document.hasFocus()) pause(); });
   addEventListener('keydown', (e) => {
-    if (e.code === 'Escape' || e.code === 'KeyP') { if (mode === 'play') pause(); else if (mode === 'pause') resume(); else if (['calendar', 'help', 'settings'].includes(mode)) go('title'); return; }
+    if (e.code === 'Escape' || e.code === 'KeyP') { if (mode === 'play') pause(); else if (mode === 'pause') resume(); else if (['calendar', 'help', 'settings', 'shop'].includes(mode)) go('title'); return; }
     if (e.code === 'KeyM' && !e.repeat) { audio.muted = !audio.muted; audio.apply(); return; }
     if (mode !== 'play') { const m = $(mode) && $(mode).querySelector('.main'); if (m && e.code === 'Enter' && document.activeElement === document.body) m.click(); return; }
     if (/^(Arrow|Key[WASD])/.test(e.code)) { if (!keys.has(e.code) || !e.repeat) { keys.delete(e.code); keys.add(e.code); } keyboard = true; mouse.on = false; e.preventDefault(); audio.start(); }
@@ -96,13 +97,13 @@
   /* ---- buttons ---- */
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b || b.disabled || b.classList.contains('cast')) return; const d = b.dataset; audio.start(); audio.ui(b.classList.contains('main') || !!d.play);
-    if (d.go) go(d.go); else if (d.play) play(d.play); else if (d.act) setting(d.act, b);
-    else if (d.res) { if (d.res === 'days') go('calendar'); else play(d.res === 'next' ? PN.STAGES[PN.STAGES.indexOf(S.stage) + 1].id : S.stage.id); } else if (b.id === 'startBtn') play((PN.STAGES.find((s) => !s.endless && !PN.save.cleared(s.id)) || PN.stage('sky')).id);
+    if (d.tab) { ui.tab = d.tab; ui.draw_shop(); } else if (d.buy) { const [kind, id] = d.buy.split(':'); if (PN.buy(PN.save.data, kind, id)) { PN.save.write(); if (kind === 'track' || kind === 'pet') audio.handle({ t: 'levelup' }); else audio.handle({ t: 'mastery' }); if (bot) { S.pet = null; attract(); } ui.bought = id; ui.draw_shop(); } } else if (d.go) go(d.go); else if (d.play) play(d.play); else if (d.act) setting(d.act, b);
+    else if (d.res) { if (d.res === 'days') go('calendar'); else if (d.res === 'shop') { attract(); go('shop'); } else play(d.res === 'next' ? PN.STAGES[PN.STAGES.indexOf(S.stage) + 1].id : S.stage.id); } else if (b.id === 'startBtn' || b.id === 'shopPlay') play((PN.STAGES.find((s) => !s.endless && !PN.save.cleared(s.id)) || PN.stage('sky')).id);
     else if (b.id === 'pauseBtn') pause(); else if (b.id === 'resumeBtn') resume(); else if (b.id === 'retryBtn') play(S.stage.id); else if (b.id === 'quitBtn') { attract(); go('calendar'); }
   });
   function setting(act, b) {
     const s = PN.save.data.settings;
-    if (act === 'flash') { s.reduceFlash = R.fx.calm = !s.reduceFlash; b.textContent = PN.t(s.reduceFlash ? 'on' : 'off'); } else if (act === 'lang') { PN.lang = s.lang = PN.lang === 'zh' ? 'en' : 'zh'; ui.statics(); ui.draw_settings(); R.rebuild(); } else if (act === 'reset') { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = PN.t('resetAsk'); return; } PN.save.reset(); ui.statics(); ui.draw_settings(); }
+    if (act === 'flash') { s.reduceFlash = R.fx.calm = !s.reduceFlash; b.textContent = PN.t(s.reduceFlash ? 'on' : 'off'); } else if (act === 'lang') { PN.lang = s.lang = PN.lang === 'zh' ? 'en' : 'zh'; ui.statics(); ui.draw_settings(); R.rebuild(); } else if (act === 'reset') { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = PN.t('resetAsk'); return; } PN.save.reset(); attract(); ui.statics(); ui.draw_settings(); }
     PN.save.write();
   }
   document.addEventListener('input', (e) => { const k = e.target.dataset.vol; if (!k) return; PN.save.data.settings[k] = +e.target.value; audio.start(); audio.apply(); PN.save.write(); });
@@ -115,14 +116,17 @@
       if (e.t === 'spawn' && e.type !== 'boss') { ui.hint(PN.t('new_' + e.type), 5); if (e.type === 'giant') ui.banner(PN.t('giantCome'), '', 1.8, 'small'); } else if (e.t === 'foelevel' && e.n > 1 && !S.boss && e.n % 2) ui.banner(PN.t('foeUp', { n: e.n }), '', 1.5, 'small');
       else if (e.t === 'boss') { ui.banner(PN.t('bossCome'), '', 2.2, 'boss'); ui.hint(PN.t('new_boss'), 6); } else if (e.t === 'round') ui.banner(PN.t('roundN', { n: e.n }), '', 2); else if (e.t === 'ultend') ui.banner(PN.t('ultN', { n: e.n }), '', 1.8, 'boss');
       else if (e.t === 'hearth' && e.n > 7) ui.banner(PN.t('loopN', { n: e.n }), '', 1.5, 'boss'); else if (e.t === 'won') ui.banner(PN.t('won'), '', 4.5, 'boss');
-      if (navigator.vibrate && e.t === 'hurt') navigator.vibrate(50); if (e.t === 'hurt') ui.hurt(); if (e.t === 'learn') ui.learn(S, e); else if (e.t === 'mastery') ui.mastery(e.n); else if (e.t === 'collapse' && e.n > 7) ui.banner(PN.t('whirlN', { n: e.n }), '', 1.2, 'small');
+      if (navigator.vibrate && e.t === 'hurt') navigator.vibrate(50); if (e.t === 'hurt') ui.hurt(); if (e.t === 'learn') ui.learn(S, e); else if (e.t === 'mastery') ui.mastery(e.n); else if (e.t === 'relic') ui.banner(PN.t('r_' + e.kind), '', 1.4, 'small'); else if (e.t === 'collapse' && e.n > 7) ui.banner(PN.t('whirlN', { n: e.n }), '', 1.2, 'small');
     }
     S.events.length = 0;
   }
   /* First-game tips: each shows once, when it becomes useful */
   function teach() {
     const key = keyboard || !document.body.classList.contains('touch') ? 'k' : '', say = (k, id, sec) => { tips[k] = true; ui.hint(PN.t(id), sec); };
-    if (PN.save.data.taught || S.state !== 'play') return;
+    if (S.state !== 'play') return; const met = PN.save.data.met;
+    // The first time in each yard, say what the glowing thing does
+    for (const q of S.relics) if (q.cd <= 0 && !met[q.kind] && S.t > 9 && (PN.save.data.taught || S.t > 40)) { met[q.kind] = 1; PN.save.write(); ui.hint(PN.t('new_r_' + q.kind), 7); return; }
+    if (PN.save.data.taught) return;
     if (!tips.a && S.t > 0.4) say('a', 'teach0' + key, 6); else if (!tips.b && S.t > 7 && S.canString && S.str.pts.length > 40) say('b', 'teach1' + key, 12); else if (!tips.c && tips.string && S.stringCd < 3) say('c', 'teach2', 7); else if (!tips.e && S.t > 24 && S.canDash) say('e', 'teach4' + key, 7); else if (!tips.f && S.t > 34 && S.canVortex) say('f', 'teach5' + key, 8); else if (!tips.d && S.canUlt) { say('d', 'teach3' + key, 12); } else if (tips.ult && tips.string) { PN.save.data.taught = true; PN.save.write(); }
   }
   function tick(dt) {
@@ -133,6 +137,7 @@
       while (acc >= STEP) { acc -= STEP; if (bot) { S.level = 6; S.foeLevel = 1 + (S.tick * 7) % 14; bot.step(STEP); } S.step(STEP); }
       drain(); fx.burn(S, sdt); fx.step(sdt);
     }
+    if (mode === 'shop') ui.preview(dt);
     if (mode === 'play') {
       ui.hud(S, dt); teach();
       if (S.state !== 'play') { if ((endT += dt) > (S.state === 'won' ? 4.2 : 1.5)) finish(); }
