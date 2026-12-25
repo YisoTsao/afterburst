@@ -6,7 +6,7 @@
   const WHEEL = [[1, 0.45, 0.12], [0.45, 0.75, 1], [1, 0.82, 0.4]];
   PN.Renderer = class {
     constructor(canvas) {
-      this.c = canvas; this.gl = new PN.GL(canvas); this.fx = new PN.Fx(); this.quality = 1; this.t = 0; this.cam = { x: 0, y: 0 }; this.look = -1; this.stick = null; this.pop = 0; this.lastCount = 0; this.k = 1;
+      this.c = canvas; this.gl = new PN.GL(canvas); this.fx = new PN.Fx(); this.quality = 1; this.t = 0; this.cam = { x: 0, y: 0 }; this.look = -1; this.pop = 0; this.lastCount = 0; this.k = 1;
       this.rebuild();
     }
     rebuild() { const a = PN.buildAtlas(); this.S = a.S; if (this.atlas) this.gl.g.deleteTexture(this.atlas); this.atlas = this.gl.texture(a.canvas, true, 1.3); this.used = a.used;
@@ -67,6 +67,7 @@
       const lamp = (x, y, r, c, a) => { if (seen(x, y, r)) G.quad(s.glow, x, y, r * 2, r * 1.7, 0, rgba(c[0], c[1], c[2], Math.min(1, a)), 0); };
       PN.LAMPS.forEach((l, i) => lamp(l[0], l[1] + 10, 250, look.lamp, 0.72 + 0.08 * Math.sin(t * 3 + i * 2)));
       if (S.state !== 'lost') lamp(p.x, p.y - 10, 260 + S.level * 5, [1, 0.86, 0.66], 0.62);
+      if (S.whirl) lamp(S.whirl.x, S.whirl.y, S.whirl.r * 2.2, [0.55, 0.5, 1], 0.9);
       for (const f of S.fires) lamp(f.x, f.y, f.r * 2.6, [1, 0.5, 0.2], 0.75 * Math.min(1, (f.dur - f.t) * 2));
       for (const d of S.dragons) { lamp(d.x, d.y, 300, [1, 0.55, 0.22], 0.95); if (d.tail[20]) lamp(d.tail[20].x, d.tail[20].y, 210, [1, 0.45, 0.2], 0.6); }
       if (S.state !== 'lost') for (const q of S.wheel) lamp(q.x, q.y, 150, WHEEL[q.kind], 0.5);
@@ -89,12 +90,19 @@
           const u = q.life / q.max, vy = q.vy - q.vz, v = Math.hypot(q.vx, vy), a = Math.min(1, u * 1.7) * (q.tw && u < 0.6 ? 0.35 + 0.65 * Math.abs(Math.sin(q.life * 46)) : 1), rot = Math.atan2(vy, q.vx), l = Math.max(q.size * 1.8, v * 0.11), c = q.c;
           // White-hot first, then its own colour
           const w = Math.max(0, u - 0.72) * 2.2; G.quad(s.streak, q.x - Math.cos(rot) * l * 0.4, y - Math.sin(rot) * l * 0.4, l, q.size * (0.6 + u * 0.7), rot, rgba(Math.min(1, c[0] + w), Math.min(1, c[1] + w), Math.min(1, c[2] + w), a), 0);
-        } else if (q.k === 4) { const u = q.life / q.max, w = q.size * (0.35 + u * 0.65); add('glow', q.x, q.y - q.z, w, w * 1.5, 0, [1, 0.25 + u * 0.55, 0.06 + u * u * 0.4], Math.min(1, u * 1.6) * 0.62); } else if (q.k === 3) { const u = q.life / q.max; add('glow', q.x, q.y - q.z, q.size, q.size, 0, q.c, u * 0.85 * busy); if (q.size > 170) add('flare', q.x, q.y - q.z, q.size * 1.3, q.size * 1.3, 0, [1, 0.92, 0.75], u * 0.7 * busy); }
+        } else if (q.k === 4) { const u = q.life / q.max, w = q.size * (0.35 + u * 0.65); add('glow', q.x, q.y - q.z, w, w * 1.5, 0, [1, 0.25 + u * 0.55, 0.06 + u * u * 0.4], Math.min(1, u * 1.6) * 0.62); } else if (q.k === 5) { const u = q.life / q.max; add('streak', q.x, q.y, 120, q.size * (0.3 + u), q.rot, q.c, u); } else if (q.k === 3) { const u = q.life / q.max; add('glow', q.x, q.y - q.z, q.size, q.size, 0, q.c, u * 0.85 * busy); if (q.size > 170) add('flare', q.x, q.y - q.z, q.size * 1.3, q.size * 1.3, 0, [1, 0.92, 0.75], u * 0.7 * busy); }
       }
       this.magic(S, add, t, busy);
+      const lit = 0.4 + 0.6 * calm;
+      if (S.state !== 'lost' && S.wheel.length && this.quality > 0.3) { const R0 = S.wheel[0].R / 0.66; G.art(5, p.x, p.y - 8, R0, R0, t, 0, 0.3, [1, 0.42, 0.08], [0.35, 0.7, 1], (0.5 + Math.min(0.4, S.level * 0.015)) * lit); }
+      for (const f of S.fires) if (!f.low && this.quality > 0.3 && seen(f.x, f.y, 150)) { const a = Math.min(1, f.t * 4, (f.dur - f.t) * 3); G.art(2, f.x, f.y - f.r * 1.55, f.r * 0.95, f.r * 1.75, t, 0, (f.x * 0.013) % 1, [1, 0.72, 0.25], [1, 0.2, 0.04], a * 0.9 * lit); }
+      if (S.whirl) { const w = S.whirl, a = Math.min(1, w.t * 4, (w.dur - w.t) * 6 + 0.4), z = w.r * (1.05 - 0.25 * Math.pow(w.t / w.dur, 3)); G.art(0, w.x, w.y, z, z * 0.9, t, 0, 0.5, [0.78, 0.6, 1], [0.22, 0.35, 1], a * lit); }
+      for (const q of fx.arts) { const u = 1 - q.life / q.max; if (seen(q.x, q.y, Math.max(q.w, q.h))) G.art(q.k, q.x, q.y, q.w, q.h, t, u, q.seed, q.c1, q.c2, q.a * lit * (q.k === 1 ? 1 : Math.min(1, u * 7, (1 - u) * 3))); }
       for (const c of S.picks) if (seen(c.x, c.y, 10) && ((t * 1.3 + c.x * 0.013) % 1) < 0.12) add('flare', c.x + 3, c.y - 10, 20, 20, 0, [1, 0.9, 0.6], 0.9);
 
-      G.compose({ bloom: this.quality < 0.4 ? 0 : 0.9 * calm, dim: Math.max(o.dim || 0, S.ultT > 0 ? 0.35 : 0), red: Math.max(fx.red, S.p.hp < S.p.max * 0.3 && S.state === 'play' ? 0.5 + 0.3 * Math.sin(t * 7) : 0) });
+      const uvx = (x) => (x - cx) * this.k * this.z / this.W + 0.5, uvy = (y) => 0.5 - (y - cy) * this.k * this.z / this.H, scale = this.k * this.z / this.H, bend = fx.calm ? 0.35 : 1;
+      const waves = fx.waves.map((w) => { const u = 1 - w.life / w.max; return [uvx(w.x), uvy(w.y), w.r * scale * (1 - Math.pow(1 - u, 2)), w.s * (1 - u) * bend]; }), wh = S.whirl;
+      G.compose({ waves, hole: wh && [uvx(wh.x), uvy(wh.y), wh.r * 1.25 * scale, Math.min(1, wh.t * 3, (wh.dur - wh.t) * 8) * bend], bloom: this.quality < 0.4 ? 0 : 0.9 * calm, dim: Math.max(o.dim || 0, S.ultT > 0 ? 0.35 : 0), red: Math.max(fx.red, S.p.hp < S.p.max * 0.3 && S.state === 'play' ? 0.5 + 0.3 * Math.sin(t * 7) : 0) });
 
       /* ---- on top ---- */
       G.target(null); G.camera(...cam); G.mode(false); G.bind(this.atlas);
@@ -176,8 +184,8 @@
         const a = Math.min(1, q.age * 6), y = q.y - 6 - Math.abs(Math.sin(Math.min(1, q.age * 2) * Math.PI)) * 18; if (q.kind === 'coin') this.sp('coin', q.x, y, a * (q.v > 8 ? 1.7 : 1.05), 0, WHITE, 0, Math.max(0.2, Math.abs(Math.cos(t * 3 + q.x)))); else this.sp('peach', q.x, y - Math.sin(t * 4) * 3, a * 1.35);
       } else if (k === 6) this.sp('lantern', q[0], q[1] - 42, 1.05, Math.sin(t * 1.4 + q[0]) * 0.07);
       else if (k === 7) {
-        const run = q.moving > 0.15, f = run ? [0, 1, 2, 1][(t * 13 | 0) % 4] : 1, n = this.S['kid' + f], blink = q.inv > 0 && S.ultT <= 0 && (t * 14 | 0) % 2, b = run ? Math.abs(Math.sin(t * 20)) * 3.5 : 0, br = run ? 1 : 1 + 0.02 * Math.sin(t * 4), up = S.ultT > 0 ? 34 * Math.min(1, (3.6 - S.ultT) * 4, S.ultT * 3) : 0;
-        this.gl.quad(n, q.x, q.y + 2 - b - up, n.w * 1.18 * q.face / br, n.h * 1.18 * br, run ? q.vx * 0.0005 : 0, blink ? rgba(1, 1, 1, 0.5) : WHITE, 0);
+        const run = q.moving > 0.15, f = run ? [0, 1, 2, 1][(t * 13 | 0) % 4] : 1, n = this.S['kid' + f], blink = q.inv > 0 && S.ultT <= 0 && S.dashT <= 0 && (t * 14 | 0) % 2, b = run ? Math.abs(Math.sin(t * 20)) * 3.5 : 0, br = run ? 1 : 1 + 0.02 * Math.sin(t * 4), tilt = S.dashT > 0 ? 0.35 * q.face : 0, up = S.ultT > 0 ? 34 * Math.min(1, (3.6 - S.ultT) * 4, S.ultT * 3) : 0;
+        this.gl.quad(n, q.x, q.y + 2 - b - up, n.w * 1.18 * q.face / br, n.h * 1.18 * br, tilt || (run ? q.vx * 0.0005 : 0), blink ? rgba(1, 1, 1, 0.5) : WHITE, 0);
       }
     }
     number(v, x, y, s, mul) { const d = String(v), S = this.S; let w = mul ? S.nx.adv * s : 0; for (const c of d) w += S['n' + c].adv * s; let a = x - w / 2; if (mul) { this.sp('nx', a + S.nx.adv * s / 2, y + 3 * s, s); a += S.nx.adv * s; } for (const c of d) { const q = S['n' + c]; this.sp('n' + c, a + q.adv * s / 2, y, s); a += q.adv * s; } }
@@ -191,7 +199,6 @@
         this.sp(w.s, w.x, w.y - w.t * 26, s, 0, rgba(1, 1, 1, out));
       }
       const b = S.boss; if (b) { const dx = b.x - this.cx, dy = b.y - 40 - this.cy, w = V.w - 34, h = V.h - 92; if (Math.abs(dx) > w + 30 || Math.abs(dy) > h + 60) { const m = Math.min(w / Math.abs(dx), h / Math.abs(dy)), a = Math.atan2(dy, dx); this.gl.quad(this.S.disc, this.cx + dx * m, this.cy + dy * m, 44, 44, 0, rgba(0.76, 0.08, 0.13, 0.95), 0); this.sp('arrow', this.cx + dx * m, this.cy + dy * m, 0.9 + 0.1 * Math.sin(t * 10), a); } }
-      if (this.stick) { const [x, y, dx, dy] = this.stick, k = 1 / (this.k * this.z), X = (v) => (v - this.W / 2) * k + this.cx, Y = (v) => (v - this.H / 2) * k + this.cy; this.gl.quad(this.S.dash, X(x), Y(y), 96 * k, 96 * k, 0, rgba(1, 0.95, 0.85, 0.4), 0); this.gl.quad(this.S.disc, X(x + dx * 38), Y(y + dy * 38), 44 * k, 44 * k, 0, rgba(1, 0.95, 0.85, 0.4), 0); }
     }
   };
 })();

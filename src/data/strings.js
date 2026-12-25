@@ -11,19 +11,20 @@
       seal0: '清光年獸，打倒大年獸', seal1: '一次大招清掉 {n} 隻', seal2: '一圈圍住 {n} 隻', skyGoal: '沒有終點，看你能撐幾輪',
       pause: '暫停', resume: '繼續打', retry: '重來', quit: '回日曆', next: '下一天',
       music: '音樂', sfx: '音效', flash: '減少閃光', lang: '語言', langName: '中文', on: '開', off: '關', reset: '清除紀錄', resetAsk: '真的要清除？再按一次',
-      draft: '升級了', draftSub: '挑一個紅包，馬上生效', rank: '第 {n} 級', fresh: '新法術', max: '覺醒',
+      rank: '第 {n} 級', fresh: '新法術', max: '覺醒',
       won: '新年快樂', lost: '被年獸淹沒了', skyDone: '天亮了',
       wonSub: '一隻都不剩，整條街都安靜了', lostSub: '還剩 {n} 隻，換個法術再來', skySub: '撐了 {n} 輪',
       rScore: '分數', rTotal: '消滅年獸', rUlt: '最強大招', rLoop: '最滿一圈', rLv: '小女孩等級', unit: '隻', newBest: '新紀錄',
       bossName: '大年獸', bossCome: '大年獸來了', roundN: '第 {n} 輪', left: '還剩', foeLv: '年獸 {n} 級', foeUp: '年獸升到 {n} 級', giantCome: '巨年來了', combo: '連殺 {n}', ultN: '大招清掉 {n} 隻', loopN: '圍爐 {n} 隻', levelup: '升級', awaken: '法術覺醒',
-      mid: '放炮', big: '大招', keyA: '左鍵 / 空白', keyB: '右鍵 / E',
-      teach0: '按住拖曳就能跑，法術會自己放', teach0k: '移動滑鼠或按方向鍵跑，法術會自己放', teach1: '中招好了，點「放炮」點燃身後的鞭炮', teach1k: '中招好了，按滑鼠左鍵或空白鍵點燃身後的鞭炮', teach2: '跑一圈把牠們圍住再放炮，整圈一起爆', teach3: '大招滿了，點「大招」', teach3k: '大招滿了，按滑鼠右鍵或 E 放大招',
+      mid: '放炮', big: '大招', dash: '衝刺', whirl: '漩渦', keyA: '左鍵 / 空白', keyB: '右鍵 / E', keyC: 'Shift', keyD: 'Q', whirlN: '漩渦捲走 {n} 隻', mastery: '招式升到 {n} 級',
+      teach4: '被包圍就點「衝刺」，衝過去不會受傷', teach4k: '被包圍就按 Shift 衝刺，衝過去不會受傷', teach5: '點「漩渦」，把怪吸成一團再炸開', teach5k: '按 Q 放漩渦，把怪吸成一團再炸開',
+      teach0: '用左邊手把跑，法術會自己放', teach0k: '移動滑鼠或按方向鍵跑，法術會自己放', teach1: '中招好了，點「放炮」點燃身後的鞭炮', teach1k: '中招好了，按滑鼠左鍵或空白鍵點燃身後的鞭炮', teach2: '跑一圈把牠們圍住再放炮，整圈一起爆', teach3: '大招滿了，點「大招」', teach3k: '大招滿了，按滑鼠右鍵或 E 放大招',
       new_fat: '胖年：很耐打，掉的銅錢也多', new_quick: '快年：跑得特別快，別站著不動', new_bull: '衝年：亮紅線就閃開', new_water: '潑水年：小心飛過來的水球', new_giant: '巨年：打倒牠會掉壽桃補血', new_boss: '看紅線閃開，牠撞暈時傷害加重',
       s_rocket: '沖天炮', d_rocket: '自動追著年獸飛，落地就炸', a_rocket: '一次九支，爆炸更大', s_sparkler: '仙女棒', d_sparkler: '火花繞著身邊轉，靠近就燒', a_sparkler: '八團火花圍成大火輪',
       s_bee: '蜂炮', d_bee: '朝前方灑出一片，能穿過好幾隻', a_bee: '三十支往四面八方射', s_thunder: '雷公', d_thunder: '劈下閃電，一隻接一隻跳', a_thunder: '五道雷，一道連二十隻',
       s_bomb: '大龍炮', d_bomb: '丟進最擠的地方，炸一大圈', a_bomb: '一次丟五顆，震翻整條街', s_fountain: '火樹銀花', d_fountain: '在怪堆裡噴火，燒好幾秒', a_fountain: '五座火樹同時開', s_dragon: '火龍', d_dragon: '火龍游過整個畫面', a_dragon: '三條火龍一起出場', s_gong: '敲鑼', d_gong: '一聲鑼響，震開身邊年獸', a_gong: '鑼聲傳得更遠更痛',
       s_power: '重藥', d_power: '所有傷害 +14%', s_haste: '手腳快', d_haste: '法術和放炮都更快', s_wide: '大場面', d_wide: '所有範圍 +9%', s_feet: '飛毛腿', d_feet: '跑步速度 +8%', s_luck: '招財', d_luck: '經驗 +12%，銅錢從更遠飛來', s_charm: '平安符', d_charm: '血量上限 +22，馬上補 45', s_long: '長長久久', d_long: '身後的鞭炮更長，更好圍圈',
-      h1t: '跑', h1: '你只要跑位。身邊的火輪會燒傷碰到的年獸，學會的法術也會自己放。被年獸碰到會失血。', h2t: '放炮（中招）', h2: '跑步時身後會拖出鞭炮，點「放炮」整串炸開。先繞一圈再放，圈裡的年獸全部一起爆。', h3t: '大招', h3: '打倒年獸會集氣，滿了就點「大招」，煙火轟滿整個畫面，這段時間不會受傷。', h4t: '升級', h4: '年獸會一直升級，你也是。升級挑紅包，同一種法術挑到第 6 級會覺醒。', h5: '電腦：滑鼠指哪就跑哪，左鍵放炮，右鍵放大招。也可以用方向鍵或 WASD 跑，空白鍵放炮，E 放大招。', nogl: '這個瀏覽器不支援 WebGL2，換一個新版瀏覽器就能玩。', aria: '遊戲畫面'
+      h1t: '跑', h1: '你只要跑位。身邊的火輪會燒傷碰到的年獸，學會的法術也會自己放。被年獸碰到會失血。', h2t: '放炮、衝刺、漩渦', h2: '放炮會炸開身後的鞭炮，先繞一圈再放，圈裡整群一起爆。衝刺穿過怪群不受傷，留下火路。漩渦把怪吸成一團再炸開。', h3t: '大招', h3: '打倒年獸會集氣，滿了就點「大招」，煙火轟滿整個畫面，這段時間不會受傷。', h4t: '升級', h4: '年獸會一直升級，你也是。升級時法術會自動變強，到第 6 級會覺醒，不會打斷你。', h5: '電腦：滑鼠指哪就跑哪，左鍵放炮，右鍵放大招。也可以用方向鍵或 WASD 跑，空白鍵放炮，Shift 衝刺，Q 漩渦，E 大招。', nogl: '這個瀏覽器不支援 WebGL2，換一個新版瀏覽器就能玩。', aria: '遊戲畫面'
     },
     en: {
       name: 'PILI PA NIAN', tagline: 'One little girl against ten thousand beasts',
@@ -33,18 +34,19 @@
       seal0: 'Clear them all and beat the great Nian', seal1: 'Clear {n} with one ultimate', seal2: 'Catch {n} in one loop', skyGoal: 'No ending. How many rounds can you last?',
       pause: 'Paused', resume: 'Keep going', retry: 'Retry', quit: 'Calendar', next: 'Next day',
       music: 'Music', sfx: 'Effects', flash: 'Less flashing', lang: 'Language', langName: 'English', on: 'On', off: 'Off', reset: 'Erase progress', resetAsk: 'Really erase? Press again',
-      draft: 'Level up', draftSub: 'Pick a red envelope. It works right away.', rank: 'Rank {n}', fresh: 'New spell', max: 'Awakens',
+      rank: 'Rank {n}', fresh: 'New spell', max: 'Awakens',
       won: 'Happy New Year', lost: 'Buried in beasts', skyDone: 'Dawn', wonSub: 'Not one left. The street is quiet.', lostSub: '{n} were left. Try other spells.', skySub: 'You lasted {n} rounds',
       rScore: 'Score', rTotal: 'Beasts cleared', rUlt: 'Best ultimate', rLoop: 'Fullest loop', rLv: 'Girl’s level', unit: '', newBest: 'New best',
       bossName: 'Great Nian', bossCome: 'The great Nian is here', roundN: 'Round {n}', left: 'Left', foeLv: 'Beasts Lv {n}', foeUp: 'Beasts reach Lv {n}', giantCome: 'A giant Nian', combo: '{n} in a row', ultN: 'Ultimate: {n}', loopN: 'Loop: {n}', levelup: 'LEVEL UP', awaken: 'AWAKENED',
-      mid: 'Light', big: 'Ultimate', keyA: 'Click / Space', keyB: 'Right / E',
-      teach0: 'Hold and drag to run. Spells cast themselves', teach0k: 'Move the mouse or use arrow keys to run. Spells cast themselves', teach1: 'Tap Light to set off the string behind you', teach1k: 'Left-click or press Space to set off the string behind you', teach2: 'Run a circle around them, then light it: the whole loop blows', teach3: 'Ultimate is full. Tap Ultimate', teach3k: 'Ultimate is full. Right-click or press E',
+      mid: 'Light', big: 'Ultimate', dash: 'Dash', whirl: 'Whirl', keyA: 'Click / Space', keyB: 'Right / E', keyC: 'Shift', keyD: 'Q', whirlN: 'Whirl: {n}', mastery: 'Your moves reach Lv {n}',
+      teach4: 'Surrounded? Tap Dash. Nothing hurts you on the way', teach4k: 'Surrounded? Press Shift to dash. Nothing hurts you on the way', teach5: 'Tap Whirl to drag them together and burst', teach5k: 'Press Q for Whirl: it drags them together and bursts',
+      teach0: 'Use the pad on the left to run. Spells cast themselves', teach0k: 'Move the mouse or use arrow keys to run. Spells cast themselves', teach1: 'Tap Light to set off the string behind you', teach1k: 'Left-click or press Space to set off the string behind you', teach2: 'Run a circle around them, then light it: the whole loop blows', teach3: 'Ultimate is full. Tap Ultimate', teach3k: 'Ultimate is full. Right-click or press E',
       new_fat: 'Fat Nian: tough, but drops many coins', new_quick: 'Quick Nian: fast, so keep moving', new_bull: 'Bull Nian: step off the red line', new_water: 'Water Nian: watch for the water balls', new_giant: 'Giant Nian: drops a peach that heals you', new_boss: 'Dodge the red line. Dizzy means extra damage',
       s_rocket: 'Bottle rockets', d_rocket: 'Home in on beasts and burst', a_rocket: 'Nine at a time, bigger blasts', s_sparkler: 'Sparklers', d_sparkler: 'Sparks circle you and burn whatever is close', a_sparkler: 'Eight flares make a great fire wheel',
       s_bee: 'Beehive', d_bee: 'A spray of darts that pierce the crowd', a_bee: 'Thirty darts in every direction', s_thunder: 'Thunder god', d_thunder: 'Lightning leaps from beast to beast', a_thunder: 'Five bolts, twenty beasts each',
       s_bomb: 'Big banger', d_bomb: 'Lands where they are thickest', a_bomb: 'Five at once', s_fountain: 'Fire tree', d_fountain: 'Burns inside the crowd for seconds', a_fountain: 'Five fire trees at once', s_dragon: 'Fire dragon', d_dragon: 'Swims right across the screen', a_dragon: 'Three dragons together', s_gong: 'Gong', d_gong: 'Knocks back everything near you', a_gong: 'Rings further and hits harder',
       s_power: 'Heavy powder', d_power: 'All damage +14%', s_haste: 'Quick hands', d_haste: 'Spells and Light recharge faster', s_wide: 'Big show', d_wide: 'All areas +9%', s_feet: 'Quick feet', d_feet: 'Running speed +8%', s_luck: 'Good fortune', d_luck: 'Experience +12%, coins fly from further', s_charm: 'Lucky charm', d_charm: 'Max health +22, heal 45 now', s_long: 'Longer string', d_long: 'A longer string makes loops easier',
-      h1t: 'Run', h1: 'You only steer. Your fire wheel burns any beast it touches and spells cast themselves. Beasts that touch you cost health.', h2t: 'Light it', h2: 'A string of crackers trails behind you. Tap Light to blow it. Run a circle first and everything inside goes off together.', h3t: 'Ultimate', h3: 'Beasts you clear charge it. Tap it when full: fireworks fill the screen and nothing can hurt you.', h4t: 'Level up', h4: 'The beasts keep levelling and so do you. Take the same spell to rank 6 and it awakens.', h5: 'On a computer: she runs to the mouse pointer. Left-click for Light, right-click for the ultimate. Or arrow keys or WASD, Space and E.', nogl: 'This browser has no WebGL2. A current browser will run the game.', aria: 'Game'
+      h1t: 'Run', h1: 'You only steer. Your fire wheel burns any beast it touches and spells cast themselves. Beasts that touch you cost health.', h2t: 'Light, Dash, Whirl', h2: 'Light blows the string behind you; circle a crowd first and it all goes off. Dash cuts through unhurt and leaves fire. Whirl drags them together and bursts.', h3t: 'Ultimate', h3: 'Beasts you clear charge it. Tap it when full: fireworks fill the screen and nothing can hurt you.', h4t: 'Level up', h4: 'The beasts keep levelling and so do you. Spells improve by themselves and awaken at rank 6.', h5: 'On a computer: she runs to the mouse pointer. Left-click for Light, right-click for the ultimate. Or arrow keys or WASD, with Space, Shift, Q and E.', nogl: 'This browser has no WebGL2. A current browser will run the game.', aria: 'Game'
     }
   };
   PN.STR = T; PN.lang = 'zh';

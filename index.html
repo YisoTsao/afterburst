@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>劈哩啪年</title>
-  <meta name="claude:search" content="Pili Pa Nian is a browser survivors-style action game set at Lunar New Year. A little girl faces hordes of over a thousand Nian beasts on screen at once. Eight firework spells cast themselves and grow through level-up red envelopes while the beasts level up too. The player steers and triggers two moves: lighting the firecracker string behind her, and a screen-filling fireworks ultimate. Three holidays, boss fights and an endless mode. Touch, mouse or keyboard. Traditional Chinese and English.">
+  <meta name="claude:search" content="Pili Pa Nian is a browser survivors-style action game set at Lunar New Year. A little girl faces hordes of over a thousand Nian beasts on screen at once. Eight firework spells cast themselves and upgrade by themselves while the beasts level up too. The player steers and triggers four moves: lighting the firecracker string behind her, a fire dash, a vortex that drags the crowd in and bursts, and a screen-filling fireworks ultimate. On phones there is a virtual pad. Three holidays, boss fights and an endless mode. Touch, mouse or keyboard. Traditional Chinese and English.">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#10313b">
@@ -18,12 +18,16 @@
     <div class="mid"><div class="when"><span data-t="left"></span><b id="left">0</b></div><div class="bar"><i id="night"></i></div><small id="foeLv"></small><div id="bossBar" hidden><span data-t="bossName"></span><div class="bar big"><i id="bossFill"></i></div></div></div>
     <div class="right"><b id="score">0</b><small id="combo"></small></div>
     <ul id="ups"></ul>
+    <ul id="toasts" role="status"></ul>
     <div id="hint" role="status"></div>
     <div id="banner" role="status"></div>
     <div class="xp"><i id="xp"></i></div>
   </div>
-  <button class="cast" id="midBtn"><span class="ico" id="midIco"></span><b data-t="mid"></b><em id="midCd"></em><kbd data-t="keyA"></kbd></button>
-  <button class="cast" id="ultBtn"><span class="ico" id="ultIco"></span><b data-t="big"></b><kbd data-t="keyB"></kbd></button>
+  <div id="stick" aria-hidden="true"><div id="knob"></div></div>
+  <button class="cast" id="midBtn"><span class="ico" id="midIco"></span><b data-t="mid"></b><em></em><i></i><kbd data-t="keyA"></kbd></button>
+  <button class="cast" id="dashBtn"><span class="ico" id="dashIco"></span><b data-t="dash"></b><em></em><i></i><kbd data-t="keyC"></kbd></button>
+  <button class="cast" id="whirlBtn"><span class="ico" id="whirlIco"></span><b data-t="whirl"></b><em></em><i></i><kbd data-t="keyD"></kbd></button>
+  <button class="cast" id="ultBtn"><span class="ico" id="ultIco"></span><b data-t="big"></b><em></em><i></i><kbd data-t="keyB"></kbd></button>
   <button id="pauseBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg></button>
 
   <section class="screen" id="title">
@@ -41,7 +45,6 @@
   <section class="screen modal" id="help" hidden><div class="paper"><h2 data-t="help"></h2><ol id="helpList"></ol><p class="fine" data-t="h5"></p><div class="row"><button class="btn main" data-go="title" data-t="back"></button></div></div></section>
   <section class="screen modal" id="settings" hidden><div class="paper"><h2 data-t="settings"></h2><div id="setList"></div><div class="row"><button class="btn main" data-go="title" data-t="back"></button></div></div></section>
   <section class="screen modal" id="pause" hidden><div class="paper"><h2 data-t="pause"></h2><div id="pauseSet"></div><div class="row"><button class="btn main" id="resumeBtn" data-t="resume"></button><button class="btn" id="retryBtn" data-t="retry"></button><button class="btn" id="quitBtn" data-t="quit"></button></div></div></section>
-  <section class="screen modal" id="draft" hidden><h2 data-t="draft"></h2><p data-t="draftSub"></p><div id="cards"></div></section>
   <section class="screen" id="result" hidden><div class="paper"><h2 id="rTitle"></h2><p id="rSub"></p><ul id="rSeals"></ul><dl id="rStats"></dl><div class="row" id="rBtns"></div></div></section>
   <p id="nogl" hidden data-t="nogl"></p>
 

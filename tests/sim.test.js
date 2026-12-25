@@ -14,7 +14,7 @@ test('every spell casts itself and kills, with no input at all', () => {
 test('every spell hits harder at rank 6 than at rank 1', () => {
   for (const id in PN.SPELLS) { const k = [1, 6].map((r) => { const S = make(); S.spells = { [id]: r }; field(S, 500, 400); run(S, 8); return S.kills; }); assert.ok(k[1] > k[0] * 1.5, `${id} ${k}`); }
 });
-test('nothing but the two buttons sets off the string or the ultimate', () => { const S = make(); S.charge = S.chargeMax; run(S, 6, 1, 0); run(S, 6, -1, 0); assert.equal(seen(S, 'ignite').length + seen(S, 'ult').length, 0); });
+test('nothing but the buttons sets off the four moves', () => { const S = make(); S.charge = S.chargeMax; run(S, 6, 1, 0); run(S, 6, -1, 0); assert.equal(seen(S, 'ignite').length + seen(S, 'ult').length + seen(S, 'dash').length + seen(S, 'vortex').length, 0); });
 test('the string burns from her feet to the tail, then needs time to recharge', () => {
   const S = make(); run(S, 2, 1, 0); const tail = S.str.pts[0]; assert.equal(S.string(), true); run(S, 1.8, 0, 0);
   const c = seen(S, 'crack'); assert.ok(c[0].x > c[c.length - 1].x); assert.equal(seen(S, 'boom').find((e) => e.kind === 'tail').x, tail.x); assert.equal(S.burns.length, 0);
@@ -29,10 +29,18 @@ test('kills charge the ultimate; it clears a crowd and she cannot be hurt while 
   const b = make(); still(b, 'little', 30, 0); b.hurtFoe(b.foes[0], 1e6, 0, 0, 0, 'rocket'); assert.equal(b.charge, 1);
 });
 test('monsters get tougher as the night goes on', () => { const S = make(); const a = S.spawn('fat', 300, 0); S.foeLevel = 9; const b = S.spawn('fat', 300, 90); assert.ok(b.lv > a.lv && b.hp > a.hp * 3 && b.tier > a.tier); assert.ok(PN.foeHit(9) > PN.foeHit(1)); });
-test('levelling up offers three different envelopes and never more than six spells', () => {
-  const S = make({}, { seed: 9 }); S.spells = { rocket: 1 }; S.gain(5000); assert.ok(S.level > 5); assert.equal(S.draftDue, S.level - 1);
-  while (S.draftDue > 0) { const c = S.cards(); assert.equal(new Set(c).size, c.length); if (!c.length) break; S.take(c[0]); } assert.ok(Object.keys(S.spells).length <= PN.SPELL_SLOTS); for (const id in S.spells) assert.ok(S.spells[id] <= PN.SPELL_MAX);
+test('levels turn into upgrades by themselves, until all eight spells awaken', () => {
+  const S = make({}, { seed: 9 }); S.spells = { rocket: 1 }; S.gain(300); const got = seen(S, 'learn'); assert.ok(S.level > 3); assert.equal(got.length, S.level - 1);
+  for (let i = 0; i < 90; i++) S.improve(); for (const id in PN.SPELLS) assert.equal(S.spells[id], PN.SPELL_MAX, id); for (const id in PN.PASSIVES) assert.equal(S.pass(id), PN.PASSIVES[id], id); assert.equal(S.improve(), null);
 });
+test('the dash crosses a crowd unhurt, leaves fire and needs time to recharge', () => {
+  const S = make(); for (let i = 0; i < 40; i++) S.spawn('little', 40 + i * 6, (i % 5) * 8 - 16, { age: 1 }); S.input.x = 1; const hp = S.p.hp; assert.ok(S.dash()); assert.ok(!S.dash()); run(S, 0.3, 1, 0); assert.ok(S.p.x > 230, S.p.x); assert.equal(S.p.hp, hp); assert.ok(S.kills > 10 && S.fires.length > 2); assert.ok(S.dashCd > 3); run(S, 5); assert.ok(S.canDash);
+});
+test('the whirl gathers a crowd, then bursts', () => {
+  const S = make(); for (let i = 0; i < 60; i++) { const a = i * 2.4, r = 40 + i * 2.4; S.spawn('fat', 200 + Math.cos(a) * r, Math.sin(a) * r, { age: 1 }); } for (const e of S.foes) e.hp = e.max = 60; run(S, 1 / 60); const wide = () => { const w = S.whirl; return S.foes.reduce((n, e) => n + Math.hypot(e.x - w.x, e.y - w.y), 0) / S.foes.length; };
+  assert.ok(S.vortex() || (S.vortexCd = 0, S.vortex())); const a = wide(); run(S, 1.6); assert.ok(wide() < a * 0.75, `${a} ${wide()}`); run(S, 1); assert.equal(seen(S, 'collapse').length, 1); assert.ok(S.kills > 20, S.kills); assert.ok(!S.canVortex);
+});
+test('the moves she calls grow every six levels', () => { const S = make(); assert.equal(S.mastery, 1); S.gain(5000); assert.ok(S.mastery > 1); assert.equal(seen(S, 'mastery').length > 0, true); });
 test('contact hurts, then a moment of safety; no health ends the run', () => { const S = make(); S.spawn('little', 0, 0, { age: 1 }); run(S, 0.1); const hp = S.p.hp; assert.ok(hp < 100); run(S, 0.2); assert.ok(S.p.hp >= hp); S.p.inv = 0; S.hurt(999); assert.equal(S.state, 'lost'); });
 test('over a thousand stand on screen in every stage', () => {
   for (const st of PN.STAGES) { const S = new PN.Sim(st, { seed: 5 }), b = new PN.Bot(S, 0.8, 2); let top = 0; while (S.t < 40) { S.p.hp = S.p.max; b.step(1 / 60); S.step(1 / 60); S.events.length = 0; if (S.tick % 30 === 0) { let n = 0; for (const e of S.foes) if (Math.abs(e.x - S.p.x) < 510 && Math.abs(e.y - S.p.y) < 510) n++; top = Math.max(top, n); } } assert.ok(top >= 1000, `${st.id} ${top}`); }

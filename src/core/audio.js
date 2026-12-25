@@ -51,6 +51,11 @@
         case 'gong': if (gate('gong', 200)) this.gong(0.13 + e.k * 0.02, 210 - e.k * 8); break;
         case 'ult': this.gong(0.55, 98); this.tone(70, 1.4, 'sawtooth', 0.2, 140); this.noise(1.2, 0.4, 400, 7000, 'bandpass'); this.run([0, 2, 4, 5, 7, 9, 10, 12], 0.045, 4, 0.17); break;
         case 'ultend': this.gong(0.6, 88); this.tone(100, 1.6, 'sine', 0.95, 22); this.noise(1.5, 0.55, 2600, 70, 'lowpass'); this.run([12, 10, 9, 7, 9, 12, 14], 0.06, 4, 0.16); break;
+        case 'dash': this.noise(0.42, 0.42, 700, 5200, 'bandpass', 0, 0, 1.4); this.tone(180, 0.35, 'sawtooth', 0.13, 760); break;
+        case 'dashend': this.tone(130, 0.5, 'sine', 0.6, 32); this.noise(0.35, 0.34, 2200, 110, 'lowpass'); break;
+        case 'vortex': this.tone(60, 2.4, 'sawtooth', 0.16, 190); this.tone(91, 2.4, 'triangle', 0.24, 280); this.noise(2.3, 0.26, 260, 2600, 'bandpass', 0, 0, 2.2); break;
+        case 'collapse': this.gong(0.45, 74); this.tone(95, 1.5, 'sine', 1, 20); this.noise(1.3, 0.55, 3200, 60, 'lowpass'); this.run([12, 9, 7, 4], 0.05, 4, 0.15); break;
+        case 'mastery': this.run([4, 7, 9, 12], 0.07, 4, 0.2); break;
         case 'fall': if (gate('fall', 130)) this.tone(1500, 0.24, 'sine', 0.035, 500); break;
         case 'levelup': this.run([0, 2, 4, 7], 0.055, 4, 0.18); break;
         case 'awaken': this.gong(0.4, 150); this.run([0, 4, 7, 9, 12, 14], 0.07, 4, 0.22); break;

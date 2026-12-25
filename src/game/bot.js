@@ -1,12 +1,11 @@
-/* A simple player for the title screen and balance tests. skill 0..1 sets reactions, dodging and card choices. */
+/* A simple player for the title screen and balance tests. skill 0..1 sets reactions and dodging. */
 (function () {
   'use strict';
   const PN = globalThis.PN;
   PN.Bot = class {
     constructor(S, skill, seed) { this.S = S; this.k = skill; this.r = PN.makeRng(seed || 5); this.think = 0; this.dx = 1; this.dy = 0; this.hold = 0; }
-    choose(ids) { const S = this.S; if (this.k < 0.4) return ids[0]; let best = ids[0], bs = -1; for (const id of ids) { const own = S.spells[id] || 0, s = PN.SPELLS[id] ? (own ? 2 + own * 0.3 : Object.keys(S.spells).length < 4 ? 3 : 1.5) : id === 'power' || id === 'haste' ? 2.2 : id === 'charm' && S.p.hp < S.p.max * 0.5 ? 3 : 1; if (s > bs) { bs = s; best = id; } } return best; }
     step(dt) {
-      const S = this.S, p = S.p; while (S.draftDue > 0) { const c = S.cards(); if (!c.length) { S.draftDue = 0; break; } S.take(this.choose(c)); }
+      const S = this.S, p = S.p;
       if ((this.think -= dt) < 0) {
         this.think = 0.1 + (1 - this.k) * 0.45; let best = -1e9;
         // Look along sixteen headings and take the one with the fewest monsters and the most coins
@@ -20,6 +19,8 @@
       }
       S.input.x = this.dx; S.input.y = this.dy;
       if (S.canString && (this.hold += dt) > (1 - this.k) * 4 && S.str.pts.length > 25) { this.hold = 0; S.string(); }
+      if (S.canVortex && this.r() < 0.01 + this.k * 0.05) S.vortex();
+      if (S.canDash && this.r() < 0.004 + this.k * 0.03 && S.around(p.x, p.y, 60).length > 2) S.dash();
       if (S.canUlt && (this.k > 0.3 || this.r() < 0.004)) S.ultimate();
     }
   };
