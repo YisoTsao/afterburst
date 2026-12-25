@@ -8,7 +8,7 @@
   PN.Fx = class {
     constructor() { this.quality = 1; this.calm = false; this.clear(); }
     clear() {
-      this.parts = []; this.lights = []; this.rings = []; this.bodies = []; this.litter = []; this.li = 0; this.scorch = []; this.words = []; this.shells = []; this.hearths = []; this.bolts = []; this.falls = []; this.n = 0;
+      this.parts = []; this.lights = []; this.rings = []; this.bodies = []; this.litter = []; this.li = 0; this.scorch = []; this.words = []; this.shells = []; this.hearths = []; this.bolts = []; this.falls = []; this.nums = []; this.n = 0;
       this.shake = 0; this.zoom = 0; this.stop = 0; this.red = 0; this.heat = 0; this.countPop = 0; this.wrap = 0;
     }
     get cap() { return 700 + 3300 * this.quality; }
@@ -58,30 +58,30 @@
           for (let i = 0; i < (K === 'rocket' ? 8 : 14 + e.r * 0.2) * q; i++) this.spark(e.x, e.y, 6, R() * TAU, rnd(1, 4.6) * e.r, rnd(40, 330), R() < 0.35 ? [1, 0.93, 0.7] : c, rnd(0.25, 0.7), big ? 5.5 : 4.4);
           this.fire(e.x, e.y, e.r * 0.8, (K === 'rocket' ? 5 : 11) * q); this.light(e.x, e.y, e.r * 3 + 60, c, 0.42, big ? 1 : 0.65);
           if (K === 'bomb' || K === 'tail') { this.paper(e.x, e.y, 16 * q, 1.5); this.smoke(e.x, e.y, 50, 1.1, 0.22); this.shake = Math.max(this.shake, 5); this.mark(e.x, e.y, e.r / 60); } else if (K === 'rocket') this.paper(e.x, e.y, 2, 1);
-          if (K === 'tail') { this.shake = Math.max(this.shake, 11); this.stop = Math.max(this.stop, 0.04); this.shell(e.x, e.y, [1, 0.74, 0.34], 1.8, 'willow', 210); }
+          if (K === 'tail') { this.shake = Math.max(this.shake, 11); this.shell(e.x, e.y, [1, 0.74, 0.34], 1.8, 'willow', 210); }
           if (K === 'ult') { this.shake = Math.max(this.shake, 7); this.burst(e.x, e.y, 46, c, rnd(0.8, 1.7), ['peony', 'ring', 'star', 'willow'][(R() * 4) | 0]); if (R() < 0.4) this.mark(e.x, e.y, 1.4); if (R() < 0.5) this.paper(e.x, e.y, 6, 1.4); }
           break;
         }
         case 'bolt': {
-          const seg = []; const P = [{ x: e.pts[0].x + rnd(-70, 70), y: e.pts[0].y - 520 }, ...e.pts];
-          for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], m = i === 1 ? 11 : 4; let x = a.x, y = a.y - (i === 1 ? 0 : 12); for (let j = 1; j <= m; j++) { const u = j / m, w = j === m ? 0 : i === 1 ? 26 : 11, nx = PN.lerp(a.x, b.x, u) + rnd(-w, w), ny = PN.lerp(a.y - (i === 1 ? 0 : 12), b.y - 12, u) + rnd(-w, w) * 0.6; seg.push([x, y, nx, ny]); x = nx; y = ny; } }
-          this.bolts.push({ seg, at: e.pts, life: 0.24, max: 0.24 }); this.light(e.pts[0].x, e.pts[0].y, 330, [0.55, 0.8, 1], 0.3, 1.1); this.shake = Math.max(this.shake, 3.5); for (const q of e.pts) for (let i = 0; i < 2; i++) this.spark(q.x, q.y, 10, R() * TAU, rnd(80, 240), rnd(30, 200), [0.6, 0.88, 1], 0.3, 4); break;
+          const seg = []; const P = [e.from ? { x: e.from.x, y: e.from.y + 12 } : { x: e.pts[0].x + rnd(-70, 70), y: e.pts[0].y - 520 }, ...e.pts];
+          for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], m = i === 1 && !e.from ? 11 : 4; let x = a.x, y = a.y - (i === 1 ? 0 : 12); for (let j = 1; j <= m; j++) { const u = j / m, w = j === m ? 0 : i === 1 && !e.from ? 26 : 11, nx = PN.lerp(a.x, b.x, u) + rnd(-w, w), ny = PN.lerp(a.y - (i === 1 ? 0 : 12), b.y - 12, u) + rnd(-w, w) * 0.6; seg.push([x, y, nx, ny]); x = nx; y = ny; } }
+          this.bolts.push({ seg, at: e.pts, life: 0.24, max: 0.24 }); this.light(e.pts[0].x, e.pts[0].y, 330, [0.55, 0.8, 1], 0.3, 1.1); if (!e.from) this.shake = Math.max(this.shake, 3.5); for (const q of e.pts) for (let i = 0; i < 2; i++) this.spark(q.x, q.y, 10, R() * TAU, rnd(80, 240), rnd(30, 200), [0.6, 0.88, 1], 0.3, 4); break;
         }
         case 'bee': this.light(e.x, e.y, 220, [1, 0.75, 0.35], 0.16, 0.8); for (let i = 0; i < 6; i++) this.flame(e.x + Math.cos(e.a) * 20, e.y - 6 + Math.sin(e.a) * 20, 6, 40, 30, 0.2); break;
         case 'fizz': if (R() < 0.5) this.spark(e.x, e.y, 8, R() * TAU, 90, 60, [1, 0.75, 0.4], 0.2, 3.4); break;
         case 'fountain': this.ring(e.x, e.y, e.r * 1.2, [1, 0.6, 0.25], 0.4, 1.2); this.mark(e.x, e.y, e.r / 40); break;
         case 'gong': this.ring(e.x, e.y, e.r * 1.05, [1, 0.8, 0.4], 0.42, 1.5); this.ring(e.x, e.y, e.r * 0.75, [1, 0.5, 0.3], 0.5, 1); for (let i = 0; i < 26; i++) this.spark(e.x, e.y, 8, i / 26 * TAU, e.r * 3, 20, [1, 0.86, 0.5], 0.36, 4.6); this.light(e.x, e.y, e.r * 1.8, [1, 0.75, 0.4], 0.3, 0.6); this.shake = Math.max(this.shake, 2.5); break;
         case 'fall': this.falls.push({ x: e.x, y: e.y, t: 0, c: SHOW[(R() * 6) | 0] }); break;
-        case 'ult': this.stop = 0.22; this.zoom = 0.1; this.shake = 16; for (let i = 0; i < 4; i++) this.ring(e.x, e.y, 200 + i * 130, [1, 0.8 - i * 0.1, 0.4], 0.5 + i * 0.14, 2); this.light(e.x, e.y, 700, [1, 0.8, 0.5], 0.8, 1.2); for (let i = 0; i < 70; i++) this.spark(e.x, e.y, 20, R() * TAU, rnd(200, 900), rnd(50, 500), [1, 0.85, 0.45], rnd(0.4, 1), 7); this.fire(e.x, e.y, 120, 30); break;
-        case 'ultend': this.stop = 0.12; this.zoom = 0.07; this.shake = 20; this.burst(e.x, e.y, 60, [1, 0.8, 0.35], 3.4, 'peony'); this.burst(e.x, e.y, 60, [1, 0.35, 0.3], 2.6, 'ring'); this.ring(e.x, e.y, 420, [1, 0.8, 0.4], 0.7, 2.4); this.paper(e.x, e.y, 90, 3); break;
+        case 'ult': this.stop = 0.12; this.zoom = 0.1; this.shake = 16; for (let i = 0; i < 4; i++) this.ring(e.x, e.y, 200 + i * 130, [1, 0.8 - i * 0.1, 0.4], 0.5 + i * 0.14, 2); this.light(e.x, e.y, 700, [1, 0.8, 0.5], 0.8, 1.2); for (let i = 0; i < 70; i++) this.spark(e.x, e.y, 20, R() * TAU, rnd(200, 900), rnd(50, 500), [1, 0.85, 0.45], rnd(0.4, 1), 7); this.fire(e.x, e.y, 120, 30); break;
+        case 'ultend': this.zoom = 0.07; this.shake = 20; this.burst(e.x, e.y, 60, [1, 0.8, 0.35], 3.4, 'peony'); this.burst(e.x, e.y, 60, [1, 0.35, 0.3], 2.6, 'ring'); this.ring(e.x, e.y, 420, [1, 0.8, 0.4], 0.7, 2.4); this.paper(e.x, e.y, 90, 3); break;
         case 'levelup': this.ring(e.x, e.y, 130, [1, 0.85, 0.4], 0.5, 1.8); for (let i = 0; i < 26; i++) this.spark(e.x, e.y, 6, R() * TAU, rnd(30, 120), rnd(200, 520), [1, 0.88, 0.45], 0.8, 5, 300, 1.4); this.words.push({ s: 'lvup', x: e.x, y: e.y - 88, t: 0, dur: 1 }); break;
-        case 'awaken': this.stop = 0.15; this.words.push({ s: 'awake', x: e.x, y: e.y - 105, t: 0, dur: 1.7 }); for (let i = 0; i < 3; i++) this.shell(e.x + (i - 1) * 90, e.y, SHOW[i], 2, 'ring', 230); this.ring(e.x, e.y, 260, [1, 0.8, 0.4], 0.7, 2); break;
+        case 'awaken': this.words.push({ s: 'awake', x: e.x, y: e.y - 105, t: 0, dur: 1.7 }); for (let i = 0; i < 3; i++) this.shell(e.x + (i - 1) * 90, e.y, SHOW[i], 2, 'ring', 230); this.ring(e.x, e.y, 260, [1, 0.8, 0.4], 0.7, 2); break;
         case 'ring': this.ring(e.x, e.y, e.r, e.kind === 'spark' ? [1, 0.9, 0.55] : PN.HUES[e.hue || 0], 0.3, 1); if (e.kind === 'spark') for (let i = 0; i < 40; i++) this.spark(e.x, e.y, 10, i / 40 * TAU, e.r * 3, 30, [1, 0.92, 0.6], 0.35, 4); break;
         case 'hearth': {
           this.hearths.push({ poly: e.poly, t: 0 }); this.ring(e.x, e.y, e.r * 1.7 + 30 + e.reach, [1, 0.8, 0.35], 0.5, 2);
           const n = Math.min(60, e.r * 0.35); for (let i = 0; i < n; i++) { const q = e.poly[(R() * e.poly.length) | 0], u = Math.sqrt(R()), x = e.x + (q.x - e.x) * u, y = e.y + (q.y - e.y) * u; this.spark(x, y, 5, R() * TAU, rnd(10, 70), rnd(200, 620), R() < 0.5 ? [1, 0.8, 0.36] : [1, 0.42, 0.3], rnd(0.5, 1), 5, 420, 1.4); }
           this.light(e.x, e.y, e.r * 3.4 + 150, [1, 0.6, 0.3], 0.8, 0.9); this.paper(e.x, e.y, 46, 1.8); this.mark(e.x, e.y, Math.min(4, e.r / 32));
-          this.shake = Math.max(this.shake, 9 + Math.min(9, e.n)); this.zoom = Math.max(this.zoom, 0.05); this.stop = Math.max(this.stop, e.n > 5 ? 0.11 : 0.05);
+          this.shake = Math.max(this.shake, 9 + Math.min(9, e.n)); this.zoom = Math.max(this.zoom, 0.05); 
           this.shell(e.x, e.y, SHOW[(R() * 6) | 0], Math.min(2.6, 0.9 + e.n * 0.09), 'ring', 230);
           break;
         }
@@ -90,14 +90,17 @@
           const c = PN.HUES[e.hue], n = ++this.n, big = e.type !== 'little' && e.type !== 'quick';
           if (e.type !== 'boss' && (big || (n < 9 && this.bodies.length < 46))) this.bodies.push({ type: e.type, tier: e.tier, x: e.x, y: e.y, z: 0, vx: e.dx * rnd(50, 150), vy: e.dy * rnd(30, 90), vz: rnd(260, 400), t: 0, dur: rnd(0.2, 0.36), rot: 0, vr: rnd(-13, 13), c, big });
           else if (n < 60) { this.part({ k: 3, x: e.x, y: e.y, z: 10, vx: 0, vy: 0, vz: 0, g: 0, drag: 0, life: 0.16, max: 0.16, size: 74, c }); this.flame(e.x, e.y, 8, 40, 120, 0.35); for (let i = 0; i < 3; i++) this.spark(e.x, e.y, 10, R() * TAU, rnd(80, 260), rnd(60, 260), c, rnd(0.2, 0.45), 4.6); }
-          if (n < 25) this.paper(e.x, e.y, 2, 1); if (e.type === 'giant') { this.shake = 16; this.stop = 0.12; for (let i = 0; i < 5; i++) this.shell(e.x + rnd(-60, 60), e.y, SHOW[i], 2, 'peony', rnd(120, 260)); }
+          if (n < 25) this.paper(e.x, e.y, 2, 1); if (e.type === 'giant') { this.shake = 12; for (let i = 0; i < 5; i++) this.shell(e.x + rnd(-60, 60), e.y, SHOW[i], 2, 'peony', rnd(120, 260)); }
           break;
         }
         case 'ignite': this.light(e.x, e.y, 210, [1, 0.8, 0.5], 0.4, 1); this.ring(e.x, e.y, 74, [1, 0.8, 0.45], 0.22, 0.8); for (let i = 0; i < 18; i++) this.spark(e.x, e.y, 12, R() * TAU, rnd(60, 260), rnd(60, 220), [1, 0.9, 0.6], rnd(0.2, 0.5), 4); break;
         case 'loop': this.ring(e.x, e.y, 60, [1, 0.85, 0.4], 0.35, 1.2); for (let i = 0; i < 16; i++) this.spark(e.x, e.y, 6, R() * TAU, rnd(60, 190), rnd(30, 160), [1, 0.85, 0.4], 0.45, 4); break;
         case 'fizzle': if (this.words.some((w) => w.s === 'wetword' && w.t < 0.8)) break; for (let i = 0; i < 6; i++) this.smoke(e.x + rnd(-10, 10), e.y, rnd(20, 34), 1.2, 0.4); this.words.push({ s: 'wetword', x: e.x, y: e.y - 30, t: 0, dur: 1.1, size: 1 }); break;
         case 'splash': this.ring(e.x, e.y, 56, [0.4, 0.95, 1], 0.4, 1); for (let i = 0; i < 16; i++) this.spark(e.x, e.y, 4, R() * TAU, rnd(40, 170), rnd(80, 220), [0.4, 0.9, 1], 0.4, 3.6); break;
-        case 'hurt': this.red = Math.max(this.red, 0.7); this.shake = Math.max(this.shake, 6); this.ring(e.x, e.y, 95, [1, 0.35, 0.35], 0.4, 1.4); break;
+        case 'bite': if (this.nums.length < 26) this.nums.push({ f: 'b', v: String(e.v), x: e.x + rnd(-8, 8), y: e.y - 8, t: 0, dur: 0.5 }); for (let i = 0; i < 2; i++) this.spark(e.x, e.y, 6, R() * TAU, rnd(60, 190), rnd(60, 220), [1, 0.35, 0.25], 0.3, 4); break;
+        case 'hurt':
+          this.red = 1; this.shake = Math.max(this.shake, 7); this.ring(e.x, e.y, 95, [1, 0.3, 0.3], 0.4, 1.6); this.nums.push({ f: 'h', v: '-' + Math.max(1, Math.round(e.n)), x: e.x, y: e.y - 74, t: 0, dur: 0.95 });
+          for (let i = 0; i < 18; i++) this.spark(e.x, e.y, 22, R() * TAU, rnd(60, 260), rnd(80, 320), [1, 0.18, 0.2], rnd(0.3, 0.6), 5.5); break;
         case 'heal': this.ring(e.x, e.y, 90, [1, 0.5, 0.5], 0.6, 2); for (let i = 0; i < 24; i++) this.spark(e.x, e.y, 20, R() * TAU, rnd(30, 120), rnd(100, 300), [1, 0.6, 0.5], 0.8, 5, 60); break;
         case 'bump': this.shake = Math.max(this.shake, 6); break;
         case 'bosshit': if (R() < 0.5) for (let i = 0; i < 4; i++) this.spark(e.x, e.y, 45, R() * TAU, rnd(80, 240), rnd(20, 200), [1, 0.85, 0.4], 0.35, 4); break;
@@ -116,6 +119,13 @@
       const q = 0.35 + 0.65 * this.quality; this.n = 0; this.acc = (this.acc || 0) + dt * 60; let k = 0; while (this.acc >= 1) { this.acc--; k++; } if (!k) return;
       for (const f of S.fires) { this.fire(f.x, f.y, f.r * 0.85, R() < q ? 2 : 1); for (let i = 0; i < 2 * q; i++) this.spark(f.x + rnd(-8, 8), f.y, 4, R() * TAU, rnd(20, 130), rnd(260, 560), R() < 0.4 ? [1, 0.95, 0.75] : [1, 0.7, 0.3], rnd(0.5, 0.95), 4.4, 520, 1); }
       for (const d of S.dragons) { this.fire(d.x, d.y, d.r * 0.7, 3 * q); const m = d.tail[(R() * d.tail.length) | 0]; if (m) this.fire(m.x, m.y, d.r * 0.6, 2 * q); for (let i = 0; i < 2; i++) this.spark(d.x, d.y, 14, R() * TAU, rnd(60, 260), rnd(40, 260), [1, 0.8, 0.4], rnd(0.3, 0.7), 4.6); }
+      if (S.state !== 'lost') for (const o of S.wheel) {
+        if (o.kind === 0) { this.flame(o.x + rnd(-6, 6), o.y + rnd(-5, 5), 6, rnd(30, 48), rnd(40, 130), rnd(0.25, 0.5)); if (R() < q) this.spark(o.x, o.y, 8, R() * TAU, rnd(20, 90), rnd(60, 200), [1, 0.6, 0.2], 0.4, 4); } else if (o.kind === 1) {
+          // Lightning runs along the ring to the next one
+          if (R() < 0.3) { const seg = [], c = S.p, w = Math.PI * 2 / S.wheel.length; let x = o.x, y = o.y - 8; for (let j = 1; j <= 7; j++) { const a = o.a + w * j / 7, z = o.R + (j < 7 ? rnd(-13, 13) : 0), nx = c.x + Math.cos(a) * z, ny = c.y + Math.sin(a) * z - 8; seg.push([x, y, nx, ny]); x = nx; y = ny; } this.bolts.push({ seg, at: [], life: 0.1, max: 0.1 }); }
+          if (R() < 0.6 * q) this.spark(o.x, o.y, 8, R() * TAU, rnd(50, 200), rnd(0, 90), [0.6, 0.9, 1], 0.2, 3.6);
+        } else if (R() < 0.8 * q) this.spark(o.x, o.y, 8, R() * TAU, rnd(8, 50), rnd(30, 120), [1, 0.92, 0.6], rnd(0.4, 0.8), 5, 60, 1);
+      }
       if (S.spells.sparkler && S.orbs) for (const o of S.orbs) if (R() < 0.7 * q) this.spark(o.x, o.y, 8, R() * TAU, rnd(30, 170), rnd(0, 130), [1, 0.9, 0.6], rnd(0.15, 0.4), 3.6);
       for (const s of S.shots) if (s.t > 0 && s.kind === 'rocket' && R() < 0.55 * q) this.flame(s.x, s.y, 12, 22, 10, 0.25);
     }
@@ -130,7 +140,7 @@
       }
       P.length = n;
       const keep = (a) => { let m = 0; for (const q of a) { q.life -= dt; if (q.life > 0) a[m++] = q; } a.length = m; };
-      keep(this.lights); keep(this.bolts); for (const f of this.falls) f.t += dt; this.falls = this.falls.filter((f) => f.t < 0.24); keep(this.rings);
+      keep(this.lights); keep(this.bolts); for (const f of this.falls) f.t += dt; this.falls = this.falls.filter((f) => f.t < 0.24); for (const q of this.nums) q.t += dt; this.nums = this.nums.filter((q) => q.t < q.dur); keep(this.rings);
       for (const b of this.bodies) {
         b.t += dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; b.vz -= 420 * dt; b.rot += b.vr * dt;
         this.spark(b.x, b.y, b.z, R() * TAU, 20, -40, [1, 0.85, 0.5], 0.3, 3.4);

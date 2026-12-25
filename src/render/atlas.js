@@ -156,6 +156,7 @@
     // Lettering: digits for the running count, praise for a good string
     const word = (name, s, size, fill, edge) => { const m = el(4, 4).getContext('2d'), f = `900 ${size}px "GoRound TC",sans-serif`; m.font = f; const w = m.measureText(s).width + 18, h = size * 1.3 + 8; cut(name, [-w / 2, -h / 2, w, h], size > 50 ? 1.7 : 2, 4, (c) => { c.font = f; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = fill; c.fillText(s, 0, size * 0.04); }, edge); S[name].adv = w - 18; };
     for (const d of '0123456789') word('n' + d, d, 34, CREAM, '#8f1520');
+    for (const d of '-0123456789') { word('h' + d, d, 40, '#ff5a4a', '#fff3d9'); word('b' + d, d, 24, '#ffe27a', '#7a1420'); }
     word('nx', '×', 26, GOLD, '#8f1520');
     word('lvup', PN.t('levelup'), 34, '#ffe27a', '#c3161f'); word('awake', PN.t('awaken'), 46, '#ffe27a', '#c3161f');
     return { canvas: cv, S, used: py + row };

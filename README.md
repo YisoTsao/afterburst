@@ -14,9 +14,9 @@ Open `index.html` in a browser with WebGL2. No install, no build step.
 
 | | 手機 | 滑鼠 | 鍵盤 |
 |---|---|---|---|
-| 跑 | 按住拖曳 | 按住左鍵 | 方向鍵或 WASD |
-| 放炮（中招） | 「放炮」鈕 | 右鍵 | 空白鍵 |
-| 大招 | 「大招」鈕 | 「大招」鈕 | E、Shift 或 Enter |
+| 跑 | 按住拖曳 | 指哪跑哪，不用按 | 方向鍵或 WASD |
+| 放炮（中招） | 「放炮」鈕 | 左鍵 | 空白鍵 |
+| 大招 | 「大招」鈕 | 右鍵 | E、Shift 或 Enter |
 
 普通攻擊全部自動。Esc 暫停，M 靜音，1 到 3 選紅包。
 

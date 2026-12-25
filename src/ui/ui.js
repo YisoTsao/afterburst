@@ -59,6 +59,7 @@
     /* ---- in-game ---- */
     reset() { shown = {}; hintT = bannerT = 0; $('hint').className = $('banner').className = ''; $('ups').innerHTML = ''; this.ranks({ spells: { rocket: 1 }, passives: {} }); },
     ranks(S) { const li = (o, c) => Object.keys(o).map((id) => `<li class="${c}${o[id] >= PN.SPELL_MAX && !c ? 'top' : ''}">${svg(id)}<span>${o[id]}</span></li>`).join(''); $('ups').innerHTML = li(S.spells, '') + li(S.passives, 'plain'); },
+    hurt() { const n = $('hp').parentNode; n.classList.remove('hit'); void n.offsetWidth; n.classList.add('hit'); },
     hint(s, sec) { $('hint').textContent = s; $('hint').className = 'on'; hintT = sec || 6; },
     banner(a, b, sec, cls) { $('banner').innerHTML = '<b></b><span></span>'; $('banner').firstChild.textContent = a; $('banner').lastChild.textContent = b || ''; $('banner').className = ''; void $('banner').offsetWidth; $('banner').className = 'on ' + (cls || ''); bannerT = sec || 2.2; },
     hud(S, dt) {

@@ -1,7 +1,7 @@
 /* node --test tests/sim.test.js */
 const test = require('node:test'), assert = require('node:assert'), PN = require('./load.js');
 /* An empty yard that never fills by itself */
-const quiet = { id: 't', total: 1e6, top: 5, boss: 1, moves: ['charge'], alive: [[0, 0], [1, 0]], giants: [], mix: [[0, { little: 1 }]], goalUlt: 5, goalLoop: 3 };
+const quiet = { id: 't', wheel: false, total: 1e6, top: 5, boss: 1, moves: ['charge'], alive: [[0, 0], [1, 0]], giants: [], mix: [[0, { little: 1 }]], goalUlt: 5, goalLoop: 3 };
 const make = (o, s) => { const S = new PN.Sim(Object.assign({}, quiet, o), Object.assign({ seed: 3 }, s)); S.spells = {}; return S; };
 const run = (S, sec, x, y) => { for (let i = 0; i < Math.round(sec * 60); i++) { if (x !== undefined) { S.input.x = x; S.input.y = y; } S.step(1 / 60); } };
 const seen = (S, t) => S.events.filter((e) => e.t === t);
@@ -48,3 +48,7 @@ test('every word exists in both languages', () => {
   const zh = PN.STR.zh, en = PN.STR.en; assert.deepEqual(Object.keys(zh).sort(), Object.keys(en).sort());
   for (const id in PN.SPELLS) for (const k of ['s_', 'd_', 'a_']) assert.ok(zh[k + id], k + id); for (const id in PN.PASSIVES) for (const k of ['s_', 'd_']) assert.ok(zh[k + id], k + id); for (const f in PN.FOES) if (f !== 'little') assert.ok(zh['new_' + f], f);
 });
+test('the wheel she starts with burns what it touches, shows it, and grows with her', () => {
+  const S = make({ wheel: true }); field(S, 200, 160); run(S, 5); assert.ok(S.kills > 20, S.kills); assert.ok(seen(S, 'bite').length > 20); assert.equal(S.wheel.length, 6); assert.equal(new Set(S.wheel.map((o) => o.kind)).size, 3); S.level = 20; run(S, 0.1); assert.equal(S.wheel.length, 11);
+});
+test('touching any kind of monster costs health at once', () => { for (const k in PN.FOES) if (k !== 'boss') { const S = make(); S.spawn(k, 6, 0, { age: 1 }); run(S, 0.05); assert.ok(S.p.hp <= 93.1, k + S.p.hp); assert.equal(seen(S, 'hurt').length, 1); } });

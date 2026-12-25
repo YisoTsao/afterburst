@@ -2,6 +2,8 @@
 (function () {
   'use strict';
   const PN = globalThis.PN, TAU = Math.PI * 2, rgba = PN.rgba, WHITE = rgba(1, 1, 1, 1), BASE = { ax: 0.5, ay: 0.5 };
+  /* The colours of her wheel: flame, lightning, light */
+  const WHEEL = [[1, 0.45, 0.12], [0.45, 0.75, 1], [1, 0.82, 0.4]];
   PN.Renderer = class {
     constructor(canvas) {
       this.c = canvas; this.gl = new PN.GL(canvas); this.fx = new PN.Fx(); this.quality = 1; this.t = 0; this.cam = { x: 0, y: 0 }; this.look = -1; this.stick = null; this.pop = 0; this.lastCount = 0; this.k = 1;
@@ -25,7 +27,7 @@
       o = o || {}; const G = this.gl, fx = this.fx, s = this.S, p = S.p, t = this.t += dt, V = this.view(), look = PN.LOOKS[this.look];
       G.quads = 0;
       // Camera leads the runner a little and stays inside the walls
-      const lim = (v, h) => { const m = Math.max(0, PN.HALF + 175 - h); return PN.clamp(v, -m, m); }, e = 1 - Math.exp(-dt * 5);
+      const lim = (v, h) => { const m = Math.max(0, PN.HALF + 175 - h); return PN.clamp(v, -m, m); }, e = 1 - Math.exp(-dt * 7);
       const fx0 = p.x + p.vx * 0.22, fy0 = p.y + p.vy * 0.22; this.cam.x += (fx0 - this.cam.x) * e; this.cam.y += (fy0 - this.cam.y) * e;
       this.z = (o.zoom || 1) * (1 + fx.zoom); const sh = fx.shake * (fx.calm ? 0.3 : 0.75);
       const cx = this.cx = lim(this.cam.x + (o.ox || 0), V.w / this.z) + (Math.sin(t * 91) * sh), cy = this.cy = lim(this.cam.y - 14 + (o.oy || 0), V.h / this.z) + Math.cos(t * 83) * sh;
@@ -67,6 +69,7 @@
       if (S.state !== 'lost') lamp(p.x, p.y - 10, 260 + S.level * 5, [1, 0.86, 0.66], 0.62);
       for (const f of S.fires) lamp(f.x, f.y, f.r * 2.6, [1, 0.5, 0.2], 0.75 * Math.min(1, (f.dur - f.t) * 2));
       for (const d of S.dragons) { lamp(d.x, d.y, 300, [1, 0.55, 0.22], 0.95); if (d.tail[20]) lamp(d.tail[20].x, d.tail[20].y, 210, [1, 0.45, 0.2], 0.6); }
+      if (S.state !== 'lost') for (const q of S.wheel) lamp(q.x, q.y, 150, WHEEL[q.kind], 0.5);
       if (S.spells.sparkler && S.orbs) for (const q of S.orbs) lamp(q.x, q.y, 95, [1, 0.8, 0.5], 0.42);
       if (S.ultT > 0) lamp(p.x, p.y, Math.max(V.w, V.h) * 1.9, [1, 0.72, 0.42], 0.55);
       if (S.boss) lamp(S.boss.x, S.boss.y - 30, 230, [1, 0.6, 0.45], 0.45);
@@ -137,6 +140,14 @@
     magic(S, add, t, busy) {
       const p = S.p, fx = this.fx, k = Math.min(1, S.level / 25), hot = [1, 0.72, 0.36];
       if (S.state !== 'lost') { add('glow', p.x, p.y - 24, 90 + S.level * 3.2, 90 + S.level * 3.2, 0, [1, 0.66 - k * 0.2, 0.3], 0.2 + k * 0.22); for (let i = 0; i < Math.min(6, (S.level / 5) | 0); i++) { const a = t * 1.8 + i / Math.min(6, (S.level / 5) | 0) * TAU; add('flare', p.x + Math.cos(a) * 30, p.y - 26 + Math.sin(a) * 12, 24, 24, a, [1, 0.88, 0.5], 0.85); } }
+      if (S.state !== 'lost' && S.wheel.length) {
+        const R = S.wheel[0].R, pulse = 0.5 + 0.5 * Math.sin(t * 5.2); add('ring', p.x, p.y - 8, R * 2.12, R * 2.12, 0, [1, 0.6, 0.25], 0.3 + 0.14 * pulse); add('dash', p.x, p.y - 8, R * 1.7, R * 1.7, t * 1.4, [1, 0.8, 0.45], 0.28); add('ring', p.x, p.y - 8, R * 1.45, R * 1.45, 0, [0.5, 0.8, 1], 0.12 + 0.12 * (1 - pulse));
+        for (const q of S.wheel) {
+          // A comet: a bright head and a long tail bent along the circle
+          const c = WHEEL[q.kind]; for (let j = 1; j < 13; j++) { const a = q.a + j * 0.085, u = 1 - j / 13; add('streak', p.x + Math.cos(a) * R, p.y + Math.sin(a) * R - 8, 30, 34 * u, a + Math.PI / 2, c, 0.8 * u); }
+          const f = 1 + 0.15 * Math.sin(t * 31 + q.a); add('glow', q.x, q.y - 8, 74 * f, 74 * f, 0, c, 0.6); add('flare', q.x, q.y - 8, 84 * f, 84 * f, q.kind === 1 ? t * 21 : t * 5, q.kind === 0 ? [1, 0.85, 0.5] : [1, 1, 1], 0.95); add('glow', q.x, q.y - 8, 24, 24, 0, [1, 1, 0.95], 1);
+        }
+      }
       if (S.spells.sparkler && S.orbs && S.state === 'play') { const big = S.spells.sparkler > 5 ? 1.5 : 1; for (const q of S.orbs) { for (let j = 0; j < 5; j++) { const a = q.a - j * 0.13, R = Math.hypot(q.x - p.x, q.y - p.y); add('glow', p.x + Math.cos(a) * R, p.y + Math.sin(a) * R - 8, (42 - j * 6) * big, (42 - j * 6) * big, 0, hot, 0.7 - j * 0.12); } add('flare', q.x, q.y - 8, 66 * big, 66 * big, t * 11 + q.a, [1, 0.95, 0.75], 0.95); } }
       for (const q of S.shots) { if (q.t < 0) continue; const a = Math.atan2(q.vy, q.vx); if (q.kind === 'bee') { add('streak', q.x - Math.cos(a) * 22, q.y - 10 - Math.sin(a) * 22, 58, 11, a, [1, 0.78, 0.3], 0.95); add('glow', q.x, q.y - 10, 26, 26, 0, [1, 0.6, 0.25], 0.75); } else { add('streak', q.x - Math.cos(a) * 30, q.y - 12 - Math.sin(a) * 30, 60, 15, a, [1, 0.55, 0.2], 0.9); add('glow', q.x - Math.cos(a) * 12, q.y - 12 - Math.sin(a) * 12, 40, 40, 0, hot, 0.75); } }
       for (const b of S.bombs) if (b.t > 0) { const u = b.t / b.dur, x = PN.lerp(b.x0, b.x, u), y = PN.lerp(b.y0, b.y, u) - Math.sin(u * Math.PI) * 130; add('flare', x, y, 44, 44, t * 12, hot, 0.95); add('dash', b.x, b.y, b.r * 2, b.r * 1.8, t, [1, 0.5, 0.2], 0.3); }
@@ -155,6 +166,7 @@
       if (k === 0) {
         const scared = S.slowT > 0 || q.stun > 0.13, h = Math.abs(Math.sin(q.hop)), j = S.slowT > 0 ? Math.sin(t * 60 + q.hop * 9) * 1.2 : 0, grow = Math.min(1, q.age * 5), sq = q.mode === 'aim' ? 1 + 0.12 * Math.sin(t * 50) : 1, F = scared ? this.scared : this.calm, qd = q.type === 'little' ? F.little[q.tier] : F[q.type];
         this.gl.quad(qd, q.x + j, q.y + 2 - h * 5, qd.w * q.face * grow * (1 + (1 - h) * 0.07) * sq, qd.h * grow * (1 - (1 - h) * 0.07) / sq, Math.sin(q.hop) * 0.09, WHITE, hit(q));
+        if (q.r <= 20 && q.sore > 0 && Math.abs(q.x - S.p.x) + Math.abs(q.y - S.p.y) < 260) { const w = 26, y = q.y - q.r * 3 - 3, h = Math.max(0, q.hp / q.top); this.box(q.x, y, w + 4, 6.5, 0, rgba(0.16, 0.08, 0.13, 0.9)); this.box(q.x - w / 2 * (1 - h), y, w * h, 3.4, 0, rgba(1, 0.3, 0.25, 1)); }
         if (q.r > 20 && q.hp < q.top) { const w = q.r * 1.7, y = q.y - q.r * 2.9; this.box(q.x, y, w + 4, 8, 0, rgba(0.16, 0.08, 0.13, 0.9)); this.box(q.x - w / 2 * (1 - q.hp / q.top), y, w * q.hp / q.top, 4.5, 0, rgba(1, 0.3, 0.25, 1)); }
       } else if (k === 1) {
         const sc = q.mode === 'dizzy', z = (q.air || 0) * 190, n = this.S[sc ? 'boss!' : 'boss'], w = q.mode === 'aim' ? Math.sin(t * 60) * 3 : 0, b = 1 + 0.03 * Math.sin(t * 7);
@@ -173,12 +185,13 @@
       const p = S.p, fx = this.fx, u = 1 / Math.max(0.75, this.k);
       if (S.state !== 'lost') this.upright(S, 7, p, t);   // painted again above all the light, so she never gets lost in the crowd
       if (S.state === 'play') { const w = 46, h = PN.clamp(p.hp / p.max, 0, 1), y = p.y + 14; this.box(p.x, y, w + 5, 9.5, 0, rgba(0.16, 0.08, 0.13, 0.92)); this.box(p.x - w / 2 * (1 - h), y, w * h, 5.5, 0, h > 0.3 ? rgba(0.45, 0.95, 0.45, 1) : rgba(1, 0.3, 0.25, 1)); }
+      for (const w of fx.nums) { const s = (w.f === 'h' ? 1 : 0.78) * u * (1 + 0.7 * Math.max(0, 1 - w.t * 9)), c = rgba(1, 1, 1, Math.min(1, (w.dur - w.t) * 5)); let l = 0; for (const d of w.v) l += this.S[w.f + d].adv * s; let x = w.x - l / 2; for (const d of w.v) { const v = this.S[w.f + d].adv * s; this.sp(w.f + d, x + v / 2, w.y - w.t * 60, s, 0, c); x += v; } }
       for (const w of fx.words) {
         const a = Math.min(1, w.t * 7), s = (a < 1 ? 1.9 - 0.9 * a : 1 + 0.03 * Math.sin(w.t * 20) * (1 - w.t / w.dur)) * u, out = Math.min(1, (w.dur - w.t) * 5);
         this.sp(w.s, w.x, w.y - w.t * 26, s, 0, rgba(1, 1, 1, out));
       }
       const b = S.boss; if (b) { const dx = b.x - this.cx, dy = b.y - 40 - this.cy, w = V.w - 34, h = V.h - 92; if (Math.abs(dx) > w + 30 || Math.abs(dy) > h + 60) { const m = Math.min(w / Math.abs(dx), h / Math.abs(dy)), a = Math.atan2(dy, dx); this.gl.quad(this.S.disc, this.cx + dx * m, this.cy + dy * m, 44, 44, 0, rgba(0.76, 0.08, 0.13, 0.95), 0); this.sp('arrow', this.cx + dx * m, this.cy + dy * m, 0.9 + 0.1 * Math.sin(t * 10), a); } }
-      if (this.stick) { const [x, y, dx, dy] = this.stick, k = 1 / (this.k * this.z), X = (v) => (v - this.W / 2) * k + this.cx, Y = (v) => (v - this.H / 2) * k + this.cy; this.gl.quad(this.S.dash, X(x), Y(y), 112 * k, 112 * k, 0, rgba(1, 0.95, 0.85, 0.35), 0); this.gl.quad(this.S.disc, X(x + dx * 46), Y(y + dy * 46), 44 * k, 44 * k, 0, rgba(1, 0.95, 0.85, 0.4), 0); }
+      if (this.stick) { const [x, y, dx, dy] = this.stick, k = 1 / (this.k * this.z), X = (v) => (v - this.W / 2) * k + this.cx, Y = (v) => (v - this.H / 2) * k + this.cy; this.gl.quad(this.S.dash, X(x), Y(y), 96 * k, 96 * k, 0, rgba(1, 0.95, 0.85, 0.4), 0); this.gl.quad(this.S.disc, X(x + dx * 38), Y(y + dy * 38), 44 * k, 44 * k, 0, rgba(1, 0.95, 0.85, 0.4), 0); }
     }
   };
 })();

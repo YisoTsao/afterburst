@@ -6,7 +6,7 @@
   const HALF = PN.HALF = 740, CELL = 40, COLS = 40, ORG = -800;
   const STRING_CD = 6.5, MIN_STRING = 12, ULT_TIME = 3.6;
   /* How many monsters one hit of each kind can hurt. Without a limit a packed yard melts in seconds. */
-  const CAP = PN.CAP = { rocket: 5, bomb: 13, fountain: 6, dragon: 12, sparkler: 4, string: 7, ult: 4, gong: 60 };
+  const CAP = PN.CAP = { rocket: 5, bomb: 13, fountain: 6, dragon: 12, sparkler: 4, wheel: 4, string: 7, ult: 4, gong: 60 };
   const cellOf = (v) => (v = ((v - ORG) / CELL) | 0, v < 0 ? 0 : v >= COLS ? COLS - 1 : v);
 
   PN.Sim = class {
@@ -16,10 +16,10 @@
       this.t = 0; this.tick = 0; this.view = { w: 510, h: 510 };   // half of what the camera shows
       this.p = { x: 0, y: 0, vx: 0, vy: 0, hp: 100, max: 100, inv: 0, face: 1, moving: 0, ax: 1, ay: 0 };
       this.input = { x: 0, y: 0 };
-      this.spells = { rocket: 1 }; this.passives = {}; this.cd = { rocket: 0.4 }; this.level = 1; this.xp = 0; this.draftDue = stage.gift || 0; this.spin = 0;
+      this.spells = { rocket: 1 }; this.passives = {}; this.cd = { rocket: 0.4 }; this.level = 1; this.xp = 0; this.draftDue = stage.gift || 0; this.spin = 0; this.wheel = [];
       this.foes = []; this.head = new Int32Array(COLS * COLS); this.next = new Int32Array(4096); this.near = [];
       this.shots = []; this.bombs = []; this.fires = []; this.dragons = []; this.blobs = []; this.picks = []; this.burns = []; this.later = [];
-      this.kills = 0; this.score = 0; this.sent = 0; this.foeLevel = 1; this.boss = null; this.bossSent = false; this.giants = 0; this.bullAt = 0;
+      this.kills = 0; this.score = 0; this.sent = 0; this.foeLevel = 1; this.boss = null; this.bossSent = false; this.giants = 0; this.bullAt = 0; this.bitten = 0;
       this.stringCd = 0; this.stringCdMax = STRING_CD; this.charge = 0; this.ultT = 0; this.ultKills = 0; this.ults = 0; this.bestUlt = 0; this.bestLoop = 0; this.slowT = 0; this.combo = 0; this.comboT = 0; this.bestCombo = 0;
       this.str = new PN.String(this.maxString());
       // The yard is already full when the night begins
@@ -31,7 +31,7 @@
     get power() { return (1 + 0.14 * this.pass('power')) * (1 + 0.05 * (this.level - 1)); }
     get haste() { return 1 / (1 + 0.1 * this.pass('haste')); }
     get wide() { return 1 + 0.09 * this.pass('wide'); }
-    get speed() { return 186 * (1 + 0.08 * this.pass('feet')); }
+    get speed() { return 235 * (1 + 0.08 * this.pass('feet')); }
     maxString() { return 62 + 12 * this.pass('long'); }
     need() { const l = this.level; return Math.round(10 + l * 8 + l * l * 1.2); }
     get chargeMax() { return 260 + 130 * Math.min(8, this.ults); }
@@ -60,7 +60,9 @@
     hurtFoe(e, dmg, x, y, knock, src) {
       if (e.dead) return;
       if (e.mode === 'dizzy') dmg *= 1.6;
-      e.hp -= dmg * this.power; e.flash = 1; if (e.r < 20 && e.stun < 0.12) e.stun = 0.12;
+      e.hp -= dmg * this.power; e.flash = 1; e.sore = 0.9;
+      if ((src === 'wheel' || src === 'sparkler') && this.t - this.bitten > 0.045) { this.bitten = this.t; this.ev('bite', { x: e.x, y: e.y - e.r, v: Math.round(dmg * this.power) }); }
+      if (e.r < 20 && e.stun < 0.12) e.stun = 0.12;
       if (e.hp <= 0) { this.kill(e, x, y, src); return; }
       if (knock && e.r < 40) { const dx = e.x - x, dy = e.y - y, d = Math.sqrt(dx * dx + dy * dy) || 1, k = knock * (e.r > 20 ? 0.35 : 1); e.kx = dx / d * k; e.ky = dy / d * k; }
     }
@@ -90,7 +92,7 @@
     closest(range) { let best = null, bd = 1e9; const p = this.p; for (const e of this.around(p.x, p.y, range)) { const dx = e.x - p.x, dy = e.y - p.y, d = dx * dx + dy * dy - e.r * e.r; if (d < bd) { bd = d; best = e; } } return best; }
     dense(range) { let best = null, bn = 0; for (let i = 0; i < 6; i++) { const e = this.pick(range, 6); if (!e) continue; const n = this.around(e.x, e.y, 60).length + (e.r > 20 ? 6 : 0); if (n > bn) { bn = n; best = e; } } return best; }
     cast(dt) {
-      const p = this.p, S = this.spells;
+      const p = this.p, S = this.spells; this.stepWheel(dt);
       for (const id in S) {
         const T = PN.SPELLS[id], k = S[id] - 1;
         if (id === 'sparkler') { this.orbit(T, k, dt); continue; }
@@ -104,19 +106,30 @@
         } else if (id === 'thunder') for (let i = 0; i < n; i++) this.bolt(this.pick(430, 4), T.links[k], r, dmg); else if (id === 'bomb') for (let i = 0; i < n; i++) { const e = this.dense(430); if (e) this.bombs.push({ x0: p.x, y0: p.y, x: e.x + e.vx * 0.5, y: e.y + e.vy * 0.5, t: -i * 0.09, dur: 0.6, r, dmg }); } else if (id === 'fountain') for (let i = 0; i < n; i++) { const e = this.dense(330); if (e) { this.fires.push({ x: e.x, y: e.y, r, dmg, t: 0, dur: 3.8, tick: 0 }); this.ev('fountain', { x: e.x, y: e.y, r }); } } else if (id === 'dragon') for (let i = 0; i < n; i++) this.dragon(i, n, r, dmg, 'dragon'); else if (id === 'gong') { this.blast(p.x, p.y, r, dmg, 330, 'gong'); this.ev('gong', { x: p.x, y: p.y, r, k }); }
       }
     }
+    /* The wheel she is born with: flame, lightning and light circling her. It grows with her level. */
+    stepWheel(dt) {
+      if (this.stage.wheel === false) return;
+      const p = this.p, L = this.level, n = Math.min(12, 6 + ((L / 4) | 0)), r = (22 + Math.min(8, L * 0.4)) * this.wide; this.turn = (this.turn || 0) - dt * 4.1;
+      const R = (90 + Math.min(38, L * 1.9)) * this.wide * (1 + 0.09 * Math.sin(this.t * 2.6)); this.wheel.length = n;
+      for (let i = 0; i < n; i++) {
+        const o = this.wheel[i] || (this.wheel[i] = { zap: 0.4 + i * 0.15 }), a = this.turn + i / n * TAU; o.kind = i % 3; o.a = a; o.R = R; o.x = p.x + Math.cos(a) * R; o.y = p.y + Math.sin(a) * R;
+        if ((this.tick + i) % 6 === 0) this.blast(o.x, o.y, r, 11, 130, 'wheel');
+        if (o.kind === 1 && (o.zap -= dt) <= 0) { const e = this.around(o.x, o.y, 95)[0]; if (e) { o.zap = 0.75 * this.haste; this.bolt(e, 2 + (L >> 3), 80, 16, o); } }
+      }
+    }
     orbit(T, k, dt) {
       const p = this.p, n = T.n[k], R = T.orbit[k] * this.wide, r = T.r[k] * this.wide; this.spin += dt * 3.1;
       this.orbs = this.orbs || []; this.orbs.length = n;
       for (let i = 0; i < n; i++) { const a = this.spin + i / n * TAU, o = this.orbs[i] || (this.orbs[i] = {}); o.x = p.x + Math.cos(a) * R; o.y = p.y + Math.sin(a) * R; o.a = a; if ((this.tick + i) % 7 === 0) this.blast(o.x, o.y, r, T.dmg[k], 120, 'sparkler'); }
     }
-    bolt(from, links, r, dmg) {
+    bolt(from, links, r, dmg, src) {
       if (!from) return; const pts = [{ x: from.x, y: from.y }], hit = new Set([from]); let e = from;
       for (let i = 0; i < links; i++) {
         this.hurtFoe(e, dmg, e.x, e.y - 1, 0, 'thunder'); let best = null, bd = 1e9;
         for (const q of this.around(e.x, e.y, r)) { if (hit.has(q)) continue; const dx = q.x - e.x, dy = q.y - e.y, d = Math.abs(dx * dx + dy * dy - r * r * 0.45); if (d < bd) { bd = d; best = q; } }
         if (!best) break; hit.add(best); pts.push({ x: best.x, y: best.y }); e = best;
       }
-      this.ev('bolt', { pts });
+      this.ev('bolt', { pts, from: src && { x: src.x, y: src.y } });
     }
     dragon(i, n, r, dmg, src) {
       const a = this.rng() * TAU, p = this.p, D = 430;
@@ -202,7 +215,7 @@
     /* ---- arrivals ---- */
     spawn(type, x, y, o) {
       const T = FOES[type], lv = Math.max(1, this.foeLevel - (this.rng() < 0.4 ? 1 : 0)), hp = T.hp * PN.foeHp(lv), a = this.rng() * TAU, d = Math.sqrt(this.rng()) * 230;
-      const e = { type, lv, tier: Math.min(3, ((lv - 1) / 4) | 0), x: clamp(x, -HALF, HALF), y: clamp(y, -HALF, HALF), vx: 0, vy: 0, kx: 0, ky: 0, ox: Math.cos(a) * d, oy: Math.sin(a) * d, r: T.r, hp, top: hp, speed: T.speed * this.rng.range(0.85, 1.2) * (1 + lv * 0.012), flash: 0, age: 0, stun: 0, mode: 'chase', bold: T.r > 40 || type === 'fat', stand: 150 + Math.sqrt(this.rng()) * 400, side: this.rng() < 0.5 ? 1 : -1, mt: this.rng() * 3, face: 1, hop: this.rng() * 6, air: 0, dead: false };
+      const e = { type, lv, tier: Math.min(3, ((lv - 1) / 4) | 0), x: clamp(x, -HALF, HALF), y: clamp(y, -HALF, HALF), vx: 0, vy: 0, kx: 0, ky: 0, ox: Math.cos(a) * d, oy: Math.sin(a) * d, r: T.r, hp, top: hp, speed: T.speed * this.rng.range(1, 1.45) * (1 + lv * 0.012), flash: 0, sore: 0, age: 0, stun: 0, mode: 'chase', bold: T.r > 40 || type === 'fat', stand: 150 + Math.sqrt(this.rng()) * 400, side: this.rng() < 0.5 ? 1 : -1, mt: this.rng() * 3, face: 1, hop: this.rng() * 6, air: 0, dead: false };
       if (o) Object.assign(e, o); this.foes.push(e); this.sent++; if (T.r > 40) this.ev('spawn', { type, x: e.x, y: e.y }); else if (type !== 'little' && !(this.met || (this.met = {}))[type]) { this.met[type] = true; this.ev('spawn', { type, x: e.x, y: e.y }); }
       return e;
     }
@@ -256,7 +269,7 @@
     stepFoes(dt, slow) {
       const F = this.foes, N = this.next, H = this.head, odd = this.tick & 1, p = this.p, m = dt * slow, fall = Math.exp(-dt * 7);
       for (let i = 0; i < F.length; i++) {
-        const e = F[i]; if (e.dead) continue; e.age += dt; if (e.flash > 0) e.flash -= dt * 7;
+        const e = F[i]; if (e.dead) continue; e.age += dt; if (e.flash > 0) e.flash -= dt * 7; if (e.sore > 0) e.sore -= dt;
         if (e.type === 'boss') { this.stepBoss(e, m); continue; }
         if (e.stun > 0) { e.stun -= dt; e.vx = e.vy = 0; } else if ((i & 1) === odd) this.think(e, m * 2);
         if ((i & 1) === odd) {
@@ -292,7 +305,7 @@
       if (p.hp <= 0) { p.hp = 0; this.state = 'lost'; this.ev('lost', { x: p.x, y: p.y }); }
     }
     stepPlayer(dt) {
-      const p = this.p, i = this.input, l = Math.hypot(i.x, i.y), on = l > 0.08, n = l || 1, sp = on ? this.speed * Math.max(0.5, Math.min(1, l)) : 0, k = Math.min(1, dt * 16);
+      const p = this.p, i = this.input, l = Math.hypot(i.x, i.y), on = l > 0.08, n = l || 1, sp = on ? this.speed * Math.max(0.5, Math.min(1, l)) : 0, k = Math.min(1, dt * 26);
       p.vx += (i.x / n * sp - p.vx) * k; p.vy += (i.y / n * sp - p.vy) * k; p.x = clamp(p.x + p.vx * dt, -HALF + 12, HALF - 12); p.y = clamp(p.y + p.vy * dt, -HALF + 12, HALF - 12);
       if (Math.abs(p.vx) > 12) p.face = Math.sign(p.vx); if (on) { p.ax = i.x / n; p.ay = i.y / n; } p.moving = Math.hypot(p.vx, p.vy) / this.speed; p.inv = Math.max(0, p.inv - dt); if (p.hp < p.max) p.hp = Math.min(p.max, p.hp + dt * (0.5 + 0.35 * this.pass('charm')));
       for (const q of this.str.lay(p.x, p.y, () => false)) this.ev('loop', { x: p.x, y: p.y, loop: q }); for (const q of this.str.loops) q.age += dt;
