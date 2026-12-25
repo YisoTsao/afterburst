@@ -3,7 +3,7 @@
   'use strict';
   const PN = globalThis.PN, $ = (id) => document.getElementById(id), STEP = 1 / 60, ui = PN.ui, audio = PN.audio, cv = $('game');
   PN.save.load(); PN.lang = PN.pickLang(); ui.statics();
-  let R, S, bot = null, mode = 'title', acc = 0, last = 0, ema = 16, warm = 0, endT = 0, showT = 0, keyboard = false, tips = {}, rest = 0;
+  let R, S, bot = null, mode = 'title', acc = 0, last = 0, ema = 16, warm = 0, endT = 0, showT = 0, keyboard = false, tips = {};
   const keys = new Set(), ptr = { id: null, ox: 0, oy: 0, x: 0, y: 0 }, mouse = { on: false, go: false, x: 0, y: 0 };
 
   /* ---- flow ---- */
@@ -15,7 +15,7 @@
   function go(name) { if (!bot) attract(); mode = name; ui.show(name); release(); }
   function play(id) {
     const st = PN.stage(id); audio.start();
-    S = PN.sim = new PN.Sim(st, { seed: (Math.random() * 1e9) | 0 }); S.view = R.view(); bot = null; tips = {}; rest = 0; acc = endT = 0; R.setLook(st.look); R.fx.clear(); R.cam.x = 0; R.cam.y = 60; audio.boss = false; ui.reset(); mode = 'play'; ui.show('play'); keys.clear(); mouse.on = false; release();
+    S = PN.sim = new PN.Sim(st, { seed: (Math.random() * 1e9) | 0 }); S.view = R.view(); bot = null; tips = {}; acc = endT = 0; R.setLook(st.look); R.fx.clear(); R.cam.x = 0; R.cam.y = 60; audio.boss = false; ui.reset(); mode = 'play'; ui.show('play'); keys.clear(); mouse.on = false; release();
     ui.banner(PN.t(id), PN.t('horde', { n: st.total.toLocaleString('en-US') }), 2.4);
   }
   function finish() {
@@ -25,11 +25,11 @@
   }
   function pause() { if (mode !== 'play' || S.state !== 'play') return; release(); mode = 'pause'; ui.show('pause'); }
   function resume() { mode = 'play'; ui.show('play'); last = performance.now(); }
-  function take(id) { if (mode !== 'draft') return; S.take(id); ui.ranks(S); audio.ui(true); R.fx.ring(S.p.x, S.p.y, 120, [1, 0.8, 0.4], 0.5, 1.6); if (S.draftDue > 0) { const c = S.cards(); if (c.length) { ui.draft(S, c); return; } S.draftDue = 0; } rest = 0; drain(); resume(); }
 
   /* ---- input: the last device used steers. Touch drags, the mouse only points, keys work at once ---- */
-  const REACH = 38;
-  function release() { ptr.id = null; if (R) R.stick = null; if (S && !bot) { S.input.x = S.input.y = 0; } }
+  const REACH = 46, stick = $('stick'), knob = $('knob');
+  const home = { x: 0, y: 0 };
+  function release() { ptr.id = null; stick.classList.remove('on'); stick.style.transform = knob.style.transform = ''; if (S && !bot) { S.input.x = S.input.y = 0; } }
   /* Of two opposite keys, the one pressed last wins, so quick turns never stall */
   const axis = (plus, minus) => { let v = 0; for (const k of keys) if (plus.includes(k)) v = 1; else if (minus.includes(k)) v = -1; return v; };
   function steer() {
@@ -37,15 +37,20 @@
     if (ptr.id !== null) {
       x = (ptr.x - ptr.ox) / REACH; y = (ptr.y - ptr.oy) / REACH; let d = Math.hypot(x, y);
       if (d > 1) { ptr.ox = ptr.x - x / d * REACH; ptr.oy = ptr.y - y / d * REACH; x /= d; y /= d; d = 1; }
-      R.stick = [ptr.ox, ptr.oy, x, y]; if (d < 0.14) x = y = 0; else { x /= d; y /= d; }
+      stick.style.transform = `translate(${ptr.ox - home.x}px, ${ptr.oy - home.y}px)`; knob.style.transform = `translate(${x * REACH}px, ${y * REACH}px)`; if (d < 0.14) x = y = 0; else { x /= d; y /= d; }
     } else if (keys.size) { x = axis(['ArrowRight', 'KeyD'], ['ArrowLeft', 'KeyA']); y = axis(['ArrowDown', 'KeyS'], ['ArrowUp', 'KeyW']); } else if (mouse.on) {
       const [px, py] = R.toScreen(S.p.x, S.p.y - 14), dx = mouse.x - px, dy = mouse.y - py, d = Math.hypot(dx, dy);
       mouse.go = d > (mouse.go ? 14 : 28); if (mouse.go) { const k = Math.min(1, 0.35 + d / 90) / d; x = dx * k; y = dy * k; }
     }
     S.input.x = x || 0; S.input.y = y || 0;   // NaN until the first frame has placed the camera
   }
-  function cast(kind) { if (mode !== 'play') return; if (S[kind === 'ult' ? 'ultimate' : 'string']()) { tips[kind] = true; if (navigator.vibrate) navigator.vibrate(kind === 'ult' ? 90 : 35); } }
-  for (const [id, kind] of [['midBtn', 'string'], ['ultBtn', 'ult']]) $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); audio.start(); cast(kind); });
+  const MOVES = { string: 'string', dash: 'dash', vortex: 'vortex', ult: 'ultimate' };
+  function cast(kind) { if (mode !== 'play') return; if (S[MOVES[kind]]()) { tips[kind] = true; if (navigator.vibrate) navigator.vibrate(kind === 'ult' ? 90 : 35); } }
+  for (const [id, kind] of [['midBtn', 'string'], ['dashBtn', 'dash'], ['whirlBtn', 'vortex'], ['ultBtn', 'ult']]) $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); touching(e); audio.start(); cast(kind); });
+  // The pad and big buttons show on touch screens, or as soon as a finger touches any screen
+  const touching = (e) => { if (e.pointerType !== 'mouse') document.body.classList.add('touch'); };
+  if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch');
+  addEventListener('pointerdown', touching, true);
   // Mouse: point to run, left button lights the string, right button calls the ultimate.
   // While one button is held, pressing another arrives as a pointermove.
   const click = (e) => { if (e.button === 0) cast('string'); else if (e.button === 2) cast('ult'); };
@@ -53,8 +58,9 @@
   cv.addEventListener('pointerdown', (e) => {
     e.preventDefault(); audio.start(); if (mode !== 'play') return; keyboard = false;
     if (e.pointerType === 'mouse') { point(e); click(e); return; }
+    // The pad jumps to wherever the thumb lands. On the pad itself its centre stays put.
     // A new finger always takes over, so a lost touch can never leave her stuck
-    mouse.on = false; ptr.id = e.pointerId; ptr.x = ptr.ox = e.clientX; ptr.y = ptr.oy = e.clientY; try { cv.setPointerCapture(e.pointerId); } catch (err) { /* synthetic events */ }
+    mouse.on = false; stick.style.transform = ''; const box = stick.getBoundingClientRect(); home.x = box.left + box.width / 2; home.y = box.top + box.height / 2; stick.classList.add('on'); ptr.id = e.pointerId; ptr.x = ptr.ox = e.clientX; ptr.y = ptr.oy = e.clientY; if (Math.hypot(ptr.x - home.x, ptr.y - home.y) < 66) { ptr.ox = home.x; ptr.oy = home.y; } try { cv.setPointerCapture(e.pointerId); } catch (err) { /* synthetic events */ }
   });
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { point(e); if (e.button >= 0 && e.target === cv) click(e); } else if (e.pointerId === ptr.id) { ptr.x = e.clientX; ptr.y = e.clientY; } });
   addEventListener('pointerup', (e) => { if (e.pointerId === ptr.id) release(); });
@@ -64,18 +70,17 @@
   addEventListener('keydown', (e) => {
     if (e.code === 'Escape' || e.code === 'KeyP') { if (mode === 'play') pause(); else if (mode === 'pause') resume(); else if (['calendar', 'help', 'settings'].includes(mode)) go('title'); return; }
     if (e.code === 'KeyM' && !e.repeat) { audio.muted = !audio.muted; audio.apply(); return; }
-    if (mode === 'draft' && /^Digit[1-3]$/.test(e.code)) { const c = $('cards').children[+e.code[5] - 1]; if (c) c.click(); return; }
     if (mode !== 'play') { const m = $(mode) && $(mode).querySelector('.main'); if (m && e.code === 'Enter' && document.activeElement === document.body) m.click(); return; }
     if (/^(Arrow|Key[WASD])/.test(e.code)) { if (!keys.has(e.code) || !e.repeat) { keys.delete(e.code); keys.add(e.code); } keyboard = true; mouse.on = false; e.preventDefault(); audio.start(); }
-    if (e.code === 'Space' && !e.repeat) { e.preventDefault(); keyboard = true; cast('string'); }
-    if (['KeyE', 'Enter', 'ShiftLeft', 'ShiftRight'].includes(e.code) && !e.repeat) { e.preventDefault(); keyboard = true; cast('ult'); }
+    const move = { Space: 'string', Digit1: 'string', ShiftLeft: 'dash', ShiftRight: 'dash', Digit2: 'dash', KeyQ: 'vortex', Digit3: 'vortex', KeyE: 'ult', Enter: 'ult', Digit4: 'ult' }[e.code];
+    if (move && !e.repeat) { e.preventDefault(); keyboard = true; cast(move); }
   });
   addEventListener('keyup', (e) => keys.delete(e.code));
 
   /* ---- buttons ---- */
   document.addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b || b.disabled || b.classList.contains('cast')) return; const d = b.dataset; audio.start(); if (!d.up) audio.ui(b.classList.contains('main') || !!d.play);
-    if (d.go) go(d.go); else if (d.play) play(d.play); else if (d.up) take(d.up); else if (d.act) setting(d.act, b);
+    const b = e.target.closest('button'); if (!b || b.disabled || b.classList.contains('cast')) return; const d = b.dataset; audio.start(); audio.ui(b.classList.contains('main') || !!d.play);
+    if (d.go) go(d.go); else if (d.play) play(d.play); else if (d.act) setting(d.act, b);
     else if (d.res) { if (d.res === 'days') go('calendar'); else play(d.res === 'next' ? PN.STAGES[PN.STAGES.indexOf(S.stage) + 1].id : S.stage.id); } else if (b.id === 'startBtn') play((PN.STAGES.find((s) => !s.endless && !PN.save.cleared(s.id)) || PN.stage('sky')).id);
     else if (b.id === 'pauseBtn') pause(); else if (b.id === 'resumeBtn') resume(); else if (b.id === 'retryBtn') play(S.stage.id); else if (b.id === 'quitBtn') { attract(); go('calendar'); }
   });
@@ -94,33 +99,31 @@
       if (e.t === 'spawn' && e.type !== 'boss') { ui.hint(PN.t('new_' + e.type), 5); if (e.type === 'giant') ui.banner(PN.t('giantCome'), '', 1.8, 'small'); } else if (e.t === 'foelevel' && e.n > 1 && !S.boss && e.n % 2) ui.banner(PN.t('foeUp', { n: e.n }), '', 1.5, 'small');
       else if (e.t === 'boss') { ui.banner(PN.t('bossCome'), '', 2.2, 'boss'); ui.hint(PN.t('new_boss'), 6); } else if (e.t === 'round') ui.banner(PN.t('roundN', { n: e.n }), '', 2); else if (e.t === 'ultend') ui.banner(PN.t('ultN', { n: e.n }), '', 1.8, 'boss');
       else if (e.t === 'hearth' && e.n > 7) ui.banner(PN.t('loopN', { n: e.n }), '', 1.5, 'boss'); else if (e.t === 'won') ui.banner(PN.t('won'), '', 4.5, 'boss');
-      if (navigator.vibrate && e.t === 'hurt') navigator.vibrate(50); if (e.t === 'hurt') ui.hurt();
+      if (navigator.vibrate && e.t === 'hurt') navigator.vibrate(50); if (e.t === 'hurt') ui.hurt(); if (e.t === 'learn') ui.learn(S, e); else if (e.t === 'mastery') ui.mastery(e.n); else if (e.t === 'collapse' && e.n > 7) ui.banner(PN.t('whirlN', { n: e.n }), '', 1.2, 'small');
     }
     S.events.length = 0;
   }
   /* First-game tips: each shows once, when it becomes useful */
   function teach() {
-    const key = keyboard || !matchMedia('(pointer:coarse)').matches ? 'k' : '', say = (k, id, sec) => { tips[k] = true; ui.hint(PN.t(id), sec); };
+    const key = keyboard || !document.body.classList.contains('touch') ? 'k' : '', say = (k, id, sec) => { tips[k] = true; ui.hint(PN.t(id), sec); };
     if (PN.save.data.taught || S.state !== 'play') return;
-    if (!tips.a && S.t > 0.4) say('a', 'teach0' + key, 6); else if (!tips.b && S.t > 7 && S.canString && S.str.pts.length > 40) say('b', 'teach1' + key, 12); else if (!tips.c && tips.string && S.stringCd < 3) say('c', 'teach2', 7); else if (!tips.d && S.canUlt) { say('d', 'teach3' + key, 12); } else if (tips.ult && tips.string) { PN.save.data.taught = true; PN.save.write(); }
+    if (!tips.a && S.t > 0.4) say('a', 'teach0' + key, 6); else if (!tips.b && S.t > 7 && S.canString && S.str.pts.length > 40) say('b', 'teach1' + key, 12); else if (!tips.c && tips.string && S.stringCd < 3) say('c', 'teach2', 7); else if (!tips.e && S.t > 24 && S.canDash) say('e', 'teach4' + key, 7); else if (!tips.f && S.t > 34 && S.canVortex) say('f', 'teach5' + key, 8); else if (!tips.d && S.canUlt) { say('d', 'teach3' + key, 12); } else if (tips.ult && tips.string) { PN.save.data.taught = true; PN.save.write(); }
   }
   function tick(dt) {
     const fx = R.fx, live = mode === 'play' || mode === 'result' || bot; let sdt = dt;
     if (live) {
       if (fx.stop > 0) { fx.stop -= dt; sdt = dt * 0.12; }
       S.view = R.view(); steer(); acc += sdt;
-      while (acc >= STEP) { acc -= STEP; if (bot) { S.draftDue = 0; S.level = 6; S.foeLevel = 1 + (S.tick * 7) % 14; bot.step(STEP); } S.step(STEP); }
+      while (acc >= STEP) { acc -= STEP; if (bot) { S.level = 6; S.foeLevel = 1 + (S.tick * 7) % 14; bot.step(STEP); } S.step(STEP); }
       drain(); fx.burn(S, sdt); fx.step(sdt);
     }
     if (mode === 'play') {
-      ui.hud(S, dt); teach(); rest += dt;
-      // Not in the middle of a big move, and never two interruptions back to back
-      if (S.draftDue > 0 && S.ultT <= 0 && !S.burns.length && S.state === 'play' && rest > (S.level < 4 ? 1 : 7) && S.t > 0.8) { const c = S.cards(); if (c.length) { release(); mode = 'draft'; ui.draft(S, c); audio.run([0, 2, 4, 7], 0.07, 4, 0.14); } else S.draftDue = 0; }
+      ui.hud(S, dt); teach();
       if (S.state !== 'play') { if ((endT += dt) > (S.state === 'won' ? 4.2 : 1.5)) finish(); }
     }
     if ((S.state === 'won' || mode === 'title') && (showT -= dt) < 0) { showT = bot ? 0.55 : 0.1; const v = R.view(); fx.show(R.cx, R.cy + v.h * 0.35, v.w * 0.9, v.h * 0.7, bot ? 0 : 0.8); }
-    audio.calm = mode !== 'play'; audio.heat = mode === 'play' ? Math.min(1, 0.25 + S.foes.length / 1600 + (S.boss || S.ultT > 0 ? 0.4 : 0)) : 0.1; audio.tick();
-    const wide = R.W > R.H * 1.05, o = { demo: !!bot || mode === 'draft' || mode === 'result', dim: mode === 'draft' || mode === 'pause' ? 0.8 : bot && mode !== 'title' ? 1 : 0 };
+    audio.calm = mode !== 'play'; audio.heat = mode === 'play' ? Math.min(1, 0.25 + S.foes.length / 1600 + (S.boss || S.whirl || S.ultT > 0 ? 0.4 : 0)) : 0.1; audio.tick();
+    const wide = R.W > R.H * 1.05, o = { demo: !!bot || mode === 'result', dim: mode === 'pause' ? 0.8 : bot && mode !== 'title' ? 1 : 0 };
     if (mode === 'title') Object.assign(o, wide ? { ox: -R.view().w * 0.1, oy: -R.view().h * 0.52 } : { oy: R.view().h * 0.12 }); if (mode === 'result') Object.assign(o, wide ? { ox: R.view().w * 0.36 } : {});
     R.draw(S, live ? sdt : 0, o);
   }

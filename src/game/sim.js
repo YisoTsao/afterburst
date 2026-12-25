@@ -1,12 +1,12 @@
 /* The rules. No DOM, canvas or sound here, so it runs in Node for tests and bots.
-   Spells cast themselves. The player only steers, and calls string() and ultimate(). */
+   Spells cast themselves. The player only steers, and calls string(), dash(), vortex() and ultimate(). */
 (function () {
   'use strict';
   const PN = globalThis.PN, { clamp, TAU } = PN, FOES = PN.FOES;
   const HALF = PN.HALF = 740, CELL = 40, COLS = 40, ORG = -800;
-  const STRING_CD = 6.5, MIN_STRING = 12, ULT_TIME = 3.6;
+  const STRING_CD = 6.5, DASH_CD = 4.5, DASH_TIME = 0.26, VORTEX_CD = 13, VORTEX_TIME = 2.3, MIN_STRING = 12, ULT_TIME = 3.6;
   /* How many monsters one hit of each kind can hurt. Without a limit a packed yard melts in seconds. */
-  const CAP = PN.CAP = { rocket: 5, bomb: 13, fountain: 6, dragon: 12, sparkler: 4, wheel: 4, string: 7, ult: 4, gong: 60 };
+  const CAP = PN.CAP = { rocket: 5, bomb: 13, fountain: 6, dragon: 12, sparkler: 4, wheel: 4, string: 7, ult: 4, gong: 60, dash: 14, vortex: 10, collapse: 90 };
   const cellOf = (v) => (v = ((v - ORG) / CELL) | 0, v < 0 ? 0 : v >= COLS ? COLS - 1 : v);
 
   PN.Sim = class {
@@ -16,12 +16,14 @@
       this.t = 0; this.tick = 0; this.view = { w: 510, h: 510 };   // half of what the camera shows
       this.p = { x: 0, y: 0, vx: 0, vy: 0, hp: 100, max: 100, inv: 0, face: 1, moving: 0, ax: 1, ay: 0 };
       this.input = { x: 0, y: 0 };
-      this.spells = { rocket: 1 }; this.passives = {}; this.cd = { rocket: 0.4 }; this.level = 1; this.xp = 0; this.draftDue = stage.gift || 0; this.spin = 0; this.wheel = [];
+      this.spells = { rocket: 1 }; this.passives = {}; this.cd = { rocket: 0.4 }; this.level = 1; this.mastered = 1; this.xp = 0; this.spin = 0; this.wheel = [];
       this.foes = []; this.head = new Int32Array(COLS * COLS); this.next = new Int32Array(4096); this.near = [];
       this.shots = []; this.bombs = []; this.fires = []; this.dragons = []; this.blobs = []; this.picks = []; this.burns = []; this.later = [];
       this.kills = 0; this.score = 0; this.sent = 0; this.foeLevel = 1; this.boss = null; this.bossSent = false; this.giants = 0; this.bullAt = 0; this.bitten = 0;
       this.stringCd = 0; this.stringCdMax = STRING_CD; this.charge = 0; this.ultT = 0; this.ultKills = 0; this.ults = 0; this.bestUlt = 0; this.bestLoop = 0; this.slowT = 0; this.combo = 0; this.comboT = 0; this.bestCombo = 0;
-      this.str = new PN.String(this.maxString());
+      this.dashCd = 0; this.dashCdMax = DASH_CD; this.dashT = 0; this.vortexCd = 3; this.vortexCdMax = VORTEX_CD; this.whirl = null; this.bestWhirl = 0;
+      this.order = Object.keys(PN.SPELLS).filter((k) => k !== 'rocket'); for (let i = this.order.length - 1; i > 0; i--) { const j = this.rng.int(i + 1), q = this.order[i]; this.order[i] = this.order[j]; this.order[j] = q; }
+      this.str = new PN.String(this.maxString()); for (let i = 0; i < (stage.gift || 0); i++) this.improve();
       // The yard is already full when the night begins
       for (let i = 0, n = stage.alive[0][1]; i < n; i++) { const a = this.rng() * TAU, d = 210 + this.rng() * 600, x = Math.cos(a) * d, y = Math.sin(a) * d; if (Math.abs(x) < HALF - 8 && Math.abs(y) < HALF - 8) this.spawn('little', x, y); }
       this.rebuild();
@@ -171,7 +173,7 @@
     /* Lights the string she has been trailing. Loops go off whole. */
     string() {
       if (!this.canString) return false;
-      const s = this.str, n = s.pts.length; this.burns.push({ pts: s.pts, loops: s.loops, n, fuses: [{ i: n - 1, d: -1, acc: 0 }], t: 0, base: 34 + this.level * 1.2 });
+      const s = this.str, n = s.pts.length; this.burns.push({ pts: s.pts, loops: s.loops, n, fuses: [{ i: n - 1, d: -1, acc: 0 }], t: 0, base: (34 + this.level * 1.2) * (1 + 0.15 * (this.mastery - 1)) });
       this.str = new PN.String(this.maxString()); this.stringCd = this.stringCdMax = STRING_CD * this.haste; this.slowT = Math.max(this.slowT, 1.3);
       this.blast(this.p.x, this.p.y, 95, 12, 420, 'string'); this.ev('ignite', { x: this.p.x, y: this.p.y, n }); return true;
     }
@@ -193,6 +195,34 @@
       for (const e of this.around(cx, cy, R + 24).slice()) if (PN.inside(l.poly, e.x, e.y) || Math.hypot(e.x - cx, e.y - cy) < R + 24) { this.hurtFoe(e, base * 6, cx, cy, 100, 'string'); if (e.segs && !e.dead && e.mode === 'roam') this.dizzy(e, 1.6); }
       const n = this.kills - before; this.bestLoop = Math.max(this.bestLoop, n); this.ev('hearth', { x: cx, y: cy, poly: l.poly, r: Math.sqrt(PN.area(l.poly) / Math.PI), n, reach: 0 });
     }
+    /* Wind and fire: she shoots forward, untouchable, and the ground burns behind her */
+    get canDash() { return this.state === 'play' && this.dashCd <= 0 && this.dashT <= 0; }
+    dash() {
+      if (!this.canDash) return false;
+      const p = this.p, i = this.input, l = Math.hypot(i.x, i.y); if (l > 0.08) { p.ax = i.x / l; p.ay = i.y / l; }
+      this.dashT = DASH_TIME; this.dashCd = this.dashCdMax = DASH_CD * this.haste; this.dashN = 0; p.inv = Math.max(p.inv, DASH_TIME + 0.35); this.ev('dash', { x: p.x, y: p.y, ax: p.ax, ay: p.ay }); return true;
+    }
+    stepDash(dt) {
+      const p = this.p, m = this.mastery, v = 1250 * (1 + 0.04 * m); this.dashT -= dt; p.vx = p.ax * v; p.vy = p.ay * v;
+      if (this.dashN++ % 3 === 0) { this.blast(p.x, p.y, 58 * this.wide, 30 * (1 + 0.35 * (m - 1)), 260, 'dash'); this.fires.push({ x: p.x, y: p.y, r: (40 + m * 2) * this.wide, dmg: 6 + m * 3, t: 0, dur: 1.5, tick: 0.1, low: true }); this.ev('streak', { x: p.x, y: p.y, ax: p.ax, ay: p.ay }); }
+      if (this.dashT <= 0) { p.vx = p.ax * this.speed; p.vy = p.ay * this.speed; const r = (92 + m * 6) * this.wide; this.blast(p.x, p.y, r, 40 * (1 + 0.35 * (m - 1)), 340, 'dash'); this.ev('dashend', { x: p.x, y: p.y, r }); }
+    }
+    /* The whirl drags in everything around the thickest crowd nearby, then bursts */
+    get canVortex() { return this.state === 'play' && this.vortexCd <= 0 && !this.whirl; }
+    vortex() {
+      if (!this.canVortex) return false;
+      const e = this.dense(330), p = this.p, x = e ? e.x : p.x + p.ax * 150, y = e ? e.y : p.y + p.ay * 150, m = this.mastery;
+      this.whirl = { x: clamp(x, -HALF + 60, HALF - 60), y: clamp(y, -HALF + 60, HALF - 60), t: 0, dur: VORTEX_TIME, r: (215 + m * 12) * this.wide, tick: 0.1, m, n0: this.kills }; this.vortexCd = this.vortexCdMax = VORTEX_CD * this.haste; this.ev('vortex', { x, y, r: this.whirl.r }); return true;
+    }
+    stepVortex(dt) {
+      const w = this.whirl; if (!w) return; w.t += dt; const u = w.t / w.dur, grip = Math.min(1, u * 4);
+      for (const e of this.around(w.x, w.y, w.r)) {
+        if (e.r > 40) continue; const dx = w.x - e.x, dy = w.y - e.y, d = Math.sqrt(dx * dx + dy * dy) || 1, q = 1 - Math.min(1, d / (w.r + 20)), s = (110 + 330 * q) * grip * (e.r > 20 ? 0.45 : 1), pull = d < 26 ? 0 : 1;
+        e.x += (dx / d * pull - dy / d * 0.95) * s * dt; e.y += (dy / d * pull + dx / d * 0.95) * s * dt; e.stun = Math.max(e.stun, 0.1);
+      }
+      if ((w.tick -= dt) <= 0) { w.tick = 0.14; this.blast(w.x, w.y, w.r * 0.5, 9 * (1 + 0.35 * (w.m - 1)), 0, 'vortex'); }
+      if (w.t >= w.dur) { this.whirl = null; const r = w.r * 0.8, m = this.kills; this.blast(w.x, w.y, Math.min(199, r), 95 * (1 + 0.35 * (w.m - 1)), 460, 'collapse'); this.ev('collapse', { x: w.x, y: w.y, r, n: this.kills - m }); this.bestWhirl = Math.max(this.bestWhirl, this.kills - w.n0); }
+    }
     /* Ten thousand crackers greet the spring */
     ultimate() {
       if (!this.canUlt) return false;
@@ -206,7 +236,7 @@
       while (this.ultTick <= 0) {
         this.ultTick += 0.065; const u = 1 - this.ultT / ULT_TIME; let x = clamp(p.x + this.rng.range(-1, 1) * V.w, -HALF, HALF), y = clamp(p.y + this.rng.range(-1, 1) * V.h, -HALF, HALF);
         const e = this.rng() < 0.7 && this.pick(Math.max(V.w, V.h), 3); if (e) { x = e.x; y = e.y; }
-        const r = (54 + u * 22) * this.wide; this.after(0.24, () => { this.blast(x, y, r, 42, 160, 'ult'); this.ev('boom', { x, y, r, kind: 'ult' }); }); this.ev('fall', { x, y });
+        const r = (54 + u * 22) * this.wide; this.after(0.24, () => { this.blast(x, y, r, 42 * (1 + 0.15 * (this.mastery - 1)), 160, 'ult'); this.ev('boom', { x, y, r, kind: 'ult' }); }); this.ev('fall', { x, y });
       }
       if (this.ultT <= 0) this.after(0.4, () => { this.blast(this.p.x, this.p.y, 250, 90, 420, 'ult'); this.bestUlt = Math.max(this.bestUlt, this.ultKills); this.ev('ultend', { x: this.p.x, y: this.p.y, n: this.ultKills }); });
     }
@@ -306,8 +336,8 @@
     }
     stepPlayer(dt) {
       const p = this.p, i = this.input, l = Math.hypot(i.x, i.y), on = l > 0.08, n = l || 1, sp = on ? this.speed * Math.max(0.5, Math.min(1, l)) : 0, k = Math.min(1, dt * 26);
-      p.vx += (i.x / n * sp - p.vx) * k; p.vy += (i.y / n * sp - p.vy) * k; p.x = clamp(p.x + p.vx * dt, -HALF + 12, HALF - 12); p.y = clamp(p.y + p.vy * dt, -HALF + 12, HALF - 12);
-      if (Math.abs(p.vx) > 12) p.face = Math.sign(p.vx); if (on) { p.ax = i.x / n; p.ay = i.y / n; } p.moving = Math.hypot(p.vx, p.vy) / this.speed; p.inv = Math.max(0, p.inv - dt); if (p.hp < p.max) p.hp = Math.min(p.max, p.hp + dt * (0.5 + 0.35 * this.pass('charm')));
+      if (this.dashT > 0) this.stepDash(dt); else { p.vx += (i.x / n * sp - p.vx) * k; p.vy += (i.y / n * sp - p.vy) * k; } p.x = clamp(p.x + p.vx * dt, -HALF + 12, HALF - 12); p.y = clamp(p.y + p.vy * dt, -HALF + 12, HALF - 12);
+      if (Math.abs(p.vx) > 12) p.face = Math.sign(p.vx); if (on && this.dashT <= 0) { p.ax = i.x / n; p.ay = i.y / n; } p.moving = Math.hypot(p.vx, p.vy) / this.speed; p.inv = Math.max(0, p.inv - dt); if (p.hp < p.max) p.hp = Math.min(p.max, p.hp + dt * (0.5 + 0.35 * this.pass('charm')));
       for (const q of this.str.lay(p.x, p.y, () => false)) this.ev('loop', { x: p.x, y: p.y, loop: q }); for (const q of this.str.loops) q.age += dt;
     }
     stepPicks(dt) {
@@ -319,27 +349,32 @@
       }
       this.picks.length = n;
     }
-    gain(v) { if (this.state !== 'play') return; this.xp += v * (1 + 0.12 * this.pass('luck')); while (this.xp >= this.need()) { this.xp -= this.need(); this.level++; this.draftDue++; this.ev('levelup', { x: this.p.x, y: this.p.y, n: this.level }); } }
-    /* Three envelopes. New spells turn up more often while she knows few. */
-    cards() {
-      const pool = [], known = Object.keys(this.spells);
-      for (const id in PN.SPELLS) { const k = this.spells[id] || 0; if (k >= PN.SPELL_MAX || (!k && known.length >= PN.SPELL_SLOTS)) continue; pool.push([id, k ? 1.5 : known.length < 3 ? 3 : 1.5]); }
-      for (const id in PN.PASSIVES) if (this.pass(id) < PN.PASSIVES[id]) pool.push([id, id === 'charm' && this.p.hp < this.p.max * 0.5 ? 2 : 0.8]);
-      const out = []; while (out.length < 3 && pool.length) { let s = 0; for (const q of pool) s += q[1]; let r = this.rng() * s, i = 0; for (; i < pool.length - 1; i++) { r -= pool[i][1]; if (r <= 0) break; } out.push(pool.splice(i, 1)[0][0]); }
-      return out;
+    gain(v) { if (this.state !== 'play') return; this.xp += v * (1 + 0.12 * this.pass('luck')); while (this.xp >= this.need()) { this.xp -= this.need(); this.level++; this.ev('levelup', { x: this.p.x, y: this.p.y, n: this.level }); this.improve(); if (this.mastery > this.mastered) { this.mastered = this.mastery; this.ev('mastery', { n: this.mastered }); } } }
+    /* The four moves the player calls grow every six levels */
+    get mastery() { return Math.min(6, 1 + ((this.level / 6) | 0)); }
+    /* One level, one upgrade, chosen for her: a new spell while she knows few, then the spells she
+       has already put the most into, with a passive every third time. A charm comes early if she is hurt. */
+    improve() {
+      const n = this.taken = (this.taken || 0) + 1, open = Object.keys(this.spells).filter((k) => this.spells[k] < PN.SPELL_MAX), fresh = this.order.find((k) => !this.spells[k]), known = Object.keys(this.spells).length;
+      const free = Object.keys(PN.PASSIVES).filter((k) => this.pass(k) < PN.PASSIVES[k]); let id;
+      if (this.p.hp < this.p.max * 0.45 && free.includes('charm') && n - (this.charmed || -9) > 2) { id = 'charm'; this.charmed = n; } else if (n % 3 === 0 && free.length) id = this.rng() < 0.6 ? ['power', 'haste', 'wide'].find((k) => free.includes(k) && this.pass(k) <= n / 9) || free[this.rng.int(free.length)] : free[this.rng.int(free.length)];
+      else if (fresh && known < 3 + n / 4) id = fresh; else if (open.length) { open.sort((a, b) => this.spells[b] - this.spells[a]); id = this.rng() < 0.55 ? open[0] : open[this.rng.int(open.length)]; } else id = fresh || free[0];
+      if (!id) { this.p.hp = Math.min(this.p.max, this.p.hp + 25); return null; }
+      this.take(id); return id;
     }
     take(id) {
-      if (this.draftDue <= 0) return; this.draftDue--;
-      if (PN.SPELLS[id]) { this.spells[id] = (this.spells[id] || 0) + 1; this.cd[id] = 0.2; if (this.spells[id] === PN.SPELL_MAX) this.ev('awaken', { x: this.p.x, y: this.p.y, id }); } else { this.passives[id] = this.pass(id) + 1; if (id === 'charm') { this.p.max += 22; this.p.hp = Math.min(this.p.max, this.p.hp + 45); } if (id === 'long') this.str.max = this.maxString(); }
+      const spell = !!PN.SPELLS[id];
+      if (spell) { this.spells[id] = (this.spells[id] || 0) + 1; this.cd[id] = 0.2; if (this.spells[id] === PN.SPELL_MAX) this.ev('awaken', { x: this.p.x, y: this.p.y, id }); } else { this.passives[id] = this.pass(id) + 1; if (id === 'charm') { this.p.max += 22; this.p.hp = Math.min(this.p.max, this.p.hp + 45); } if (id === 'long') this.str.max = this.maxString(); }
+      this.ev('learn', { id, k: spell ? this.spells[id] : this.passives[id], spell });
     }
 
     step(dt) {
       this.t += dt; this.tick++; const live = this.state === 'play';
       if (live) { this.stepPlayer(dt); this.direct(dt); } else { this.p.vx *= 0.9; this.p.vy *= 0.9; this.p.moving *= 0.9; }
       this.rebuild();
-      if (live) this.cast(dt); this.stepSpells(dt); this.stepUlt(dt); for (const b of this.burns) this.stepBurn(b, dt); this.burns = this.burns.filter((b) => !b.done);
+      if (live) this.cast(dt); this.stepSpells(dt); this.stepVortex(dt); this.stepUlt(dt); for (const b of this.burns) this.stepBurn(b, dt); this.burns = this.burns.filter((b) => !b.done);
       const due = []; for (const l of this.later) if ((l.t -= dt) <= 0) { l.out = true; due.push(l); } if (due.length) { this.later = this.later.filter((l) => !l.out); for (const l of due) l.fn(); }
-      this.slowT = Math.max(0, this.slowT - dt); this.stringCd = Math.max(0, this.stringCd - dt); if ((this.comboT -= dt) <= 0 && this.combo) this.combo = 0;
+      this.slowT = Math.max(0, this.slowT - dt); this.stringCd = Math.max(0, this.stringCd - dt); this.dashCd = Math.max(0, this.dashCd - dt); this.vortexCd = Math.max(0, this.vortexCd - dt); if ((this.comboT -= dt) <= 0 && this.combo) this.combo = 0;
       if (this.state !== 'lost') this.stepFoes(dt, this.slowT > 0 ? 0.35 : 1);
       for (const b of this.blobs) { b.t += dt; b.x += b.vx * dt; b.y += b.vy * dt; if (Math.hypot(b.x - this.p.x, b.y - this.p.y) < 17) { b.out = true; this.hurt(b.hit); } if (b.t > 3.2) b.out = true; } this.blobs = this.blobs.filter((b) => !b.out);
       this.stepPicks(dt);

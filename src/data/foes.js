@@ -12,6 +12,6 @@
     boss:   { hp: 3600, r: 46, speed: 95, xp: 0, hit: 20, score: 5000, hue: 5 }
   };
   /* How much tougher a monster of level n is */
-  PN.foeHp = (n) => 3.2 * (1 + 0.38 * (n - 1) + 0.03 * (n - 1) * (n - 1));
-  PN.foeHit = (n) => 1 + 0.05 * (n - 1);
+  PN.foeHp = (n) => 5 * (1 + 0.38 * (n - 1) + 0.03 * (n - 1) * (n - 1));
+  PN.foeHit = (n) => 1 + 0.05 * (n - 1) + 0.004 * Math.max(0, n - 18) ** 2; // the tail only matters in endless
 })();

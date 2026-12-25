@@ -1,8 +1,8 @@
 # 劈哩啪年 Pili Pa Nian
 
-一個小女孩，對上滿畫面的年獸。法術會自己放，你只要跑位，在對的時候放炮（中招）和放大招。
+一個小女孩，對上滿畫面的年獸。法術會自己放，升級也會自動變強，你只要跑位，在對的時候放炮、衝刺、開漩渦、放大招。
 
-One little girl against more than a thousand beasts on screen. Spells cast themselves; you steer, and choose when to light the string and when to call the ultimate.
+One little girl against more than a thousand beasts on screen. Spells cast themselves; upgrades pick themselves; you steer and choose when to light the string, dash, open a whirl or call the ultimate.
 
 ## 開始玩 / Play
 
@@ -14,11 +14,13 @@ Open `index.html` in a browser with WebGL2. No install, no build step.
 
 | | 手機 | 滑鼠 | 鍵盤 |
 |---|---|---|---|
-| 跑 | 按住拖曳 | 指哪跑哪，不用按 | 方向鍵或 WASD |
-| 放炮（中招） | 「放炮」鈕 | 左鍵 | 空白鍵 |
-| 大招 | 「大招」鈕 | 右鍵 | E、Shift 或 Enter |
+| 跑 | 左邊虛擬手把（拇指放哪，手把就到哪） | 指哪跑哪，不用按 | 方向鍵或 WASD |
+| 放炮（中招） | 「放炮」鈕 | 左鍵 | 空白鍵或 1 |
+| 風火衝 | 「衝刺」鈕 | | Shift 或 2 |
+| 乾坤漩渦 | 「漩渦」鈕 | | Q 或 3 |
+| 大招 | 「大招」鈕 | 右鍵 | E、Enter 或 4 |
 
-普通攻擊全部自動。Esc 暫停，M 靜音，1 到 3 選紅包。
+普通攻擊全部自動。升級自動生效，不會跳視窗。Esc 暫停，M 靜音。
 
 ## 專案結構 / Layout
 
