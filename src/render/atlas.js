@@ -41,20 +41,6 @@
     for (const s of [-1, 1]) poly(c, [[s * r * 0.33, y + r * 0.4], [s * r * 0.15, y + r * 0.44], [s * r * 0.23, y + r * 0.64]], '#fff');
     if (o.big) ell(c, 0, y + r * 0.66, r * 0.17, r * 0.1, '#ff6f7d');
   }
-  /* The girl: twin buns with ribbons, a fur-trimmed red cape, and a sparkler for a wand */
-  function kid(c, step) {
-    const f = step * 5, H = '#2b1a33';
-    line(c, [[-4.5, -10], [-5.5 - f, -2]], 5.5, '#ffe1c2'); line(c, [[4.5, -10], [5.5 + f, -2]], 5.5, '#ffe1c2'); ell(c, -5 - f, -1.5, 5, 3.2, DEEP); ell(c, 6.5 + f, -1.5, 5, 3.2, DEEP);
-    line(c, [[14, -20 - f * 0.5], [24, -40 - f * 0.5]], 2.6, AMBER); circ(c, 24.5, -42 - f * 0.5, 4, '#fff6c8'); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; line(c, [[24.5 + Math.cos(a) * 5, -42 - f * 0.5 + Math.sin(a) * 5], [24.5 + Math.cos(a) * 8, -42 - f * 0.5 + Math.sin(a) * 8]], 1.8, GOLD); }
-    c.fillStyle = RED; c.beginPath(); c.moveTo(-7, -29); c.lineTo(7, -29); c.quadraticCurveTo(13, -18, 16, -9); c.quadraticCurveTo(0, -4, -16, -9); c.quadraticCurveTo(-13, -18, -7, -29); c.fill();
-    for (let i = -3; i <= 3; i++) circ(c, i * 5, -8.500 + Math.abs(i) * -0.4 + 1, 3.4, CREAM);
-    line(c, [[0, -26], [0, -13]], 2, GOLD); circ(c, 0, -20, 2, GOLD); line(c, [[9, -24], [15, -20 - f * 0.5]], 6, DEEP); circ(c, 15.5, -20.500 - f * 0.5, 3.4, '#ffe1c2'); line(c, [[-9, -24], [-15, -16 + f * 0.6]], 6, DEEP); circ(c, -15.5, -15 + f * 0.6, 3.2, '#ffe1c2');
-    for (const s of [-1, 1]) { circ(c, s * 13, -54, 8, H); line(c, [[s * 13, -48], [s * (19 + f * 0.3), -40]], 3.4, RED); line(c, [[s * 12, -48], [s * (14 + f * 0.3), -38]], 3.4, RED); circ(c, s * 12.5, -48, 3.6, GOLD); }
-    circ(c, 0, -41, 15.5, H); ell(c, 1.5, -37.5, 11.5, 10.5, '#ffe9d2');
-    c.fillStyle = H; c.beginPath(); c.moveTo(-12, -40); c.quadraticCurveTo(-8, -54, 2, -53); c.quadraticCurveTo(13, -53, 14, -40); c.quadraticCurveTo(9, -47, 5, -45); c.quadraticCurveTo(0, -42, -3, -45); c.quadraticCurveTo(-8, -46, -12, -40); c.fill();
-    circ(c, 1.5, -49, 1.8, RED);
-    for (const x of [-3, 6.5]) { ell(c, x, -37, 2.3, 3.3, H); circ(c, x + 0.8, -38.4, 1, '#fff'); } ell(c, -6.2, -32.8, 2.6, 1.6, '#ff9d8a'); ell(c, 10, -32.8, 2.2, 1.6, '#ff9d8a'); curve(c, [0, -32, 2, -29.4, 4.4, -32], 1.6, DEEP);
-  }
   /* A festival dragon, seen from the side, breathing sparks */
   function dragonHead(c) {
     for (let i = 0; i < 6; i++) poly(c, [[-34, -26 + i * 9], [-58 - (i % 2) * 8, -30 + i * 11], [-30, -14 + i * 8]], i % 2 ? GOLD : RED);
@@ -79,7 +65,17 @@
     ell(c, 0, -13, 12, 5, '#ff6f7d'); for (let i = -3; i <= 3; i++) line(c, [[i * 7, -8 + Math.abs(i) * -2.5], [i * 8, 3 - Math.abs(i) * 2]], 5, CREAM);
   }
 
-  PN.buildAtlas = function () {
+  /* Paints fn into its own canvas and gives it a paper edge. box: [left, top, width, height] around the
+     origin, k pixels per unit, edge = outline width */
+  const cutout = PN.cutout = (box, k, edge, fn, tint) => {
+    const c = el(box[2] * k, box[3] * k), x = c.getContext('2d'); x.scale(k, k); x.translate(-box[0], -box[1]); fn(x); if (!edge) return c;
+    const t = el(c.width, c.height), tx = t.getContext('2d'); tx.drawImage(c, 0, 0); tx.globalCompositeOperation = 'source-in'; tx.fillStyle = tint || CREAM; tx.fillRect(0, 0, t.width, t.height);
+    const o = el(c.width, c.height), ox = o.getContext('2d'); for (let i = 0; i < 20; i++) ox.drawImage(t, Math.cos(i / 20 * TAU) * edge * k, Math.sin(i / 20 * TAU) * edge * k); ox.drawImage(c, 0, 0); return o;
+  };
+
+  /* who: { outfit, pet, form }. Only what she wears tonight is painted. */
+  PN.buildAtlas = function (who) {
+    who = who || {};
     const cv = el(SIZE, SIZE), A = cv.getContext('2d'), S = {}; let px = 2, py = 2, row = 0;
     const put = (name, c, w, h, ax, ay) => {
       if (px + c.width + 2 > SIZE) { px = 2; py += row + 3; row = 0; }
@@ -87,14 +83,7 @@
       A.drawImage(c, px, py); S[name] = { u0: px / SIZE, v0: py / SIZE, u1: (px + c.width) / SIZE, v1: (py + c.height) / SIZE, w, h, ax, ay };
       px += c.width + 3; row = Math.max(row, c.height);
     };
-    /* box: [left, top, width, height] around the origin, k texels per unit, edge = cream outline width */
-    const cut = (name, box, k, edge, fn, tint) => {
-      const c = el(box[2] * k, box[3] * k), x = c.getContext('2d'); x.scale(k, k); x.translate(-box[0], -box[1]); fn(x);
-      if (!edge) { put(name, c, box[2], box[3], -box[0] / box[2], -box[1] / box[3]); return; }
-      const t = el(c.width, c.height), tx = t.getContext('2d'); tx.drawImage(c, 0, 0); tx.globalCompositeOperation = 'source-in'; tx.fillStyle = tint || CREAM; tx.fillRect(0, 0, t.width, t.height);
-      const o = el(c.width, c.height), ox = o.getContext('2d'); for (let i = 0; i < 20; i++) ox.drawImage(t, Math.cos(i / 20 * TAU) * edge * k, Math.sin(i / 20 * TAU) * edge * k); ox.drawImage(c, 0, 0);
-      put(name, o, box[2], box[3], -box[0] / box[2], -box[1] / box[3]);
-    };
+    const cut = (name, box, k, edge, fn, tint) => put(name, cutout(box, k, edge, fn, tint), box[2], box[3], -box[0] / box[2], -box[1] / box[3]);
     // Little ones change colour and grow meaner every four levels
     const FO = {
       little0: { r: 12, mane: '#8c3fc2', mane2: '#b65be0', face: '#ffd0e6', horn: 'one' },
@@ -110,7 +99,10 @@
     for (const k in FO) { const r = FO[k].r, b = [-r * 1.75 - 4, -r * 3 - 6, r * 3.5 + 8, r * 3 + 14], q = r > 40 ? 1.8 : 2.4; cut(k, b, q, r > 40 ? 3 : 1.7, (c) => nian(c, FO[k])); cut(k + '!', b, q, r > 40 ? 3 : 1.7, (c) => nian(c, Object.assign({}, FO[k], { scared: true }))); }
     cut('dragon', [-74, -52, 146, 86], 1.8, 2.6, dragonHead);
     cut('peach', [-15, -18, 30, 32], 2.6, 1.8, (c) => { circ(c, -4, 0, 9, '#ff8fa3'); circ(c, 4, 0, 9, '#ff8fa3'); poly(c, [[-11, 4], [11, 4], [0, 12]], '#ff8fa3'); circ(c, -5, -2, 3, '#ffd0d8'); ell(c, 5, -11, 6, 3, '#58b24a', -0.5); });
-    [-1, 0, 1].forEach((s, i) => cut('kid' + i, [-32, -68, 68, 74], 2.6, 2.2, (c) => kid(c, s)));
+    [-1, 0, 1].forEach((s, i) => { cut('kid' + i, PN.KID_BOX, 2.6, 2.2, (c) => PN.paintKid(c, s, who.outfit)); if (who.pet) cut('pet' + i, PN.PET_BOX, 2.2, 2, (c) => PN.paintPet(c, who.pet, who.form || 0, s)); });
+    for (const id in PN.THINGS) { const q = PN.THINGS[id]; cut(id, q.box, q.k, 2, q.draw); }
+    cut('petal', [-7, -7, 14, 14], 2.4, 0, (c) => { ell(c, 0, 0, 5.5, 3.4, '#ff9dbb', 0.5); ell(c, 1, 0, 2.4, 1.4, '#ffe0ea', 0.5); });
+    cut('skylamp', [-14, -20, 28, 32], 2.2, 1, (c) => { c.fillStyle = '#ff9a3a'; c.beginPath(); c.moveTo(-7, 8); c.lineTo(7, 8); c.quadraticCurveTo(14, -6, 9, -15); c.quadraticCurveTo(0, -20, -9, -15); c.quadraticCurveTo(-14, -6, -7, 8); c.fill(); ell(c, 0, 0, 6, 8, '#ffe08a'); }, '#c4511a');
     cut('boss', [-84, -152, 168, 166], 2.1, 3.2, (c) => bossHead(c, false)); cut('boss!', [-84, -152, 168, 166], 2.1, 3.2, (c) => bossHead(c, true));
     const seg = (a, b) => (c) => { for (let i = 0; i < 9; i++) circ(c, -28 + i * 7, -5, 6, i % 2 ? CREAM : GOLD); c.fillStyle = a; c.beginPath(); c.ellipse(0, -22, 33, 25, 0, 0, TAU); c.fill(); c.strokeStyle = b; c.lineWidth = 3; for (const y of [-34, -25, -16]) for (let i = -2; i <= 2; i++) { c.beginPath(); c.arc(i * 12, y + 5, 6, Math.PI, TAU); c.stroke(); } };
     cut('seg0', [-40, -54, 80, 62], 2, 2.8, seg('#e2322d', '#ffc23d')); cut('seg1', [-40, -54, 80, 62], 2, 2.8, seg('#18a58c', '#c8fff0'));
@@ -122,14 +114,6 @@
     cut('barrel', [-34, -86, 68, 94], 2.2, 2.8, (c) => {
       rr(c, -24, -64, 48, 62, 8, RED); c.fillStyle = GOLD; c.fillRect(-24, -60, 48, 7); c.fillRect(-24, -13, 48, 7); c.fillStyle = DEEP; c.fillRect(12, -53, 12, 40);
       poly(c, [[0, -52], [18, -33], [0, -14], [-18, -33]], GOLD); c.fillStyle = INK; c.font = '900 21px "GoRound TC",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('春', 0, -32.5); curve(c, [0, -64, 2, -78, 12, -78], 3.6, CREAM); circ(c, 13, -78, 4, AMBER);
-    });
-    cut('crate', [-40, -76, 80, 84], 2.2, 2.8, (c) => {
-      for (let i = 0; i < 4; i++) { rr(c, -28 + i * 14.5, -62 + (i % 2) * 5, 12, 30, 3, [RED, '#18a58c', GOLD, '#8c3fc2'][i]); ell(c, -22 + i * 14.5, -61 + (i % 2) * 5, 5.4, 2.6, INK); }
-      rr(c, -32, -40, 64, 38, 5, '#ffb52e'); c.fillStyle = RED; c.fillRect(-32, -30, 64, 18); c.fillStyle = CREAM; c.font = '900 17px "GoRound TC",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('煙火', 0, -20.5);
-    });
-    cut('drum', [-42, -72, 84, 80], 2.2, 2.8, (c) => {
-      line(c, [[-26, -16], [-32, -2]], 6, '#7a2f18'); line(c, [[26, -16], [32, -2]], 6, '#7a2f18'); c.fillStyle = RED; c.beginPath(); c.moveTo(-32, -46); c.quadraticCurveTo(-42, -26, -28, -8); c.lineTo(28, -8); c.quadraticCurveTo(42, -26, 32, -46); c.fill();
-      ell(c, 0, -46, 33, 15, '#ffe6b8'); c.strokeStyle = AMBER; c.lineWidth = 3; c.beginPath(); c.ellipse(0, -46, 20, 8.5, 0, 0, TAU); c.stroke(); circ(c, 0, -46, 4, RED); for (let i = -3; i <= 3; i++) circ(c, i * 9.6, -33 + (9 - i * i) * 0.45, 2.4, GOLD); line(c, [[-16, -66], [2, -49]], 4, CREAM); line(c, [[24, -67], [8, -50]], 4, CREAM);
     });
     cut('empty', [-34, -24, 68, 32], 2, 2, (c) => { ell(c, 0, -5, 25, 8, '#59303a'); poly(c, [[-22, -7], [-16, -16], [-8, -8], [0, -18], [7, -8], [15, -15], [22, -7]], '#7c4046'); });
     cut('lantern', [-26, -58, 52, 74], 2.4, 2, (c) => { line(c, [[0, -56], [0, -46]], 2.5, INK); ell(c, 0, -24, 21, 20, '#ff5038'); ell(c, 0, -24, 12, 20, '#ff8a4a'); ell(c, 0, -24, 4, 20, '#ffd27a'); rr(c, -9, -47, 18, 5, 2, GOLD); rr(c, -9, -6, 18, 5, 2, GOLD); for (const x of [-4, 0, 4]) line(c, [[x, -1], [x, 10]], 2, RED); });

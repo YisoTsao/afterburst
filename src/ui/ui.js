@@ -3,6 +3,7 @@
   'use strict';
   const PN = globalThis.PN, $ = (id) => document.getElementById(id), t = (k, p) => PN.t(k, p), num = (n) => Math.round(n).toLocaleString('en-US');
   const ICON = {
+    hp: 'M12 21C5 15 3 12 3 8.500 3 5.500 5.200 4 7.500 4 9.500 4 11 5 12 7c1-2 2.500-3 4.500-3C18.800 4 21 5.500 21 8.500c0 3.500-2 6.500-9 12.500z', dmg: 'M12 2l2.4 6L20 5l-2.6 5.6L23 13l-6 1.6L18 21l-6-4-6 4 1-6.4L1 13l5.6-2.4L4 5l5.6 3z', quick: 'M12 4a9 9 0 100 18 9 9 0 000-18zM12 8v5l4 2M9 1h6', purse: 'M12 3a9 9 0 100 18 9 9 0 000-18zM9 9h6v6H9z',
     dash: 'M3 8h7M2 12h6M3 16h7M12 5l7 7-7 7M16 5l5 7-5 7', vortex: 'M12 12c0-2 3-2 3 0 0 4-7 4-7-1 0-6 11-6 11 2 0 8-15 8-15-2C4 3 15 1 20 6', 
     bee: 'M3 12h9M8 9l4 3-4 3M4 5l10 3M11 5l3 3-4 2M4 19l10-3M11 19l3-3-4-2M18 12h3M18 6l3-1M18 18l3 1', thunder: 'M13 2L5 14h6l-2 8 9-13h-6z', bomb: 'M10 9a6.500 6.500 0 100 13 6.500 6.500 0 000-13zM14 10l3-4M17 6c1-2 3-2 4-1M20 9l1 1M16 2l0 1', haste: 'M12 4a9 9 0 100 18 9 9 0 000-18zM12 8v5l4 2M9 1h6', wide: 'M12 9a3 3 0 100 6 3 3 0 000-6zM3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5',
     long: 'M4 18c5 0 4-12 9-12 4 0 3 8 7 8M4 15v6M9 9l5 2M11 4l5 3M16 11l5-1', feet: 'M4 17h11l5-3-6-3-3-5-4 2v5H4zM2 9h4M1 13h4', power: 'M12 2l2.4 6L20 5l-2.6 5.6L23 13l-6 1.6L18 21l-6-4-6 4 1-6.4L1 13l5.6-2.4L4 5l5.6 3z', dragon: 'M12 3a9 9 0 109 9M12 7a5 5 0 105 5M12 11v2M18 3l3 3M21 3l-3 3',
@@ -19,7 +20,7 @@
       document.documentElement.lang = PN.lang === 'zh' ? 'zh-Hant' : 'en'; document.body.dataset.lang = PN.lang; document.title = PN.lang === 'zh' ? '劈哩啪年' : 'Pili Pa Nian';
       document.querySelectorAll('[data-t]').forEach((n) => { n.textContent = t(n.dataset.t); });
       $('sub').textContent = PN.lang === 'zh' ? 'PILI PA NIAN' : 'The firecracker horde game';
-      $('startBtn').firstElementChild.textContent = t(PN.save.cleared('s1') ? 'go' : 'start'); $('game').setAttribute('aria-label', t('aria')); $('midIco').innerHTML = svg('string'); $('ultIco').innerHTML = svg('ult'); $('dashIco').innerHTML = svg('dash'); $('whirlIco').innerHTML = svg('vortex'); $('pauseBtn').setAttribute('aria-label', t('pause')); shown = {};
+      $('startBtn').firstElementChild.textContent = t(PN.save.cleared('s1') ? 'go' : 'start'); $('game').setAttribute('aria-label', t('aria')); $('midIco').innerHTML = svg('string'); $('ultIco').innerHTML = svg('ult'); $('dashIco').innerHTML = svg('dash'); $('whirlIco').innerHTML = svg('vortex'); $('pauseBtn').setAttribute('aria-label', t('pause')); shown = {}; this.dot();
     },
     draw_calendar() {
       const d = PN.save.data;
@@ -30,6 +31,30 @@
         return `<button class="day look${s.look}${s.endless ? ' sky' : ''}" data-play="${s.id}" ${open ? '' : 'disabled'}><span class="month">${t(s.id === 's1' || s.id === 's2' ? 'month12' : 'month1')}</span><b>${s.day}</b><strong>${t(s.id)}</strong><em>${t(s.id + 'b')}${s.endless ? '' : ' · ' + t('horde', { n: num(s.total) })}</em><ul>${goals}</ul><small>${foot}</small></button>`;
       }).join('');
       const last = [...$('days').children].filter((n) => !n.disabled && !n.classList.contains('sky')).pop(); if (last) last.scrollIntoView({ inline: 'center', block: 'nearest' });
+    },
+    /* ---- between nights: training, beasts, clothes ---- */
+    tab: 'girl', bought: null,
+    dot() { const n = document.querySelector('.grow .dot'); if (n) n.hidden = !PN.canBuy(PN.save.data); }, draw_title() { this.dot(); },
+    draw_shop() {
+      const d = PN.save.data, box = $('wares'), top = box.scrollTop; $('money').textContent = num(d.money); document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === this.tab));
+      const pips = (k, n) => `<span class="pips">${'<i class="on"></i>'.repeat(k)}${'<i></i>'.repeat(n - k)}</span>`, price = (kind, id, n, word) => `<button class="buy" data-buy="${kind}:${id}" ${d.money < n ? 'disabled' : ''}><b>${word}</b><small><i>福</i>${num(n)}</small></button>`, done = (w) => `<em class="done">${w}</em>`;
+      const row = (id, pic, name, note, right, cls) => `<li class="${cls || ''}${this.bought === id ? ' new' : ''}">${pic}<div>${name}${note}</div>${right}</li>`, art = (kind, id) => `<canvas data-art="${kind}:${id}" width="132" height="132" aria-hidden="true"></canvas>`;
+      if (this.tab === 'girl') box.innerHTML = Object.keys(PN.TRACKS).map((id) => { const k = d.tracks[id] || 0, T = PN.TRACKS[id], full = k >= PN.TRACK_MAX; return row(id, `<span class="ico">${svg(id)}</span>`, `<b>${t('t_' + id)}</b>`, `<p>${t('td_' + id)} <strong>${T.shown(k)}${full ? '' : ` → ${T.shown(k + 1)}`}</strong></p>${pips(k, PN.TRACK_MAX)}`, full ? done(t('full')) : price('track', id, PN.trackCost(k), t('train'))); }).join('');
+      else if (this.tab === 'pet') box.innerHTML = Object.keys(PN.PETS).map((id) => { const k = d.pets[id] || 0, on = d.pet === id, f = PN.petForm(k); return row(id, art('pet', id), `<b>${t('p_' + id)}${k ? ` Lv ${k}` : ''}</b>`, `<p>${t('pd_' + id)}</p>${k ? `<p class="next">${t(f > 1 ? 'form2' : f ? 'form1' : 'form0')}</p>${pips(k, PN.PET_MAX)}` : `<p class="next">${t('petNeed', { n: t(PN.PETS[id].need) })}</p>`}`, k ? `<div class="two">${on ? done(t('along')) : `<button class="buy alt" data-buy="call:${id}"><b>${t('bring')}</b></button>`}${k >= PN.PET_MAX ? done(t('full')) : price('pet', id, PN.petCost(k), t('train'))}</div>` : '', (on ? 'on' : '') + (k ? '' : ' locked')); }).join('');
+      else box.innerHTML = Object.keys(PN.OUTFITS).map((id) => { const own = d.outfits[id], on = d.outfit === id; return row(id, art('wear', id), `<b>${t('o_' + id)}</b>`, `<p>${t('od_' + id)}</p>`, on ? done(t('worn')) : own ? `<button class="buy alt" data-buy="wear:${id}"><b>${t('wear')}</b></button>` : price('wear', id, PN.OUTFITS[id].cost, t('get')), on ? 'on' : ''); }).join('');
+      box.querySelectorAll('canvas').forEach((c) => { const [kind, id] = c.dataset.art.split(':'); this.paint(c, kind === 'pet' ? PN.PET_BOX : PN.KID_BOX, kind === 'pet' ? (x) => PN.paintPet(x, id, PN.petForm(d.pets[id] || 0), 0) : (x) => PN.paintKid(x, 0, id)); });
+      box.scrollTop = top; this.bought = null; this.poses = null; this.preview(0);
+    },
+    paint(c, b, fn) { const k = Math.min(c.width / b[2], c.height / b[3]), p = PN.cutout(b, k, 2, fn), x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.drawImage(p, (c.width - p.width) / 2, c.height - p.height); },
+    /* She stands with her beast on a little stage, both breathing */
+    preview(dt) {
+      const d = PN.save.data, c = $('look'), x = c.getContext('2d'), f = PN.petForm(d.pets[d.pet] || 0); this.pt = (this.pt || 0) + dt; const T = this.pt;
+      if (!this.poses) this.poses = [-1, 0, 1].map((s) => [PN.cutout(PN.KID_BOX, 4, 2.2, (q) => PN.paintKid(q, s * 0.6, d.outfit)), PN.cutout(PN.PET_BOX, 3.3, 2, (q) => PN.paintPet(q, d.pet, f, s))]);
+      x.clearRect(0, 0, c.width, c.height); const fire = PN.OUTFITS[d.outfit].fire.map((v) => Math.round(v * 255)).join(','), g = x.createRadialGradient(280, 260, 20, 280, 260, 270); g.addColorStop(0, `rgba(${fire},.55)`); g.addColorStop(1, `rgba(${fire},0)`); x.fillStyle = g; x.fillRect(0, 0, 560, 440);
+      x.fillStyle = 'rgba(20,5,25,.4)'; x.beginPath(); x.ellipse(280, 396, 230, 30, 0, 0, 7); x.fill();
+      x.strokeStyle = `rgba(${fire},.9)`; x.lineWidth = 5; x.setLineDash([26, 18]); x.lineDashOffset = -T * 60; x.beginPath(); x.ellipse(280, 392, 210, 26, 0, 0, 7); x.stroke(); x.setLineDash([]);
+      const [, pet] = this.poses[[0, 1, 2, 1][(T * 4 | 0) % 4]], kid = this.poses[1][0], z = 0.86 + f * 0.1, lift = d.pet === 'phoenix' ? 50 + Math.sin(T * 3) * 9 : Math.abs(Math.sin(T * 4)) * 6, br = 1 + 0.012 * Math.sin(T * 3);
+      x.drawImage(pet, 20, 404 - pet.height * z - lift, pet.width * z, pet.height * z); x.drawImage(kid, 262, 404 - kid.height * br, kid.width, kid.height * br);
     },
     draw_settings() { this.settings($('setList')); }, draw_pause() { this.settings($('pauseSet'), true); },
     settings(box, small) {
@@ -49,7 +74,9 @@
       $('rSeals').innerHTML = sky ? '' : S.seals().map((x, k) => `<li class="${won && x ? 'on' : ''}" style="--i:${k}"><i>福</i>${k ? t('seal' + k, { n: k === 1 ? S.stage.goalUlt : S.stage.goalLoop }) : t('seal0')}</li>`).join('');
       const u = t('unit') ? ' ' + t('unit') : ''; $('rStats').innerHTML = [['rScore', num(S.score) + (r.best ? `<mark>${t('newBest')}</mark>` : '')], ['rTotal', num(S.kills) + u], ['rUlt', S.bestUlt + u], ['rLoop', S.bestLoop + u], ['rLv', S.level]].map(([k, v]) => `<div><dt>${t(k)}</dt><dd>${v}</dd></div>`).join('');
       const b = (cls, act, k) => `<button class="btn ${cls}" data-res="${act}">${t(k)}</button>`;
-      $('rBtns').innerHTML = (won && nxt ? b('main', 'next', 'next') + b('', 'again', 'retry') : b('main', 'again', 'retry')) + b('', 'days', 'quit'); $('result').className = 'screen ' + (won ? 'won' : 'lost'); this.show('result');
+      const rich = PN.canBuy(PN.save.data); $('rMoney').lastChild.textContent = '+' + num(r.money); $('rNew').hidden = !(r.pets && r.pets.length); if (r.pets && r.pets.length) $('rNew').textContent = r.pets.map((id) => t('petHome', { n: t('p_' + id) })).join(' ');
+      // After a night the first thing offered is to spend what it earned
+      $('rBtns').innerHTML = (rich ? b('main', 'shop', 'shop') : '') + (won && nxt ? b(rich ? '' : 'main', 'next', 'next') + b('', 'again', 'retry') : b(rich ? '' : 'main', 'again', 'retry')) + b('', 'days', 'quit'); $('result').className = 'screen ' + (won ? 'won' : 'lost'); this.show('result');
     },
 
     /* ---- in-game ---- */

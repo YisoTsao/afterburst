@@ -9,7 +9,9 @@
       this.c = canvas; this.gl = new PN.GL(canvas); this.fx = new PN.Fx(); this.quality = 1; this.t = 0; this.cam = { x: 0, y: 0 }; this.look = -1; this.pop = 0; this.lastCount = 0; this.k = 1;
       this.rebuild();
     }
-    rebuild() { const a = PN.buildAtlas(); this.S = a.S; if (this.atlas) this.gl.g.deleteTexture(this.atlas); this.atlas = this.gl.texture(a.canvas, true, 1.3); this.used = a.used;
+    /* Repaints the sheet when she has changed clothes or brings another beast */
+    dress(who) { const key = JSON.stringify(who); if (key === this.worn) return; this.worn = key; this.who = who; this.rebuild(); }
+    rebuild() { const a = PN.buildAtlas(this.who); this.S = a.S; if (this.atlas) this.gl.g.deleteTexture(this.atlas); this.atlas = this.gl.texture(a.canvas, true, 1.3); this.used = a.used;
       const g = (x) => { const o = { little: [0, 1, 2, 3].map((i) => a.S['little' + i + x]) }; for (const k of ['quick', 'bull', 'water', 'fat', 'giant']) o[k] = a.S[k + x]; return o; }; this.calm = g(''); this.scared = g('!'); }
     setLook(i) { if (i === this.look) return; this.look = i; if (this.ground) this.gl.g.deleteTexture(this.ground); this.ground = this.gl.texture(PN.paintGround(i), true); }
     resize() {
@@ -25,7 +27,7 @@
 
     draw(S, dt, o) {
       o = o || {}; const G = this.gl, fx = this.fx, s = this.S, p = S.p, t = this.t += dt, V = this.view(), look = PN.LOOKS[this.look];
-      G.quads = 0;
+      G.quads = 0; this.flame = PN.OUTFITS[(this.who && this.who.outfit) || 'red'].fire; WHEEL[0] = this.flame;
       // Camera leads the runner a little and stays inside the walls
       const lim = (v, h) => { const m = Math.max(0, PN.HALF + 175 - h); return PN.clamp(v, -m, m); }, e = 1 - Math.exp(-dt * 7);
       const fx0 = p.x + p.vx * 0.22, fy0 = p.y + p.vy * 0.22; this.cam.x += (fx0 - this.cam.x) * e; this.cam.y += (fy0 - this.cam.y) * e;
@@ -52,6 +54,9 @@
       for (const b of fx.bodies) put(b.y + 2, 4, b);
       for (const c of S.picks) if (seen(c.x, c.y, 20)) put(c.y - 4, 5, c);
       for (const l of PN.LAMPS) if (seen(l[0], l[1], 90)) put(l[1] + 6, 6, l);
+      for (const q of PN.SCENERY[this.look]) if (seen(q[1], q[2] - 60, 190)) put(q[2], 9, q);
+      for (const q of S.relics) if (seen(q.x, q.y, 90)) { dark(q.x, q.y, 34, 0.45); put(q.y, 10, q); }
+      if (S.pet && S.state !== 'lost') { dark(S.pet.x, S.pet.y, 19, 0.4); put(S.pet.y, 8, S.pet); }
       if (S.state !== 'lost') { dark(p.x, p.y, 17, 0.45); put(p.y, 7, p); }
       for (let i = 0; i < rows; i++) { const row = B[i]; for (let j = 0; j < row.length; j += 2) this.upright(S, row[j], row[j + 1], t); row.length = 0; }
       for (const b of S.blobs) { dark(b.x, b.y, 9, 0.3); this.sp('blob', b.x, b.y - 16, 1.15, Math.sin(b.t * 9) * 0.2); }
@@ -62,11 +67,15 @@
         if (q.k === 1) { if (seen(q.x, q.y - q.z, 10)) { const f = Math.abs(Math.cos(q.rot * 1.7)); this.box(q.x, q.y - q.z, q.size * 1.5, q.size * (0.25 + f * 0.75), q.rot, rgba(q.c[0], q.c[1], q.c[2], 1)); } } else if (q.k === 2) { const u = q.life / q.max; G.quad(s.smoke, q.x, q.y - q.z, q.size * (1.9 - u * 0.8), q.size * (1.9 - u * 0.8), q.rot, rgba(q.c[0], q.c[1], q.c[2], q.a * Math.min(1, u * 1.8)), 0); }
       }
 
+      this.air(t, cx, cy, V, 'scene');
+
       /* ---- light ---- */
       const night = o.dark ? 0.6 : 1; G.target('light', look.amb.map((v) => v * night)); G.mode(true);
       const lamp = (x, y, r, c, a) => { if (seen(x, y, r)) G.quad(s.glow, x, y, r * 2, r * 1.7, 0, rgba(c[0], c[1], c[2], Math.min(1, a)), 0); };
       PN.LAMPS.forEach((l, i) => lamp(l[0], l[1] + 10, 250, look.lamp, 0.72 + 0.08 * Math.sin(t * 3 + i * 2)));
       if (S.state !== 'lost') lamp(p.x, p.y - 10, 260 + S.level * 5, [1, 0.86, 0.66], 0.62);
+      for (const q of S.relics) lamp(q.x, q.y - 20, 170, look.lamp, q.cd > 0 ? 0.25 : 0.8);
+      if (S.pet && S.state !== 'lost') lamp(S.pet.x, S.pet.y - 20, 150 + S.pet.form * 40, [1, 0.88, 0.7], 0.55);
       if (S.whirl) lamp(S.whirl.x, S.whirl.y, S.whirl.r * 2.2, [0.55, 0.5, 1], 0.9);
       for (const f of S.fires) lamp(f.x, f.y, f.r * 2.6, [1, 0.5, 0.2], 0.75 * Math.min(1, (f.dur - f.t) * 2));
       for (const d of S.dragons) { lamp(d.x, d.y, 300, [1, 0.55, 0.22], 0.95); if (d.tail[20]) lamp(d.tail[20].x, d.tail[20].y, 210, [1, 0.45, 0.2], 0.6); }
@@ -81,7 +90,9 @@
       G.target('glow', [0, 0, 0]); G.gain = 1; const busy = calm / (1 + fx.heat * 0.03);
       const add = (n, x, y, w, h, rot, c, a) => G.quad(s[n], x, y, w, h, rot, rgba(c[0], c[1], c[2], Math.min(1, a)), 0);
       PN.LAMPS.forEach((l, i) => { if (seen(l[0], l[1], 80)) add('glow', l[0], l[1] - 66, 86, 86, 0, look.lamp, 0.42 + 0.05 * Math.sin(t * 5 + i)); });
-      this.tip(S, add, t);
+      this.tip(S, add, t); this.air(t, cx, cy, V, 'glow', add);
+      for (const q of S.relics) if (q.cd <= 0 && seen(q.x, q.y, 120)) { const u = (t * 0.7) % 1; add('dash', q.x, q.y, 104, 90, t * 0.8, [1, 0.85, 0.45], 0.75); add('ring', q.x, q.y, 90 + u * 60, 78 + u * 52, 0, [1, 0.8, 0.4], 0.6 * (1 - u)); add('glow', q.x, q.y - 26, 130, 130, 0, [1, 0.7, 0.3], 0.32); }
+      if (S.pet && S.pet.form && S.state !== 'lost') { const g = S.pet, c = { lion: [1, 0.7, 0.25], phoenix: [1, 0.45, 0.2], tortoise: [0.3, 1, 0.8], qilin: [0.5, 0.75, 1] }[g.id]; add('glow', g.x, g.y - g.z - 24, 90 + g.form * 26, 90 + g.form * 26, 0, c, 0.22 + g.form * 0.1); for (let i = 0; i < g.form * 3; i++) { const a = t * 2.4 + i / (g.form * 3) * TAU; add('flare', g.x + Math.cos(a) * 34, g.y - g.z - 24 + Math.sin(a) * 18, 22, 22, a, c, 0.8); } }
       for (const h of fx.hearths) this.hatch(h.poly, 7, (x0, x1, y) => add('px', (x0 + x1) / 2, y, x1 - x0, 7.5, 0, [1, 0.62, 0.24], (1 - h.t / 0.5) * 0.75 * calm));
       for (const r of fx.rings) { const u = 1 - r.life / r.max, w = r.r * 2 * (0.25 + 0.8 * (1 - Math.pow(1 - u, 3))); if (seen(r.x, r.y, r.r)) add('ring', r.x, r.y, w, w * 0.86, 0, r.c, (1 - u) * 0.62 * r.w * busy); }
       for (const q of fx.parts) {
@@ -94,7 +105,7 @@
       }
       this.magic(S, add, t, busy);
       const lit = 0.4 + 0.6 * calm;
-      if (S.state !== 'lost' && S.wheel.length && this.quality > 0.3) { const R0 = S.wheel[0].R / 0.66; G.art(5, p.x, p.y - 8, R0, R0, t, 0, 0.3, [1, 0.42, 0.08], [0.35, 0.7, 1], (0.5 + Math.min(0.4, S.level * 0.015)) * lit); }
+      if (S.state !== 'lost' && S.wheel.length && this.quality > 0.3) { const R0 = S.wheel[0].R / 0.66; G.art(5, p.x, p.y - 8, R0, R0, t, 0, 0.3, this.flame, [0.35, 0.7, 1], (0.5 + Math.min(0.4, S.level * 0.015)) * lit); }
       for (const f of S.fires) if (!f.low && this.quality > 0.3 && seen(f.x, f.y, 150)) { const a = Math.min(1, f.t * 4, (f.dur - f.t) * 3); G.art(2, f.x, f.y - f.r * 1.55, f.r * 0.95, f.r * 1.75, t, 0, (f.x * 0.013) % 1, [1, 0.72, 0.25], [1, 0.2, 0.04], a * 0.9 * lit); }
       if (S.whirl) { const w = S.whirl, a = Math.min(1, w.t * 4, (w.dur - w.t) * 6 + 0.4), z = w.r * (1.05 - 0.25 * Math.pow(w.t / w.dur, 3)); G.art(0, w.x, w.y, z, z * 0.9, t, 0, 0.5, [0.78, 0.6, 1], [0.22, 0.35, 1], a * lit); }
       for (const q of fx.arts) { const u = 1 - q.life / q.max; if (seen(q.x, q.y, Math.max(q.w, q.h))) G.art(q.k, q.x, q.y, q.w, q.h, t, u, q.seed, q.c1, q.c2, q.a * lit * (q.k === 1 ? 1 : Math.min(1, u * 7, (1 - u) * 3))); }
@@ -183,14 +194,32 @@
       } else if (k === 2) { const i = q.i, z = Math.max(0, (q.b.air || 0) * 190 - i * 22); this.sp(i === 6 ? 'tail' : 'seg' + i % 2, q.x, q.y + 4 - z - Math.abs(Math.sin(t * 6 - i * 0.8)) * 5, 1.1 - i * 0.03, Math.sin(t * 5 - i) * 0.1); } else if (k === 4) { const n = q.type === 'little' ? this.scared.little[q.tier] : this.scared[q.type]; if (n) this.gl.quad(n, q.x, q.y - q.z, n.w, n.h, q.rot, WHITE, rgba(1, 0.95, 0.8, Math.min(0.85, q.t * 2.5))); } else if (k === 5) {
         const a = Math.min(1, q.age * 6), y = q.y - 6 - Math.abs(Math.sin(Math.min(1, q.age * 2) * Math.PI)) * 18; if (q.kind === 'coin') this.sp('coin', q.x, y, a * (q.v > 8 ? 1.7 : 1.05), 0, WHITE, 0, Math.max(0.2, Math.abs(Math.cos(t * 3 + q.x)))); else this.sp('peach', q.x, y - Math.sin(t * 4) * 3, a * 1.35);
       } else if (k === 6) this.sp('lantern', q[0], q[1] - 42, 1.05, Math.sin(t * 1.4 + q[0]) * 0.07);
-      else if (k === 7) {
+      else if (k === 9) this.sp(q[0], q[1], q[2], 1, 0, WHITE, 0, q[3] || 1);
+      else if (k === 10) { const on = q.cd <= 0, b = on ? 1 + 0.03 * Math.sin(t * 6) : 1; this.sp('r_' + q.kind, q.x, q.y + 4, 1.12 * b, 0, on ? WHITE : rgba(0.45, 0.42, 0.55, 1)); }
+      else if (k === 8) {
+        const go = q.moving > 0.15 || q.id === 'phoenix', f = go ? [0, 1, 2, 1][(t * (q.id === 'phoenix' ? 9 : 12) | 0) % 4] : 1, n = this.S['pet' + f]; if (!n) return; const z = 0.95 + q.form * 0.12, hop = go && q.id !== 'phoenix' ? Math.abs(Math.sin(t * 17)) * 3 : 0;
+        this.gl.quad(n, q.x, q.y + 2 - q.z - hop, n.w * z * q.face, n.h * z * (1 + 0.02 * Math.sin(t * 5)), q.mode === 'leap' ? (0.5 - q.t / 0.36) * -0.9 * q.face : 0, WHITE, 0);
+      } else if (k === 7) {
         const run = q.moving > 0.15, f = run ? [0, 1, 2, 1][(t * 13 | 0) % 4] : 1, n = this.S['kid' + f], blink = q.inv > 0 && S.ultT <= 0 && S.dashT <= 0 && (t * 14 | 0) % 2, b = run ? Math.abs(Math.sin(t * 20)) * 3.5 : 0, br = run ? 1 : 1 + 0.02 * Math.sin(t * 4), tilt = S.dashT > 0 ? 0.35 * q.face : 0, up = S.ultT > 0 ? 34 * Math.min(1, (3.6 - S.ultT) * 4, S.ultT * 3) : 0;
         this.gl.quad(n, q.x, q.y + 2 - b - up, n.w * 1.18 * q.face / br, n.h * 1.18 * br, tilt || (run ? q.vx * 0.0005 : 0), blink ? rgba(1, 1, 1, 0.5) : WHITE, 0);
+      }
+    }
+    /* What drifts through the air of each place: embers, plum petals, sky lanterns, gold leaf */
+    air(t, cx, cy, V, pass, add) {
+      if (this.quality < 0.35) return; const n = this.look === 2 ? 14 : 34, W = V.w * 2 + 80, H = V.h * 2 + 80, wrap = (v, m) => ((v % m) + m) % m;
+      for (let i = 0; i < n; i++) {
+        const a = (i * 0.618) % 1, b = (i * 0.381 + 0.17) % 1, s = 0.7 + ((i * 0.77) % 1) * 0.6, up = this.look === 0 || this.look === 2 ? -1 : 1;
+        const x = cx - W / 2 + wrap(a * W + t * (14 + 18 * b) + Math.sin(t * 0.9 + i) * 26 - cx, W), y = cy - H / 2 + wrap(b * H + up * t * (24 + 26 * a) - cy, H);
+        if (this.look === 1 && pass === 'scene') this.sp('petal', x, y, s, t * (0.6 + a) + i, WHITE, 0, 0.4 + 0.6 * Math.abs(Math.sin(t * 1.3 + i)));
+        else if (this.look === 3 && pass === 'scene') this.box(x, y, 7 * s, 7 * s * Math.abs(Math.sin(t * 2.2 + i)), t + i, rgba(1, 0.82, 0.35, 0.9));
+        else if (this.look === 2) { if (pass === 'scene') this.sp('skylamp', x, y, s * 0.95, Math.sin(t + i) * 0.12); else add('glow', x, y, 74 * s, 74 * s, 0, [1, 0.6, 0.25], 0.4); } else if (this.look === 0 && pass === 'glow') add('glow', x, y, 11 * s, 11 * s, 0, [1, 0.6, 0.25], 0.75 * Math.abs(Math.sin(t * 1.7 + i)));
       }
     }
     number(v, x, y, s, mul) { const d = String(v), S = this.S; let w = mul ? S.nx.adv * s : 0; for (const c of d) w += S['n' + c].adv * s; let a = x - w / 2; if (mul) { this.sp('nx', a + S.nx.adv * s / 2, y + 3 * s, s); a += S.nx.adv * s; } for (const c of d) { const q = S['n' + c]; this.sp('n' + c, a + q.adv * s / 2, y, s); a += q.adv * s; } }
     overlay(S, dt, t, V) {
       const p = S.p, fx = this.fx, u = 1 / Math.max(0.75, this.k);
+      for (const q of S.relics) if (q.cd <= 0) this.sp('arrow', q.x, q.y - 104 + Math.sin(t * 6) * 6, 1.5, Math.PI / 2, rgba(1, 0.85, 0.35, 1));
+      if (S.pet && S.state !== 'lost') this.upright(S, 8, S.pet, t);
       if (S.state !== 'lost') this.upright(S, 7, p, t);   // painted again above all the light, so she never gets lost in the crowd
       if (S.state === 'play') { const w = 46, h = PN.clamp(p.hp / p.max, 0, 1), y = p.y + 14; this.box(p.x, y, w + 5, 9.5, 0, rgba(0.16, 0.08, 0.13, 0.92)); this.box(p.x - w / 2 * (1 - h), y, w * h, 5.5, 0, h > 0.3 ? rgba(0.45, 0.95, 0.45, 1) : rgba(1, 0.3, 0.25, 1)); }
       for (const w of fx.nums) { const s = (w.f === 'h' ? 1 : 0.78) * u * (1 + 0.7 * Math.max(0, 1 - w.t * 9)), c = rgba(1, 1, 1, Math.min(1, (w.dur - w.t) * 5)); let l = 0; for (const d of w.v) l += this.S[w.f + d].adv * s; let x = w.x - l / 2; for (const d of w.v) { const v = this.S[w.f + d].adv * s; this.sp(w.f + d, x + v / 2, w.y - w.t * 60, s, 0, c); x += v; } }

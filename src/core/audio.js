@@ -55,6 +55,13 @@
         case 'dashend': this.tone(130, 0.5, 'sine', 0.6, 32); this.noise(0.35, 0.34, 2200, 110, 'lowpass'); break;
         case 'vortex': this.tone(60, 2.4, 'sawtooth', 0.16, 190); this.tone(91, 2.4, 'triangle', 0.24, 280); this.noise(2.3, 0.26, 260, 2600, 'bandpass', 0, 0, 2.2); break;
         case 'collapse': this.gong(0.45, 74); this.tone(95, 1.5, 'sine', 1, 20); this.noise(1.3, 0.55, 3200, 60, 'lowpass'); this.run([12, 9, 7, 4], 0.05, 4, 0.15); break;
+        case 'pounce': this.drum(0.34, 120); this.noise(0.18, 0.16, 1500, 160, 'lowpass'); break;
+        case 'feather': if (gate('feather', 260)) this.noise(0.4, 0.14, 900, 3200, 'bandpass'); break;
+        case 'quake': this.tone(82, 0.6, 'sine', 0.42, 30); this.noise(0.3, 0.18, 500, 80, 'lowpass'); break;
+        case 'horn': if (gate('horn', 400)) this.tone(1320, 0.3, 'triangle', 0.05, 1760); break;
+        case 'block': this.gong(0.3, 240); this.noise(0.25, 0.2, 3000, 900, 'bandpass'); break;
+        case 'beat': this.drum(0.95, 84 - e.i * 8); this.tone(70, 0.9, 'sine', 0.8, 26); this.noise(0.4, 0.3, 900, 70, 'lowpass'); break;
+        case 'relic': this.run([0, 4, 7, 12, 14], 0.06, 4, 0.2); if (e.kind === 'bowl') this.gong(0.35, 196); break;
         case 'mastery': this.run([4, 7, 9, 12], 0.07, 4, 0.2); break;
         case 'fall': if (gate('fall', 130)) this.tone(1500, 0.24, 'sine', 0.035, 500); break;
         case 'levelup': this.run([0, 2, 4, 7], 0.055, 4, 0.18); break;

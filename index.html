@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>劈哩啪年</title>
-  <meta name="claude:search" content="Pili Pa Nian is a browser survivors-style action game set at Lunar New Year. A little girl faces hordes of over a thousand Nian beasts on screen at once. Eight firework spells cast themselves and upgrade by themselves while the beasts level up too. The player steers and triggers four moves: lighting the firecracker string behind her, a fire dash, a vortex that drags the crowd in and bursts, and a screen-filling fireworks ultimate. On phones there is a virtual pad. Three holidays, boss fights and an endless mode. Touch, mouse or keyboard. Traditional Chinese and English.">
+  <meta name="claude:search" content="Pili Pa Nian is a browser survivors-style action game set at Lunar New Year. A little girl faces hordes of over a thousand Nian beasts on screen at once. Eight firework spells cast themselves and upgrade by themselves while the beasts level up too. The player steers and triggers four moves: lighting the firecracker string behind her, a fire dash, a vortex that drags the crowd in and bursts, and a screen-filling fireworks ultimate. On phones there is a virtual pad. Between nights she trains, raises one of four mythical beasts that fights beside her, and changes outfits. Four holidays with Chinese scenery and things to set off in the yard, boss fights and an endless mode. Touch, mouse or keyboard. Traditional Chinese and English.">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#10313b">
@@ -34,6 +34,7 @@
     <div class="brand"><h1 aria-label="劈哩啪年"><span><i>劈</i></span><span><i>哩</i></span><span><i>啪</i></span><span><i>年</i></span></h1><p id="sub"></p><p class="tag" data-t="tagline"></p></div>
     <nav>
       <button class="lian main" id="startBtn"><span></span></button>
+      <button class="lian grow" data-go="shop"><span data-t="shop"></span><i class="dot" hidden></i></button>
       <button class="lian" data-go="calendar"><span data-t="stages"></span></button>
       <button class="lian" data-go="help"><span data-t="help"></span></button>
       <button class="lian" data-go="settings"><span data-t="settings"></span></button>
@@ -42,16 +43,23 @@
 
   <section class="screen page" id="calendar" hidden><header><button class="btn" data-go="title" data-t="back"></button><h2 data-t="stages"></h2></header><div id="days"></div></section>
 
+  <section class="screen page" id="shop" hidden>
+    <header><button class="btn" data-go="title" data-t="back"></button><h2 data-t="shop"></h2><b class="money"><i>福</i><span id="money"></span></b></header>
+    <div class="shop"><div class="stage"><canvas id="look" width="560" height="440" aria-hidden="true"></canvas><button class="btn main" id="shopPlay" data-t="fight"></button></div>
+      <div class="goods"><div class="tabs" id="tabs"><button data-tab="girl" data-t="tabGirl"></button><button data-tab="pet" data-t="tabPet"></button><button data-tab="wear" data-t="tabWear"></button></div><ul id="wares"></ul></div></div>
+  </section>
+
   <section class="screen modal" id="help" hidden><div class="paper"><h2 data-t="help"></h2><ol id="helpList"></ol><p class="fine" data-t="h5"></p><div class="row"><button class="btn main" data-go="title" data-t="back"></button></div></div></section>
   <section class="screen modal" id="settings" hidden><div class="paper"><h2 data-t="settings"></h2><div id="setList"></div><div class="row"><button class="btn main" data-go="title" data-t="back"></button></div></div></section>
   <section class="screen modal" id="pause" hidden><div class="paper"><h2 data-t="pause"></h2><div id="pauseSet"></div><div class="row"><button class="btn main" id="resumeBtn" data-t="resume"></button><button class="btn" id="retryBtn" data-t="retry"></button><button class="btn" id="quitBtn" data-t="quit"></button></div></div></section>
-  <section class="screen" id="result" hidden><div class="paper"><h2 id="rTitle"></h2><p id="rSub"></p><ul id="rSeals"></ul><dl id="rStats"></dl><div class="row" id="rBtns"></div></div></section>
+  <section class="screen" id="result" hidden><div class="paper"><h2 id="rTitle"></h2><p id="rSub"></p><ul id="rSeals"></ul><p id="rMoney" class="money"><i>福</i><span></span></p><p id="rNew" hidden></p><dl id="rStats"></dl><div class="row" id="rBtns"></div></div></section>
   <p id="nogl" hidden data-t="nogl"></p>
 
   <script src="src/core/util.js"></script>
   <script src="src/core/save.js"></script>
   <script src="src/core/audio.js"></script>
   <script src="src/data/strings.js"></script>
+  <script src="src/data/growth.js"></script>
   <script src="src/data/foes.js"></script>
   <script src="src/data/stages.js"></script>
   <script src="src/data/upgrades.js"></script>
@@ -59,6 +67,7 @@
   <script src="src/game/sim.js"></script>
   <script src="src/game/bot.js"></script>
   <script src="src/render/atlas.js"></script>
+  <script src="src/render/figures.js"></script>
   <script src="src/render/ground.js"></script>
   <script src="src/render/gl.js"></script>
   <script src="src/render/fx.js"></script>
