@@ -1,569 +1,337 @@
-/* The simulation. No DOM, no canvas, no audio: feed it input, read `events`.
-   World units: origin at the reactor, window radius 322. */
+/* The rules. No DOM, canvas or sound here, so it runs in Node for tests and bots.
+   Spells cast themselves. The player only steers, and calls string() and ultimate(). */
 (function () {
   'use strict';
-  const AB = globalThis.AB, TAU = AB.TAU;
-  const PHOTON_CAP = 1100, SPAWN_R = 480;
-  const CHAIN_GRACE = 1.15, FUSE = 0.085, FOCUS = 2.4;   // seconds
-  AB.CHAIN_GRACE = CHAIN_GRACE;   // HUD countdown reads the same grace the chain uses
-  AB.SPAWN_R = SPAWN_R;
-  AB.RIM = 366;                    // foes can be hit once they cross the stone frame, so a burst always has glass under it
+  const PN = globalThis.PN, { clamp, TAU } = PN, FOES = PN.FOES;
+  const HALF = PN.HALF = 740, CELL = 40, COLS = 40, ORG = -800;
+  const STRING_CD = 6.5, MIN_STRING = 12, ULT_TIME = 3.6;
+  /* How many monsters one hit of each kind can hurt. Without a limit a packed yard melts in seconds. */
+  const CAP = PN.CAP = { rocket: 5, bomb: 13, fountain: 6, dragon: 12, sparkler: 4, string: 7, ult: 4, gong: 60 };
+  const cellOf = (v) => (v = ((v - ORG) / CELL) | 0, v < 0 ? 0 : v >= COLS ? COLS - 1 : v);
 
-  AB.blastPower = (e) => (e.type === 'needle' ? 0.75 : AB.FOES[e.type].boss ? 2 : e.elite ? 1.7 : e.type === 'bulwark' ? 1.55 : e.type === 'mirror' ? 1.2 : 1);
+  PN.Sim = class {
+    constructor(stage, opt) {
+      opt = opt || {};
+      this.stage = stage; this.rng = PN.makeRng(opt.seed || 1); this.events = []; this.state = 'play'; this.round = 1;
+      this.t = 0; this.tick = 0; this.view = { w: 510, h: 510 };   // half of what the camera shows
+      this.p = { x: 0, y: 0, vx: 0, vy: 0, hp: 100, max: 100, inv: 0, face: 1, moving: 0, ax: 1, ay: 0 };
+      this.input = { x: 0, y: 0 };
+      this.spells = { rocket: 1 }; this.passives = {}; this.cd = { rocket: 0.4 }; this.level = 1; this.xp = 0; this.draftDue = stage.gift || 0; this.spin = 0;
+      this.foes = []; this.head = new Int32Array(COLS * COLS); this.next = new Int32Array(4096); this.near = [];
+      this.shots = []; this.bombs = []; this.fires = []; this.dragons = []; this.blobs = []; this.picks = []; this.burns = []; this.later = [];
+      this.kills = 0; this.score = 0; this.sent = 0; this.foeLevel = 1; this.boss = null; this.bossSent = false; this.giants = 0; this.bullAt = 0;
+      this.stringCd = 0; this.stringCdMax = STRING_CD; this.charge = 0; this.ultT = 0; this.ultKills = 0; this.ults = 0; this.bestUlt = 0; this.bestLoop = 0; this.slowT = 0; this.combo = 0; this.comboT = 0; this.bestCombo = 0;
+      this.str = new PN.String(this.maxString());
+      // The yard is already full when the night begins
+      for (let i = 0, n = stage.alive[0][1]; i < n; i++) { const a = this.rng() * TAU, d = 210 + this.rng() * 600, x = Math.cos(a) * d, y = Math.sin(a) * d; if (Math.abs(x) < HALF - 8 && Math.abs(y) < HALF - 8) this.spawn('little', x, y); }
+      this.rebuild();
+    }
+    ev(t, o) { if (this.events.length < 900) { o = o || {}; o.t = t; this.events.push(o); } }
+    pass(id) { return this.passives[id] || 0; }
+    get power() { return (1 + 0.14 * this.pass('power')) * (1 + 0.05 * (this.level - 1)); }
+    get haste() { return 1 / (1 + 0.1 * this.pass('haste')); }
+    get wide() { return 1 + 0.09 * this.pass('wide'); }
+    get speed() { return 186 * (1 + 0.08 * this.pass('feet')); }
+    maxString() { return 62 + 12 * this.pass('long'); }
+    need() { const l = this.level; return Math.round(10 + l * 8 + l * l * 1.2); }
+    get chargeMax() { return 260 + 130 * Math.min(8, this.ults); }
+    get left() { return Math.max(0, this.stage.total - this.sent) + this.foes.length; }
+    get progress() { return clamp(1 - this.left / this.stage.total, 0, 1); }
 
-  AB.Sim = class {
-    constructor(level, opts) {
-      opts = opts || {};
-      this.level = level;
-      this.rng = AB.makeRng(opts.seed || 1);
-      const forge = opts.forge || {};
-      this.forge = forge;
-      this.up = {};
-      for (const u of AB.UPGRADES) this.up[u.id] = 0;
-      this.events = [];
-      this.state = 'play';           // play | won | lost
-      this.time = 0;
-      this.floor = 1;
-      this.newWindow(level.endless ? 'petal' : AB.CHAPTERS[level.ch - 1].design);
-      this.photons = []; this.foes = []; this.cores = []; this.booms = [];
-      this.armorMax = 5;
-      this.armor = this.armor0 = (level.boss ? 4 : 3) + (forge.wick || 0);  // boss fights are long: one petal of grace
-      this.invuln = 0;
-      this.score = 0; this.chain = 0; this.bestChain = 0; this.chainT = 0;
-      this.blasts = []; this.waves = [];
-      this.dawnM = 0;                // 0..1, full = the next release is a Daybreak
-      this.aim = null; this.aimT = 0;
-      this.held = 0; this.colors = [0, 0, 0];
-      this.cur = { x: 0, y: -160, down: false, seen: false };
-      this.hist = [];
-      this.vel = { x: 0, y: 0, speed: 0 };
-      this.holdT = 0; this.breakCd = 0; this.emptyHold = false; this.emptySaid = false;
-      this.scale = 1; this.stop = 0;
-      this.draftsTaken = 0; this.draftDue = false;
-      this.killsForEmber = 0; this.turretT = 3;
-      this.eventT = level.endless || level.ch > 1 ? 32 : 1e9; this.lastEvent = '';
-      this.stats = { kills: 0, flings: 0, hits: 0, breaks: 0, dawns: 0 };
-      this.coreT = 2.5; this.trickleT = 0; this.streamT = 1;
-      this.mirrors = [];
-      const nm = level.mirrors || 0;
-      for (let i = 0; i < nm; i++) this.mirrors.push({ orbit: 0.6 + i * Math.PI, a: 0.5 + i * 1.6, spin: i ? -0.27 : 0.34, len: 140, x: 0, y: 0 });
-      this.night = level.night ? { r: 420, phase: 0, t: 0 } : null;
-      this.dir = new AB.Director(this);
-      this.tut = level.tutorial && !opts.skipTutorial ? { step: 0, t: 0 } : null;
-      if (this.tut) this.addCore(-170, -40, 0, 1e9);
-      else for (let i = 0; i < 1 + (forge.spark || 0); i++) this.addCoreRandom();
-      if (!this.tut) { this.addStream(); this.addStream(); }
+    /* ---- crowd ---- */
+    rebuild() {
+      const F = this.foes, H = this.head, N = this.next; H.fill(-1);
+      for (let i = 0; i < F.length; i++) { const e = F[i], c = cellOf(e.y) * COLS + cellOf(e.x); N[i] = H[c]; H[c] = i; }
     }
-
-    emit(t, d) { this.events.push(Object.assign({ t }, d)); }
-    newWindow(design) { this.win = new AB.Rosette(design, this.level.charge * (1 + (this.floor - 1) * 0.12)); }
-
-    /* ---- derived stats ---- */
-    get magnetR() { return 205 + this.up.magnet * 45 + (this.forge.lens || 0) * 14; }
-    get capacity() { return 130 + this.up.capacity * 45 + (this.forge.frame || 0) * 12; }
-    get orbitR() { return Math.min(92, 34 + Math.sqrt(this.held) * 4.2); }
-    get lightGain() { return 1 + (this.forge.kiln || 0) * 0.12; }
-    get mult() { return Math.min(8, 1 + Math.floor(this.chain / 4)); }
-    /* Flick strength 0..1: a slow drag-release is the baseline, a fast flick is the skill ceiling. */
-    get flickBoost() { return AB.clamp((this.vel.speed - 320) / 900, 0, 1); }
-    get dawnReady() { return this.dawnM >= 1; }
-    get focus() { return FOCUS + this.up.slow * 1.1; }           // how long gathering keeps the world slow
-    /* Longer reactions burn brighter: a lone kill half-lights a pane, the seventh in a chain lights it outright. */
-    blastLight(link) { return Math.min(1.7, 0.3 + link * 0.1); }
-    blastDamage(link) { return 5 + Math.min(12, link * 0.35); }
-    get weapon() {
-      const n = this.held, c = this.colors;
-      if (!n) return 'none';
-      if (c[0] >= c[1] && c[0] >= c[2]) return 'red';
-      return c[1] >= c[2] ? 'green' : 'blue';
-    }
-    pickColor() { return this.rng.int(3); }
-
-    /* ---- spawning ---- */
-    photon(x, y, vx, vy, color, state, life) {
-      if (this.photons.length >= PHOTON_CAP) return null;
-      const r = this.rng;
-      const p = { x, y, vx, vy, color, state: state || 'free', life: life || 6, a: 0, off: r.range(-7, 11), follow: r.range(10, 17),
-        spin: r.range(2.6, 4.2), dmg: 1, pierce: 0, homing: false, target: null, re: 0, pt: 0, dep: 0, stream: false, bounced: false, hit: null };
-      this.photons.push(p);
-      return p;
-    }
-    burst(x, y, n, color, v0, v1, life) {
-      for (let i = 0; i < n; i++) {
-        const a = this.rng() * TAU, v = this.rng.range(v0, v1);
-        this.photon(x, y, Math.cos(a) * v, Math.sin(a) * v, color, 'free', life * this.rng.range(0.7, 1.3));
-      }
-    }
-    addStream() {
-      const r = this.rng, col = this.pickColor(), a = r() * TAU, dir = a + Math.PI / 2 + r.range(-0.35, 0.35);
-      const d = r.range(90, 290), cx = Math.cos(a) * d, cy = Math.sin(a) * d, len = r.range(260, 420), v = r.range(70, 120);
-      for (let i = 0; i < 34; i++) {
-        const t = r() - 0.5, off = (r() + r() - 1) * 26;
-        const p = this.photon(cx + Math.cos(dir) * len * t - Math.sin(dir) * off, cy + Math.sin(dir) * len * t + Math.cos(dir) * off,
-          Math.cos(dir) * v, Math.sin(dir) * v, col, 'free', r.range(7, 11));
-        if (p) p.stream = true;
-      }
-    }
-    addCore(x, y, color, life) {
-      const c = { x, y, color, r: 20, life: life || 16, age: 0, dead: false };
-      this.cores.push(c);
-      this.emit('core', { x, y, color });
-      return c;
-    }
-    /* Cores favour dark glass, and usually carry the colour that glass wants. */
-    addCoreRandom() {
-      const dark = this.win.panes.filter((p) => !p.on);
-      const pane = this.rng.pick(dark.length ? dark : this.win.panes);
-      for (const c of this.cores) if (Math.hypot(c.x - pane.cx, c.y - pane.cy) < 60) return;
-      this.addCore(pane.cx, pane.cy, this.rng() < 0.65 ? pane.target : this.rng.int(3));
-    }
-
-    /* ---- scoring and glass ---- */
-    addChain(n) {
-      const before = this.chain;
-      this.chain += n; this.chainT = CHAIN_GRACE;
-      this.bestChain = Math.max(this.bestChain, this.chain);
-      this.emit('chain', { n: this.chain });
-      for (const m of [5, 10, 15]) if (before < m && this.chain >= m) this.emit('milestone', { n: m, tier: m / 5 });
-    }
-    /* A reaction pays when it burns out: twice as long is worth four times as much. */
-    settle() {
-      const n = this.chain, pts = n >= 3 ? 25 * n * n : 0;
-      this.score += pts; this.chain = 0; this.chainT = 0;
-      this.emit('settle', { n, pts });
-    }
-    addScore(base, x, y, show) {
-      const pts = Math.round(base * this.mult);
-      this.score += pts;
-      if (show) this.emit('points', { x, y, n: pts, big: base >= 1000 });
-    }
-    lightPane(pane, amount) {
-      if (!pane || this.tut && this.tut.step < 2) return;
-      const res = this.win.light(pane, amount * this.lightGain);
-      if (!res) return;
-      this.addScore(res === 'locked' ? 300 : 150, pane.cx, pane.cy, false);
-      this.emit('pane', { pane, locked: res === 'locked' });
-    }
-
-    /* ---- combat ---- */
-    damage(e, dmg, kx, ky, src) {
-      if (e.dead || e.enter > 0) return false;
-      if (e.type === 'mirror' && src && !src.bounced && !src.homing) {
-        const v = Math.hypot(src.vx, src.vy) || 1;
-        if ((Math.cos(e.a) * src.vx + Math.sin(e.a) * src.vy) / v < -0.3) {
-          e.flash = 0.5; this.ricochet(src, e);
-          if (e.sayCd <= 0) { e.sayCd = 1.4; this.emit('immune', { x: e.x, y: e.y - e.r - 12 }); }
-          return false;
-        }
-      }
-      if (e.type === 'queen' && e.eat > 0) dmg *= 2;
-      e.hp -= dmg; e.flash = 1;
-      const k = AB.FOES[e.type].boss ? 0 : e.type === 'bulwark' ? 0.08 : 0.32;
-      e.vx += kx * k; e.vy += ky * k;
-      if (e.hp <= 0) this.kill(e);
-      return true;
-    }
-    ricochet(p, e) {
-      const a = Math.atan2(p.y - e.y, p.x - e.x) + this.rng.range(-0.4, 0.4);
-      p.state = 'free'; p.vx = Math.cos(a) * 260; p.vy = Math.sin(a) * 260; p.life = 3;
-    }
-    /* A fallen foe is a lit fuse: it bursts a moment later in the colour of its heart. */
-    kill(e) {
-      if (e.dead) return;
-      const f = AB.FOES[e.type];
-      e.dead = true;
-      this.stats.kills++;
-      this.addChain(1);
-      this.addScore(f.score * (e.elite ? 3 : 1), e.x, e.y - e.r, f.score >= 300 || e.elite);
-      this.emit('kill', { x: e.x, y: e.y, r: e.r, type: e.type, color: e.color, elite: e.elite });
-      this.blasts.push({ x: e.x, y: e.y, color: e.color, power: AB.blastPower(e), link: this.chain, t: FUSE, drops: e.elite ? f.drops * 2 : f.drops });
-      if (e.elite) this.addCore(e.x, e.y, e.color);
-      if (this.up.ember && !f.boss && ++this.killsForEmber >= 20 - this.up.ember * 6) {
-        this.killsForEmber = 0;
-        const d = Math.hypot(e.x, e.y) || 1, k = Math.min(1, 290 / d);
-        this.addCore(e.x * k, e.y * k, e.color);
-      }
-      if (f.boss) this.bossDown(e);
-    }
-    explode(b) {
-      const at = this.reach(b, (e) => !e.dead && !(e.enter > 0)), dmg = this.blastDamage(b.link) * (b.core ? 1.6 : 1) * (b.echo ? 0.7 : 1);
-      if (b.drops) this.burst(b.x, b.y, b.drops, b.color, 50, 260, 6);
-      const own = this.win.paneAt(b.x, b.y), lit = new Set([own]);
-      const glow = b.core ? 1.2 : this.blastLight(b.link) * (b.echo ? 0.4 : 1);
-      this.lightPane(own, glow);
-      const spill = (pane, n) => { if (pane && !lit.has(pane)) { lit.add(pane); this.lightPane(pane, n * glow); } };
-      if (at.shape === 'round') { for (const p of this.win.panes) if (Math.hypot(p.cx - b.x, p.cy - b.y) < at.R * 0.92) spill(p, b.core ? 0.9 : 0.4); }
-      else if (at.shape === 'beam') { for (const a of at.dirs) for (let d = 40; d < at.L; d += 30) spill(this.win.paneAt(b.x + Math.cos(a) * d, b.y + Math.sin(a) * d), 0.3); }
-      else for (const e of at.hits) spill(this.win.paneAt(e.x, e.y), 0.4);
-      this.emit('blast', { x: b.x, y: b.y, color: b.color, link: b.link, power: b.power, core: !!b.core, echo: !!b.echo, shape: at.shape, R: at.R, L: at.L, dirs: at.dirs, to: at.hits.map((e) => [e.x, e.y]) });
-      for (const e of at.hits) {
-        const dx = e.x - b.x, dy = e.y - b.y, d = Math.hypot(dx, dy) || 1;
-        this.blastHit(e, dmg, dx / d * 190, dy / d * 190, b.color);
-      }
-      for (const c of this.cores) if (!c.dead && Math.hypot(c.x - b.x, c.y - b.y) < (at.R || 70) + c.r && !this.booms.some((q) => q.c === c)) this.booms.push({ c, t: 0.12 });
-      if (!b.echo) {
-        this.dawnM = Math.min(1, this.dawnM + 1 / (46 - this.up.dawn * 9));
-        if (this.up.echo && this.rng() < 0.3 * this.up.echo) this.blasts.push(Object.assign({}, b, { t: 0.38, echo: true, drops: 0, core: false }));
-      }
-      this.stop = Math.max(this.stop, b.core ? 0.05 : 0.016);
-    }
-    blastHit(e, dmg, kx, ky, color) {
-      if (e.dead) return;
-      const boss = AB.FOES[e.type].boss;
-      if (boss) dmg *= 2.4;
-      if (e.clasps && e.clasps.some((c) => c.hp > 0)) { AB.hurtClasp(this, e, e.clasps.find((c) => c.hp > 0), dmg, color); return; }
-      this.damage(e, dmg, kx, ky, { color, homing: true });
-    }
-    /* What one burst touches. The preview while gathering uses this same function, so the lines never lie about shape. */
-    reach(b, alive) {
-      const out = { hits: [], shape: 'round', R: 0, L: 0, dirs: [] };
-      const near = (n, max) => {
-        const l = [];
-        for (const e of this.foes) if (alive(e)) { const d = Math.hypot(e.x - b.x, e.y - b.y) - e.r * 0.5; if (d < max) l.push([d, e]); }
-        return l.sort((p, q) => p[0] - q[0]).slice(0, n).map((q) => q[1]);
-      };
-      if (b.core || b.color === 0 || b.color === 3) {
-        out.R = b.core ? 138 : 90 * b.power * (1 + this.up.blast * 0.2);
-        out.hits = near(99, out.R);
-      } else if (b.color === 1) {
-        out.shape = 'fork'; out.hits = near(2 + this.up.fork + (b.power > 1.2 ? 2 : 0), 215 * Math.min(1.3, b.power));
-      } else {
-        out.shape = 'beam'; out.L = 265 * Math.min(1.4, b.power);
-        const first = near(1, out.L)[0], a = first ? Math.atan2(first.y - b.y, first.x - b.x) : Math.atan2(b.y, b.x);
-        out.dirs = [a];
-        if (this.up.beam) out.dirs.push(a + Math.PI);
-        if (this.up.beam > 1) out.dirs.push(a + Math.PI / 2, a - Math.PI / 2);
-        for (const e of this.foes) if (alive(e)) {
-          const dx = e.x - b.x, dy = e.y - b.y;
-          if (out.dirs.some((q) => { const u = dx * Math.cos(q) + dy * Math.sin(q); return u > 0 && u < out.L + e.r && Math.abs(dy * Math.cos(q) - dx * Math.sin(q)) < 17 * b.power + e.r * 0.7; })) out.hits.push(e);
-        }
-      }
+    /* Living monsters touching a circle. The returned array is reused by the next call. */
+    around(x, y, r) {
+      const out = this.near, F = this.foes, N = this.next, H = this.head; out.length = 0;
+      const pad = r + 52, x0 = cellOf(x - pad), x1 = cellOf(x + pad), y0 = cellOf(y - pad), y1 = cellOf(y + pad);
+      for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) for (let i = H[cy * COLS + cx]; i >= 0; i = N[i]) { const e = F[i]; if (!e || e.dead || e.air > 0) continue; const dx = e.x - x, dy = e.y - y, m = r + e.r; if (dx * dx + dy * dy < m * m) out.push(e); }
       return out;
     }
-    /* Where a release would go right now, and which foes the reaction would run through. */
-    plan() {
-      const C = this.cur, w = this.weapon, live = this.foes.filter((e) => !e.dead && !(e.enter > 0));
-      let best = null, bd = 1e9;
-      const flick = this.vel.speed > 320, va = Math.atan2(this.vel.y, this.vel.x);
-      for (const e of live) {
-        const dx = e.x - C.x, dy = e.y - C.y;
-        let d = Math.hypot(dx, dy) - (this.aim && this.aim.target === e ? 45 : 0);
-        if (flick) { const off = Math.abs(AB.wrapAngle(Math.atan2(dy, dx) - va)); if (off > 0.55) continue; d *= 0.5 + off; }
-        if (d < bd) { bd = d; best = e; }
+    blast(x, y, r, dmg, knock, src) {
+      const list = this.around(x, y, r).slice(), cap = r > 200 ? 45 : (CAP[src] || 99) + ((this.spells[src] || 1) >> 1);
+      if (list.length > cap) { for (let i = 0; i < cap; i++) { const j = i + this.rng.int(list.length - i), q = list[i]; list[i] = list[j]; list[j] = q; } list.length = cap; }
+      for (const e of list) this.hurtFoe(e, dmg, x, y, knock || 0, src);
+      if (this.boss && this.boss.segs && !list.includes(this.boss) && !(this.boss.air > 0) && this.boss.segs.some((s) => { const dx = s.x - x, dy = s.y - y; return dx * dx + dy * dy < (r + 24) * (r + 24); })) this.hurtFoe(this.boss, dmg, x, y, 0, src);
+      return list.length;
+    }
+    hurtFoe(e, dmg, x, y, knock, src) {
+      if (e.dead) return;
+      if (e.mode === 'dizzy') dmg *= 1.6;
+      e.hp -= dmg * this.power; e.flash = 1; if (e.r < 20 && e.stun < 0.12) e.stun = 0.12;
+      if (e.hp <= 0) { this.kill(e, x, y, src); return; }
+      if (knock && e.r < 40) { const dx = e.x - x, dy = e.y - y, d = Math.sqrt(dx * dx + dy * dy) || 1, k = knock * (e.r > 20 ? 0.35 : 1); e.kx = dx / d * k; e.ky = dy / d * k; }
+    }
+    kill(e, x, y, src) {
+      const T = FOES[e.type]; e.dead = true; this.kills++; this.combo++; this.comboT = 1.6; this.bestCombo = Math.max(this.bestCombo, this.combo);
+      this.score += Math.round(T.score * (1 + e.lv * 0.1) * (1 + Math.min(4, this.combo / 250)));
+      if (src === 'ult') this.ultKills++; else if (this.ultT <= 0) this.charge = Math.min(this.chargeMax, this.charge + (T.xp > 5 ? 5 : 1));
+      const dx = e.x - x, dy = e.y - y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+      this.ev('kill', { x: e.x, y: e.y, type: e.type, tier: e.tier, hue: T.hue, r: e.r, dx: dx / d, dy: dy / d, n: this.combo, src });
+      if (e.type === 'boss') { this.bossDown(e); return; }
+      // Most coins go straight to her; some fall, so there is a reason to move
+      if (T.xp > 5) { this.drop('coin', e.x, e.y, T.xp); if (e.type === 'giant') { for (let i = 0; i < 6; i++) this.drop('coin', e.x + (this.rng() - 0.5) * 90, e.y + (this.rng() - 0.5) * 90, 12); this.drop('peach', e.x, e.y, 40); } else if (this.rng() < 0.3) this.drop('peach', e.x + 12, e.y, 14); } else if (this.rng() < 0.25) this.drop('coin', e.x, e.y, T.xp * 3 * (1 + 0.12 * (e.lv - 1))); else this.gain(T.xp * 0.25 * (1 + 0.12 * (e.lv - 1)));
+      if (this.rng() < 1 / 170) this.drop('peach', e.x, e.y, 12);
+    }
+    drop(kind, x, y, v) {
+      if (kind === 'coin' && this.picks.length > 170) { const q = this.picks[this.rng.int(this.picks.length)]; if (q.kind === 'coin') { q.v += v; return; } }
+      this.picks.push({ kind, x: clamp(x, -HALF, HALF), y: clamp(y, -HALF, HALF), v, age: 0, pull: 0 });
+    }
+
+    /* ---- spells ---- */
+    /* A monster near (x, y): the closest of a few random ones, so fire spreads over the crowd */
+    pick(range, tries) {
+      const F = this.foes, p = this.p; let best = null, bd = range * range;
+      for (let i = 0; i < tries && F.length; i++) { const e = F[this.rng.int(F.length)]; if (e.dead || e.air > 0) continue; const dx = e.x - p.x, dy = e.y - p.y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = e; } }
+      return best;
+    }
+    closest(range) { let best = null, bd = 1e9; const p = this.p; for (const e of this.around(p.x, p.y, range)) { const dx = e.x - p.x, dy = e.y - p.y, d = dx * dx + dy * dy - e.r * e.r; if (d < bd) { bd = d; best = e; } } return best; }
+    dense(range) { let best = null, bn = 0; for (let i = 0; i < 6; i++) { const e = this.pick(range, 6); if (!e) continue; const n = this.around(e.x, e.y, 60).length + (e.r > 20 ? 6 : 0); if (n > bn) { bn = n; best = e; } } return best; }
+    cast(dt) {
+      const p = this.p, S = this.spells;
+      for (const id in S) {
+        const T = PN.SPELLS[id], k = S[id] - 1;
+        if (id === 'sparkler') { this.orbit(T, k, dt); continue; }
+        this.cd[id] = (this.cd[id] === undefined ? 0.3 : this.cd[id]) - dt; if (this.cd[id] > 0) continue;
+        this.cd[id] = T.cd[k] * this.haste;
+        const dmg = T.dmg[k], r = T.r[k] * this.wide, n = T.n ? T.n[k] : 1;
+        if (id === 'rocket') for (let i = 0; i < n; i++) { const aim = i < 1 + n / 3 ? this.closest(320) || this.pick(460, 8) : this.pick(460, 5); if (!aim) { this.cd[id] = 0.15; break; } const a = Math.atan2(aim.y - p.y, aim.x - p.x) + this.rng.range(-0.9, 0.9); this.shots.push({ kind: 'rocket', x: p.x, y: p.y - 10, vx: Math.cos(a) * 250, vy: Math.sin(a) * 250, aim, t: -i * 0.035, life: 1.5, dmg, r }); } else if (id === 'bee') {
+          const aim = this.closest(420) || this.pick(500, 10), a0 = aim ? Math.atan2(aim.y - p.y, aim.x - p.x) : Math.atan2(p.ay, p.ax);
+          for (let i = 0; i < n; i++) { const a = a0 + (n > 24 ? i / n * TAU : (i / (n - 1) - 0.5) * (0.7 + n * 0.035)) + this.rng.range(-0.05, 0.05), s = this.rng.range(560, 700); this.shots.push({ kind: 'bee', x: p.x, y: p.y - 10, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: -this.rng() * 0.12, life: 0.62, dmg, r, pierce: 3 + (k >> 1), seen: [] }); }
+          this.ev('bee', { x: p.x, y: p.y, a: a0, n });
+        } else if (id === 'thunder') for (let i = 0; i < n; i++) this.bolt(this.pick(430, 4), T.links[k], r, dmg); else if (id === 'bomb') for (let i = 0; i < n; i++) { const e = this.dense(430); if (e) this.bombs.push({ x0: p.x, y0: p.y, x: e.x + e.vx * 0.5, y: e.y + e.vy * 0.5, t: -i * 0.09, dur: 0.6, r, dmg }); } else if (id === 'fountain') for (let i = 0; i < n; i++) { const e = this.dense(330); if (e) { this.fires.push({ x: e.x, y: e.y, r, dmg, t: 0, dur: 3.8, tick: 0 }); this.ev('fountain', { x: e.x, y: e.y, r }); } } else if (id === 'dragon') for (let i = 0; i < n; i++) this.dragon(i, n, r, dmg, 'dragon'); else if (id === 'gong') { this.blast(p.x, p.y, r, dmg, 330, 'gong'); this.ev('gong', { x: p.x, y: p.y, r, k }); }
       }
-      let goal = best;
-      if (!goal && !flick) for (const c of this.cores) if (!c.dead) { const d = Math.hypot(c.x - C.x, c.y - C.y); if (d < bd) { bd = d; goal = c; } }
-      const dir = goal ? Math.atan2(goal.y - C.y, goal.x - C.x) : flick ? va : Math.atan2(C.y, C.x);
-      const A = { target: best, dir, links: [], n: 0, tough: 0 };
-      if (!best || w === 'none') return A;
-      // First hits of the thrown ring, nearest first, as many as this much light can bring down
-      const cone = { red: 0.55, green: Math.PI, blue: 0.07 }[w], far = { red: 400, green: 300, blue: 640 }[w];
-      const first = live.map((e) => [Math.hypot(e.x - C.x, e.y - C.y), e]).filter(([d, e]) => {
-        const off = Math.abs(AB.wrapAngle(Math.atan2(e.y - C.y, e.x - C.x) - dir));
-        return d < far && (w === 'blue' ? off < 1.5 && Math.abs(Math.sin(off)) * d < e.r + 14 : off < cone);
-      }).sort((p, q) => p[0] - q[0]);
-      let budget = this.held * { red: 0.35, green: 0.25, blue: 1.6 }[w] * (1 + this.flickBoost * 0.3), hit = new Set(), queue = [];
-      for (const [, e] of first) { if (budget < e.hp) break; budget -= e.hp; hit.add(e); queue.push(e); A.links.push({ a: null, b: e, c: w === 'red' ? 0 : w === 'green' ? 1 : 2 }); }
-      while (queue.length) {
-        const e = queue.shift(), node = { x: e.x, y: e.y, color: e.color, power: AB.blastPower(e) };
-        A.n++;
-        for (const o of this.reach(node, (q) => !hit.has(q) && !q.dead && !(q.enter > 0)).hits) {
-          A.links.push({ a: e, b: o, c: e.color });
-          hit.add(o);
-          if (o.hp <= this.blastDamage(A.n)) queue.push(o); else A.tough++;
+    }
+    orbit(T, k, dt) {
+      const p = this.p, n = T.n[k], R = T.orbit[k] * this.wide, r = T.r[k] * this.wide; this.spin += dt * 3.1;
+      this.orbs = this.orbs || []; this.orbs.length = n;
+      for (let i = 0; i < n; i++) { const a = this.spin + i / n * TAU, o = this.orbs[i] || (this.orbs[i] = {}); o.x = p.x + Math.cos(a) * R; o.y = p.y + Math.sin(a) * R; o.a = a; if ((this.tick + i) % 7 === 0) this.blast(o.x, o.y, r, T.dmg[k], 120, 'sparkler'); }
+    }
+    bolt(from, links, r, dmg) {
+      if (!from) return; const pts = [{ x: from.x, y: from.y }], hit = new Set([from]); let e = from;
+      for (let i = 0; i < links; i++) {
+        this.hurtFoe(e, dmg, e.x, e.y - 1, 0, 'thunder'); let best = null, bd = 1e9;
+        for (const q of this.around(e.x, e.y, r)) { if (hit.has(q)) continue; const dx = q.x - e.x, dy = q.y - e.y, d = Math.abs(dx * dx + dy * dy - r * r * 0.45); if (d < bd) { bd = d; best = q; } }
+        if (!best) break; hit.add(best); pts.push({ x: best.x, y: best.y }); e = best;
+      }
+      this.ev('bolt', { pts });
+    }
+    dragon(i, n, r, dmg, src) {
+      const a = this.rng() * TAU, p = this.p, D = 430;
+      this.dragons.push({ cx: p.x, cy: p.y, a: a + i / n * Math.PI, D, t: 0, dur: 2.5, r, dmg, src, wave: this.rng() < 0.5 ? 1 : -1, x: p.x + Math.cos(a) * D, y: p.y + Math.sin(a) * D, tail: [], tick: 0 });
+      this.ev('dragon', { x: p.x, y: p.y, src });
+    }
+    stepSpells(dt) {
+      const p = this.p;
+      for (const s of this.shots) {
+        s.t += dt; if (s.t < 0) { s.x = p.x; s.y = p.y - 10; continue; }
+        if (s.kind === 'rocket') {
+          if (!s.aim || s.aim.dead) { s.aim = null; const c = this.around(s.x, s.y, 90)[0]; if (c) s.aim = c; }
+          if (s.aim) { const dx = s.aim.x - s.x, dy = s.aim.y - s.y, d = Math.sqrt(dx * dx + dy * dy) || 1, sp = 300 + s.t * 420, k = Math.min(1, dt * (4 + s.t * 14)); s.vx += (dx / d * sp - s.vx) * k; s.vy += (dy / d * sp - s.vy) * k; if (d < s.aim.r + 9) s.out = true; }
+          s.x += s.vx * dt; s.y += s.vy * dt; if (s.t > s.life) s.out = true;
+          if (s.out) { this.blast(s.x, s.y, s.r, s.dmg, 60, 'rocket'); this.ev('boom', { x: s.x, y: s.y, r: s.r, kind: 'rocket' }); }
+        } else {
+          s.x += s.vx * dt; s.y += s.vy * dt;
+          if ((this.tick & 1) === 0) for (const e of this.around(s.x, s.y, s.r)) { if (s.seen.includes(e)) continue; s.seen.push(e); this.hurtFoe(e, s.dmg, s.x - s.vx, s.y - s.vy, 90, 'bee'); if (--s.pierce <= 0) { s.out = true; break; } }
+          if (s.t > s.life || s.out) { s.out = true; this.ev('fizz', { x: s.x, y: s.y }); }
         }
       }
-      return A;
-    }
-    /* Daybreak: one wave from the hand to the edge of the window. Everything it passes joins the chain. */
-    daybreak() {
-      this.dawnM = 0; this.stats.dawns++; this.invuln = Math.max(this.invuln, 1.6);
-      this.waves.push({ x: this.cur.x, y: this.cur.y, r: 0, hit: new Set() });
-      this.stop = 0.12;
-      this.emit('dawn', { x: this.cur.x, y: this.cur.y });
-    }
-    stepBlasts(dt) {
-      for (const v of this.waves) {
-        v.r += dt * 560;
-        for (const e of this.foes) if (!e.dead && !(e.enter > 0) && !v.hit.has(e) && Math.hypot(e.x - v.x, e.y - v.y) < v.r) { v.hit.add(e); this.blastHit(e, AB.FOES[e.type].boss ? 60 : 40, 0, 0, 3); }
-        for (const p of this.win.panes) if (!v.hit.has(p) && Math.hypot(p.cx - v.x, p.cy - v.y) < v.r) { v.hit.add(p); p.glow = 1; this.lightPane(p, 0.55); }
+      this.shots = this.shots.filter((s) => !s.out);
+      for (const b of this.bombs) if ((b.t += dt) >= b.dur) { b.out = true; this.blast(b.x, b.y, b.r, b.dmg, 150, 'bomb'); this.ev('boom', { x: b.x, y: b.y, r: b.r, kind: 'bomb' }); }
+      this.bombs = this.bombs.filter((b) => !b.out);
+      for (const f of this.fires) { f.t += dt; if ((f.tick -= dt) <= 0) { f.tick = 0.25; this.blast(f.x, f.y, f.r, f.dmg, 0, 'fountain'); } }
+      this.fires = this.fires.filter((f) => f.t < f.dur);
+      for (const d of this.dragons) {
+        // It swims right across the yard, weaving, and drags its body after it
+        d.t += dt; const u = d.t / d.dur * 2 - 1, w = Math.sin(d.t * 5.2) * 130 * d.wave, c = Math.cos(d.a), s = Math.sin(d.a);
+        d.x = d.cx - c * u * d.D * 1.25 - s * w; d.y = d.cy - s * u * d.D * 1.25 + c * w; d.tail.unshift({ x: d.x, y: d.y }); if (d.tail.length > 46) d.tail.pop();
+        if ((d.tick -= dt) <= 0) { d.tick = 0.11; this.blast(d.x, d.y, d.r, d.dmg, 130, d.src); const m = d.tail[22]; if (m) this.blast(m.x, m.y, d.r * 0.75, d.dmg * 0.5, 0, d.src); }
       }
-      this.waves = this.waves.filter((v) => v.r < 700);
-      if (this.blasts.length) {
-        const due = [];
-        for (const b of this.blasts) if ((b.t -= dt) <= 0) due.push(b);
-        this.blasts = this.blasts.filter((b) => b.t > 0);
-        for (const b of due) this.explode(b);
-      }
-      if (this.chain && !this.blasts.length && !this.waves.length && (this.chainT -= dt) <= 0) this.settle();
-    }
-    bossDown(e) {
-      this.emit('bossdown', { x: e.x, y: e.y });
-      for (const o of this.foes) if (!o.dead) { o.dead = true; this.emit('kill', { x: o.x, y: o.y, r: o.r, type: o.type, color: o.color }); }
-      for (const p of this.win.panes) if (!p.on) { p.on = true; p.color = p.target; p.glow = 1; this.win.onCount++; }
-      this.finish();
-    }
-    detonate(c) {
-      if (c.dead) return;
-      c.dead = true;
-      this.addChain(1);
-      this.addScore(250, c.x, c.y - 30, true);
-      this.explode({ x: c.x, y: c.y, color: c.color, power: 1.5, link: this.chain, core: true, drops: 64 });
-      if (this.tut && this.tut.step === 0) this.tutStep(1);
-    }
-    launch(p, weapon, dir, from, boost) {
-      const r = this.rng, b = boost || 0;
-      let a, v;
-      p.state = 'proj'; p.homing = false; p.target = null; p.hit = null; p.bounced = false; p.stream = false;
-      if (weapon === 'red') { a = dir + r.range(-0.5, 0.5); v = r.range(560, 800); p.dmg = 1.2; p.pierce = 0; p.pt = 0.6; }
-      else if (weapon === 'green') { a = dir + r.range(-0.85, 0.85); v = r.range(470, 620); p.dmg = 0.75; p.pierce = 0; p.pt = 0.8; p.homing = true; p.re = r() * 0.1; }
-      else { a = dir + r.range(-0.045, 0.045); v = r.range(860, 1080); p.dmg = 1.6; p.pierce = 4; p.pt = 0.75; }
-      v *= 1 + b * 0.35; p.dmg *= 1 + b * 0.3; if (b > 0.66) p.pierce += 1;
-      p.vx = Math.cos(a) * v; p.vy = Math.sin(a) * v;
-      if (from) { p.x = from.x + Math.cos(p.a) * from.r * 0.55; p.y = from.y + Math.sin(p.a) * from.r * 0.55; }
-    }
-    /* Letting go always works: the ring flies at the group nearest the hand, or the way you flicked. */
-    fling() {
-      const n = this.held, C = this.cur;
-      if (this.dawnReady && this.holdT > 0.25) this.daybreak();     // a quick tap never wastes it
-      if (!n) return;
-      if (this.tut && (this.tut.step < 2 || this.holdT < 0.3)) {      // still learning to hold: let the light drift instead of firing it
-        for (const p of this.photons) if (p.state === 'held') this.dropHeld(p, 70);
-        this.aim = null; return;
-      }
-      const A = this.plan(), weapon = this.weapon, from = { x: C.x, y: C.y, r: this.orbitR }, boost = this.flickBoost;
-      this.stats.flings++;
-      for (const p of this.photons) if (p.state === 'held') this.launch(p, weapon, A.dir, from, boost);
-      this.held = 0; this.colors = [0, 0, 0]; this.aim = null;
-      this.emit('fling', { x: C.x, y: C.y, weapon, dir: A.dir, n, r: from.r, plan: A.n, boost });
-      if (this.tut && this.tut.step === 2 && A.n) this.tutStep(3);
-    }
-    breakRing(e) {
-      this.breakCd = 1.3; this.stats.breaks++;
-      let n = Math.ceil(this.held * 0.5);
-      for (const p of this.photons) {
-        if (n <= 0) break;
-        if (p.state !== 'held') continue;
-        this.dropHeld(p, 330); n--;
-      }
-      const dx = e.x - this.cur.x, dy = e.y - this.cur.y, d = Math.hypot(dx, dy) || 1;
-      e.vx += dx / d * 300; e.vy += dy / d * 300;
-      this.holdT = 0;
-      this.emit('break', { x: this.cur.x, y: this.cur.y });
-    }
-    dropHeld(p, v) {
-      p.state = 'free'; p.life = 2.6; p.vx = Math.cos(p.a) * v; p.vy = Math.sin(p.a) * v; p.cd = 0.5;
-      this.held--; this.colors[p.color]--;
-    }
-    hitReactor(e) {
-      const f = AB.FOES[e.type];
-      if (f.boss) { const d = Math.hypot(e.x, e.y) || 1; e.x = e.x / d * 250; e.y = e.y / d * 250; }
-      else { e.dead = true; this.emit('kill', { x: e.x, y: e.y, r: e.r, type: e.type, color: e.color, silent: true }); }
-      if (this.invuln > 0 || this.state !== 'play' || this.immortal) return;
-      this.armor--; this.invuln = 1.4; this.stats.hits++;
-      this.emit('hurt', { left: this.armor });
-      if (this.armor <= 0) { this.state = 'lost'; this.emit('lost'); }
-    }
-    finish() {
-      if (this.level.endless) {
-        this.floor++;
-        this.addScore(2000 * this.floor, 0, -110, true);
-        this.armor = Math.min(this.armorMax, this.armor + 1);
-        this.emit('floor', { n: this.floor });
-        for (const e of this.foes) if (!e.dead) { e.dead = true; this.emit('kill', { x: e.x, y: e.y, r: e.r, type: e.type, color: e.color }); }
-        this.newWindow(['petal', 'facet', 'swirl'][(this.floor - 1) % 3]);
-        this.draftsTaken = 0;
-        this.dir.pause(3);
-        return;
-      }
-      if (this.state !== 'play') return;
-      this.state = 'won';
-      for (const e of this.foes) if (!e.dead) { e.dead = true; this.emit('kill', { x: e.x, y: e.y, r: e.r, type: e.type, color: e.color }); }
-      this.emit('won');
+      this.dragons = this.dragons.filter((d) => d.t < d.dur);
     }
 
-    /* ---- drafts ---- */
-    draftCards() {
-      const pool = AB.UPGRADES.filter((u) => this.up[u.id] < u.max
-        && !(u.needs === 'mirrors' && !this.mirrors.length) && !(u.needs === 'hurt' && this.armor >= this.armor0));
-      const out = [], n = this.forge.choice ? 4 : 3;
-      while (out.length < n && pool.length) out.push(pool.splice(this.rng.int(pool.length), 1)[0]);
+    /* ---- the two moves the player calls ---- */
+    get canString() { return this.state === 'play' && this.stringCd <= 0 && this.str.pts.length >= MIN_STRING; }
+    get canUlt() { return this.state === 'play' && this.charge >= this.chargeMax && this.ultT <= 0; }
+    /* Lights the string she has been trailing. Loops go off whole. */
+    string() {
+      if (!this.canString) return false;
+      const s = this.str, n = s.pts.length; this.burns.push({ pts: s.pts, loops: s.loops, n, fuses: [{ i: n - 1, d: -1, acc: 0 }], t: 0, base: 34 + this.level * 1.2 });
+      this.str = new PN.String(this.maxString()); this.stringCd = this.stringCdMax = STRING_CD * this.haste; this.slowT = Math.max(this.slowT, 1.3);
+      this.blast(this.p.x, this.p.y, 95, 12, 420, 'string'); this.ev('ignite', { x: this.p.x, y: this.p.y, n }); return true;
+    }
+    stepBurn(b, dt) {
+      b.t += dt; const speed = 80 * Math.min(2, 1 + b.t * 0.7) * Math.max(1, b.n / 80);
+      for (const f of b.fuses.slice()) { f.acc += speed * dt; while (f.acc >= 1 && !f.out) { f.acc--; this.pop(b, f); } }
+      b.fuses = b.fuses.filter((f) => !f.out); b.done = !b.fuses.length;
+    }
+    pop(b, f) {
+      const i = f.i, c = b.pts[i]; if (!c || c.popped) { f.out = true; return; }
+      c.popped = true; f.i += f.d; f.x = c.x; f.y = c.y;
+      const k = b.n - 1 - i, r = PN.String.radius(k) * 1.12 * this.wide; this.blast(c.x, c.y, r, b.base * 0.55, 70, 'string'); this.ev('crack', { x: c.x, y: c.y, r, k });
+      for (const l of b.loops) if (!l.done && (l.a === i || l.b === i)) { l.done = true; const o = l.a === i ? l.b : l.a; b.fuses.push({ i: o, d: 1, acc: 0 }, { i: o - 1, d: -1, acc: 0 }); this.hearth(l, b.base); }
+      if (i === 0) { const R = (62 + b.n * 1.3) * this.wide; this.blast(c.x, c.y, R, b.base * 3, 200, 'string'); this.ev('boom', { x: c.x, y: c.y, r: R, kind: 'tail', n: b.n }); }
+    }
+    hearth(l, base) {
+      let cx = 0, cy = 0; for (const q of l.poly) { cx += q.x; cy += q.y; } cx /= l.poly.length; cy /= l.poly.length;
+      const before = this.kills; let R = 0; for (const q of l.poly) R = Math.max(R, Math.hypot(q.x - cx, q.y - cy)); R = Math.min(R, 190);   // the blast rounds the loop out, up to a limit
+      for (const e of this.around(cx, cy, R + 24).slice()) if (PN.inside(l.poly, e.x, e.y) || Math.hypot(e.x - cx, e.y - cy) < R + 24) { this.hurtFoe(e, base * 6, cx, cy, 100, 'string'); if (e.segs && !e.dead && e.mode === 'roam') this.dizzy(e, 1.6); }
+      const n = this.kills - before; this.bestLoop = Math.max(this.bestLoop, n); this.ev('hearth', { x: cx, y: cy, poly: l.poly, r: Math.sqrt(PN.area(l.poly) / Math.PI), n, reach: 0 });
+    }
+    /* Ten thousand crackers greet the spring */
+    ultimate() {
+      if (!this.canUlt) return false;
+      this.charge = 0; this.ults++; this.ultT = ULT_TIME; this.ultKills = 0; this.ultTick = 0.35; this.p.inv = ULT_TIME + 0.6; this.slowT = ULT_TIME;
+      this.blast(this.p.x, this.p.y, 150, 40, 500, 'ult'); for (let i = 0; i < 2; i++) this.dragon(i, 2, 58 * this.wide, 45, 'ult');
+      this.ev('ult', { x: this.p.x, y: this.p.y }); return true;
+    }
+    stepUlt(dt) {
+      if (this.ultT <= 0) return;
+      this.ultT -= dt; this.ultTick -= dt; const V = this.view, p = this.p;
+      while (this.ultTick <= 0) {
+        this.ultTick += 0.065; const u = 1 - this.ultT / ULT_TIME; let x = clamp(p.x + this.rng.range(-1, 1) * V.w, -HALF, HALF), y = clamp(p.y + this.rng.range(-1, 1) * V.h, -HALF, HALF);
+        const e = this.rng() < 0.7 && this.pick(Math.max(V.w, V.h), 3); if (e) { x = e.x; y = e.y; }
+        const r = (54 + u * 22) * this.wide; this.after(0.24, () => { this.blast(x, y, r, 42, 160, 'ult'); this.ev('boom', { x, y, r, kind: 'ult' }); }); this.ev('fall', { x, y });
+      }
+      if (this.ultT <= 0) this.after(0.4, () => { this.blast(this.p.x, this.p.y, 250, 90, 420, 'ult'); this.bestUlt = Math.max(this.bestUlt, this.ultKills); this.ev('ultend', { x: this.p.x, y: this.p.y, n: this.ultKills }); });
+    }
+    after(s, fn) { this.later.push({ t: s, fn }); }
+
+    /* ---- arrivals ---- */
+    spawn(type, x, y, o) {
+      const T = FOES[type], lv = Math.max(1, this.foeLevel - (this.rng() < 0.4 ? 1 : 0)), hp = T.hp * PN.foeHp(lv), a = this.rng() * TAU, d = Math.sqrt(this.rng()) * 230;
+      const e = { type, lv, tier: Math.min(3, ((lv - 1) / 4) | 0), x: clamp(x, -HALF, HALF), y: clamp(y, -HALF, HALF), vx: 0, vy: 0, kx: 0, ky: 0, ox: Math.cos(a) * d, oy: Math.sin(a) * d, r: T.r, hp, top: hp, speed: T.speed * this.rng.range(0.85, 1.2) * (1 + lv * 0.012), flash: 0, age: 0, stun: 0, mode: 'chase', bold: T.r > 40 || type === 'fat', stand: 150 + Math.sqrt(this.rng()) * 400, side: this.rng() < 0.5 ? 1 : -1, mt: this.rng() * 3, face: 1, hop: this.rng() * 6, air: 0, dead: false };
+      if (o) Object.assign(e, o); this.foes.push(e); this.sent++; if (T.r > 40) this.ev('spawn', { type, x: e.x, y: e.y }); else if (type !== 'little' && !(this.met || (this.met = {}))[type]) { this.met[type] = true; this.ev('spawn', { type, x: e.x, y: e.y }); }
+      return e;
+    }
+    edge() {
+      const w = this.view.w + 40, h = this.view.h + 40, p = this.p;
+      for (let i = 0; i < 8; i++) { const side = this.rng.int(4), u = this.rng.range(-1, 1), x = p.x + (side < 2 ? (side ? w : -w) : u * w) + this.rng.range(-20, 20), y = p.y + (side < 2 ? u * h : (side > 2 ? h : -h)) + this.rng.range(-20, 20); if (Math.abs(x) < HALF && Math.abs(y) < HALF) return [x, y]; }
+      // The camera sees that whole side of the yard: climb over a far wall
+      for (;;) { const s = this.rng.int(4), u = this.rng.range(-HALF, HALF), x = s < 2 ? (s ? HALF : -HALF) : u, y = s < 2 ? u : (s > 2 ? HALF : -HALF); if (Math.hypot(x - p.x, y - p.y) > 330) return [x, y]; }
+    }
+    step2(table) { const u = this.progress; let v = table[0][1]; for (const q of table) if (u >= q[0]) v = q[1]; return v; }
+    direct(dt) {
+      const S = this.stage, u = this.progress;
+      const lv = 1 + Math.floor(u * (S.top - 1) + 1e-6) + (this.round - 1) * 7; if (lv > this.foeLevel) { this.foeLevel = lv; this.ev('foelevel', { n: lv }); }
+      let want = S.alive[0][1]; for (let i = 1; i < S.alive.length; i++) { const a = S.alive[i - 1], b = S.alive[i]; if (u >= a[0]) want = PN.lerp(a[1], b[1], clamp((u - a[0]) / (b[0] - a[0]), 0, 1)); }
+      want = Math.min(want, S.alive[0][1] + (this.t + (this.round - 1) * 60) * 22);   // the yard fills up over the first half minute
+      const room = Math.min(want - this.foes.length, S.total - this.sent); this.pour = Math.min(room, (this.pour || 0) + dt * 170);
+      if (this.pour >= 1 && this.pour >= Math.min(6, room)) {
+        const mix = this.step2(S.mix); let sum = 0; for (const k in mix) sum += mix[k];
+        // They come in clumps through one gap at a time, which keeps the crowd lumpy
+        while (this.pour >= 1) { const [x, y] = this.edge(), n = Math.min(this.pour, 5 + this.rng.int(9)); for (let i = 0; i < n; i++) { let r = this.rng() * sum, type = 'little'; for (const k in mix) { r -= mix[k]; if (r <= 0) { type = k; break; } } this.spawn(type, x + this.rng.range(-45, 45), y + this.rng.range(-45, 45)); } this.pour -= n; }
+      }
+      // Hand out courage: nearest of a few samples first
+      if (this.tick % 6 === 0) { let bold = 0; for (const e of this.foes) if (e.bold) bold++; const quota = this.quota; for (let i = 0; i < 14 && bold < quota; i++) { const e = this.pick(620, 5); if (e && !e.bold) { e.bold = true; bold++; } } }
+      if (this.giants < S.giants.length && u >= S.giants[this.giants]) { this.giants++; this.spawn('giant', ...this.edge()); this.ev('giant', {}); }
+      if (!this.bossSent && u > 0.86) this.callBoss();
+      if (!this.boss && this.bossSent && this.left <= 0) this.win();
+    }
+    get quota() { return Math.round((34 + this.foeLevel * 9 + Math.min(this.t, 90) * 0.25) * (this.stage.push || 1) * (this.boss ? 0.7 : 1)); }
+    callBoss() {
+      const [x, y] = this.edge(), hp = FOES.boss.hp * this.stage.boss * (1 + (this.round - 1) * 0.9); this.bossSent = true;
+      const e = this.boss = this.spawn('boss', x, y, { hp, top: hp, mode: 'roam', mt: 3, turn: 0, segs: [] }); for (let i = 0; i < 7; i++) e.segs.push({ x, y }); this.ev('boss', {});
+    }
+    bossDown(e) { this.boss = null; this.ev('bossdown', { x: e.x, y: e.y, segs: e.segs }); this.drop('peach', e.x, e.y, 50); for (let i = 0; i < 8; i++) this.drop('coin', e.x + this.rng.range(-80, 80), e.y + this.rng.range(-80, 80), 20); }
+    win() {
+      if (this.stage.endless) { this.round++; this.sent = this.foes.length; this.bossSent = false; this.giants = 0; this.p.hp = Math.min(this.p.max, this.p.hp + 40); this.ev('round', { n: this.round }); } else { this.state = 'won'; this.ev('won', {}); }
+    }
+
+    /* ---- monsters ---- */
+    dizzy(e, s) { e.mode = 'dizzy'; e.mt = s; e.vx = e.vy = 0; this.ev('dizzy', { x: e.x, y: e.y }); }
+    think(e, dt) {
+      const p = this.p; let dx = p.x - e.x, dy = p.y - e.y, d = Math.sqrt(dx * dx + dy * dy) || 1, sp = e.speed; e.mt -= dt;
+      // Far away each heads for its own spot around her, so they close in from every side
+      // and only so many dare to attack at a time; the rest crowd around and shuffle.
+      if (this.left <= 120) sp *= 1.7;
+      else if (!e.bold) { if (d < e.stand) { const q = dx; dx = -dy * e.side; dy = q * e.side; sp *= d < e.stand - 45 ? 0.5 : 0.22; if (d < e.stand - 45) { dx -= q * 0.9; dy -= (p.y - e.y) * 0.9; } } else if (d > e.stand + 60) { dx += e.ox; dy += e.oy; } d = Math.sqrt(dx * dx + dy * dy) || 1; }
+      if (e.type === 'bull') {
+        if (e.mode === 'chase' && d < 260 && e.mt < 0 && this.t > this.bullAt) { this.bullAt = this.t + 0.9; e.mode = 'aim'; e.mt = 0.8; e.ax = (p.x - e.x) / d; e.ay = (p.y - e.y) / d; } else if (e.mode === 'aim') { sp = 0; if (e.mt < 0) { e.mode = 'rush'; e.mt = 0.7; } } else if (e.mode === 'rush') { dx = e.ax; dy = e.ay; d = 1; sp = 430; if (e.mt < 0) { e.mode = 'chase'; e.mt = 3 + this.rng() * 2; } }
+      } else if (e.type === 'water') { if (d < 230) { sp *= 0.15; if (e.mt < 0) { e.mt = 4 + this.rng() * 2; if (this.blobs.length < 7) { this.blobs.push({ x: e.x, y: e.y, vx: (p.x - e.x) / d * 135, vy: (p.y - e.y) / d * 135, t: 0, hit: FOES.water.hit * PN.foeHit(e.lv) }); this.ev('spit', { x: e.x, y: e.y }); } } } }
+      const k = e.mode === 'rush' ? 1 : Math.min(1, dt * 5); e.vx += (dx / d * sp - e.vx) * k; e.vy += (dy / d * sp - e.vy) * k; if (e.vx > 6) e.face = 1; else if (e.vx < -6) e.face = -1;
+    }
+    stepFoes(dt, slow) {
+      const F = this.foes, N = this.next, H = this.head, odd = this.tick & 1, p = this.p, m = dt * slow, fall = Math.exp(-dt * 7);
+      for (let i = 0; i < F.length; i++) {
+        const e = F[i]; if (e.dead) continue; e.age += dt; if (e.flash > 0) e.flash -= dt * 7;
+        if (e.type === 'boss') { this.stepBoss(e, m); continue; }
+        if (e.stun > 0) { e.stun -= dt; e.vx = e.vy = 0; } else if ((i & 1) === odd) this.think(e, m * 2);
+        if ((i & 1) === odd) {
+          // Shoulder room: push apart from neighbours in this cell and the four around the nearest corner
+          const gx = (e.x - ORG) / CELL, gy = (e.y - ORG) / CELL, ix = gx | 0, iy = gy | 0, sx = gx - ix > 0.5 ? 1 : -1, sy = gy - iy > 0.5 ? 1 : -1; let px = 0, py = 0;
+          for (let q = 0; q < 4; q++) { const cx = ix + (q & 1 ? sx : 0), cy = iy + (q & 2 ? sy : 0); if (cx < 0 || cy < 0 || cx >= COLS || cy >= COLS) continue; let guard = 0; for (let j = H[cy * COLS + cx]; j >= 0 && guard < 22; j = N[j], guard++) { if (j === i) continue; const o = F[j]; if (!o || o.dead) continue; const dx = e.x - o.x, dy = e.y - o.y, w = (e.r + o.r) * 0.92, d2 = dx * dx + dy * dy; if (d2 < w * w && d2 > 0.001) { const d = Math.sqrt(d2), s = (w - d) / d * (o.r > e.r * 1.4 ? 0.6 : o.r * 1.4 < e.r ? 0.05 : 0.42); px += dx * s; py += dy * s; } } }
+          e.x += PN.clamp(px, -5, 5); e.y += PN.clamp(py, -5, 5);
+        }
+        if (e.kx || e.ky) { e.kx *= fall; e.ky *= fall; if (Math.abs(e.kx) + Math.abs(e.ky) < 3) e.kx = e.ky = 0; }
+        e.x = clamp(e.x + e.vx * m + e.kx * dt, -HALF, HALF); e.y = clamp(e.y + e.vy * m + e.ky * dt, -HALF, HALF); e.hop += m * (3 + e.speed * 0.07);
+      }
+      if (p.inv <= 0 && this.state === 'play') for (const e of this.around(p.x, p.y, 7)) if (e.age > 0.4 && !(e.stun > 0) && e.mode !== 'dizzy') { this.hurt(FOES[e.type].hit * PN.foeHit(e.lv), e.type); break; }
+    }
+    stepBoss(e, dt) {
+      const p = this.p, dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) || 1; let vx = 0, vy = 0, k = 3; e.mt -= dt;
+      if (e.mode === 'roam') {
+        const s = Math.sin(e.age * 1.7) * 0.7, c = Math.cos(s), n = Math.sin(s); vx = (dx * c - dy * n) / d * e.speed; vy = (dx * n + dy * c) / d * e.speed;
+        if (e.mt < 0) { const m = this.stage.moves[e.turn++ % this.stage.moves.length]; e.mode = m === 'charge' ? 'aim' : m; e.ax = dx / d; e.ay = dy / d; e.mt = { charge: 0.95, roar: 0.9, slam: 1.25 }[m]; this.ev(m === 'charge' ? 'aim' : m, { x: e.x, y: e.y, boss: true }); if (m === 'slam') { e.tx = p.x + p.vx * 0.45; e.ty = p.y + p.vy * 0.45; e.sx = e.x; e.sy = e.y; } }
+      } else if (e.mode === 'aim') { if (e.mt < 0) { e.mode = 'rush'; e.mt = 0.95; this.ev('rush', { x: e.x, y: e.y }); } } else if (e.mode === 'rush') { vx = e.ax * 620; vy = e.ay * 620; k = 14; if ((Math.abs(e.x) >= HALF - 2 || Math.abs(e.y) >= HALF - 2) && e.mt < 0.8) { this.ev('wall', { x: e.x, y: e.y }); this.dizzy(e, 3.2); } else if (e.mt < 0) this.dizzy(e, 1.9); } else if (e.mode === 'roar') { if (e.mt < 0) { for (let i = 0; i < 26; i++) { const a = i / 26 * TAU; this.spawn('quick', e.x + Math.cos(a) * 80, e.y + Math.sin(a) * 80, { stun: 0.6 }); } this.sent -= 26; this.dizzy(e, 1.4); } } else if (e.mode === 'slam') {
+        const u = clamp(1 - e.mt / 1.25, 0, 1); e.air = Math.sin(u * Math.PI); e.x = PN.lerp(e.sx, clamp(e.tx, -HALF, HALF), u); e.y = PN.lerp(e.sy, clamp(e.ty, -HALF, HALF), u);
+        if (e.mt < 0) { e.air = 0; this.ev('land', { x: e.x, y: e.y, r: 130 }); if (Math.hypot(p.x - e.x, p.y - e.y) < 130) this.hurt(FOES.boss.hit); this.dizzy(e, 2.2); }
+      } else if (e.mode === 'dizzy' && e.mt < 0) { e.mode = 'roam'; e.mt = 2.6; }
+      e.vx += (vx - e.vx) * Math.min(1, dt * k); e.vy += (vy - e.vy) * Math.min(1, dt * k); if (Math.abs(e.vx) > 8) e.face = Math.sign(e.vx); else if (e.mode === 'aim') e.face = Math.sign(e.ax) || 1;
+      e.x = clamp(e.x + e.vx * dt, -HALF, HALF); e.y = clamp(e.y + e.vy * dt, -HALF, HALF);
+      let q = e; for (const s of e.segs) { const sx = s.x - q.x, sy = s.y - q.y, sd = Math.hypot(sx, sy) || 1, g = q === e ? 46 : 34; if (sd > g) { s.x = q.x + sx / sd * g; s.y = q.y + sy / sd * g; } q = s; }
+    }
+
+    /* ---- the girl ---- */
+    hurt(n, by) {
+      const p = this.p; if (p.inv > 0 || this.state !== 'play') return;
+      p.hp -= n; p.inv = 0.65; this.ev('hurt', { x: p.x, y: p.y, n, by, hp: p.hp });
+      for (const e of this.around(p.x, p.y, 92)) if (e.r < 40) { const dx = e.x - p.x, dy = e.y - p.y, d = Math.sqrt(dx * dx + dy * dy) || 1; e.kx = dx / d * 330; e.ky = dy / d * 330; e.stun = Math.max(e.stun, 0.35); }
+      if (p.hp <= 0) { p.hp = 0; this.state = 'lost'; this.ev('lost', { x: p.x, y: p.y }); }
+    }
+    stepPlayer(dt) {
+      const p = this.p, i = this.input, l = Math.hypot(i.x, i.y), on = l > 0.08, n = l || 1, sp = on ? this.speed * Math.max(0.5, Math.min(1, l)) : 0, k = Math.min(1, dt * 16);
+      p.vx += (i.x / n * sp - p.vx) * k; p.vy += (i.y / n * sp - p.vy) * k; p.x = clamp(p.x + p.vx * dt, -HALF + 12, HALF - 12); p.y = clamp(p.y + p.vy * dt, -HALF + 12, HALF - 12);
+      if (Math.abs(p.vx) > 12) p.face = Math.sign(p.vx); if (on) { p.ax = i.x / n; p.ay = i.y / n; } p.moving = Math.hypot(p.vx, p.vy) / this.speed; p.inv = Math.max(0, p.inv - dt); if (p.hp < p.max) p.hp = Math.min(p.max, p.hp + dt * (0.5 + 0.35 * this.pass('charm')));
+      for (const q of this.str.lay(p.x, p.y, () => false)) this.ev('loop', { x: p.x, y: p.y, loop: q }); for (const q of this.str.loops) q.age += dt;
+    }
+    stepPicks(dt) {
+      const p = this.p, R = 80 * (1 + 0.35 * this.pass('luck')), all = this.state === 'won'; let n = 0;
+      for (const c of this.picks) {
+        c.age += dt; const dx = p.x - c.x, dy = p.y - c.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+        if (c.pull || all || (d < R && c.age > 0.25)) { c.pull += dt; const s = Math.min(d, (200 + c.pull * 1000) * dt); c.x += dx / d * s; c.y += dy / d * s; if (d < 18) { if (c.kind === 'coin') { this.gain(c.v); this.ev('coin', {}); } else { p.hp = Math.min(p.max, p.hp + c.v); this.ev('heal', { x: p.x, y: p.y, n: c.v }); } continue; } }
+        if (c.age < 40) this.picks[n++] = c;
+      }
+      this.picks.length = n;
+    }
+    gain(v) { if (this.state !== 'play') return; this.xp += v * (1 + 0.12 * this.pass('luck')); while (this.xp >= this.need()) { this.xp -= this.need(); this.level++; this.draftDue++; this.ev('levelup', { x: this.p.x, y: this.p.y, n: this.level }); } }
+    /* Three envelopes. New spells turn up more often while she knows few. */
+    cards() {
+      const pool = [], known = Object.keys(this.spells);
+      for (const id in PN.SPELLS) { const k = this.spells[id] || 0; if (k >= PN.SPELL_MAX || (!k && known.length >= PN.SPELL_SLOTS)) continue; pool.push([id, k ? 1.5 : known.length < 3 ? 3 : 1.5]); }
+      for (const id in PN.PASSIVES) if (this.pass(id) < PN.PASSIVES[id]) pool.push([id, id === 'charm' && this.p.hp < this.p.max * 0.5 ? 2 : 0.8]);
+      const out = []; while (out.length < 3 && pool.length) { let s = 0; for (const q of pool) s += q[1]; let r = this.rng() * s, i = 0; for (; i < pool.length - 1; i++) { r -= pool[i][1]; if (r <= 0) break; } out.push(pool.splice(i, 1)[0][0]); }
       return out;
     }
-    takeUpgrade(id) {
-      this.up[id]++;
-      this.draftDue = false; this.draftsTaken++;
-      if (id === 'armor') this.armor = Math.min(this.armorMax, this.armor + 1);
-      this.invuln = Math.max(this.invuln, 0.8);
+    take(id) {
+      if (this.draftDue <= 0) return; this.draftDue--;
+      if (PN.SPELLS[id]) { this.spells[id] = (this.spells[id] || 0) + 1; this.cd[id] = 0.2; if (this.spells[id] === PN.SPELL_MAX) this.ev('awaken', { x: this.p.x, y: this.p.y, id }); } else { this.passives[id] = this.pass(id) + 1; if (id === 'charm') { this.p.max += 22; this.p.hp = Math.min(this.p.max, this.p.hp + 45); } if (id === 'long') this.str.max = this.maxString(); }
     }
 
-    /* ---- tutorial (level 1-1 only) ---- */
-    tutStep(n) {
-      this.tut.step = n; this.tut.t = 0;
-      if (n === 2) for (let i = 0; i < 9; i++) {
-        const e = this.dir.spawn('husk', 0.1 + (i % 3 - 1) * 0.36, 172 + Math.floor(i / 3) * 58, i % 3 === 1 ? 2 : i % 2);
-        e.speed = 8;
-      }
-      if (n >= 3) { this.coreT = 1; }
-      this.emit('tut', { step: n });
-    }
-    updateTutorial(dt) {
-      const T = this.tut;
-      T.t += dt;
-      if (T.step === 1 && this.held >= 24 && this.holdT > 0.6) this.tutStep(2);
-      if (T.step === 1 || T.step === 2) {
-        // Tutorial light waits for the player: free photons do not expire mid-lesson
-        for (const p of this.photons) if (p.state === 'free') p.life = Math.max(p.life, 2);
-        const loose = this.photons.length;
-        if (loose < 24 && !this.cores.length) this.addCore(-170, -40, 0, 1e9);
-      }
-      if (T.step === 3 && !this.foes.some((e) => !e.dead)) this.tutStep(4);
-      else if (T.step === 3 && T.t > 9) this.tutStep(4);
-      if (T.step === 4 && T.t > 7) { this.tut = null; this.emit('tut', { step: 5 }); }
-    }
-
-    /* ---- input ---- */
-    pointer(type, x, y, ox, oy) {
-      const C = this.cur;
-      C.seen = true; C.rx = x; C.ry = y; C.ox = ox || 0; C.oy = oy || 0;
-      if (type === 'down') {
-        C.down = true; C.x = x; C.y = y; this.emptyHold = false; this.emptySaid = false;
-        this.hist = [[x, y]];
-        this.holdT = 0; this.aimT = 0; this.aim = null;
-        if (this.state !== 'play') return;
-        for (const c of this.cores) if (!c.dead && Math.hypot(c.x - x, c.y - y) < c.r + 24) { this.detonate(c); break; }
-        this.emit('hold');
-      } else if (type === 'up' && C.down) {
-        this.hist.push([x, y]); this.measure();
-        // People often stop just before letting go: honour the flick from the last fifth of a second
-        for (let back = 1, now = this.vel; back <= 11; back++) { this.measure(back); if (this.vel.speed <= Math.max(420, now.speed)) this.vel = now; else now = this.vel; }
-        C.down = false;
-        if (this.state === 'play') this.fling();
-        this.emit('release');
-      }
-    }
-    measure(back) {
-      const h = this.hist, n = h.length - (back || 0), k = Math.min(n - 1, 7);
-      if (k < 1) { this.vel = { x: 0, y: 0, speed: 0 }; return; }
-      const t = k / 60, a = h[n - 1], b = h[n - 1 - k];
-      const vx = (a[0] - b[0]) / t, vy = (a[1] - b[1]) / t;
-      this.vel = { x: vx, y: vy, speed: Math.hypot(vx, vy) };
-    }
-    /* ---- one fixed step (1/60 s of real time) ---- */
     step(dt) {
-      const C = this.cur, r = this.rng, playing = this.state === 'play';
-      // Gathering slows the world, but only for a breath; a running chain slows it too, so you can watch it travel
-      const calmHand = playing && C.down && this.holdT < this.focus, burning = playing && this.chain >= 3 && (this.blasts.length || this.waves.length);
-      this.scale += ((calmHand ? 0.46 : 1) * (burning ? 0.5 : 1) - this.scale) * Math.min(1, dt * (calmHand || burning ? 9 : 3));
-      this.stop = Math.max(0, this.stop - dt);
-      const w = dt * this.scale * (this.stop > 0 ? 0.12 : 1);     // world time
-      const s = dt * (0.55 + 0.45 * this.scale);                  // suction time stays responsive
-      this.time += dt;
-      this.invuln = Math.max(0, this.invuln - dt);
-      this.breakCd = Math.max(0, this.breakCd - dt);
-      if (C.seen) {
-        const k = Math.min(1, dt * 28);
-        C.x += (C.rx + C.ox - C.x) * k; C.y += (C.ry + C.oy - C.y) * k;
-        this.hist.push([C.rx, C.ry]);
-        if (this.hist.length > 20) this.hist.shift();
-        this.measure();
-      }
-      for (const p of this.win.panes) p.glow = Math.max(0, p.glow - dt * 1.3);
-      if (!playing) { AB.stepPhotons(this, w, s); return; }
-
-      if (C.down) {
-        this.holdT += dt;
-        if ((this.aimT -= dt) <= 0) { this.aimT = 0.08; this.aim = this.plan(); }
-        // Holding over empty glass must say so at once, not after a wasted drag
-        this.emptyHold = this.holdT > 0.4 && !this.held && !this.photons.some((p) => p.state === 'sucked');
-        if (this.emptyHold && !this.emptySaid) { this.emptySaid = true; this.emit('empty', { x: C.x, y: C.y }); }
-      } else this.emptyHold = false;
-      this.stepBlasts(dt);
-      if (this.state !== 'play') return;
-      if (this.tut) this.updateTutorial(dt);
-      const calm = this.tut && this.tut.step < 3;
-      if (!calm) {
-        // Dead window after a clear: bring the next photon stream in early so hands can pre-gather
-        if (!this.dir.queue.length && this.foes.length < 3 && this.streamT > 1.2) this.streamT = 1.2;
-        this.streamT -= dt;
-        if (this.streamT <= 0) { this.streamT = r.range(4, 6); this.addStream(); }
-        this.trickleT -= dt;
-        if (this.trickleT <= 0) {
-          this.trickleT = 0.45;
-          const a = r() * TAU, d = r.range(90, 330);
-          const p = this.photon(Math.cos(a) * d, Math.sin(a) * d, -Math.sin(a) * 45, Math.cos(a) * 45, this.pickColor(), 'free', 8);
-          if (p) p.stream = true;
-        }
-        this.coreT -= dt;
-        const live = this.cores.length;
-        const loose = this.photons.length;
-        if (this.coreT <= 0 || (!live && loose < 40)) {
-          this.coreT = this.level.coreEvery * r.range(0.85, 1.2) * (this.win.total - this.win.onCount <= 5 ? 0.5 : 1);   // help with the last few panes
-          if (live < 4) this.addCoreRandom();
-        }
-        this.dir.step(w, dt);
-        this.randomEvents(dt);
-      }
-      for (const m of this.mirrors) {
-        m.orbit += w * 0.12; m.a += w * m.spin;
-        m.x = Math.cos(m.orbit) * 200; m.y = Math.sin(m.orbit) * 200;
-      }
-      if (this.night) this.stepNight(dt);
-      for (const b of this.booms) { b.t -= dt; if (b.t <= 0) this.detonate(b.c); }
-      this.booms = this.booms.filter((b) => b.t > 0);
-      for (const c of this.cores) { c.life -= dt; c.age += dt; }
-      this.cores = this.cores.filter((c) => !c.dead && c.life > 0);
-      if (this.up.turret) {
-        this.turretT -= w;
-        if (this.turretT <= 0 && this.foes.length) {
-          this.turretT = 3.4 - this.up.turret * 0.7;
-          const on = this.win.panes.filter((p) => p.on);
-          for (let i = 0; i < 5 && on.length; i++) {
-            const q = on.splice(r.int(on.length), 1)[0], a = r() * TAU;
-            const p = this.photon(q.cx, q.cy, 0, 0, q.color, 'proj', 6);
-            if (p) { this.launch(p, 'green', a); p.dmg = 1; q.glow = Math.max(q.glow, 0.5); }
-          }
-        }
-      }
-      AB.stepFoes(this, w, dt);
-      AB.stepPhotons(this, w, s);
-      this.foes = this.foes.filter((e) => !e.dead);
-
-      if (this.win.done && !this.level.boss) this.finish();
-      const D = this.level.drafts, frac = this.level.boss && this.dir.boss ? this.dir.bossProgress() : this.win.onCount / this.win.total;
-      if (this.state === 'play' && !this.draftDue && this.draftsTaken < D.length && frac >= D[this.draftsTaken]) this.draftDue = true;
+      this.t += dt; this.tick++; const live = this.state === 'play';
+      if (live) { this.stepPlayer(dt); this.direct(dt); } else { this.p.vx *= 0.9; this.p.vy *= 0.9; this.p.moving *= 0.9; }
+      this.rebuild();
+      if (live) this.cast(dt); this.stepSpells(dt); this.stepUlt(dt); for (const b of this.burns) this.stepBurn(b, dt); this.burns = this.burns.filter((b) => !b.done);
+      const due = []; for (const l of this.later) if ((l.t -= dt) <= 0) { l.out = true; due.push(l); } if (due.length) { this.later = this.later.filter((l) => !l.out); for (const l of due) l.fn(); }
+      this.slowT = Math.max(0, this.slowT - dt); this.stringCd = Math.max(0, this.stringCd - dt); if ((this.comboT -= dt) <= 0 && this.combo) this.combo = 0;
+      if (this.state !== 'lost') this.stepFoes(dt, this.slowT > 0 ? 0.35 : 1);
+      for (const b of this.blobs) { b.t += dt; b.x += b.vx * dt; b.y += b.vy * dt; if (Math.hypot(b.x - this.p.x, b.y - this.p.y) < 17) { b.out = true; this.hurt(b.hit); } if (b.t > 3.2) b.out = true; } this.blobs = this.blobs.filter((b) => !b.out);
+      this.stepPicks(dt);
+      let n = 0; const F = this.foes; for (let i = 0; i < F.length; i++) if (!F[i].dead) F[n++] = F[i]; if (n !== F.length) { F.length = n; this.rebuild(); }
     }
-    stepNight(dt) {
-      const N = this.night;
-      N.t += dt;
-      const c = N.t % 24, closing = c > 9 && c < 19;
-      if (closing && N.phase === 0) { N.phase = 1; this.emit('night', { on: true }); }
-      if (!closing && N.phase === 1) { N.phase = 0; this.emit('night', { on: false }); }
-      N.warn = c > 6.5 && c <= 9;
-      N.r += ((closing ? 205 : 420) - N.r) * Math.min(1, dt * 0.6);
-    }
-    randomEvents(dt) {
-      this.eventT -= dt;
-      if (this.eventT > 0) return;
-      this.eventT = this.rng.range(30, 38);
-      const kind = this.rng.pick(['storm', 'swarm'].filter((k) => k !== this.lastEvent));
-      this.lastEvent = kind;
-      if (kind === 'storm') {
-        const c = this.pickColor();
-        for (let i = 0; i < 110; i++) this.photon(this.rng.range(-330, 330), -330 - this.rng() * 160, this.rng.range(-40, 40), this.rng.range(110, 230), c, 'free', 7);
-        this.emit('event', { kind, color: c });
-      } else {
-        const color = this.pickColor(), a = this.rng() * TAU;
-        for (let i = 0; i < 26; i++) this.dir.spawn('husk', a + i / 26 * TAU, SPAWN_R + (i % 2) * 46, this.rng() < 0.5 ? color : this.rng.int(3));
-        this.emit('event', { kind, color });
-      }
-    }
-
-    /* ---- results ---- */
-    stars() {
-      const [kind, n] = this.level.star;
-      const third = kind === 'tuned' ? this.win.lockedCount >= n : kind === 'combo' ? this.bestChain >= n : this.up.armor === 0 && this.stats.hits === 0;
-      return [this.state === 'won', this.state === 'won' && this.stats.hits <= 1, this.state === 'won' && third];
-    }
+    seals() { const S = this.stage; return [this.state === 'won', this.bestUlt >= S.goalUlt, this.bestLoop >= S.goalLoop]; }
   };
 })();

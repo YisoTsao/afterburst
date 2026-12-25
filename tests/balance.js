@@ -1,20 +1,17 @@
-/* Bot-played balance table: node tests/balance.js [runs] [level id prefix]. A guide for tuning, not a substitute for people. */
-const AB = require('./load.js');
-const runs = +(process.argv[2] || 8), DT = 1 / 60;
-const play = (level, skill, seed) => {
-  const S = new AB.Sim(level, { seed }), bot = new AB.Bot(S, skill, seed * 31 + 1), pick = AB.makeRng(seed);
-  while (S.state === 'play' && S.time < (level.endless ? 180 : 240)) {
-    bot.step(DT); S.step(DT); S.events.length = 0;
-    if (S.draftDue && !S.cur.down) S.takeUpgrade(pick.pick(S.draftCards()).id);
+/* Bots play a stage. node tests/balance.js [runs] [stage id] [skill] */
+const PN = require('./load.js'), runs = +process.argv[2] || 3, only = process.argv[3], sk = process.argv[4];
+for (const st of PN.STAGES) {
+  if (only && st.id !== only) continue;
+  for (const k of sk ? [+sk] : [0.2, 0.55, 0.9]) {
+    const a = []; let cost = 0, steps = 0;
+    for (let i = 0; i < runs; i++) {
+      const S = new PN.Sim(st, { seed: 100 + i * 7 }), b = new PN.Bot(S, k, i + 1); let peak = 0, seen = 0, min = 100;
+      const t0 = process.hrtime.bigint();
+      while (S.state === 'play' && S.t < (st.endless ? 900 : 600)) { b.step(1 / 60); S.step(1 / 60); steps++; peak = Math.max(peak, S.foes.length); if (S.tick % 30 === 0) { let n = 0; for (const e of S.foes) if (Math.abs(e.x - S.p.x) < 510 && Math.abs(e.y - S.p.y) < 510) n++; seen = Math.max(seen, n); } min = Math.min(min, S.p.hp / S.p.max * 100); S.events.length = 0; }
+      cost += Number(process.hrtime.bigint() - t0) / 1e6;
+      a.push({ won: S.state === 'won', t: S.t, left: S.left, lv: S.level, flv: S.foeLevel, peak, seen, ult: S.bestUlt, loop: S.bestLoop, ults: S.ults, min, round: S.round });
+    }
+    const m = (f) => (a.reduce((s, x) => s + f(x), 0) / a.length).toFixed(0);
+    console.log(st.id, 'skill', k, 'win', a.filter((x) => x.won).length + '/' + runs, 'time', m((x) => x.t), 'left', m((x) => x.left), 'level', m((x) => x.lv), 'foe level', m((x) => x.flv), 'alive', m((x) => x.peak), 'on screen', m((x) => x.seen), 'ults', m((x) => x.ults), 'best ult', m((x) => x.ult), 'best loop', m((x) => x.loop), 'lowest hp', m((x) => x.min) + '%', 'round', m((x) => x.round), (cost / steps).toFixed(2) + 'ms/step');
   }
-  return S;
-};
-const avg = (a) => a.reduce((x, y) => x + y, 0) / (a.length || 1);
-console.log('level  skill  win%  time  hits  tuned  chain  score  breaks dawns');
-const only = process.argv[3] || '';
-for (const level of [...AB.LEVELS, AB.ENDLESS].filter((l) => l.id.startsWith(only))) for (const skill of [0.2, 0.6, 1]) {
-  const rs = Array.from({ length: runs }, (_, i) => play(level, skill, i + 1));
-  console.log(level.id.padEnd(7), skill, String(Math.round(100 * avg(rs.map((s) => (s.state === 'won' ? 1 : 0))))).padStart(6),
-    avg(rs.map((s) => s.time)).toFixed(0).padStart(6), avg(rs.map((s) => s.stats.hits)).toFixed(1).padStart(5), avg(rs.map((s) => s.win.lockedCount)).toFixed(0).padStart(5),
-    avg(rs.map((s) => s.bestChain)).toFixed(1).padStart(6), avg(rs.map((s) => s.score)).toFixed(0).padStart(8), avg(rs.map((s) => s.stats.breaks)).toFixed(1).padStart(6), avg(rs.map((s) => s.stats.dawns)).toFixed(1).padStart(5), level.endless ? 'floor ' + avg(rs.map((s) => s.floor)).toFixed(1) : '');
 }

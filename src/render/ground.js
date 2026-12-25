@@ -1,0 +1,41 @@
+/* Paints a whole festival ground, walls and all, as one picture: 2048 units square, one texel per unit. */
+(function () {
+  'use strict';
+  const PN = globalThis.PN, TAU = Math.PI * 2;
+  const SPAN = PN.SPAN = 2048;
+  PN.LOOKS = [
+    { base: ['#2b6f78', '#2f7a80', '#27666f', '#33828a'], seam: '#1b4c57', edge: '#4aa2a4', mark: '#5bb8b0', out: '#10313b', roof: '#d8402f', roof2: '#a92a26', wall: '#f0c98a', glyph: '福', amb: [0.74, 0.76, 0.86], tile: 'slab', lamp: [1, 0.6, 0.3] },
+    { base: ['#8f4157', '#9a485c', '#833a50', '#a45064'], seam: '#5d2540', edge: '#c06a78', mark: '#d98a86', out: '#32142c', roof: '#1d8f86', roof2: '#146a68', wall: '#ffd79a', glyph: '春', amb: [0.76, 0.68, 0.82], tile: 'brick', lamp: [1, 0.72, 0.35] },
+    { base: ['#3a4f9c', '#4058a8', '#34478e', '#4862b4'], seam: '#25336e', edge: '#6f8ae0', mark: '#86a4f0', out: '#141a44', roof: '#f08a1d', roof2: '#c4611a', wall: '#ffe6b8', glyph: '圓', amb: [0.72, 0.7, 0.88], tile: 'fan', lamp: [1, 0.55, 0.45] }
+  ];
+  PN.paintGround = function (look) {
+    const L = PN.LOOKS[look], c = document.createElement('canvas'); c.width = c.height = SPAN;
+    const x = c.getContext('2d'), r = PN.makeRng(11 + look), D = PN.draw, E = PN.HALF + 26;
+    x.fillStyle = L.out; x.fillRect(0, 0, SPAN, SPAN); x.translate(SPAN / 2, SPAN / 2);
+    x.save(); x.beginPath(); x.rect(-E, -E, E * 2, E * 2); x.clip(); x.fillStyle = L.seam; x.fillRect(-E, -E, E * 2, E * 2);
+    const slab = (a, b, w, h) => { D.rr(x, a + 1.5, b + 1.5, w - 3, h - 3, 5, r.pick(L.base)); x.globalAlpha = 0.35; D.rr(x, a + 4, b + 3, w - 8, 2, 1, L.edge); x.globalAlpha = 1; if (r() < 0.12) { x.globalAlpha = 0.4; D.line(x, [[a + w * r(), b + 4], [a + w * r(), b + h * 0.5], [a + w * r(), b + h - 5]], 1.5, L.seam); x.globalAlpha = 1; } };
+    if (L.tile === 'slab') for (let j = 0, b = -E; b < E; b += 58, j++) for (let a = -E - (j % 2) * 48; a < E; a += 96) slab(a, b, 96, 58);
+    if (L.tile === 'brick') for (let b = -E, j = 0; b < E; b += 34, j++) for (let a = -E - (j % 2) * 36; a < E; a += 72) slab(a, b, 72, 34);
+    if (L.tile === 'fan') for (let j = 0, b = -E; b < E + 80; b += 36, j++) for (let a = -E - (j % 2) * 40; a < E + 80; a += 80) { const f = r.pick(L.base); D.circ(x, a, b, 41, L.seam); D.circ(x, a, b, 38.5, f); x.strokeStyle = L.edge; x.globalAlpha = 0.28; x.lineWidth = 2; for (const q of [28, 17]) { x.beginPath(); x.arc(a, b, q, 0, TAU); x.stroke(); } x.globalAlpha = 1; }
+    // A paper-cut medallion set into the middle
+    x.globalAlpha = 0.5; x.strokeStyle = x.fillStyle = L.mark; x.lineWidth = 7;
+    for (const q of [236, 214]) { x.beginPath(); x.arc(0, 0, q, 0, TAU); x.stroke(); }
+    for (let i = 0; i < 16; i++) { x.save(); x.rotate(i / 16 * TAU); x.beginPath(); x.moveTo(0, -198); x.quadraticCurveTo(34, -166, 0, -120); x.quadraticCurveTo(-34, -166, 0, -198); x.moveTo(0, -180); x.quadraticCurveTo(-13, -160, 0, -142); x.quadraticCurveTo(13, -160, 0, -180); x.fill('evenodd'); x.beginPath(); x.arc(0, -107, 5, 0, TAU); x.fill(); x.restore(); }
+    x.lineWidth = 4; x.beginPath(); x.arc(0, 0, 94, 0, TAU); x.stroke(); x.font = '900 128px "GoRound TC",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(L.glyph, 0, 6);
+    // Key-fret border
+    x.lineWidth = 5; const K = E - 44; for (let s = 0; s < 4; s++) { x.save(); x.rotate(s * Math.PI / 2); x.beginPath(); for (let a = -K; a < K - 30; a += 44) { x.moveTo(a, -K); x.lineTo(a + 34, -K); x.lineTo(a + 34, -K + 20); x.lineTo(a + 12, -K + 20); x.lineTo(a + 12, -K + 10); x.lineTo(a + 23, -K + 10); } x.stroke(); x.restore(); }
+    x.globalAlpha = 1; x.restore();
+    // Four low walls with tiled roofs; the far one is taller and shows a painted face
+    const roof = (len, depth) => {
+      x.fillStyle = 'rgba(8,4,20,.45)'; x.fillRect(-len, 0, len * 2, 26); x.fillStyle = L.wall; x.fillRect(-len, -20, len * 2, 26); x.fillStyle = PN.INK.INK; x.globalAlpha = 0.8; x.fillRect(-len, 2, len * 2, 4); x.globalAlpha = 1;
+      for (let q = 0; q < depth; q++) { const y = -24 - (depth - 1 - q) * 0 - q * 19; for (let a = -len; a < len; a += 26) { D.rr(x, a + 1, y - 14, 24, 24, [0, 0, 12, 12], (a / 26 + q) % 2 ? L.roof : L.roof2); } }
+      const y = -24 - depth * 19 + 4; D.rr(x, -len, y - 9, len * 2, 12, 6, PN.INK.GOLD); for (let a = -len + 60; a < len; a += 190) { D.circ(x, a, y - 6, 12, PN.INK.GOLD); D.circ(x, a, y - 6, 6, L.roof); }
+    };
+    for (const [ang, dep] of [[Math.PI / 2, 5], [-Math.PI / 2, 5], [Math.PI, 5], [0, 8]]) { x.save(); x.rotate(ang); x.translate(0, -E); roof(E + 130, dep); x.restore(); }
+    for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { x.save(); x.translate(a * (E + 60), b * (E + 60)); x.rotate(Math.PI / 4); D.rr(x, -74, -74, 148, 148, 14, PN.INK.GOLD); D.rr(x, -65, -65, 130, 130, 10, L.roof); x.rotate(-Math.PI / 4); x.fillStyle = PN.INK.CREAM; x.font = '900 84px "GoRound TC",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('春', 0, 5); x.restore(); }
+    return c;
+  };
+  /* Lanterns stand along the walls and light the yard */
+  PN.LAMPS = [];
+  for (let i = 0; i < 5; i++) { const a = -600 + i * 300; PN.LAMPS.push([a, -PN.HALF - 14], [a, PN.HALF + 26]); if (i > 0 && i < 4) PN.LAMPS.push([-PN.HALF - 18, a], [PN.HALF + 18, a]); }
+})();

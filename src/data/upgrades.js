@@ -1,32 +1,18 @@
-/* In-level drafts (reset every level) and the permanent forge. Icons are 48x48 SVG bodies using currentColor. */
+/* What a red envelope can hold. Spells cast themselves; rank 6 is the awakened form.
+   Each table is indexed by rank - 1. Damage is before power, sizes before reach, cd in seconds. */
 (function () {
   'use strict';
-  const AB = globalThis.AB;
-  const s = (d, w) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w || 3}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const f = (d) => `<path d="${d}" fill="currentColor"/>`;
-  AB.UPGRADES = [
-    { id: 'magnet',   max: 3, tone: 2, icon: s('M12 8v16a12 12 0 0 0 24 0V8') + s('M12 15h8M28 15h8', 4) },
-    { id: 'capacity', max: 3, tone: 3, icon: s('M24 6a18 18 0 1 1-13 5') + f('M24 17l7 7-7 7-7-7z') },
-    { id: 'blast',    max: 3, tone: 0, icon: f('M24 18l6 6-6 6-6-6z') + s('M24 4v7M24 37v7M4 24h7M37 24h7M10 10l5 5M33 33l5 5M38 10l-5 5M15 33l-5 5') },
-    { id: 'fork',     max: 3, tone: 1, icon: s('M24 42V26M24 26L10 8M24 26L38 8M24 26V6') + f('M24 21l5 6-5 6-5-6z') },
-    { id: 'beam',     max: 2, tone: 2, icon: s('M4 24h40M12 16l-8 8 8 8M36 16l8 8-8 8') + f('M24 16l5 8-5 8-5-8z') },
-    { id: 'echo',     max: 2, tone: 0, icon: s('M24 17a7 7 0 1 0 .1 0') + s('M24 6a18 18 0 1 0 .1 0', 2) },
-    { id: 'dawn',     max: 2, tone: 3, icon: s('M6 36h36M12 36a12 12 0 0 1 24 0') + s('M24 8v8M8 18l5 5M40 18l-5 5') },
-    { id: 'turret',   max: 3, tone: 1, icon: s('M10 40V22a14 14 0 0 1 28 0v18z') + f('M24 16l5 9-5 9-5-9z') },
-    { id: 'ember',    max: 2, tone: 0, icon: f('M24 6c2 9 12 12 12 23a12 12 0 0 1-24 0c0-6 4-8 5-13 3 2 4 4 4 7 3-4 4-10 3-17z') },
-    { id: 'thorn',    max: 3, tone: 0, icon: s('M24 12a12 12 0 1 0 .1 0') + s('M24 3v6M24 39v6M3 24h6M39 24h6M9 9l5 5M34 34l5 5M39 9l-5 5M14 34l-5 5') },
-    { id: 'slow',     max: 2, tone: 2, icon: s('M14 6h20M14 42h20M16 6c0 12 16 24 16 36M32 6c0 12-16 24-16 36') },
-    { id: 'mirror',   max: 2, tone: 2, needs: 'mirrors', icon: s('M33 6v36', 5) + s('M7 40l24-16L9 8') },
-    { id: 'armor',    max: 9, tone: 3, needs: 'hurt', icon: s('M24 5l16 6v13c0 10-8 16-16 19C16 40 8 34 8 24V11z') + f('M24 16l6 9-6 9-6-9z') }
-  ];
-  AB.upgrade = (id) => AB.UPGRADES.find((u) => u.id === id);
-
-  AB.FORGE = [
-    { id: 'wick',   costs: [120, 420],      icon: 'armor' },     // +1 starting armor
-    { id: 'lens',   costs: [80, 220, 480],  icon: 'magnet' },    // pull radius
-    { id: 'frame',  costs: [80, 220, 480],  icon: 'capacity' },  // ring capacity
-    { id: 'kiln',   costs: [150, 400],      icon: 'blast' },     // bursts light glass faster
-    { id: 'spark',  costs: [100, 300],      icon: 'ember' },     // start with extra cores
-    { id: 'choice', costs: [350],           icon: 'turret' }     // four cards per draft
-  ];
+  const PN = globalThis.PN;
+  PN.SPELLS = {
+    rocket:   { cd: [0.8, 0.75, 0.7, 0.65, 0.6, 0.5], n: [2, 3, 4, 5, 6, 9], dmg: [15, 19, 24, 29, 35, 46], r: [30, 32, 34, 37, 41, 52] },
+    sparkler: { n: [2, 3, 4, 5, 6, 8], dmg: [8, 10, 13, 16, 20, 27], r: [22, 23, 24, 25, 27, 32], orbit: [74, 82, 90, 98, 106, 122] },
+    bee:      { cd: [1.7, 1.6, 1.5, 1.4, 1.3, 1.05], n: [7, 9, 12, 15, 19, 30], dmg: [11, 13, 16, 19, 23, 30], r: [11, 11, 12, 12, 13, 15] },
+    thunder:  { cd: [2, 1.9, 1.75, 1.6, 1.45, 1.1], n: [1, 2, 2, 3, 3, 5], dmg: [24, 30, 38, 46, 56, 78], r: [105, 110, 116, 122, 130, 150], links: [6, 8, 10, 12, 15, 20] },
+    bomb:     { cd: [2.3, 2.2, 2, 1.9, 1.7, 1.4], n: [1, 1, 2, 2, 3, 5], dmg: [32, 42, 48, 60, 72, 95], r: [62, 67, 72, 78, 84, 104] },
+    fountain: { cd: [4.6, 4.4, 4.2, 4, 3.7, 3.2], n: [1, 2, 2, 3, 3, 5], dmg: [8, 9, 12, 14, 18, 24], r: [56, 60, 65, 70, 76, 92] },
+    dragon:   { cd: [6.5, 6.2, 5.8, 5.4, 5, 4.2], n: [1, 1, 1, 2, 2, 3], dmg: [26, 34, 44, 50, 62, 84], r: [44, 48, 53, 56, 60, 72] },
+    gong:     { cd: [3.2, 3, 2.8, 2.6, 2.4, 1.9], dmg: [13, 18, 24, 31, 40, 58], r: [120, 134, 148, 162, 178, 215] }
+  };
+  PN.PASSIVES = { power: 5, haste: 5, wide: 5, feet: 4, luck: 4, charm: 5, long: 4 };
+  PN.SPELL_MAX = 6; PN.SPELL_SLOTS = 6;
 })();
