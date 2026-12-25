@@ -4,7 +4,7 @@
   const PN = globalThis.PN, $ = (id) => document.getElementById(id), STEP = 1 / 60, ui = PN.ui, audio = PN.audio, cv = $('game');
   PN.save.load(); PN.lang = PN.pickLang(); ui.statics();
   let R, S, bot = null, mode = 'title', acc = 0, last = 0, ema = 16, warm = 0, endT = 0, showT = 0, keyboard = false, tips = {}, rest = 0;
-  const keys = new Set(), ptr = { id: null, touch: false, ox: 0, oy: 0, x: 0, y: 0 };
+  const keys = new Set(), ptr = { id: null, ox: 0, oy: 0, x: 0, y: 0 }, mouse = { on: false, go: false, x: 0, y: 0 };
 
   /* ---- flow ---- */
   function attract() {
@@ -15,7 +15,7 @@
   function go(name) { if (!bot) attract(); mode = name; ui.show(name); release(); }
   function play(id) {
     const st = PN.stage(id); audio.start();
-    S = PN.sim = new PN.Sim(st, { seed: (Math.random() * 1e9) | 0 }); S.view = R.view(); bot = null; tips = {}; rest = 0; acc = endT = 0; R.setLook(st.look); R.fx.clear(); R.cam.x = 0; R.cam.y = 60; audio.boss = false; ui.reset(); mode = 'play'; ui.show('play'); keys.clear(); release();
+    S = PN.sim = new PN.Sim(st, { seed: (Math.random() * 1e9) | 0 }); S.view = R.view(); bot = null; tips = {}; rest = 0; acc = endT = 0; R.setLook(st.look); R.fx.clear(); R.cam.x = 0; R.cam.y = 60; audio.boss = false; ui.reset(); mode = 'play'; ui.show('play'); keys.clear(); mouse.on = false; release();
     ui.banner(PN.t(id), PN.t('horde', { n: st.total.toLocaleString('en-US') }), 2.4);
   }
   function finish() {
@@ -27,21 +27,36 @@
   function resume() { mode = 'play'; ui.show('play'); last = performance.now(); }
   function take(id) { if (mode !== 'draft') return; S.take(id); ui.ranks(S); audio.ui(true); R.fx.ring(S.p.x, S.p.y, 120, [1, 0.8, 0.4], 0.5, 1.6); if (S.draftDue > 0) { const c = S.cards(); if (c.length) { ui.draft(S, c); return; } S.draftDue = 0; } rest = 0; drain(); resume(); }
 
-  /* ---- input: hold to run; only two moves have a button ---- */
+  /* ---- input: the last device used steers. Touch drags, the mouse only points, keys work at once ---- */
+  const REACH = 38;
   function release() { ptr.id = null; if (R) R.stick = null; if (S && !bot) { S.input.x = S.input.y = 0; } }
+  /* Of two opposite keys, the one pressed last wins, so quick turns never stall */
+  const axis = (plus, minus) => { let v = 0; for (const k of keys) if (plus.includes(k)) v = 1; else if (minus.includes(k)) v = -1; return v; };
   function steer() {
     if (!S || bot) return; let x = 0, y = 0;
     if (ptr.id !== null) {
-      if (ptr.touch) { x = (ptr.x - ptr.ox) / 46; y = (ptr.y - ptr.oy) / 46; const d = Math.hypot(x, y); if (d > 1) { ptr.ox = ptr.x - x / d * 46; ptr.oy = ptr.y - y / d * 46; x /= d; y /= d; } R.stick = [ptr.ox, ptr.oy, x, y]; if (d < 0.16) x = y = 0; } else { const [px, py] = R.toScreen(S.p.x, S.p.y - 14); x = (ptr.x - px) / 60; y = (ptr.y - py) / 60; const d = Math.hypot(x, y); if (d > 1) { x /= d; y /= d; } else if (d < 0.25) x = y = 0; }
-    } else { const on = (...k) => k.some((q) => keys.has(q)); x = (on('ArrowRight', 'KeyD') ? 1 : 0) - (on('ArrowLeft', 'KeyA') ? 1 : 0); y = (on('ArrowDown', 'KeyS') ? 1 : 0) - (on('ArrowUp', 'KeyW') ? 1 : 0); }
+      x = (ptr.x - ptr.ox) / REACH; y = (ptr.y - ptr.oy) / REACH; let d = Math.hypot(x, y);
+      if (d > 1) { ptr.ox = ptr.x - x / d * REACH; ptr.oy = ptr.y - y / d * REACH; x /= d; y /= d; d = 1; }
+      R.stick = [ptr.ox, ptr.oy, x, y]; if (d < 0.14) x = y = 0; else { x /= d; y /= d; }
+    } else if (keys.size) { x = axis(['ArrowRight', 'KeyD'], ['ArrowLeft', 'KeyA']); y = axis(['ArrowDown', 'KeyS'], ['ArrowUp', 'KeyW']); } else if (mouse.on) {
+      const [px, py] = R.toScreen(S.p.x, S.p.y - 14), dx = mouse.x - px, dy = mouse.y - py, d = Math.hypot(dx, dy);
+      mouse.go = d > (mouse.go ? 14 : 28); if (mouse.go) { const k = Math.min(1, 0.35 + d / 90) / d; x = dx * k; y = dy * k; }
+    }
     S.input.x = x || 0; S.input.y = y || 0;   // NaN until the first frame has placed the camera
   }
   function cast(kind) { if (mode !== 'play') return; if (S[kind === 'ult' ? 'ultimate' : 'string']()) { tips[kind] = true; if (navigator.vibrate) navigator.vibrate(kind === 'ult' ? 90 : 35); } }
   for (const [id, kind] of [['midBtn', 'string'], ['ultBtn', 'ult']]) $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); audio.start(); cast(kind); });
-  // While one mouse button is held, pressing another arrives as a pointermove
-  const right = (e) => e.pointerType === 'mouse' && e.button === 2 && (e.buttons & 2) > 0;
-  cv.addEventListener('pointerdown', (e) => { e.preventDefault(); audio.start(); if (right(e)) { cast('string'); return; } if (mode !== 'play' || ptr.id !== null || (e.pointerType === 'mouse' && e.button !== 0)) return; keyboard = false; ptr.id = e.pointerId; ptr.touch = e.pointerType !== 'mouse'; ptr.x = ptr.ox = e.clientX; ptr.y = ptr.oy = e.clientY; try { cv.setPointerCapture(e.pointerId); } catch (err) { /* synthetic events */ } });
-  addEventListener('pointermove', (e) => { if (right(e)) cast('string'); if (e.pointerId === ptr.id) { ptr.x = e.clientX; ptr.y = e.clientY; } });
+  // Mouse: point to run, left button lights the string, right button calls the ultimate.
+  // While one button is held, pressing another arrives as a pointermove.
+  const click = (e) => { if (e.button === 0) cast('string'); else if (e.button === 2) cast('ult'); };
+  const point = (e) => { if (Math.abs(e.clientX - mouse.x) + Math.abs(e.clientY - mouse.y) > 2) { mouse.x = e.clientX; mouse.y = e.clientY; if (mode === 'play' && !keys.size) { mouse.on = true; keyboard = false; } } };
+  cv.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); audio.start(); if (mode !== 'play') return; keyboard = false;
+    if (e.pointerType === 'mouse') { point(e); click(e); return; }
+    // A new finger always takes over, so a lost touch can never leave her stuck
+    mouse.on = false; ptr.id = e.pointerId; ptr.x = ptr.ox = e.clientX; ptr.y = ptr.oy = e.clientY; try { cv.setPointerCapture(e.pointerId); } catch (err) { /* synthetic events */ }
+  });
+  addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { point(e); if (e.button >= 0 && e.target === cv) click(e); } else if (e.pointerId === ptr.id) { ptr.x = e.clientX; ptr.y = e.clientY; } });
   addEventListener('pointerup', (e) => { if (e.pointerId === ptr.id) release(); });
   addEventListener('pointercancel', (e) => { if (e.pointerId === ptr.id) release(); });
   addEventListener('contextmenu', (e) => e.preventDefault());
@@ -51,7 +66,7 @@
     if (e.code === 'KeyM' && !e.repeat) { audio.muted = !audio.muted; audio.apply(); return; }
     if (mode === 'draft' && /^Digit[1-3]$/.test(e.code)) { const c = $('cards').children[+e.code[5] - 1]; if (c) c.click(); return; }
     if (mode !== 'play') { const m = $(mode) && $(mode).querySelector('.main'); if (m && e.code === 'Enter' && document.activeElement === document.body) m.click(); return; }
-    if (/^(Arrow|Key[WASD])/.test(e.code)) { keys.add(e.code); keyboard = true; e.preventDefault(); audio.start(); }
+    if (/^(Arrow|Key[WASD])/.test(e.code)) { if (!keys.has(e.code) || !e.repeat) { keys.delete(e.code); keys.add(e.code); } keyboard = true; mouse.on = false; e.preventDefault(); audio.start(); }
     if (e.code === 'Space' && !e.repeat) { e.preventDefault(); keyboard = true; cast('string'); }
     if (['KeyE', 'Enter', 'ShiftLeft', 'ShiftRight'].includes(e.code) && !e.repeat) { e.preventDefault(); keyboard = true; cast('ult'); }
   });
@@ -79,7 +94,7 @@
       if (e.t === 'spawn' && e.type !== 'boss') { ui.hint(PN.t('new_' + e.type), 5); if (e.type === 'giant') ui.banner(PN.t('giantCome'), '', 1.8, 'small'); } else if (e.t === 'foelevel' && e.n > 1 && !S.boss && e.n % 2) ui.banner(PN.t('foeUp', { n: e.n }), '', 1.5, 'small');
       else if (e.t === 'boss') { ui.banner(PN.t('bossCome'), '', 2.2, 'boss'); ui.hint(PN.t('new_boss'), 6); } else if (e.t === 'round') ui.banner(PN.t('roundN', { n: e.n }), '', 2); else if (e.t === 'ultend') ui.banner(PN.t('ultN', { n: e.n }), '', 1.8, 'boss');
       else if (e.t === 'hearth' && e.n > 7) ui.banner(PN.t('loopN', { n: e.n }), '', 1.5, 'boss'); else if (e.t === 'won') ui.banner(PN.t('won'), '', 4.5, 'boss');
-      if (navigator.vibrate && e.t === 'hurt') navigator.vibrate(50);
+      if (navigator.vibrate && e.t === 'hurt') navigator.vibrate(50); if (e.t === 'hurt') ui.hurt();
     }
     S.events.length = 0;
   }
