@@ -66,6 +66,22 @@
   addEventListener('pointerup', (e) => { if (e.pointerId === ptr.id) release(); });
   addEventListener('pointercancel', (e) => { if (e.pointerId === ptr.id) release(); });
   addEventListener('contextmenu', (e) => e.preventDefault());
+  /* No zooming. iOS ignores user-scalable=no, and two quick taps can zoom even where touch-action
+     forbids it, so the taps themselves are stopped. A stopped tap sends no click, so it is sent here.
+     If the page is zoomed anyway, pinching stays free so the player can get back out. */
+  const zoomed = () => !!window.visualViewport && visualViewport.scale > 1.02, hard = { passive: false, capture: true };
+  let tapAt = -1e9;
+  const isInput = (e) => e.target.closest && e.target.closest('input');
+  document.addEventListener('touchstart', (e) => { if (zoomed() || isInput(e)) return; if (e.cancelable && ((mode === 'play' && !e.target.closest('#pauseBtn')) || e.touches.length > 1)) e.preventDefault(); }, hard);
+  document.addEventListener('touchmove', (e) => { if (!zoomed() && e.cancelable && (mode === 'play' || e.touches.length > 1)) e.preventDefault(); }, hard);
+  document.addEventListener('touchend', (e) => {
+    const quick = e.timeStamp - tapAt < 500; tapAt = e.timeStamp; if (!quick || !e.cancelable || isInput(e)) return; e.preventDefault();
+    const b = e.target.closest && e.target.closest('button'), t = e.changedTouches[0]; if (b && !b.classList.contains('cast') && b.contains(document.elementFromPoint(t.clientX, t.clientY))) b.click();
+  }, hard);
+  for (const n of ['gesturestart', 'gesturechange']) document.addEventListener(n, (e) => { if (!zoomed()) e.preventDefault(); }, hard);
+  document.addEventListener('dblclick', (e) => e.preventDefault(), hard);
+  // Writing the viewport again makes iOS drop back to full size
+  if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (!zoomed()) return; const m = document.querySelector('meta[name=viewport]'), v = m.content; m.content = v.replace('maximum-scale=1', 'maximum-scale=1.001'); setTimeout(() => { m.content = v; }, 60); });
   addEventListener('blur', () => { keys.clear(); if (mode === 'play' && !document.hasFocus()) pause(); });
   addEventListener('keydown', (e) => {
     if (e.code === 'Escape' || e.code === 'KeyP') { if (mode === 'play') pause(); else if (mode === 'pause') resume(); else if (['calendar', 'help', 'settings'].includes(mode)) go('title'); return; }
