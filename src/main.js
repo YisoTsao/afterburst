@@ -105,9 +105,10 @@
     else if (d.res) { if (d.res === 'days') go('calendar'); else if (d.res === 'shop') { attract(); go('shop'); } else play(d.res === 'next' ? PN.STAGES[PN.STAGES.indexOf(S.stage) + 1].id : S.stage.id); } else if (b.id === 'startBtn' || b.id === 'shopPlay') play((PN.STAGES.find((s) => !s.endless && !PN.save.cleared(s.id)) || PN.stage('sky')).id);
     else if (b.id === 'pauseBtn') pause(); else if (b.id === 'resumeBtn') resume(); else if (b.id === 'retryBtn') play(S.stage.id); else if (b.id === 'quitBtn') { attract(); go('calendar'); }
   });
+  const VFX = ['auto', 'low', 'mid', 'high'];
   function setting(act, b) {
     const s = PN.save.data.settings;
-    if (act === 'flash') { s.reduceFlash = R.fx.calm = !s.reduceFlash; ui.calm(); b.textContent = PN.t(s.reduceFlash ? 'on' : 'off'); } else if (act === 'lang') { PN.lang = s.lang = PN.lang === 'zh' ? 'en' : 'zh'; ui.statics(); ui.draw_settings(); R.rebuild(); } else if (act === 'reset') { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = PN.t('resetAsk'); return; } PN.save.reset(); attract(); ui.statics(); ui.draw_settings(); }
+    if (act === 'flash') { s.reduceFlash = R.fx.calm = !s.reduceFlash; ui.calm(); b.textContent = PN.t(s.reduceFlash ? 'on' : 'off'); } else if (act === 'vfx') { s.vfx = VFX[(VFX.indexOf(s.vfx || 'auto') + 1) % 4]; quality(); b.textContent = PN.t('vfx_' + s.vfx); } else if (act === 'lang') { PN.lang = s.lang = PN.lang === 'zh' ? 'en' : 'zh'; ui.statics(); ui.draw_settings(); R.rebuild(); } else if (act === 'reset') { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = PN.t('resetAsk'); return; } PN.save.reset(); attract(); ui.statics(); ui.draw_settings(); }
     PN.save.write();
   }
   document.addEventListener('input', (e) => { const k = e.target.dataset.vol; if (!k) return; PN.save.data.settings[k] = +e.target.value; audio.start(); audio.apply(); PN.save.write(); });
@@ -139,8 +140,9 @@
       if (fx.stop > 0) { fx.stop -= dt; sdt = dt * 0.12; }
       S.view = R.view(); steer(); acc += sdt;
       while (acc >= STEP) { acc -= STEP; if (bot) { S.level = 6; S.foeLevel = 1 + (S.tick * 7) % 14; bot.step(STEP); } S.step(STEP); }
-      drain(); fx.burn(S, sdt); fx.step(sdt);
+      fx.tally(S); drain(); fx.burn(S, sdt); fx.step(sdt);
     }
+    fx.camera(mode === 'pause' ? 0 : dt);
     if (mode === 'shop') ui.preview(dt);
     if (mode === 'play') {
       ui.hud(S, dt); teach(); if (S.surrounded) { const [x, y] = R.toScreen(S.p.x, S.p.y + 34); $('crowd').style.transform = `translate(${x}px, ${y}px) translateX(-50%)`; }
@@ -152,11 +154,18 @@
     if (mode === 'title') Object.assign(o, wide ? { ox: -R.view().w * 0.1, oy: -R.view().h * 0.52 } : { oy: R.view().h * 0.12 }); if (mode === 'result') Object.assign(o, wide ? { ox: R.view().w * 0.36 } : {});
     R.draw(S, live ? sdt : 0, o);
   }
+  /* Effect quality. Left on auto it starts from what the device looks like, thins out inside a grade first, then
+     drops a grade; it climbs back only once, so it never flickers between two. The rules never change. */
+  const GRADE = ['low', 'mid', 'high'], auto = { at: 2, spare: 1, falls: 0, good: 0 };
+  function quality() { const v = PN.save.data.settings.vfx, fixed = GRADE.includes(v); R.level(fixed ? v : GRADE[auto.at], fixed ? 1 : auto.spare); }
+  function adapt() {
+    if (GRADE.includes(PN.save.data.settings.vfx)) return; const was = auto.at * 10 + auto.spare;
+    if (ema > 24) { auto.good = 0; auto.spare -= 0.25; if (auto.spare < 0) { if (auto.at) { auto.at--; auto.falls++; auto.spare = 1; ema = 18; } else auto.spare = 0; } }
+    else if (ema < 18.5) { if (auto.spare < 1) auto.spare = Math.min(1, auto.spare + 0.05); else if (auto.at < 2 && auto.falls < 2 && ++auto.good > 20) { auto.good = 0; auto.at++; auto.spare = 0.4; } }
+    if (was !== auto.at * 10 + auto.spare) quality();
+  }
   function frame(now) {
-    const raw = now - last; last = now; tick(Math.min(0.05, raw / 1000));
-    // Slow machine: thin the decoration first, then the resolution. The rules never change.
-    ema += (Math.min(80, raw) - ema) * 0.05;
-    if (++warm > 60) { warm = 0; const q = ema > 24 ? Math.max(0.2, R.quality - 0.2) : ema < 18.5 ? Math.min(1, R.quality + 0.05) : R.quality; if (q !== R.quality) { const cut = q < 0.6 !== R.quality < 0.6 && q < R.quality; R.quality = R.fx.quality = q; if (cut) R.resize(); } }
+    const raw = now - last; last = now; tick(Math.min(0.05, raw / 1000)); ema += (Math.min(80, raw) - ema) * 0.05; if (++warm > 60) { warm = 0; adapt(); }
     requestAnimationFrame(frame);
   }
 
@@ -164,8 +173,8 @@
   const fonts = document.fonts ? Promise.race([Promise.all(['900 40px "GoRound TC"', '700 20px "GoRound TC"'].map((f) => document.fonts.load(f, '年A1'))), new Promise((r) => setTimeout(r, 2500))]) : Promise.resolve();
   fonts.catch(() => {}).then(() => {
     try { R = PN.view = new PN.Renderer(cv); } catch (e) { $('nogl').hidden = false; $('title').hidden = true; console.error(e); return; }
-    R.fx.calm = PN.save.data.settings.reduceFlash; R.fx.onShell = () => { if (!bot) audio.shell(); }; R.resize(); addEventListener('resize', () => R.resize());
-    PN.debug = { play, go, tick, finish, get mode() { return mode; }, get sim() { return S; } };
+    R.fx.calm = PN.save.data.settings.reduceFlash; R.fx.onShell = () => { if (!bot) audio.shell(); }; if (matchMedia('(pointer:coarse)').matches) auto.at = 1; quality(); R.resize(); addEventListener('resize', () => R.resize());
+    PN.debug = { play, go, tick, finish, quality, get mode() { return mode; }, get sim() { return S; } };
     attract(); go('title'); document.body.classList.add('ready'); last = performance.now(); if (!/[?&]still/.test(location.search)) requestAnimationFrame(frame);
   });
 })();

@@ -1,7 +1,7 @@
 /* Paints every sprite once, as paper cut-outs with a cream edge, into one texture. Sizes are world units. */
 (function () {
   'use strict';
-  const PN = globalThis.PN, TAU = Math.PI * 2, SIZE = 2048;
+  const PN = globalThis.PN, TAU = Math.PI * 2, SIZE = 2048, TALL = 2304;
   const CREAM = '#fff3d9', INK = '#2a1420', RED = '#e2322d', DEEP = '#a81c25', GOLD = '#ffc23d', AMBER = '#f08a1d';
   PN.INK = { CREAM, INK, RED, DEEP, GOLD, AMBER };
   /* Firework colours by monster: little, fat, thief, bull, water, boss */
@@ -76,11 +76,11 @@
   /* who: { outfit, pet, form }. Only what she wears tonight is painted. */
   PN.buildAtlas = function (who) {
     who = who || {};
-    const cv = el(SIZE, SIZE), A = cv.getContext('2d'), S = {}; let px = 2, py = 2, row = 0;
+    const cv = el(SIZE, TALL), A = cv.getContext('2d'), S = {}; let px = 2, py = 2, row = 0;
     const put = (name, c, w, h, ax, ay) => {
       if (px + c.width + 2 > SIZE) { px = 2; py += row + 3; row = 0; }
-      if (py + c.height > SIZE) throw new Error('atlas full at ' + name);
-      A.drawImage(c, px, py); S[name] = { u0: px / SIZE, v0: py / SIZE, u1: (px + c.width) / SIZE, v1: (py + c.height) / SIZE, w, h, ax, ay };
+      if (py + c.height > TALL) throw new Error('atlas full at ' + name);
+      A.drawImage(c, px, py); S[name] = PN.spot(px / SIZE, py / TALL, (px + c.width) / SIZE, (py + c.height) / TALL, w, h, ax, ay);
       px += c.width + 3; row = Math.max(row, c.height);
     };
     const cut = (name, box, k, edge, fn, tint) => put(name, cutout(box, k, edge, fn, tint), box[2], box[3], -box[0] / box[2], -box[1] / box[3]);
@@ -100,7 +100,7 @@
     cut('dragon', [-74, -52, 146, 86], 1.8, 2.6, dragonHead);
     cut('peach', [-15, -18, 30, 32], 2.6, 1.8, (c) => { circ(c, -4, 0, 9, '#ff8fa3'); circ(c, 4, 0, 9, '#ff8fa3'); poly(c, [[-11, 4], [11, 4], [0, 12]], '#ff8fa3'); circ(c, -5, -2, 3, '#ffd0d8'); ell(c, 5, -11, 6, 3, '#58b24a', -0.5); });
     [-1, 0, 1].forEach((s, i) => { cut('kid' + i, PN.KID_BOX, 2.6, 2.2, (c) => PN.paintKid(c, s, who.outfit)); if (who.pet) cut('pet' + i, PN.PET_BOX, 2.2, 2, (c) => PN.paintPet(c, who.pet, who.form || 0, s)); });
-    for (const id in PN.THINGS) { const q = PN.THINGS[id]; cut(id, q.box, q.k, 2, q.draw); }
+    for (const id in PN.THINGS) { const q = PN.THINGS[id]; cut(id, q.box, q.k, q.edge === undefined ? 2 : q.edge, q.draw); }
     cut('petal', [-7, -7, 14, 14], 2.4, 0, (c) => { ell(c, 0, 0, 5.5, 3.4, '#ff9dbb', 0.5); ell(c, 1, 0, 2.4, 1.4, '#ffe0ea', 0.5); });
     cut('skylamp', [-14, -20, 28, 32], 2.2, 1, (c) => { c.fillStyle = '#ff9a3a'; c.beginPath(); c.moveTo(-7, 8); c.lineTo(7, 8); c.quadraticCurveTo(14, -6, 9, -15); c.quadraticCurveTo(0, -20, -9, -15); c.quadraticCurveTo(-14, -6, -7, 8); c.fill(); ell(c, 0, 0, 6, 8, '#ffe08a'); }, '#c4511a');
     cut('boss', [-84, -152, 168, 166], 2.1, 3.2, (c) => bossHead(c, false)); cut('boss!', [-84, -152, 168, 166], 2.1, 3.2, (c) => bossHead(c, true));
@@ -132,16 +132,12 @@
     soft('ring', 256, 256, (x, y) => { const d = Math.hypot(x, y); return Math.max(0, 1 - Math.abs(d - 0.93) / 0.06) + (d < 0.93 ? Math.pow(d / 0.93, 7) * 0.4 : 0); });
     soft('dash', 256, 256, (x, y) => { const d = Math.hypot(x, y), a = Math.atan2(y, x) / TAU * 28; return Math.min(1, (0.05 - Math.abs(d - 0.93)) * 60) * ((a - Math.floor(a)) < 0.58 ? 1 : 0); });
     soft('flare', 128, 128, (x, y) => { const ax = Math.abs(x), ay = Math.abs(y); return Math.max(0, 1 - ax) * Math.max(0, 1 - ay * 16) + Math.max(0, 1 - ay) * Math.max(0, 1 - ax * 16) + Math.pow(Math.max(0, 1 - Math.hypot(x, y) * 2.4), 2); });
-    soft('smoke', 96, 96, (x, y) => { let v = 0; for (const [a, b, r] of [[0, 0.1, 0.62], [-0.38, 0.2, 0.42], [0.4, 0.15, 0.42], [0.1, -0.36, 0.42]]) v = Math.max(v, (r - Math.hypot(x - a, y - b)) * 7); return v; });
-    { const c = el(8, 8), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 8, 8); put('px', c, 1, 1, 0.5, 0.5); const s = S.px; const m = 2.5 / SIZE; s.u0 += m; s.v0 += m; s.u1 -= m; s.v1 -= m; }
-    cut('scorch', [-40, -30, 80, 60], 1.2, 0, (c) => { const r = PN.makeRng(4); for (let i = 0; i < 16; i++) { const a = r() * TAU, d = r() * 22; ell(c, Math.cos(a) * d, Math.sin(a) * d * 0.7, 9, 6, 'rgba(255,255,255,.22)'); } });
+    { const c = el(8, 8), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 8, 8); put('px', c, 1, 1, 0.5, 0.5); const s = S.px, m = 2.5 / SIZE, n = 2.5 / TALL; S.px = PN.spot(s.u0 + m, s.v0 + n, s.u1 - m, s.v1 - n, 1, 1, 0.5, 0.5); }
     cut('arrow', [-16, -16, 32, 32], 2, 0, (c) => poly(c, [[-10, -12], [12, 0], [-10, 12], [-4, 0]], '#fff'));
 
     // Lettering: digits for the running count, praise for a good string
     const word = (name, s, size, fill, edge) => { const m = el(4, 4).getContext('2d'), f = `900 ${size}px "GoRound TC",sans-serif`; m.font = f; const w = m.measureText(s).width + 18, h = size * 1.3 + 8; cut(name, [-w / 2, -h / 2, w, h], size > 50 ? 1.7 : 2, 4, (c) => { c.font = f; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = fill; c.fillText(s, 0, size * 0.04); }, edge); S[name].adv = w - 18; };
-    for (const d of '0123456789') word('n' + d, d, 34, CREAM, '#8f1520');
     for (const d of '-0123456789') { word('h' + d, d, 40, '#ff5a4a', '#fff3d9'); word('b' + d, d, 24, '#ffe27a', '#7a1420'); }
-    word('nx', '×', 26, GOLD, '#8f1520');
     word('lvup', PN.t('levelup'), 34, '#ffe27a', '#c3161f'); word('awake', PN.t('awaken'), 46, '#ffe27a', '#c3161f');
     return { canvas: cv, S, used: py + row };
   };

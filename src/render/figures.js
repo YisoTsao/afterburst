@@ -120,6 +120,36 @@
     ingots: { box: [-46, -62, 92, 68], k: 1.8, draw(c) {
       const one = (x, y, s) => { c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = GOLD; c.beginPath(); c.moveTo(-20, -14); c.quadraticCurveTo(0, -6, 20, -14); c.quadraticCurveTo(18, 0, 10, 0); c.lineTo(-10, 0); c.quadraticCurveTo(-18, 0, -20, -14); c.fill(); ell(c, 0, -10, 9, 7, '#ffe27a'); curve(c, [-13, -4, 0, 0, 13, -4], 2, AMBER); c.restore(); }; one(-22, 0, 1); one(22, 0, 1); one(0, -2, 1.05); one(-11, -17, 1); one(12, -17, 1); one(0, -34, 1.1);
     } },
+    /* A firecracker stall: awning, counter, strings of bangers hanging in a row */
+    booth: { box: [-92, -150, 184, 158], k: 1.6, draw(c) {
+      for (const x of [-76, 76]) rr(c, x - 4, -118, 8, 118, 2, '#8f3a2c'); rr(c, -74, -100, 148, 62, 2, '#5a2430');
+      for (let i = 0; i < 7; i++) { const x = -60 + i * 20, n = 3 + (i * 5) % 3; line(c, [[x, -98], [x, -92]], 1.6, GOLD); for (let j = 0; j < n; j++) for (const s of [-1, 1]) { rr(c, x + s * 4 - 3, -92 + j * 13, 6, 11, 1.5, (i + j) % 3 ? RED : DEEP); rr(c, x + s * 4 - 3, -92 + j * 13, 6, 2.2, 1, GOLD); } }
+      rr(c, -84, -44, 168, 9, 3, GOLD); rr(c, -80, -36, 160, 34, 3, RED); for (const s of [-1, 1]) { c.strokeStyle = GOLD; c.lineWidth = 2; c.strokeRect(s * 50 - 22, -30, 44, 22); circ(c, s * 50, -19, 6, GOLD); circ(c, s * 50, -19, 2.8, RED); } rr(c, -24, -33, 48, 28, 3, CREAM); han(c, '爆竹', 0, -18, 19, DEEP);
+      for (const [x, h, f] of [[-68, 16, '#18a58c'], [-56, 22, RED], [58, 24, AMBER], [70, 15, '#8c3fc2']]) { rr(c, x - 5, -44 - h, 10, h, 2, f); poly(c, [[x - 7, -44 - h], [x + 7, -44 - h], [x, -54 - h]], CREAM); }
+      for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? CREAM : RED; c.beginPath(); const x = -88 + i * 22; c.moveTo(x + 7 - i, -142); c.lineTo(x + 28 - i, -142); c.lineTo(x + 22, -116); c.arc(x + 11, -116, 11, 0, Math.PI); c.closePath(); c.fill(); } rr(c, -84, -147, 168, 8, 4, GOLD);
+    } },
+    /* A crate of rockets waiting to be sold */
+    crate: { box: [-36, -66, 72, 72], k: 1.6, draw(c) {
+      for (let i = 0; i < 5; i++) { const x = -22 + i * 11, h = 24 + (i * 7) % 11; rr(c, x - 4, -32 - h * 0.7, 8, 26, 2, [RED, '#18a58c', AMBER, RED, '#5a7ae0'][i]); poly(c, [[x - 6, -32 - h * 0.7], [x + 6, -32 - h * 0.7], [x, -43 - h * 0.7]], CREAM); } rr(c, -30, -34, 60, 32, 3, '#a8622e'); for (const y of [-26, -13]) line(c, [[-28, y], [28, y]], 2, '#7a4020'); rr(c, -30, -34, 7, 32, 2, '#c98244'); rr(c, 23, -34, 7, 32, 2, '#c98244'); c.save(); c.translate(0, -18); c.rotate(Math.PI / 4); rr(c, -9, -9, 18, 18, 1, RED); c.restore(); han(c, '福', 0, -17, 14, GOLD);
+    } },
+    /* An old plum tree. The blossom is cut apart so that the wind can move it. */
+    oldplum: { box: [-66, -150, 132, 158], k: 1.5, draw(c) {
+      const w = '#4a2a34', l = '#6d4350'; ell(c, 0, -4, 44, 9, '#5a4a52'); ell(c, 0, -6, 38, 7, '#74626a'); curve(c, [-4, -4, 16, -44, -6, -84], 19, w); curve(c, [-7, -8, 11, -44, -9, -78], 4, l); curve(c, [2, -52, 34, -70, 48, -112], 9, w); curve(c, [-2, -66, -36, -84, -46, -118], 9, w); curve(c, [-6, -82, 2, -112, 10, -140], 7, w); curve(c, [30, -78, 50, -80, 58, -92], 5, w); circ(c, 4, -38, 4, l); arc(c, 4, -38, 2, 0, TAU, 1, w);
+    } },
+    bloom: { box: [-52, -40, 104, 80], k: 1.6, edge: 1.4, draw(c) {
+      const r = PN.makeRng(21), P = []; for (let i = 0; i < 26; i++) { const a = r() * TAU, d = Math.sqrt(r()); P.push([Math.cos(a) * d * 40, Math.sin(a) * d * 27, 6 + r() * 3.4]); } P.sort((a, b) => a[1] - b[1]); ell(c, 0, 2, 38, 24, '#c9486f'); P.forEach(([x, y, s], i) => blossom(c, x, y, s, ['#ff7fa6', '#ffa3be', '#ffd6e2', '#f0608c'][i % 4]));
+    } },
+    /* A rack of paper pinwheels. The wheels spin on their own. */
+    rack: { box: [-46, -112, 92, 118], k: 1.4, draw(c) { for (const x of [-36, 36]) rr(c, x - 3, -108, 6, 108, 2, '#8f3a2c'); for (const y of [-100, -58]) rr(c, -40, y - 3, 80, 6, 2, '#a8622e'); for (const x of [-36, 36]) line(c, [[x, -2], [x * 1.2, -2]], 6, '#6b2a24'); for (const [x, y] of [[-22, -80], [22, -80], [0, -38], [-26, -34], [26, -34]]) line(c, [[x, y], [x, y - 20]], 2, CREAM); } },
+    vane: { box: [-19, -19, 38, 38], k: 2, edge: 1.4, draw(c) { for (let i = 0; i < 4; i++) { c.save(); c.rotate(i * Math.PI / 2); poly(c, [[0, 0], [0, -17], [12, -12]], [RED, GOLD, '#18a58c', '#ff7fa6'][i]); poly(c, [[0, 0], [12, -12], [6, -3]], [DEEP, AMBER, '#0f7a68', '#d9587e'][i]); c.restore(); } circ(c, 0, 0, 3, CREAM); } },
+    /* A tall festival flag on a pole */
+    pole: { box: [-14, -168, 46, 174], k: 1.4, draw(c) { line(c, [[0, -4], [0, -158]], 5, '#8a5a28'); rr(c, -11, -10, 22, 10, 2, '#6b2a24'); line(c, [[-4, -150], [28, -150]], 3.5, '#8a5a28'); circ(c, 0, -161, 5, GOLD); } },
+    flag: { box: [-13, -2, 26, 104], k: 1.7, edge: 1.4, draw(c) { c.fillStyle = RED; c.beginPath(); c.moveTo(-11, 0); c.lineTo(11, 0); c.lineTo(11, 86); c.lineTo(0, 98); c.lineTo(-11, 86); c.closePath(); c.fill(); c.strokeStyle = GOLD; c.lineWidth = 1.6; c.strokeRect(-8, 4, 16, 78); ['新', '春', '大', '吉'].forEach((s, i) => han(c, s, 0, 14 + i * 19, 14, GOLD)); } },
+    /* Lanterns and paper pennants on a line, hung along the far wall */
+    garland: { box: [-152, -8, 304, 78], k: 1.3, edge: 1.4, draw(c) {
+      const y = (x) => 34 * (1 - (x / 150) * (x / 150)); c.strokeStyle = '#6b2a24'; c.lineWidth = 2.4; c.beginPath(); for (let x = -150; x <= 150; x += 10) c.lineTo(x, y(x)); c.stroke();
+      for (let i = -6; i <= 6; i++) { const x = i * 22; if (i % 3) { c.save(); c.translate(x, y(x)); poly(c, [[-7, 0], [7, 0], [5, 15], [0, 11], [-5, 15]], [GOLD, '#18a58c', '#ff7fa6', CREAM][(i + 8) % 4]); c.restore(); } else { const b = y(x); line(c, [[x, b], [x, b + 5]], 1.6, INK); ell(c, x, b + 15, 11, 10, '#ff5038'); ell(c, x, b + 15, 5, 10, '#ff9a4a'); rr(c, x - 5, b + 4, 10, 3, 1, GOLD); rr(c, x - 5, b + 23, 10, 3, 1, GOLD); line(c, [[x, b + 26], [x, b + 32]], 2, GOLD); } }
+    } },
     /* The four that do something when she steps on them */
     r_drum: { box: [-42, -72, 84, 80], k: 2.2, draw(c) {
       line(c, [[-26, -16], [-32, -2]], 6, '#7a2f18'); line(c, [[26, -16], [32, -2]], 6, '#7a2f18'); c.fillStyle = RED; c.beginPath(); c.moveTo(-32, -46); c.quadraticCurveTo(-42, -26, -28, -8); c.lineTo(28, -8); c.quadraticCurveTo(42, -26, 32, -46); c.fill();
@@ -137,11 +167,18 @@
       ell(c, 0, -3, 22, 5, '#4a2a34'); c.fillStyle = '#ff8a3a'; c.beginPath(); c.moveTo(-15, -14); c.lineTo(15, -14); c.quadraticCurveTo(32, -48, 22, -68); c.quadraticCurveTo(0, -84, -22, -68); c.quadraticCurveTo(-32, -48, -15, -14); c.fill(); ell(c, 0, -32, 13, 18, '#ffd27a'); han(c, '願', 0, -52, 21, DEEP); rr(c, -16, -17, 32, 5, 2, AMBER); poly(c, [[-5, -12], [5, -12], [0, -24]], '#fff0a8');
     } }
   };
+  /* Loose pieces that hang on a thing and move: [sprite, dx, dy, how, scale].
+     sway: leans with the wind. spin: turns with it. nod: rides up and down a little. */
+  PN.MOVING = {
+    oldplum: [['bloom', -46, -120, 'nod', 0.9], ['bloom', 48, -114, 'nod', 0.95], ['bloom', 8, -146, 'nod', 1], ['bloom', 2, -108, 'nod', 0.72]],
+    rack: [['vane', -22, -100, 'spin', 1], ['vane', 22, -100, 'spin', 0.9], ['vane', 0, -58, 'spin', 1.1], ['vane', -26, -54, 'spin', 0.8], ['vane', 26, -54, 'spin', 0.85]],
+    pole: [['flag', 16, -148, 'sway', 1]], garland: []
+  };
   /* What stands where, by look. Along the walls, out of the way of the fight. */
   PN.SCENERY = [
-    [['gate', 0, -712], ['guard', -205, -690], ['guard', 205, -690, -1], ['censer', -450, -700], ['censer', 450, -700], ['bamboo', -700, -420], ['bamboo', 704, -420], ['bamboo', -704, 130], ['bamboo', 700, 130], ['guard', -260, 734], ['guard', 260, 734, -1]],
-    [['umbrella', -430, -690], ['umbrella', 430, -690], ['plum', -160, -706], ['plum', 160, -706, -1], ['vase', 0, -700], ['plum', -690, -130], ['plum', 690, -130, -1], ['umbrella', -690, 440], ['umbrella', 690, 440], ['vase', -160, 734], ['vase', 160, 734]],
-    [['gate', 0, -712], ['rabbitlamp', -215, -690], ['rabbitlamp', 215, -690, -1], ['lotus', -440, -690], ['lotus', 440, -690], ['rabbitlamp', -690, -140], ['rabbitlamp', 690, -140, -1], ['lotus', -690, 160], ['lotus', 690, 160], ['plum', -690, 470], ['plum', 690, 470, -1], ['lotus', -170, 734], ['lotus', 170, 734]],
-    [['gate', 0, -712], ['ingots', -215, -690], ['ingots', 215, -690], ['vase', -440, -696], ['vase', 440, -696], ['plum', -690, -130], ['plum', 690, -130, -1], ['ingots', -690, 170], ['ingots', 690, 170], ['bamboo', -700, 470], ['bamboo', 700, 470], ['ingots', -170, 734], ['ingots', 170, 734]]
+    [['gate', 0, -712], ['guard', -205, -690], ['guard', 205, -690, -1], ['censer', -450, -700], ['censer', 450, -700], ['bamboo', -700, -420], ['bamboo', 704, -420], ['bamboo', -704, 130], ['bamboo', 700, 130], ['guard', -260, 734], ['guard', 260, 734, -1], ['booth', -310, -704], ['crate', -385, -676], ['booth', 330, -704], ['oldplum', -640, -676], ['oldplum', 640, -676, -1], ['pole', -120, -690], ['pole', 118, -690], ['rack', -704, -60], ['rack', 704, -90], ['crate', 712, 330], ['garland', -450, -806], ['garland', 450, -806]],
+    [['umbrella', -430, -690], ['umbrella', 430, -690], ['plum', -160, -706], ['plum', 160, -706, -1], ['vase', 0, -700], ['plum', -690, -130], ['plum', 690, -130, -1], ['umbrella', -690, 440], ['umbrella', 690, 440], ['vase', -160, 734], ['vase', 160, 734], ['booth', -300, -704], ['booth', 300, -704], ['crate', -375, -678], ['rack', -560, -690], ['oldplum', 620, -672, -1], ['pole', -75, -692], ['pole', 73, -692], ['rack', 704, 180], ['crate', -708, 180], ['garland', -450, -806], ['garland', -150, -806], ['garland', 150, -806], ['garland', 450, -806]],
+    [['gate', 0, -712], ['rabbitlamp', -215, -690], ['rabbitlamp', 215, -690, -1], ['lotus', -440, -690], ['lotus', 440, -690], ['rabbitlamp', -690, -140], ['rabbitlamp', 690, -140, -1], ['lotus', -690, 160], ['lotus', 690, 160], ['plum', -690, 470], ['plum', 690, 470, -1], ['lotus', -170, 734], ['lotus', 170, 734], ['booth', -320, -704], ['booth', 330, -704], ['oldplum', -620, -672], ['oldplum', 620, -672, -1], ['pole', -120, -690], ['pole', 118, -690], ['rack', 704, 320], ['rack', -704, 320], ['garland', -450, -806], ['garland', 450, -806]],
+    [['gate', 0, -712], ['ingots', -215, -690], ['ingots', 215, -690], ['vase', -440, -696], ['vase', 440, -696], ['plum', -690, -130], ['plum', 690, -130, -1], ['ingots', -690, 170], ['ingots', 690, 170], ['bamboo', -700, 470], ['bamboo', 700, 470], ['ingots', -170, 734], ['ingots', 170, 734], ['booth', -325, -704], ['crate', -395, -676], ['booth', 330, -704], ['oldplum', -620, -672], ['oldplum', 620, -672, -1], ['pole', -120, -690], ['pole', 118, -690], ['rack', -704, 320], ['rack', 704, 320], ['garland', -450, -806], ['garland', 450, -806]]
   ];
 })();
