@@ -12,11 +12,15 @@
   };
   const svg = (id) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[id]}"/></svg>`;
   let hintT = 0, bannerT = 0, shown = {};
+  const calm = () => document.body.classList.contains('calm');
   const set = (id, v, fn) => { if (shown[id] === v) return false; shown[id] = v; (fn || ((x) => { $(id).textContent = x; }))(v); return true; };
 
   PN.ui = {
     show(name) { document.body.dataset.screen = name; document.querySelectorAll('.screen').forEach((s) => { s.hidden = s.id !== name; }); if (this['draw_' + name]) this['draw_' + name](); },
+    /* Less flashing, by the setting here or the one in the system */
+    calm() { document.body.classList.toggle('calm', PN.save.data.settings.reduceFlash || matchMedia('(prefers-reduced-motion: reduce)').matches); },
     statics() {
+      this.calm();
       document.documentElement.lang = PN.lang === 'zh' ? 'zh-Hant' : 'en'; document.body.dataset.lang = PN.lang; document.title = PN.lang === 'zh' ? '劈哩啪年' : 'Pili Pa Nian';
       document.querySelectorAll('[data-t]').forEach((n) => { n.textContent = t(n.dataset.t); });
       $('sub').textContent = PN.lang === 'zh' ? 'PILI PA NIAN' : 'The firecracker horde game';
@@ -80,9 +84,40 @@
     },
 
     /* ---- in-game ---- */
-    reset() { shown = {}; hintT = bannerT = 0; $('hint').className = $('banner').className = ''; $('ups').innerHTML = ''; $('toasts').innerHTML = ''; this.mastery(1, true); },
+    reset() { shown = {}; hintT = bannerT = 0; $('hint').className = $('banner').className = ''; $('ups').innerHTML = ''; $('toasts').innerHTML = $('slips').innerHTML = ''; this.offer = null; document.body.classList.remove('offer'); document.querySelectorAll('.fly').forEach((n) => n.remove()); $('crowd').className = ''; this.mastery(1, true); },
     ranks(S) { const li = (o, c) => Object.keys(o).map((id) => `<li data-id="${id}" class="${c}${o[id] >= PN.SPELL_MAX && !c ? 'top' : ''}">${svg(id)}<span>${o[id]}</span></li>`).join(''); $('ups').innerHTML = li(S.spells, '') + li(S.passives, 'plain'); },
-    /* Upgrades happen by themselves: a slip slides in at the side, the icon jumps, play goes on */
+    /* What one more rank changes, in numbers. A new spell says what it does and where it starts. */
+    detail(S, id) {
+      const T = PN.SPELLS[id], to = (a, b) => (a === b || a === undefined ? '' + b : a + '→' + b), dec = (v) => v.toFixed(2), parts = (a) => a.map((x) => `<i>${x}</i>`).join(t('join'));
+      if (!T) {
+        // Before the first rank there is nothing to compare with, so only the gain shows
+        const k = S.pass(id), pct = (n) => to(k || id === 'long' ? n(k) : undefined, n(k + 1)), up = (s) => (q) => '+' + Math.round(s * q) + '%';
+        const two = { luck: () => [t('v_luck', { v: pct(up(12)) }), t('v_pull', { v: pct(up(35)) })], charm: () => [t('v_charm', { v: to(S.p.max, S.p.max + 22) }), t('v_heal')] }[id]; if (two) return parts(two());
+        return parts([t('v_' + id, { v: id === 'haste' ? pct((q) => '-' + Math.round((1 - 1 / (1 + 0.1 * q)) * 100) + '%') : id === 'long' ? pct((q) => 62 + 12 * q) : pct(up({ power: 14, wide: 9, feet: 8 }[id])) })]);
+      }
+      const k = S.spells[id] || 0, out = [];
+      for (const f of ['n', 'dmg', 'links', 'cd', 'orbit', 'r']) { if (!T[f] || out.length > (k ? 2 : 1)) continue; const a = k ? T[f][k - 1] : undefined, b = T[f][k]; if (a === b) continue; const w = f === 'cd' ? dec : (v) => v; out.push(t(f === 'n' ? 'n_' + id : 'v_' + f, { v: to(a === undefined ? a : w(a), w(b)) })); }
+      return (k ? '' : t('d_' + id) + (PN.lang === 'zh' ? '。' : '. ')) + parts([out[0].replace(/^./, (c) => c.toUpperCase()), ...out.slice(1)]);
+    },
+    /* Three slips at the side while play goes on. The first is what she gets if nobody picks. */
+    slips(S) {
+      const o = S.state === 'play' && S.offers[0], box = $('slips'), key = o ? o.options.map((id) => id + (S.spells[id] || S.pass(id) || 0) + (id === 'charm' ? S.p.max : '')).join() + S.offers.length : '';
+      if (o !== this.offer || key !== shown.slips) {
+        const fresh = o !== this.offer; if (fresh) this.offerAt = performance.now(); this.offer = o; shown.slips = key; document.body.classList.toggle('offer', !!o); box.setAttribute('aria-label', t('slips'));
+        box.innerHTML = o ? o.options.map((id, i) => { const spell = !!PN.SPELLS[id], k = spell ? S.spells[id] || 0 : S.pass(id), top = spell && k + 1 === PN.SPELL_MAX; return `<li><button class="slip${spell ? '' : ' plain'}${top ? ' top' : ''}${fresh ? ' in' : ''}" data-slip="${i}" style="--i:${i}"><kbd>${i + 1}</kbd>${svg(id)}<span><b>${t('s_' + id)}</b> <em>${top ? t('max') : k ? `Lv${k}→${k + 1}` : spell ? t('fresh') : 'Lv1'}</em>${i === o.auto ? `<u id="autoIn">${t('auto')}</u>` : ''}<small>${this.detail(S, id)}</small></span>${i === o.auto ? '<i class="fuse"></i>' : ''}</button></li>`; }).join('') : ''; shown.autoIn = null;
+      }
+      if (!o) return; if (calm()) set('autoIn', Math.ceil(o.t), (n) => { $('autoIn').textContent = t('autoIn', { n }); }); else { const n = box.querySelector('.fuse'); if (n) n.style.transform = `scaleX(${Math.max(0, o.t / PN.OFFER_TIME)})`; }
+    },
+    /* A set that has only just appeared ignores taps, so a double tap cannot take two */
+    slipReady() { return !!this.offer && performance.now() - this.offerAt > 250; },
+    /* Where the night's landmarks stand on the progress bar */
+    ticks(st) { const row = st.giants.map((u) => [u, 'giant', t('tickGiant')]).concat([[PN.BOSS_AT, 'boss', t('tickBoss')]], (st.events || []).map((e) => [e[0], 'gift', ''])); $('ticks').innerHTML = row.map(([u, c, s]) => `<i class="${c}" data-u="${u}" style="left:${u * 100}%">${s}</i>`).join(''); },
+    /* A coin flies from where it lay to the counter. x, y: on screen */
+    coin(x, y) {
+      const n = performance.now(); if (calm() || n - (this.coinAt || 0) < 70 || !$('coins').animate) return; this.coinAt = n; const b = $('coins').getBoundingClientRect(), c = document.createElement('i'); c.className = 'fly'; $('hud').append(c);
+      c.animate([{ transform: `translate(${x}px, ${y}px)`, opacity: 1 }, { transform: `translate(${(x + b.left) / 2}px, ${Math.min(y, b.top) + 40}px)`, opacity: 1, offset: 0.55 }, { transform: `translate(${b.left + 4}px, ${b.top + 6}px) scale(.7)`, opacity: 0.6 }], { duration: 420, easing: 'ease-in' }).onfinish = () => { c.remove(); $('coins').animate([{ transform: 'scale(1.22)' }, { transform: 'none' }], 160); };
+    },
+    /* What was taken: a slip slides in at the side, the icon jumps, play goes on */
     learn(S, e) {
       this.ranks(S); const li = $('ups').querySelector(`[data-id=${e.id}]`); if (li) li.classList.add('new'); if (S.t < 0.5) return;
       const n = document.createElement('li'), top = e.spell && e.k === PN.SPELL_MAX, box = $('toasts'); n.className = (e.spell ? '' : 'plain ') + (top ? 'top' : '');
@@ -91,13 +126,14 @@
     mastery(n, quiet) { document.querySelectorAll('.cast i').forEach((x) => { x.textContent = 'Lv' + n; }); if (!quiet) { this.hint(t('mastery', { n }), 2.6); document.querySelectorAll('.cast').forEach((x) => { x.classList.remove('up'); void x.offsetWidth; x.classList.add('up'); }); } },
     hurt() { const n = $('hp').parentNode; n.classList.remove('hit'); void n.offsetWidth; n.classList.add('hit'); },
     hint(s, sec) { $('hint').textContent = s; $('hint').className = 'on'; hintT = sec || 6; },
-    banner(a, b, sec, cls) { $('banner').innerHTML = '<b></b><span></span>'; $('banner').firstChild.textContent = a; $('banner').lastChild.textContent = b || ''; $('banner').className = ''; void $('banner').offsetWidth; $('banner').className = 'on ' + (cls || ''); bannerT = sec || 2.2; },
+    /* strong: a warning or a landmark. Lesser news waits until it has been read */
+    banner(a, b, sec, cls, strong) { if (bannerT > 0.4 && this.strong && !strong) return; this.strong = !!strong; $('banner').innerHTML = '<b></b><span></span>'; $('banner').firstChild.textContent = a; $('banner').lastChild.textContent = b || ''; $('banner').className = ''; void $('banner').offsetWidth; $('banner').className = 'on ' + (cls || ''); bannerT = sec || 2.2; },
     hud(S, dt) {
       if (hintT > 0 && (hintT -= dt) <= 0) $('hint').className = ''; if (bannerT > 0 && (bannerT -= dt) <= 0) $('banner').className = '';
-      const p = S.p, pct = (v) => Math.round(v * 100);
+      const p = S.p, pct = (v) => Math.round(v * 100); this.slips(S); set('coinN', num(S.coins)); set('crowd', S.surrounded && S.state === 'play', (v) => { $('crowd').className = v ? 'on' : ''; });
       set('lv', S.level); set('hp', Math.ceil(p.hp) + '/' + p.max, (v) => { $('hpText').textContent = v; $('hp').style.width = p.hp / p.max * 100 + '%'; $('hp').parentNode.classList.toggle('low', p.hp < p.max * 0.3); });
       set('score', num(S.score)); set('combo', S.combo > 49 ? t('combo', { n: num(S.combo) }) : '');
-      set('left', num(S.left)); set('foeLv', (S.stage.endless ? t('roundN', { n: S.round }) + ' · ' : '') + t('foeLv', { n: S.foeLevel })); set('night', pct(S.progress), (v) => { $('night').style.width = v + '%'; });
+      set('left', num(S.left)); set('foeLv', (S.stage.endless ? t('roundN', { n: S.round }) + ' · ' : '') + t('foeLv', { n: S.foeLevel })); set('night', pct(S.progress), (v) => { $('night').style.width = v + '%'; }); set('ticks', [...$('ticks').children].filter((n) => S.progress >= +n.dataset.u).length, () => { for (const n of $('ticks').children) n.classList.toggle('on', S.progress >= +n.dataset.u); });
       set('xp', pct(S.xp / S.need()), (v) => { $('xp').style.width = v + '%'; });
       set('boss', S.boss ? Math.ceil(S.boss.hp / S.boss.top * 100) : -1, (v) => { $('bossBar').hidden = v < 0; if (v >= 0) $('bossFill').style.width = v + '%'; });
       // The buttons fill up like a clock face

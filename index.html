@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>劈哩啪年</title>
-  <meta name="claude:search" content="Pili Pa Nian is a browser survivors-style action game set at Lunar New Year. A little girl faces hordes of over a thousand Nian beasts on screen at once. Eight firework spells cast themselves and upgrade by themselves while the beasts level up too. The player steers and triggers four moves: lighting the firecracker string behind her, a fire dash, a vortex that drags the crowd in and bursts, and a screen-filling fireworks ultimate. On phones there is a virtual pad. Between nights she trains, raises one of four mythical beasts that fights beside her, and changes outfits. Four holidays with Chinese scenery and things to set off in the yard, boss fights and an endless mode. Touch, mouse or keyboard. Traditional Chinese and English.">
+  <meta name="claude:search" content="Pili Pa Nian is a browser survivors-style action game set at Lunar New Year. A little girl faces hordes of over a thousand Nian beasts on screen at once. Eight firework spells cast themselves; each level slides in three upgrade slips to pick from while play goes on, and the beasts level up too. The player steers and triggers four moves: lighting the firecracker string behind her, a fire dash, a vortex that drags the crowd in and bursts, and a screen-filling fireworks ultimate. On phones there is a virtual pad. Between nights she trains, raises one of four mythical beasts that fights beside her, and changes outfits. Four holidays with Chinese scenery and things to set off in the yard, boss fights and an endless mode. Touch, mouse or keyboard. Traditional Chinese and English.">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#10313b">
@@ -15,10 +15,11 @@
 
   <div id="hud">
     <div class="left"><b id="lvBox">Lv <span id="lv">1</span></b><div class="hp"><i id="hp"></i><span id="hpText"></span></div></div>
-    <div class="mid"><div class="when"><span data-t="left"></span><b id="left">0</b></div><div class="bar"><i id="night"></i></div><small id="foeLv"></small><div id="bossBar" hidden><span data-t="bossName"></span><div class="bar big"><i id="bossFill"></i></div></div></div>
-    <div class="right"><b id="score">0</b><small id="combo"></small></div>
+    <div class="mid"><div class="when"><span data-t="left"></span><b id="left">0</b></div><div class="track"><div class="bar"><i id="night"></i></div><div id="ticks" aria-hidden="true"></div></div><small id="foeLv"></small><div id="bossBar" hidden><span data-t="bossName"></span><div class="bar big"><i id="bossFill"></i></div></div></div>
+    <div class="right"><b id="score">0</b><div id="coins"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9h6v6H9z"/></svg><span id="coinN">0</span></div><small id="combo"></small></div>
     <ul id="ups"></ul>
-    <ul id="toasts" role="status"></ul>
+    <div id="side"><ol id="slips"></ol><ul id="toasts" role="status"></ul></div>
+    <div id="crowd" role="status" data-t="crowd"></div>
     <div id="hint" role="status"></div>
     <div id="banner" role="status"></div>
     <div class="xp"><i id="xp"></i></div>

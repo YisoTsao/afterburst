@@ -1,8 +1,8 @@
 # 劈哩啪年 Pili Pa Nian
 
-一個小女孩，對上滿畫面的年獸。法術會自己放，升級也會自動變強，你只要跑位，在對的時候放炮、衝刺、開漩渦、放大招。每關拿到的福錢可以強化小女孩、養神獸、買衣服。
+一個小女孩，對上滿畫面的年獸。法術會自己放，升級時從旁邊的紙條挑一張，你只要跑位，在對的時候放炮、衝刺、開漩渦、放大招。每關拿到的福錢可以強化小女孩、養神獸、買衣服。
 
-One little girl against more than a thousand beasts on screen. Spells cast themselves; upgrades pick themselves; you steer and choose when to light the string, dash, open a whirl or call the ultimate. Lucky money from each night trains her, raises a mythical beast that fights beside her, and buys outfits.
+One little girl against more than a thousand beasts on screen. Spells cast themselves; each level slides in three upgrade slips to pick from while play goes on; you steer and choose when to light the string, dash, open a whirl or call the ultimate. Lucky money from each night trains her, raises a mythical beast that fights beside her, and buys outfits.
 
 ## 開始玩 / Play
 
@@ -15,12 +15,13 @@ Open `index.html` in a browser with WebGL2. No install, no build step.
 | | 手機 | 滑鼠 | 鍵盤 |
 |---|---|---|---|
 | 跑 | 左邊虛擬手把（拇指放哪，手把就到哪） | 指哪跑哪，不用按 | 方向鍵或 WASD |
-| 放炮（中招） | 「放炮」鈕 | 左鍵 | 空白鍵或 1 |
-| 風火衝 | 「衝刺」鈕 | | Shift 或 2 |
-| 乾坤漩渦 | 「漩渦」鈕 | | Q 或 3 |
+| 放炮（中招） | 「放炮」鈕 | 左鍵 | 空白鍵 |
+| 風火衝 | 「衝刺」鈕 | | Shift |
+| 乾坤漩渦 | 「漩渦」鈕 | | Q |
 | 大招 | 「大招」鈕 | 右鍵 | E、Enter 或 4 |
+| 選升級紙條 | 點紙條 | 點紙條 | 1、2、3 |
 
-普通攻擊全部自動。升級自動生效，不會跳視窗。Esc 暫停，M 靜音。
+普通攻擊全部自動。升級時左邊滑出三張紙條，遊戲不停，6 秒沒選就自動拿第一張。站著不動太久會被圍住，跑起來就解除。Esc 暫停，M 靜音。
 
 ## 專案結構 / Layout
 
@@ -41,6 +42,8 @@ tools/fonts.mjs   改過文字後，重新產生字型子集
 ```
 node --test tests/sim.test.js      # 單元測試
 node tests/balance.js 6 s1         # 機器人試玩小年夜，每種程度 6 局（沒有升級、沒有神獸）
+node tests/balance.js 5 s1 0.9 auto # 同上，但完全不選升級紙條
+node tests/idle.js                 # 站著不動和機器人的對照
 node tests/career.js 0.2 1 phoenix # 機器人從頭打到元宵，邊打邊升級，可指定神獸
 ```
 

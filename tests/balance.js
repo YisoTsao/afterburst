@@ -1,11 +1,12 @@
-/* Bots play a stage. node tests/balance.js [runs] [stage id] [skill] */
-const PN = require('./load.js'), runs = +process.argv[2] || 3, only = process.argv[3], sk = process.argv[4];
+/* Bots play a stage. node tests/balance.js [runs] [stage id] [skill] [auto]
+   auto: the bot never touches the upgrade slips, so every one is chosen for it */
+const PN = require('./load.js'), runs = +process.argv[2] || 3, only = process.argv[3], sk = process.argv[4], auto = process.argv[5] === 'auto';
 for (const st of PN.STAGES) {
   if (only && st.id !== only) continue;
   for (const k of sk ? [+sk] : [0.2, 0.55, 0.9]) {
     const a = []; let cost = 0, steps = 0;
     for (let i = 0; i < runs; i++) {
-      const S = new PN.Sim(st, { seed: 100 + i * 7 }), b = new PN.Bot(S, k, i + 1); let peak = 0, seen = 0, min = 100;
+      const S = new PN.Sim(st, { seed: 100 + i * 7 }), b = new PN.Bot(S, k, i + 1, !auto); let peak = 0, seen = 0, min = 100;
       const t0 = process.hrtime.bigint();
       while (S.state === 'play' && S.t < (st.endless ? 900 : 600)) { b.step(1 / 60); S.step(1 / 60); steps++; peak = Math.max(peak, S.foes.length); if (S.tick % 30 === 0) { let n = 0; for (const e of S.foes) if (Math.abs(e.x - S.p.x) < 510 && Math.abs(e.y - S.p.y) < 510) n++; seen = Math.max(seen, n); } min = Math.min(min, S.p.hp / S.p.max * 100); S.events.length = 0; }
       cost += Number(process.hrtime.bigint() - t0) / 1e6;
