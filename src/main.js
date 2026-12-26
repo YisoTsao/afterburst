@@ -176,6 +176,6 @@
     R.fx.calm = PN.save.data.settings.reduceFlash; R.fx.onShell = () => { if (!bot) audio.shell(); }; if (matchMedia('(pointer:coarse)').matches) auto.at = 1; quality(); R.resize(); addEventListener('resize', () => R.resize());
     PN.debug = { play, go, tick, finish, quality, get mode() { return mode; }, get sim() { return S; } };
     attract(); go('title');
-    if (/[?&]vfx\b/.test(location.search)) { const n = document.createElement('script'); n.src = 'src/dev/preview.js'; document.body.append(n); } document.body.classList.add('ready'); last = performance.now(); if (!/[?&]still/.test(location.search)) requestAnimationFrame(frame);
+    if (/[?&#]vfx\b/.test(location.search + location.hash)) { const n = document.createElement('script'); n.src = 'src/dev/preview.js'; document.body.append(n); } document.body.classList.add('ready'); last = performance.now(); if (!/[?&]still/.test(location.search)) requestAnimationFrame(frame);
   });
 })();

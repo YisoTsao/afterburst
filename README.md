@@ -27,7 +27,7 @@ Open `index.html` in a browser with WebGL2. No install, no build step.
 
 設定與暫停畫面可選「特效品質」：自動（依裝置表現調整）、低、中、高。
 
-打開 `index.html?vfx` 進入特效預覽：逐項重播命中、爆炸、連鎖、衝刺、大招、Boss 死亡，切換 100／500／1000／3000 隻，並顯示 FPS、Frame Time、Draw Calls、粒子、怪物、痕跡與記憶體。
+打開 `index.html?vfx`（或 `#vfx`）進入特效預覽：逐項重播命中、爆炸、連鎖、衝刺、大招、Boss 死亡，切換 100／500／1000／3000 隻，並顯示 FPS、Frame Time、Draw Calls、粒子、怪物、痕跡與記憶體。
 
 Open `index.html?vfx` for the effects bench: every effect on its own, up to 3,000 beasts, with live cost figures.
 
