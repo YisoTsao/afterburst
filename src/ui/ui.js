@@ -22,11 +22,29 @@
       const d = PN.save.data;
       $('days').innerHTML = PN.STAGES.map((s) => {
         const open = PN.save.unlocked(s.id), r = d.stages[s.id], seals = r ? r.seals : [false, false, false], prev = s.id === 'sky' ? 's1' : (PN.STAGES[PN.STAGES.indexOf(s) - 1] || {}).id;
-        const goals = s.endless ? `<li class="wide">${t('skyGoal')}</li>` : [t('seal0'), t('seal1', { n: s.goalUlt }), t('seal2', { n: s.goalLoop })].map((g, i) => `<li class="${seals[i] ? 'on' : ''}"><i>福</i>${g}</li>`).join('');
+        const goals = s.endless ? `<li class="wide">${t('skyGoal')}</li>` : [t('seal0'), t('seal1', { n: s.goalUlt }), t('seal2', { n: s.goalLoop }), t('seal_' + s.goal)].map((g, i) => `<li class="${seals[i] ? 'on' : ''}"><i>福</i>${g}</li>`).join('');
         const foot = !open ? t('locked1', { n: t(prev) }) : s.endless ? (d.endlessBest ? t('best', { n: num(d.endlessBest) }) : '') : r ? t('best', { n: num(r.best) }) : '';
         return `<button class="day look${s.look}${s.endless ? ' sky' : ''}" data-play="${s.id}" ${open ? '' : 'disabled'}><span class="month">${t(s.id === 's1' || s.id === 's2' ? 'month12' : 'month1')}</span><b>${s.day}</b><strong>${t(s.id)}</strong><em>${t(s.id + 'b')}${s.endless ? '' : ' · ' + t('horde', { n: num(s.total) })}</em><ul>${goals}</ul><small>${foot}</small></button>`;
       }).join('');
       const last = [...$('days').children].filter((n) => !n.disabled && !n.classList.contains('sky')).pop(); if (last) last.scrollIntoView({ inline: 'center', block: 'nearest' });
+    },
+    /* ---- three fortune sticks before a night: each gives one thing and takes another ---- */
+    fates: [], fateFor: 's1',
+    draw_fate() { $('fateLead').textContent = t('fateLead', { n: t(this.fateFor) }); $('sticks').innerHTML = this.fates.map((id, i) => `<button class="stick" data-fate="${id}" style="--i:${i}"><em>${t('fateN' + i)}</em>${pic(PN.FATES[id].icon)}<b>${t('f_' + id)}</b><p class="up">${t('fu_' + id)}</p><p class="down">${t('fd_' + id)}</p></button>`).join(''); },
+    /* Each night has its own great Nian. An endless night borrows them in turn. */
+    bossName(S) { return 'boss_' + (S.stage.endless ? 's1' : S.stage.id); },
+    /* The task, under the count of beasts */
+    goalText(g) { return g.done ? t('goalOk') : g.kind === 'lamps' ? Math.floor(g.n) + '/' + g.need + t('sec') : g.n + '/' + g.need; },
+    task(S) {
+      const g = S.goal, box = $('goal'); set('goalOn', g ? g.kind : '', (v) => { box.hidden = !v; if (v) { $('goalPic').innerHTML = pic(PN.GOALS[v].icon); $('goalName').textContent = t('g_' + v); } }); if (!g) return;
+      set('goalN', this.goalText(g)); set('goalDone', g.done, (v) => box.classList.toggle('kept', v));
+      set('goalBar', g.done ? 100 : Math.round((g.kind === 'figure' ? (g.n + g.at / g.pts.length) / g.need : g.n / g.need) * 100), (v) => { $('goalBar').style.width = v + '%'; });
+      set('goalWarn', !g.done && ((g.kind === 'escort' && (g.rest > 0 || !g.near)) || (g.kind === 'lamps' && g.lit < 4)), (v) => box.classList.toggle('warn', v));
+    },
+    /* A couplet unrolls at both sides, its heading above, and is gone in three seconds */
+    duo(id) {
+      const box = $('duo'), [a, b] = PN.PAIRS[id]; box.innerHTML = `<p>${[...t('c1_' + id)].length > 9 ? `<span>${t('c1_' + id)}</span>` : t('c1_' + id)}</p><p>${[...t('c2_' + id)].length > 9 ? `<span>${t('c2_' + id)}</span>` : t('c2_' + id)}</p>`; box.className = ''; void box.offsetWidth; box.className = 'on'; clearTimeout(this.duoT); this.duoT = setTimeout(() => { box.className = ''; }, 3400);
+      this.banner(t('c_' + id), t('s_' + a) + ' × ' + t('s_' + b) + (PN.lang === 'zh' ? '：' : ': ') + t('cd_' + id), 3.2, 'duo', true); for (const k of [a, b]) { const n = $('ups').querySelector(`[data-id=${k}]`); if (n) n.classList.add('duo'); }
     },
     /* ---- between nights: training, beasts, clothes ---- */
     tab: 'girl', bought: null,
@@ -52,7 +70,7 @@
       const [, pet] = this.poses[[0, 1, 2, 1][(T * 4 | 0) % 4]], kid = this.poses[1][0], z = 0.86 + f * 0.1, lift = d.pet === 'phoenix' ? 50 + Math.sin(T * 3) * 9 : Math.abs(Math.sin(T * 4)) * 6, br = 1 + 0.012 * Math.sin(T * 3);
       x.drawImage(pet, 20, 404 - pet.height * z - lift, pet.width * z, pet.height * z); x.drawImage(kid, 262, 404 - kid.height * br, kid.width, kid.height * br);
     },
-    draw_settings() { this.settings($('setList')); }, draw_pause() { this.settings($('pauseSet'), true); },
+    draw_settings() { this.settings($('setList')); }, draw_pause() { this.settings($('pauseSet'), true); const S = PN.sim, g = S.goal; $('tonight').innerHTML = (g ? `<b>${t('g_' + g.kind)} ${this.goalText(g)}</b> ${t('gb_' + g.kind)}` : '') + (S.fateId ? `<br><b>${t('f_' + S.fateId)}</b> ${t('fu_' + S.fateId)}${t('join')}${t('fd_' + S.fateId)}` : ''); },
     settings(box, small) {
       const s = PN.save.data.settings, vol = (k) => `<label class="opt"><span>${t(k)}</span><input type="range" min="0" max="1" step="0.05" value="${s[k]}" data-vol="${k}" aria-label="${t(k)}"></label>`;
       box.innerHTML = vol('music') + vol('sfx') + `<div class="opt"><span>${t('flash')}</span><button class="chip" data-act="flash">${t(s.reduceFlash ? 'on' : 'off')}</button></div>` + `<div class="opt"><span>${t('vfx')}</span><button class="chip" data-act="vfx">${t('vfx_' + (s.vfx || 'auto'))}</button></div>` + (small ? '' : `<div class="opt"><span>${t('lang')}</span><button class="chip" data-act="lang">${t('langName')}</button></div><div class="opt"><span>${t('reset')}</span><button class="chip" data-act="reset">${t('reset')}</button></div>`);
@@ -67,8 +85,8 @@
     result(S, r) {
       const won = S.state === 'won', sky = S.stage.endless, i = PN.STAGES.indexOf(S.stage), nxt = PN.STAGES[i + 1];
       $('rTitle').textContent = t(won ? 'won' : sky ? 'skyDone' : 'lost'); $('rSub').textContent = won ? t('wonSub') : sky ? t('skySub', { n: S.round }) : t('lostSub', { n: num(S.left) });
-      $('rSeals').innerHTML = sky ? '' : S.seals().map((x, k) => `<li class="${won && x ? 'on' : ''}" style="--i:${k}"><i>福</i>${k ? t('seal' + k, { n: k === 1 ? S.stage.goalUlt : S.stage.goalLoop }) : t('seal0')}</li>`).join('');
-      const u = t('unit') ? ' ' + t('unit') : ''; $('rStats').innerHTML = [['rScore', num(S.score) + (r.best ? `<mark>${t('newBest')}</mark>` : '')], ['rTotal', num(S.kills) + u], ['rUlt', S.bestUlt + u], ['rLoop', S.bestLoop + u], ['rLv', S.level]].map(([k, v]) => `<div><dt>${t(k)}</dt><dd>${v}</dd></div>`).join('');
+      $('rSeals').innerHTML = sky ? '' : S.seals().map((x, k) => `<li class="${won && x ? 'on' : ''}" style="--i:${k}"><i>福</i>${k > 2 ? t('seal_' + S.stage.goal) : k ? t('seal' + k, { n: k === 1 ? S.stage.goalUlt : S.stage.goalLoop }) : t('seal0')}</li>`).join('');
+      const u = t('unit') ? ' ' + t('unit') : ''; $('rStats').innerHTML = [['rScore', num(S.score) + (r.best ? `<mark>${t('newBest')}</mark>` : '')], ['rTotal', num(S.kills) + u], ['rUlt', S.bestUlt + u], ['rLoop', S.bestLoop + u], ['rChain', S.bestChain], ['rLv', S.level]].map(([k, v]) => `<div><dt>${t(k)}</dt><dd>${v}</dd></div>`).join('');
       const b = (cls, act, k) => `<button class="btn ${cls}" data-res="${act}">${t(k)}</button>`;
       const rich = PN.canBuy(PN.save.data); $('rMoney').lastChild.textContent = '+' + num(r.money); $('rNew').hidden = !(r.pets && r.pets.length); if (r.pets && r.pets.length) $('rNew').textContent = r.pets.map((id) => t('petHome', { n: t('p_' + id) })).join(' ');
       // After a night the first thing offered is to spend what it earned
@@ -76,8 +94,8 @@
     },
 
     /* ---- in-game ---- */
-    reset() { shown = {}; hintT = bannerT = 0; waiting = null; $('face').innerHTML = `<img src="${PN.portrait(PN.save.data.outfit)}" alt="" draggable="false">`; $('hint').className = $('banner').className = ''; $('ups').innerHTML = ''; $('toasts').innerHTML = $('slips').innerHTML = ''; this.offer = null; document.body.classList.remove('offer'); document.querySelectorAll('.fly').forEach((n) => n.remove()); $('crowd').className = ''; this.mastery(1, true); },
-    ranks(S) { const li = (o, c) => Object.keys(o).map((id) => `<li data-id="${id}" class="${c}${o[id] >= PN.SPELL_MAX && !c ? 'top' : ''}">${pic(id)}<span>${o[id]}</span></li>`).join(''); $('ups').innerHTML = li(S.spells, '') + li(S.passives, 'plain'); },
+    reset() { shown = {}; hintT = bannerT = 0; waiting = null; $('face').innerHTML = `<img src="${PN.portrait(PN.save.data.outfit)}" alt="" draggable="false">`; $('hint').className = $('banner').className = ''; $('ups').innerHTML = ''; $('toasts').innerHTML = $('slips').innerHTML = ''; this.offer = null; document.body.classList.remove('offer'); document.querySelectorAll('.fly').forEach((n) => n.remove()); $('crowd').className = $('duo').className = ''; $('goal').className = ''; $('bossBar').querySelector('b').textContent = t(this.bossName(PN.sim)); this.mastery(1, true); },
+    ranks(S) { const duo = new Set(Object.keys(S.pairs).flatMap((k) => PN.PAIRS[k])), li = (o, c) => Object.keys(o).map((id) => `<li data-id="${id}" class="${c}${o[id] >= PN.SPELL_MAX && !c ? 'top' : ''}${duo.has(id) ? ' duo' : ''}">${pic(id)}<span>${o[id]}</span></li>`).join(''); $('ups').innerHTML = li(S.spells, '') + li(S.passives, 'plain'); },
     /* What one more rank changes, in numbers. A new spell says what it does and where it starts. */
     detail(S, id) {
       const T = PN.SPELLS[id], to = (a, b) => (a === b || a === undefined ? '' + b : a + '→' + b), dec = (v) => v.toFixed(2), parts = (a) => a.map((x) => `<i>${x}</i>`).join(t('join'));
@@ -96,10 +114,12 @@
       const o = S.state === 'play' && S.offers[0], box = $('slips'), key = o ? o.options.map((id) => id + (S.spells[id] || S.pass(id) || 0) + (id === 'charm' ? S.p.max : '')).join() + S.offers.length : '';
       if (o !== this.offer || key !== shown.slips) {
         const fresh = o !== this.offer; if (fresh) this.offerAt = performance.now(); this.offer = o; shown.slips = key; document.body.classList.toggle('offer', !!o); box.setAttribute('aria-label', t('slips'));
-        box.innerHTML = o ? o.options.map((id, i) => { const spell = !!PN.SPELLS[id], k = spell ? S.spells[id] || 0 : S.pass(id), top = spell && k + 1 === PN.SPELL_MAX; return `<li><button class="slip${spell ? '' : ' plain'}${top ? ' top' : ''}${fresh ? ' in' : ''}" data-slip="${i}" style="--i:${i}"><kbd>${i + 1}</kbd>${pic(id)}<span><b>${t('s_' + id)}</b> <em>${top ? t('max') : k ? `Lv${k}→${k + 1}` : spell ? t('fresh') : 'Lv1'}</em>${i === o.auto ? `<u id="autoIn">${t('auto')}</u>` : ''}<small>${this.detail(S, id)}</small></span>${i === o.auto ? '<i class="fuse"></i>' : ''}</button></li>`; }).join('') : ''; shown.autoIn = null;
+        box.innerHTML = o ? o.options.map((id, i) => { const spell = !!PN.SPELLS[id], k = spell ? S.spells[id] || 0 : S.pass(id), top = spell && k + 1 === PN.SPELL_MAX; return `<li><button class="slip${spell ? '' : ' plain'}${top ? ' top' : ''}${fresh ? ' in' : ''}" data-slip="${i}" style="--i:${i}"><kbd>${i + 1}</kbd>${pic(id)}<span><b>${t('s_' + id)}</b> <em>${top ? t('max') : k ? `Lv${k}→${k + 1}` : spell ? t('fresh') : 'Lv1'}</em>${i === o.auto ? `<u id="autoIn">${t('auto')}</u>` : ''}${this.half(S, id, k)}<small>${this.detail(S, id)}</small></span>${i === o.auto ? '<i class="fuse"></i>' : ''}</button></li>`; }).join('') : ''; shown.autoIn = null;
       }
       if (!o) return; if (calm()) set('autoIn', Math.ceil(o.t), (n) => { $('autoIn').textContent = t('autoIn', { n }); }); else { const n = box.querySelector('.fuse'); if (n) n.style.transform = `scaleX(${Math.max(0, o.t / PN.OFFER_TIME)})`; }
     },
+    /* Marks a slip that belongs to a couplet she has begun, and one that finishes it */
+    half(S, id, k) { const q = PN.SPELLS[id] && S.pairOf(id); if (!q || S.pairs[q.id] || !S.spells[q.other]) return ''; const full = k + 1 >= PN.PAIR_RANK && S.spells[q.other] >= PN.PAIR_RANK; return `<strong class="${full ? 'full' : ''}">${full ? t('pairFull', { n: t('c_' + q.id) }) : t('pairHalf', { n: t('s_' + q.other) })}</strong>`; },
     /* A set that has only just appeared ignores taps, so a double tap cannot take two */
     slipReady() { return !!this.offer && performance.now() - this.offerAt > 250; },
     /* Where the night's landmarks stand on the progress bar */
@@ -128,7 +148,7 @@
     },
     hud(S, dt) {
       if (hintT > 0 && (hintT -= dt) <= 0) $('hint').className = ''; if (bannerT > 0 && (bannerT -= dt) <= 0) $('banner').className = ''; if (waiting && bannerT <= 0.2) this.hint(waiting[0], waiting[1]);
-      const p = S.p, pct = (v) => Math.round(v * 100); this.slips(S); set('coinN', num(S.coins)); set('crowd', S.surrounded && S.state === 'play', (v) => { $('crowd').className = v ? 'on' : ''; });
+      const p = S.p, pct = (v) => Math.round(v * 100); this.slips(S); this.task(S); set('coinN', num(S.coins)); set('crowd', S.surrounded && S.state === 'play', (v) => { $('crowd').className = v ? 'on' : ''; });
       set('lv', S.level); set('hp', Math.ceil(p.hp) + '/' + p.max, (v) => { $('hpText').textContent = v; $('hp').style.width = p.hp / p.max * 100 + '%'; $('hp').parentNode.classList.toggle('low', p.hp < p.max * 0.3); });
       set('score', num(S.score)); this.combo(S.combo);
       set('left', num(S.left)); set('foeLv', (S.stage.endless ? t('roundN', { n: S.round }) + ' · ' : '') + t('foeLv', { n: S.foeLevel })); set('night', pct(S.progress), (v) => { $('night').style.width = v + '%'; }); set('ticks', [...$('ticks').children].filter((n) => S.progress >= +n.dataset.u).length, () => { for (const n of $('ticks').children) n.classList.toggle('on', S.progress >= +n.dataset.u); });

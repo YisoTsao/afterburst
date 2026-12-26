@@ -16,7 +16,7 @@
     dress(who) { const key = JSON.stringify(who); if (key === this.worn) return; this.worn = key; this.who = who; this.rebuild(); }
     rebuild() {
       const a = PN.buildAtlas(this.who), S = this.S = a.S; if (this.atlas) this.gl.g.deleteTexture(this.atlas); this.atlas = this.gl.texture(a.canvas, true, 1.3); this.gl.tex = null; this.used = a.used;
-      const kinds = ['quick', 'bull', 'water', 'fat', 'giant'], g = (f) => { const o = { little: [0, 1, 2, 3].map((i) => f('little' + i)) }; for (const k of kinds) o[k] = f(k); return o; }; this.calm = g((k) => S[k]); this.scared = g((k) => S[k + '!']);
+      const kinds = ['quick', 'bull', 'water', 'fat', 'giant', 'bang', 'drum', 'thief'], g = (f) => { const o = { little: [0, 1, 2, 3].map((i) => f('little' + i)) }; for (const k of kinds) o[k] = f(k); return o; }; this.calm = g((k) => S[k]); this.scared = g((k) => S[k + '!']);
       // The two halves of a torn one
       const half = (side) => (k) => { const s = S[k + '!'], m = (s.u0 + s.u1) / 2; return PN.spot(side ? m : s.u0, s.v0, side ? s.u1 : m, s.v1, s.w / 2, s.h, side ? s.ax * 2 - 1 : s.ax * 2, s.ay * 0.8); }; this.torn = [g(half(0)), g(half(1))];
     }
@@ -71,6 +71,7 @@
       for (const l of PN.LAMPS) if (this.seen(l[0], l[1], 90)) this.put(l[1] + 6, 6, l);
       for (const q of PN.SCENERY[this.look]) if (this.seen(q[1], q[2] - 60, 190)) this.put(q[2], 9, q);
       for (const q of S.relics) if (this.seen(q.x, q.y, 90)) { this.dark(q.x, q.y, 36, 0.5); this.put(q.y, 10, q); }
+      this.props(S);
       if (S.pet && alive) { this.dark(S.pet.x, S.pet.y, 19, 0.4); this.put(S.pet.y, 8, S.pet); } if (alive) { this.dark(p.x, p.y, 18, 0.5); this.put(p.y, 7, p); }
       for (let i = 0; i < this.top; i++) { const row = this.rows[i]; for (let j = 0; j < row.length; j += 2) this.upright(S, row[j], row[j + 1], t); row.length = 0; }
       for (const d of S.dragons) this.dragon(d, t);
@@ -79,12 +80,13 @@
       this.air(t, cx, cy, V, 0); this.effects(S, t);
 
       /* ---- light ---- */
-      const night = o.dark ? 0.6 : 1, calm = fx.calm ? 0.55 : 1, A = look.amb; G.target('light', [A[0] * night, A[1] * night, A[2] * night, 0]); G.lightPass = true; G.bind(this.atlas); G.mode(1);
+      const night = o.dark || S.fate.dark ? 0.42 : 1, calm = fx.calm ? 0.55 : 1, A = look.amb; G.target('light', [A[0] * night, A[1] * night, A[2] * night, 0]); G.lightPass = true; G.bind(this.atlas); G.mode(1);
       const lamp = (x, y, r, c, a) => { if (this.seen(x, y, r)) G.quad(s.glow, x, y, r * 2, r * 1.7, 0, rgba(c[0], c[1], c[2], a > 1 ? 1 : a), 0); };
       for (let i = 0; i < PN.LAMPS.length; i++) lamp(PN.LAMPS[i][0], PN.LAMPS[i][1] + 10, 260, look.lamp, 0.66 + 0.08 * Math.sin(t * 3 + i * 2));
       if (alive) lamp(p.x, p.y - 10, 270 + S.level * 4, [1, 0.9, 0.76], 0.55);
       for (const q of S.relics) lamp(q.x, q.y - 20, 170, look.lamp, q.cd > 0 ? 0.2 : 0.7);
       if (S.pet && alive) lamp(S.pet.x, S.pet.y - 20, 150 + S.pet.form * 40, [1, 0.9, 0.75], 0.4);
+      this.propLight(S, lamp, t);
       if (S.whirl) lamp(S.whirl.x, S.whirl.y, S.whirl.r * 2.2, [0.55, 0.5, 1], 0.7);
       for (const f of S.fires) lamp(f.x, f.y, f.r * 2.4, [1, 0.58, 0.28], (f.low ? 0.3 : 0.5) * Math.min(1, (f.dur - f.t) * 2) * (0.9 + 0.1 * Math.sin(t * 17 + f.x)));
       for (const d of S.dragons) { lamp(d.x, d.y, 280, [1, 0.62, 0.3], 0.7); if (d.tail[20]) lamp(d.tail[20].x, d.tail[20].y, 200, [1, 0.5, 0.25], 0.4); }
@@ -108,7 +110,7 @@
         const vy = q.vy - q.vz, v = Math.sqrt(q.vx * q.vx + vy * vy) || 1, a = Math.min(1, u * 1.7) * (q.tw && u < 0.6 ? 0.35 + 0.65 * Math.abs(Math.sin(q.life * 46)) : 1), l = Math.max(q.size * 1.8, v * 0.1), w = Math.max(0, u - 0.75) * 1.4;
         G.quad(s.streak, q.x - q.vx / v * l * 0.4, y - vy / v * l * 0.4, l, q.size * (0.6 + u * 0.7), Math.atan2(vy, q.vx), rgba(Math.min(1, c[0] + w), Math.min(1, c[1] + w), Math.min(1, c[2] + w), a), 0);
       }
-      this.magic(S, t); this.blastLight(calm);
+      this.magic(S, t); this.propGlow(S, t); this.blastLight(calm);
       for (const f of F) if (f.elite && this.seen(f.x, f.y, 60)) this.add('glow', f.x, f.y - 26, 86, 86, 0, [1, 0.7, 0.2], 0.3);
       const lit = (0.4 + 0.6 * calm) * 0.8, rich = this.grade !== 'low';
       if (alive && S.wheel.length && rich) { const R0 = S.wheel[0].R / 0.66; G.art(5, p.x, p.y - 8, R0, R0, t, 0, 0.3, this.flame, [0.35, 0.7, 1], (0.42 + Math.min(0.2, S.level * 0.008)) * lit * (0.5 + 0.5 * S.heat)); }
@@ -266,6 +268,7 @@
         const f = q[3] || 1, M = PN.MOVING[q[0]], w = this.fx.windX / 24, hung = q[0] === 'garland'; this.sp(q[0], q[1], q[2], 1, hung ? Math.sin(t * 0.9 + q[1]) * 0.012 * w : 0, WHITE, 0, f); if (!M) return;
         for (let i = 0; i < M.length; i++) { const m = M[i], s = Math.sin(t * (1.1 + i * 0.13) + q[1] + i * 1.7); this.sp(m[0], q[1] + m[1] * f + (m[3] === 'nod' ? s * 2.2 * w : 0), q[2] + m[2] + (m[3] === 'nod' ? s * 1.4 : 0), m[4], m[3] === 'spin' ? t * (2 + i * 0.4) * w * f : m[3] === 'sway' ? (-0.05 * w + s * 0.05 * w) : s * 0.03 * w, WHITE, 0, f); }
       }
+      else if (k === 11) this.prop(S, q, t);
       else if (k === 10) { const on = q.cd <= 0, b = on ? 1 + 0.03 * Math.sin(t * 6) : 1; this.sp('r_' + q.kind, q.x, q.y + 4, 1.12 * b, 0, on ? WHITE : rgba(0.45, 0.42, 0.55, 1)); }
       else if (k === 8) {
         const go = q.moving > 0.15 || q.id === 'phoenix', f = go ? [0, 1, 2, 1][(t * (q.id === 'phoenix' ? 9 : 12) | 0) % 4] : 1, n = this.S['pet' + f]; if (!n) return; const z = 0.95 + q.form * 0.12, hop = go && q.id !== 'phoenix' ? Math.abs(Math.sin(t * 17)) * 3 : 0;
@@ -295,7 +298,7 @@
       }
     }
     overlay(S, dt, t, V) {
-      const p = S.p, fx = this.fx, G = this.gl, u = 1 / Math.max(0.75, this.k), alive = S.state !== 'lost'; if (S.state === 'play') this.warnings(S, t);
+      const p = S.p, fx = this.fx, G = this.gl, u = 1 / Math.max(0.75, this.k), alive = S.state !== 'lost'; if (S.state === 'play') { this.propMarks(S, t, V); this.warnings(S, t); }
       for (const q of S.relics) if (q.cd <= 0) this.sp('arrow', q.x, q.y - 104 + Math.sin(t * 6) * 6, 1.5, Math.PI / 2, rgba(1, 0.85, 0.35, 1));
       // Surrounded: a red ring just outside her wheel closes in again and again, tighter the longer she stands
       if (S.surrounded && S.state === 'play') { const u = fx.calm ? 1 : (t * 0.9) % 1, w = 2 * ((S.wheel.length ? S.wheel[0].R : 60) + 30 + 50 * S.heat), q = w * (1.35 - 0.35 * u); G.quad(this.S.dash, p.x, p.y - 8, w * 1.02, w * 0.96, -t * 0.5, rgba(0.2, 0.02, 0.08, 0.8), 0); G.quad(this.S.dash, p.x, p.y - 8, w, w * 0.94, -t * 0.5, rgba(1, 0.2, 0.18, 1), 0); G.quad(this.S.ring, p.x, p.y - 8, q, q * 0.94, 0, rgba(1, 0.14, 0.12, 0.3 + 0.5 * u), 0); }

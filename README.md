@@ -23,6 +23,10 @@ Open `index.html` in a browser with WebGL2. No install, no build step.
 
 普通攻擊全部自動。升級時左邊滑出三張紙條，遊戲不停，6 秒沒選就自動拿第一張。站著不動太久會被圍住，跑起來就解除。Esc 暫停，M 靜音。
 
+每一晚的玩法不同：護送神轎、守歲添火、搬元寶進財、燈籠連線。任務不做也能過關，做成了有大獎和第四個福字。第一關過後，開打前可以抽一支籤，每支都有好處和代價。兩個成對的法術都到 3 級，會湊成一副對聯，多一種招式。
+
+Every night plays differently: escort a god, keep four fires, carry gold, or join lanterns into figures. Tasks are optional and pay well. After the first night you may draw a fortune stick with one gain and one cost, and two paired spells at rank 3 complete a couplet with a new effect.
+
 ## 特效品質與預覽 / Effect quality and bench
 
 設定與暫停畫面可選「特效品質」：自動（依裝置表現調整）、低、中、高。
@@ -39,7 +43,7 @@ Open `index.html?vfx` for the effects bench: every effect on its own, up to 3,00
 index.html        畫面骨架與腳本載入順序
 css/style.css     選單與遊戲中資訊
 src/core          工具、存檔、音訊
-src/data          關卡、年獸、法術、養成、文字（調整內容只改這裡）
+src/data          關卡、任務、籤、對聯、年獸、法術、養成、文字（調整內容只改這裡）
 src/game          規則，不碰 DOM，可在 Node 執行
 src/render        剪紙圖集、人物與場景物件、地面、WebGL2 批次繪圖、煙火
 src/ui            選單與讀數
@@ -56,6 +60,7 @@ bun run balance                    # 機器人平衡表
 bun run fonts                      # 改過文字後重建字型子集
 node tests/balance.js 6 s1         # 機器人試玩小年夜，每種程度 6 局（沒有升級、沒有神獸）
 node tests/balance.js 5 s1 0.9 auto # 同上，但完全不選升級紙條
+FATE=bang node tests/balance.js 4 s2 # 抽了某支籤再試玩
 node tests/idle.js                 # 站著不動和機器人的對照
 node tests/career.js 0.2 1 phoenix # 機器人從頭打到元宵，邊打邊升級，可指定神獸
 ```
