@@ -95,7 +95,7 @@
     blast(name, x, y, r, o) {
       const q = PN.BLASTS[name], B = this.B, m = q.mark, lv = (o && o.lv) || 1, c = (o && o.tint) || q.tint || PN.SHOWS[(R() * 6) | 0];
       if (q.kick) { this.jolt(q.kick[0], q.kick[1]); if (q.push && o && o.from) { const dx = x - o.from.x, dy = y - o.from.y, d = Math.hypot(dx, dy) || 1; this.push(-dx / d, -dy / d, 150 * q.push); } if (q.punch) this.punch(q.punch); }
-      if (m && (q.weight > 1 || R() < 0.45)) this.mark(m[0] === 'burn' ? 'burn' + (R() < 0.5 ? 0 : 1) : m[0], x, y, r * m[1], m[2] * (R() * 0.4 + 0.6), c === PN.TINTS.volt ? c.ink : null);
+      if (m && (q.weight > 1 || R() < 0.45)) this.mark(m[0] === 'burn' ? 'burn' + (R() < 0.5 ? 0 : 1) : m[0], x, y, r * m[1], m[2] * (R() * 0.4 + (q.weight > 1 ? 1.05 : 0.6)), c === PN.TINTS.volt ? c.ink : null);
       if (!this.seen(x, y, r * 1.5)) return;
       const full = B.n / B.max; if (q.weight === 0 && full > 0.85) return;
       let b = B.take(); if (!b) { for (let i = 0; i < B.n; i++) if (B.a[i].q.weight < q.weight) { b = B.a[i]; break; } if (!b) return; }

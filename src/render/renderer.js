@@ -56,7 +56,7 @@
       this.scars(cx, cy, kx, ky);
       /* ---- scene ---- */
       G.target('scene', [0, 0, 0]); G.camera(cx, cy, kx, ky); G.mode(0); G.keepClear(false); G.bind(this.ground); G.quad(this.yard, 0, 0, PN.SPAN, PN.SPAN, 0, WHITE, 0);
-      G.bind(G.buf.scar.t); G.quad(this.scarred, 0, 0, PN.SPAN, PN.SPAN, 0, rgba(1, 1, 1, 0.62), 0);
+      G.bind(G.buf.scar.t); G.quad(this.scarred, 0, 0, PN.SPAN, PN.SPAN, 0, rgba(1, 1, 1, 0.85), 0);
       G.bind(this.vfx); for (let i = 0, n = D.litter; i < n; i++) { const q = fx.litter[i]; if (q.on && this.seen(q.x, q.y, 10)) G.quad(this.X['scrap' + q.v], q.x, q.y, q.size * 1.5, q.size, q.rot, rgba(q.c[0], q.c[1], q.c[2], 0.95), 0); }
       G.bind(this.atlas); this.string(S, (x, y, m) => this.seen(x, y, m));
       this.y0 = cy - V.h - 60; this.top = 0; let shown = 0; const F = S.foes;
@@ -132,9 +132,9 @@
     /* Presses new marks into the ground picture, and lets the whole of it weather a little now and then,
        so a long night grows worn but never black */
     scars(cx, cy, kx, ky) {
-      const fx = this.fx, G = this.gl, Q = fx.stamps; if (fx.fresh) { fx.fresh = false; G.scars(this.scar); this.aged = this.t; } if (!Q.length && this.t - this.aged < 4) return;
-      G.target('scar'); G.camera(0, 0, 2 / PN.SPAN, 2 / PN.SPAN); G.keepClear(false); if (this.t - this.aged >= 4) { this.aged = this.t; G.weather(0.93); } G.mode(0); G.bind(this.vfx);
-      for (const q of Q) { const c = q.c || SOOT, w = q.flat ? q.s * 1.6 : q.s * 2; G.quad(this.X[q.cut], q.x, q.y, w, q.flat ? q.s * 1.2 : w * 0.76, q.rot, rgba(c[0], c[1], c[2], q.a), 0); } Q.length = 0; G.flush();
+      const fx = this.fx, G = this.gl, Q = fx.stamps; if (fx.fresh) { fx.fresh = false; this.marks = 0; G.scars(this.scar); this.aged = this.t; } if (!Q.length && this.t - this.aged < 4) return;
+      G.target('scar'); G.camera(0, 0, 2 / PN.SPAN, 2 / PN.SPAN); G.keepClear(false); if (this.t - this.aged >= 4) { this.aged = this.t; G.weather(0.95); } G.mode(0); G.bind(this.vfx);
+      for (const q of Q) { const c = q.c || SOOT, w = q.flat ? q.s * 1.6 : q.s * 2; G.quad(this.X[q.cut], q.x, q.y, w, q.flat ? q.s * 1.2 : w * 0.76, q.rot, rgba(c[0], c[1], c[2], q.a), 0); } this.marks = (this.marks || 0) + Q.length; Q.length = 0; G.flush();
     }
 
     /* ---- explosions and what they throw ----
@@ -273,14 +273,15 @@
       } else if (k === 7) this.girl(S, q, t, WHITE, 0);
     }
     girl(S, q, t, col, fl) {
-      const run = q.moving > 0.15, f = run ? [0, 1, 2, 1][(t * 13 | 0) % 4] : 1, n = this.S['kid' + f], blink = !fl && q.inv > 0 && S.ultT <= 0 && S.dashT <= 0 && (t * 14 | 0) % 2, b = run ? Math.abs(Math.sin(t * 20)) * 3.5 : 0, k = this.fx.squash, sq = 1 + 0.22 * k * Math.cos((1 - k) * 9), br = (run ? 1 : 1 + 0.02 * Math.sin(t * 4)) / sq, tilt = S.dashT > 0 ? 0.35 * q.face : run ? q.vx * 0.0005 : 0, up = S.ultT > 0 ? 34 * Math.min(1, (3.6 - S.ultT) * 4, S.ultT * 3) : 0;
-      this.gl.quad(n, q.x + (fl && fl.ox || 0), q.y + 2 - b - up + (fl && fl.oy || 0), n.w * 1.18 * q.face / br, n.h * 1.18 * br, tilt, col, fl ? fl.c : blink ? rgba(1, 0.96, 0.85, 0.6) : 0);
+      const run = q.moving > 0.15, f = run ? [0, 1, 2, 1][(t * 13 | 0) % 4] : 1, n = this.S['kid' + f], b = run ? Math.abs(Math.sin(t * 20)) * 3.5 : 0, k = this.fx.squash, sq = 1 + 0.22 * k * Math.cos((1 - k) * 9), br = (run ? 1 : 1 + 0.02 * Math.sin(t * 4)) / sq, tilt = S.dashT > 0 ? 0.35 * q.face : run ? q.vx * 0.0005 : 0, up = S.ultT > 0 ? 34 * Math.min(1, (3.6 - S.ultT) * 4, S.ultT * 3) : 0;
+      this.gl.quad(n, q.x + (fl && fl.ox || 0), q.y + 2 - b - up + (fl && fl.oy || 0), n.w * 1.18 * q.face / br, n.h * 1.18 * br, tilt, col, fl ? fl.c : 0);
     }
     /* Her last coat of paint goes on after every effect: a dark rim, then the girl herself, so she reads against anything */
     hero(S, p, t) {
       const G = this.gl, O = this.rim || (this.rim = [[-2.6, 0], [2.6, 0], [0, -2.6], [0, 2.2]].map(([ox, oy]) => ({ ox, oy, c: INKY }))), fx = this.fx, n = this.S.kid1, c = this.flame;
       for (let i = 0; i < fx.ghosts.n; i++) { const g = fx.ghosts.a[i], u = g.life / g.max; G.quad(n, g.x, g.y + 2, n.w * 1.18 * g.face, n.h * 1.18, 0.35 * g.face, rgba(1, 1, 1, u * 0.5), rgba(c[0], c[1], c[2], 0.85)); }
-      G.quad(this.S.glow, p.x, p.y - 28, 130, 140, 0, rgba(0.08, 0.02, 0.1, 0.42), 0); for (const q of O) this.girl(S, p, t, WHITE, q); this.girl(S, p, t, WHITE, 0); const f = 34 + 8 * Math.sin(t * 40); G.mode(1); this.add('flare', p.x + p.face * 28, p.y - 48, f, f, t * 5, [1, 0.8, 0.45], 0.8); G.mode(0);
+      G.quad(this.S.glow, p.x, p.y - 28, 130, 140, 0, rgba(0.08, 0.02, 0.1, 0.42), 0); // Just hurt and safe for a moment: the rim blinks, she herself never fades
+      const safe = p.inv > 0 && S.ultT <= 0 && S.dashT <= 0 && (t * 12 | 0) % 2; for (const q of O) { q.c = safe ? WHITE : INKY; this.girl(S, p, t, WHITE, q); } this.girl(S, p, t, WHITE, 0); const f = 34 + 8 * Math.sin(t * 40); G.mode(1); this.add('flare', p.x + p.face * 28, p.y - 48, f, f, t * 5, [1, 0.8, 0.45], 0.8); G.mode(0);
     }
     /* What drifts through the air of each place: embers, plum petals, sky lanterns, gold leaf */
     air(t, cx, cy, V, glow) {

@@ -165,7 +165,7 @@
     if (was !== auto.at * 10 + auto.spare) quality();
   }
   function frame(now) {
-    const raw = now - last; last = now; tick(Math.min(0.05, raw / 1000)); ema += (Math.min(80, raw) - ema) * 0.05; if (++warm > 60) { warm = 0; adapt(); }
+    const raw = now - last; last = now; const dt = Math.min(0.05, raw / 1000), bench = PN.debug; if (bench.before) bench.before(dt); tick(dt); if (bench.after) bench.after(performance.now() - now); ema += (Math.min(80, raw) - ema) * 0.05; if (++warm > 60) { warm = 0; adapt(); }
     requestAnimationFrame(frame);
   }
 
@@ -175,6 +175,7 @@
     try { R = PN.view = new PN.Renderer(cv); } catch (e) { $('nogl').hidden = false; $('title').hidden = true; console.error(e); return; }
     R.fx.calm = PN.save.data.settings.reduceFlash; R.fx.onShell = () => { if (!bot) audio.shell(); }; if (matchMedia('(pointer:coarse)').matches) auto.at = 1; quality(); R.resize(); addEventListener('resize', () => R.resize());
     PN.debug = { play, go, tick, finish, quality, get mode() { return mode; }, get sim() { return S; } };
-    attract(); go('title'); document.body.classList.add('ready'); last = performance.now(); if (!/[?&]still/.test(location.search)) requestAnimationFrame(frame);
+    attract(); go('title');
+    if (/[?&]vfx\b/.test(location.search)) { const n = document.createElement('script'); n.src = 'src/dev/preview.js'; document.body.append(n); } document.body.classList.add('ready'); last = performance.now(); if (!/[?&]still/.test(location.search)) requestAnimationFrame(frame);
   });
 })();

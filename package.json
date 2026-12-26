@@ -1,0 +1,12 @@
+{
+  "name": "pilipanian",
+  "private": true,
+  "description": "劈哩啪年 Pili Pa Nian. No dependencies and no build step: open index.html. Bun only runs the checks below.",
+  "packageManager": "bun@1.4.5",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "balance": "node tests/balance.js 6 s1",
+    "career": "node tests/career.js 0.2 1 phoenix",
+    "fonts": "node tools/fonts.mjs"
+  }
+}

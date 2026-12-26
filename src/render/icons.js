@@ -1,0 +1,51 @@
+/* Hand-cut pictures for the interface: spells, moves, menus and readouts. Painted once, on demand, with the same
+   paper edge as everything in the yard, and handed out as image addresses. Each is drawn around (0, 0) in a 48 unit box. */
+(function () {
+  'use strict';
+  const PN = globalThis.PN, TAU = Math.PI * 2, { circ, ell, poly, line, curve, rr } = PN.draw, { CREAM, INK, RED, DEEP, GOLD, AMBER } = PN.INK;
+  const TEAL = '#18a58c', SKY = '#58b6f2', BLUE = '#2f63c8', VIOLET = '#8c5fe0', HOT = '#ff7a2a', PALE = '#ffe9a8', WOOD = '#8a4a24';
+  const arc = (c, x, y, r, a, b, w, s) => { c.strokeStyle = s; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.arc(x, y, r, a, b); c.stroke(); };
+  const at = (c, x, y, a, fn) => { c.save(); c.translate(x, y); c.rotate(a); fn(); c.restore(); };
+  const star = (c, x, y, n, r, q, f, a) => { const p = []; for (let i = 0; i < n * 2; i++) { const g = (a || 0) + i / n * Math.PI - 1.57, d = i % 2 ? q : r; p.push([x + Math.cos(g) * d, y + Math.sin(g) * d]); } poly(c, p, f); };
+  const flame = (c, x, y, s, a, b) => at(c, x, y, 0, () => { const drop = (k, f) => { c.fillStyle = f; c.beginPath(); c.moveTo(0, -15 * k); c.quadraticCurveTo(13 * k, -1 * k, 8 * k, 7 * k); c.quadraticCurveTo(0, 14 * k, -8 * k, 7 * k); c.quadraticCurveTo(-13 * k, 0, -5 * k, -5 * k); c.quadraticCurveTo(-2 * k, -8 * k, 0, -15 * k); c.fill(); }; drop(s, a || RED); c.translate(0, 3 * s); drop(s * 0.62, b || GOLD); });
+  const banger = (c, x, y, h, f) => { rr(c, x - 4.5, y, 9, h, 2, f || RED); rr(c, x - 4.5, y + 2, 9, 2.6, 1, GOLD); rr(c, x - 4.5, y + h - 4.6, 9, 2.6, 1, GOLD); };
+  const heart = (c, s, f) => { c.fillStyle = f; c.beginPath(); c.moveTo(0, 16 * s); c.bezierCurveTo(-26 * s, -2 * s, -16 * s, -20 * s, 0, -8 * s); c.bezierCurveTo(16 * s, -20 * s, 26 * s, -2 * s, 0, 16 * s); c.fill(); };
+  const coin = (c, x, y, r) => { circ(c, x, y, r, GOLD); arc(c, x, y, r * 0.74, 0, TAU, r * 0.12, AMBER); c.fillStyle = DEEP; c.fillRect(x - r * 0.26, y - r * 0.26, r * 0.52, r * 0.52); };
+  const watch = (c) => { rr(c, -3.5, -21, 7, 7, 2, AMBER); circ(c, 0, 2, 16, GOLD); circ(c, 0, 2, 12.4, CREAM); line(c, [[0, 2], [0, -6]], 3, INK); line(c, [[0, 2], [6, 5]], 3, RED); circ(c, 0, 2, 2, INK); };
+  const fist = (c) => { star(c, 0, 0, 9, 21, 13, HOT); star(c, 0, 0, 9, 15, 9.5, GOLD, 0.2); circ(c, 0, 0, 7, CREAM); star(c, 0, 0, 5, 6, 2.6, RED); };
+
+  const DRAW = {
+    hp: (c) => { heart(c, 1.12, RED); ell(c, -8, -6, 4, 3, '#ff9d8a', -0.6); }, dmg: fist, power: fist, quick: watch,
+    purse: (c) => { c.fillStyle = RED; c.beginPath(); c.moveTo(-8, -9); c.quadraticCurveTo(-24, 12, -13, 18); c.lineTo(13, 18); c.quadraticCurveTo(24, 12, 8, -9); c.fill(); poly(c, [[-9, -18], [9, -18], [6, -8], [-6, -8]], RED); rr(c, -9, -11, 18, 4.5, 2, GOLD); coin(c, 0, 5, 7.5); },
+    dash: (c) => { for (const [y, l] of [[-10, 14], [0, 19], [10, 12]]) line(c, [[-21, y], [-21 + l, y]], 3.4, GOLD); at(c, 5, 0, 1.57, () => flame(c, 0, 0, 1.25, RED, GOLD)); },
+    vortex: (c) => { circ(c, 0, 0, 20, '#4a2f9c'); for (let i = 0; i < 3; i++) { const p = []; for (let j = 0; j < 14; j++) { const u = j / 13, a = i / 3 * TAU + u * 4.2; p.push([Math.cos(a) * 18 * (1 - u * 0.86), Math.sin(a) * 18 * (1 - u * 0.86)]); } line(c, p, 4.4, ['#b9a2ff', SKY, '#ff9ac8'][i]); } circ(c, 0, 0, 4, CREAM); },
+    bee: (c) => { for (const [y, a] of [[-12, -0.35], [0, 0], [12, 0.35]]) at(c, 2, y, a, () => { line(c, [[-20, 0], [-8, 0]], 2.4, GOLD); rr(c, -8, -4, 17, 8, 3, RED); rr(c, -4, -4, 3, 8, 0, GOLD); star(c, 13, 0, 4, 7, 2.6, PALE); }); },
+    thunder: (c) => { ell(c, -7, -11, 11, 8, '#7fa8e8'); ell(c, 7, -12, 12, 9, '#a9c8f4'); ell(c, 0, -7, 16, 6.5, '#cfe2ff'); poly(c, [[3, -8], [-9, 8], [-1, 8], [-6, 21], [11, 3], [3, 3], [9, -8]], GOLD); },
+    bomb: (c) => { circ(c, -3, 5, 15, '#3a2440'); ell(c, -9, -1, 4.4, 3, '#8f7a9c', -0.6); rr(c, -7, -14, 9, 6, 2, AMBER); curve(c, [-2, -14, 2, -22, 11, -17], 2.8, WOOD); star(c, 14, -15, 6, 8.5, 3.6, GOLD); circ(c, 14, -15, 2.6, CREAM); star(c, -3, 6, 5, 7, 3, RED); },
+    haste: watch,
+    wide: (c) => { for (let i = 0; i < 4; i++) at(c, 0, 0, i * 1.571 + 0.785, () => { rr(c, 9, -2.6, 6, 5.2, 1, TEAL); poly(c, [[14, -7.5], [23, 0], [14, 7.5]], TEAL); }); circ(c, 0, 0, 9.5, GOLD); circ(c, 0, 0, 5, RED); },
+    long: (c) => { const p = [[-18, 12], [-9, 13], [-3, 5], [1, -5], [9, -11], [18, -9]]; line(c, p, 3, WOOD); p.forEach(([x, y], i) => at(c, x, y, i * 0.7, () => { banger(c, -5, -5, 10, i % 2 ? DEEP : RED); banger(c, 5, -5, 10, i % 2 ? RED : DEEP); })); star(c, 20, -13, 6, 6, 2.6, GOLD); },
+    feet: (c) => { for (const y of [-6, 2, 10]) line(c, [[-22, y], [-13 + y * 0.2, y]], 2.8, SKY); c.fillStyle = RED; c.beginPath(); c.moveTo(-9, -16); c.lineTo(5, -16); c.lineTo(5, -2); c.quadraticCurveTo(21, 0, 20, 12); c.lineTo(-9, 12); c.closePath(); c.fill(); rr(c, -10, -18, 17, 7, 3, CREAM); rr(c, -10, 11, 31, 5.5, 2.5, INK); star(c, 0, 1, 5, 6, 2.6, GOLD); },
+    dragon: (c) => { for (let i = 0; i < 5; i++) poly(c, [[-10, -14 + i * 6], [-23, -16 + i * 8], [-8, -6 + i * 5]], i % 2 ? GOLD : HOT); ell(c, -2, -1, 14, 13, RED); ell(c, 11, 3, 11, 7.5, HOT); poly(c, [[3, 7], [20, 6], [17, 11], [5, 12]], INK); circ(c, 18, 0, 2, GOLD); circ(c, 2, -5, 5.2, CREAM); circ(c, 3.4, -5, 2.8, INK); line(c, [[-6, -11], [-11, -21], [-17, -20]], 3.4, GOLD); },
+    rocket: (c) => at(c, 0, 0, 0.55, () => { flame(c, 0, 17, 0.62); poly(c, [[-6, 2], [-13, 13], [-5, 11]], TEAL); poly(c, [[6, 2], [13, 13], [5, 11]], TEAL); rr(c, -6.5, -10, 13, 22, 3, RED); rr(c, -6.5, -4, 13, 4, 0, GOLD); poly(c, [[-9, -9], [9, -9], [0, -23]], GOLD); }),
+    string: (c) => { line(c, [[0, -22], [0, 14]], 2.6, WOOD); for (let i = 0; i < 3; i++) { at(c, 0, -16 + i * 11, 0.35, () => banger(c, 8, 0, 13)); at(c, 0, -16 + i * 11, -0.35, () => banger(c, -8, 0, 13, i % 2 ? DEEP : RED)); } star(c, 0, 18, 7, 7, 3.4, GOLD); },
+    fountain: (c) => { for (const a of [-0.9, -0.45, 0, 0.45, 0.9]) { const x = Math.sin(a) * 20, y = 8 - Math.cos(a) * 26; curve(c, [0, 6, x * 0.3, y, x, y], 2.8, GOLD); star(c, x, y, 4, 5, 2, a ? HOT : CREAM); } poly(c, [[-5, 4], [5, 4], [11, 20], [-11, 20]], RED); rr(c, -9, 11, 18, 3.4, 1, GOLD); },
+    ult: (c) => { for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, f = [GOLD, RED, SKY][i % 3]; line(c, [[Math.cos(a) * 9, Math.sin(a) * 9], [Math.cos(a) * 17, Math.sin(a) * 17]], 3, f); circ(c, Math.cos(a) * 20.5, Math.sin(a) * 20.5, 2.4, f); } star(c, 0, 0, 8, 10, 5.5, GOLD); circ(c, 0, 0, 3.6, CREAM); },
+    sparkler: (c) => { line(c, [[-18, 20], [3, -3]], 3.4, WOOD); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; line(c, [[6 + Math.cos(a) * 6, -6 + Math.sin(a) * 6], [6 + Math.cos(a) * (i % 2 ? 11 : 15), -6 + Math.sin(a) * (i % 2 ? 11 : 15)]], 2.4, i % 2 ? AMBER : GOLD); } star(c, 6, -6, 6, 8, 3.8, PALE); },
+    gong: (c) => { line(c, [[-20, -20], [20, -20]], 4, WOOD); line(c, [[-9, -20], [-9, -10]], 2, RED); line(c, [[9, -20], [9, -10]], 2, RED); circ(c, 0, 4, 16, AMBER); circ(c, 0, 4, 13, GOLD); arc(c, 0, 4, 9, 0, TAU, 2, AMBER); circ(c, 0, 4, 4.4, AMBER); line(c, [[20, 20], [9, 9]], 3.4, WOOD); circ(c, 9, 9, 4.6, RED); },
+    luck: (c) => { coin(c, -7, 8, 9.5); coin(c, 9, 10, 8); coin(c, 1, -8, 11.5); },
+    charm: (c) => { rr(c, -10, -12, 20, 30, 3, RED); c.strokeStyle = GOLD; c.lineWidth = 2; c.strokeRect(-7, -9, 14, 24); c.save(); c.translate(0, 3); heart(c, 0.42, GOLD); c.restore(); arc(c, 0, -15, 4, 2.4, 7, 2.4, GOLD); for (const x of [-4, 0, 4]) line(c, [[x, 18], [x * 1.3, 23]], 2, GOLD); },
+    boss: (c) => { for (let i = 0; i < 13; i++) { const a = i / 13 * TAU; circ(c, Math.cos(a) * 15, 1 + Math.sin(a) * 14, 5, [RED, GOLD, TEAL][i % 3]); } circ(c, 0, 1, 14.5, '#c61f2b'); ell(c, 0, 6, 11, 8, '#ffcf56'); for (const s of [-1, 1]) { poly(c, [[s * 4, -10], [s * 12, -9], [s * 17, -23]], GOLD); circ(c, s * 6, -1, 4.4, '#fff'); circ(c, s * 5.4, -0.4, 2.2, INK); curve(c, [s * 1.5, -5, s * 7, -10, s * 12, -4], 2.4, INK); } c.fillStyle = INK; c.beginPath(); c.moveTo(-9, 7); c.quadraticCurveTo(0, 18, 9, 7); c.fill(); for (const x of [-4.5, 4.5]) poly(c, [[x - 2, 8.5], [x + 2, 8.5], [x, 12.5]], '#fff'); },
+    shop: (c) => { rr(c, -15, -19, 30, 38, 3, RED); rr(c, -11, -15, 22, 30, 2, GOLD); c.save(); c.translate(0, -1); c.rotate(0.785); rr(c, -7, -7, 14, 14, 1, RED); c.restore(); star(c, 0, -1, 5, 6, 2.7, PALE); },
+    calendar: (c) => { rr(c, -16, -16, 32, 34, 3, CREAM); rr(c, -16, -16, 32, 11, 3, RED); for (const x of [-8, 8]) { rr(c, x - 1.8, -21, 3.6, 9, 1.8, INK); } star(c, 0, 6, 5, 9, 4, RED); },
+    help: (c) => { rr(c, -13, -15, 26, 30, 1, CREAM); for (const y of [-17, 17]) { rr(c, -18, y - 3.5, 36, 7, 3.5, RED); circ(c, -18, y, 3.6, GOLD); circ(c, 18, y, 3.6, GOLD); } for (const [y, w] of [[-7, 8], [0, 8], [7, 4]]) line(c, [[-8, y], [w, y]], 2.4, WOOD); },
+    settings: (c) => { ell(c, 0, 5, 18, 13, RED); ell(c, 0, -5, 18, 9, PALE); arc(c, 0, -5, 0.1, 0, TAU, 5, RED); for (let i = -2; i <= 2; i++) circ(c, i * 6.6, 8 + (4 - i * i) * 0.9, 1.8, GOLD); line(c, [[-19, -20], [-5, -8]], 3.6, WOOD); line(c, [[19, -20], [5, -8]], 3.6, WOOD); circ(c, -5, -8, 3, CREAM); circ(c, 5, -8, 3, CREAM); }
+  };
+  const made = {};
+  PN.ICONS = Object.keys(DRAW);
+  PN.icon = (id) => made[id] || (made[id] = PN.cutout([-27, -27, 54, 54], 2.4, 2.2, DRAW[id]).toDataURL());
+  /* Her face, for the readout, in whatever she wears */
+  PN.portrait = (outfit) => PN.cutout([-25, -76, 50, 50], 2.6, 2, (c) => PN.paintKid(c, 0, outfit)).toDataURL();
+  /* The grain and flecks of handmade paper, laid over every panel */
+  PN.grain = () => { const c = document.createElement('canvas'); c.width = c.height = 160; const x = c.getContext('2d'), r = PN.makeRng(5); for (let i = 0; i < 1500; i++) { x.fillStyle = r() < 0.5 ? `rgba(120,60,20,${0.03 + r() * 0.06})` : `rgba(255,255,255,${0.04 + r() * 0.08})`; x.fillRect(r() * 160, r() * 160, 1 + r() * 2, 1); } x.lineWidth = 0.8; for (let i = 0; i < 34; i++) { const a = r() * 160, b = r() * 160, g = r() * TAU; x.strokeStyle = `rgba(110,50,20,${0.06 + r() * 0.1})`; x.beginPath(); x.moveTo(a, b); x.quadraticCurveTo(a + Math.cos(g) * 6, b + Math.sin(g) * 6, a + Math.cos(g + 0.8) * 11, b + Math.sin(g + 0.8) * 11); x.stroke(); } return c.toDataURL(); };
+})();

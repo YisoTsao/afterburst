@@ -14,9 +14,9 @@
   <canvas id="game"></canvas>
 
   <div id="hud">
-    <div class="left"><b id="lvBox">Lv <span id="lv">1</span></b><div class="hp"><i id="hp"></i><span id="hpText"></span></div></div>
-    <div class="mid"><div class="when"><span data-t="left"></span><b id="left">0</b></div><div class="track"><div class="bar"><i id="night"></i></div><div id="ticks" aria-hidden="true"></div></div><small id="foeLv"></small><div id="bossBar" hidden><span data-t="bossName"></span><div class="bar big"><i id="bossFill"></i></div></div></div>
-    <div class="right"><b id="score">0</b><div id="coins"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9h6v6H9z"/></svg><span id="coinN">0</span></div><small id="combo"></small></div>
+    <div class="left"><span id="face" aria-hidden="true"></span><b id="lvBox">Lv <span id="lv">1</span></b><div class="hp"><i id="hp"></i><span id="hpText"></span></div></div>
+    <div class="mid"><div class="when"><span data-t="left"></span><b id="left">0</b></div><div class="track"><div class="bar"><i id="night"></i></div><div id="ticks" aria-hidden="true"></div></div><small id="foeLv"></small><div id="bossBar" hidden><span data-pic="boss"></span><b data-t="bossName"></b><div class="bar big"><u id="bossLag"></u><i id="bossFill"></i></div></div></div>
+    <div class="right"><b id="score">0</b><div id="coins"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9h6v6H9z"/></svg><span id="coinN">0</span></div><div id="combo"><small data-t="combo"></small><b></b></div></div>
     <ul id="ups"></ul>
     <div id="side"><ol id="slips"></ol><ul id="toasts" role="status"></ul></div>
     <div id="crowd" role="status" data-t="crowd"></div>
@@ -34,11 +34,11 @@
   <section class="screen" id="title">
     <div class="brand"><h1 aria-label="劈哩啪年"><span><i>劈</i></span><span><i>哩</i></span><span><i>啪</i></span><span><i>年</i></span></h1><p id="sub"></p><p class="tag" data-t="tagline"></p></div>
     <nav>
-      <button class="lian main" id="startBtn"><span></span></button>
-      <button class="lian grow" data-go="shop"><span data-t="shop"></span><i class="dot" hidden></i></button>
-      <button class="lian" data-go="calendar"><span data-t="stages"></span></button>
-      <button class="lian" data-go="help"><span data-t="help"></span></button>
-      <button class="lian" data-go="settings"><span data-t="settings"></span></button>
+      <button class="lian main" id="startBtn"><em data-pic="string"></em><span></span></button>
+      <button class="lian grow" data-go="shop"><em data-pic="shop"></em><span data-t="shop"></span><i class="dot" hidden></i></button>
+      <button class="lian" data-go="calendar"><em data-pic="calendar"></em><span data-t="stages"></span></button>
+      <button class="lian" data-go="help"><em data-pic="help"></em><span data-t="help"></span></button>
+      <button class="lian" data-go="settings"><em data-pic="settings"></em><span data-t="settings"></span></button>
     </nav>
   </section>
 
@@ -69,6 +69,7 @@
   <script src="src/game/bot.js"></script>
   <script src="src/render/atlas.js"></script>
   <script src="src/render/figures.js"></script>
+  <script src="src/render/icons.js"></script>
   <script src="src/render/ground.js"></script>
   <script src="src/render/gl.js"></script>
   <script src="src/render/vfxsheet.js"></script>
