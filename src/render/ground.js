@@ -9,28 +9,49 @@
     { base: ['#3a4f9c', '#4058a8', '#34478e', '#4862b4'], seam: '#25336e', edge: '#6f8ae0', mark: '#86a4f0', out: '#141a44', roof: '#f08a1d', roof2: '#c4611a', wall: '#ffe6b8', glyph: '圓', amb: [0.72, 0.7, 0.88], tile: 'fan', lamp: [1, 0.55, 0.45] },
     { base: ['#2f7d62', '#348a6b', '#2a7058', '#3b9676'], seam: '#1c4f42', edge: '#8fd6a8', mark: '#ffd66a', out: '#0f3329', roof: '#c4161c', roof2: '#94121a', wall: '#ffe6b0', glyph: '財', amb: [0.8, 0.76, 0.76], tile: 'cash', lamp: [1, 0.74, 0.32] }
   ];
-  PN.paintGround = function (look) {
-    const L = PN.LOOKS[look], c = document.createElement('canvas'); c.width = c.height = SPAN;
+  PN.paintGround = function (look, res) {
+    const L = PN.LOOKS[look], c = document.createElement('canvas'); c.width = c.height = res || SPAN;
     const x = c.getContext('2d'), r = PN.makeRng(11 + look), D = PN.draw, E = PN.HALF + 26;
-    x.fillStyle = L.out; x.fillRect(0, 0, SPAN, SPAN); x.translate(SPAN / 2, SPAN / 2);
+    x.scale(c.width / SPAN, c.width / SPAN); x.fillStyle = L.out; x.fillRect(0, 0, SPAN, SPAN); x.translate(SPAN / 2, SPAN / 2);
     x.save(); x.beginPath(); x.rect(-E, -E, E * 2, E * 2); x.clip(); x.fillStyle = L.seam; x.fillRect(-E, -E, E * 2, E * 2);
-    const slab = (a, b, w, h) => { D.rr(x, a + 1.5, b + 1.5, w - 3, h - 3, 5, r.pick(L.base)); x.globalAlpha = 0.35; D.rr(x, a + 4, b + 3, w - 8, 2, 1, L.edge); x.globalAlpha = 1; if (r() < 0.12) { x.globalAlpha = 0.4; D.line(x, [[a + w * r(), b + 4], [a + w * r(), b + h * 0.5], [a + w * r(), b + h - 5]], 1.5, L.seam); x.globalAlpha = 1; } };
+    /* One paving stone: a lit upper edge, a shaded lower one, grain and now and then a crack.
+       The tones sit close together, so the crowd always stands out against the floor. */
+    const slab = (a, b, w, h) => {
+      const f = r.pick(L.base); D.rr(x, a + 1.5, b + 1.5, w - 3, h - 3, 4, L.seam); D.rr(x, a + 1.5, b + 1, w - 3, h - 4, 4, f); x.globalAlpha = 0.3; D.rr(x, a + 4, b + 2.5, w - 8, 1.8, 1, L.edge); x.globalAlpha = 0.22; D.rr(x, a + 3, b + h - 7, w - 6, 3, 1.5, L.seam);
+      x.fillStyle = L.seam; for (let i = 0; i < 3; i++) { x.globalAlpha = 0.16 + r() * 0.14; x.fillRect(a + 5 + r() * (w - 12), b + 5 + r() * (h - 12), 1.5 + r() * 2, 1.5); }
+      x.globalAlpha = 0.4; if (r() < 0.07) D.line(x, [[a + w * r(), b + 3], [a + w * (0.3 + r() * 0.4), b + h * 0.5], [a + w * r(), b + h - 4]], 1.3, L.seam); if (r() < 0.05) { x.fillStyle = L.seam; x.beginPath(); x.moveTo(a + w - 2, b + h - 3); x.lineTo(a + w - 15, b + h - 3); x.lineTo(a + w - 2, b + h - 13); x.fill(); } x.globalAlpha = 1;
+    };
     if (L.tile === 'slab') for (let j = 0, b = -E; b < E; b += 58, j++) for (let a = -E - (j % 2) * 48; a < E; a += 96) slab(a, b, 96, 58);
-    if (L.tile === 'brick') for (let b = -E, j = 0; b < E; b += 34, j++) for (let a = -E - (j % 2) * 36; a < E; a += 72) slab(a, b, 72, 34);
-    if (L.tile === 'fan') for (let j = 0, b = -E; b < E + 80; b += 36, j++) for (let a = -E - (j % 2) * 40; a < E + 80; a += 80) { const f = r.pick(L.base); D.circ(x, a, b, 41, L.seam); D.circ(x, a, b, 38.5, f); x.strokeStyle = L.edge; x.globalAlpha = 0.28; x.lineWidth = 2; for (const q of [28, 17]) { x.beginPath(); x.arc(a, b, q, 0, TAU); x.stroke(); } x.globalAlpha = 1; }
+    if (L.tile === 'brick') { // Bricks in a basket weave, as in old courtyards
+      for (let j = 0, b = -E; b < E; b += 64, j++) for (let i = 0, a = -E; a < E; a += 64, i++) for (let q = 0; q < 2; q++) (i + j) % 2 ? slab(a + q * 32, b, 32, 64) : slab(a, b + q * 32, 64, 32);
+    }
+    if (L.tile === 'fan') for (let j = 0, b = -E; b < E + 80; b += 36, j++) for (let a = -E - (j % 2) * 40; a < E + 80; a += 80) { const f = r.pick(L.base); D.circ(x, a, b, 41, L.seam); D.circ(x, a, b, 38.5, f); x.strokeStyle = L.edge; x.globalAlpha = 0.2; x.lineWidth = 2; for (const q of [28, 17]) { x.beginPath(); x.arc(a, b, q, 0, TAU); x.stroke(); } x.globalAlpha = 1; }
     // Linked coins, the pattern on every money pouch
-    if (L.tile === 'cash') { for (let b = -E; b < E + 60; b += 60) for (let a = -E; a < E + 60; a += 60) { x.fillStyle = r.pick(L.base); x.fillRect(a, b, 60, 60); } x.strokeStyle = L.seam; x.lineWidth = 5; for (let b = -E; b < E + 60; b += 60) for (let a = -E - (((b + E) / 60) % 2) * 0; a < E + 60; a += 60) { x.beginPath(); x.arc(a, b, 42, 0, TAU); x.stroke(); } x.strokeStyle = L.edge; x.globalAlpha = 0.35; x.lineWidth = 2; for (let b = -E; b < E + 60; b += 60) for (let a = -E; a < E + 60; a += 60) { x.beginPath(); x.arc(a, b, 39, 0, TAU); x.stroke(); D.rr(x, a + 24, b + 24, 12, 12, 2, L.edge); } x.globalAlpha = 1; }
+    if (L.tile === 'cash') { for (let b = -E; b < E + 60; b += 60) for (let a = -E; a < E + 60; a += 60) { x.fillStyle = r.pick(L.base); x.fillRect(a, b, 60, 60); } x.strokeStyle = L.seam; x.lineWidth = 4; x.globalAlpha = 0.8; for (let b = -E; b < E + 60; b += 60) for (let a = -E; a < E + 60; a += 60) { x.beginPath(); x.arc(a, b, 42, 0, TAU); x.stroke(); } x.strokeStyle = L.edge; x.globalAlpha = 0.22; x.lineWidth = 2; for (let b = -E; b < E + 60; b += 60) for (let a = -E; a < E + 60; a += 60) { x.beginPath(); x.arc(a, b, 39, 0, TAU); x.stroke(); D.rr(x, a + 24, b + 24, 12, 12, 2, L.edge); } x.globalAlpha = 1; }
+    // Two processional ways of small square setts between kerbs, crossing under the medallion
+    for (let s = 0; s < 2; s++) { x.save(); x.rotate(s * Math.PI / 2); const W = 78; x.fillStyle = L.seam; x.fillRect(-W - 9, -E, W * 2 + 18, E * 2); for (let b = -E; b < E; b += 26) for (let i = 0; i < 6; i++) { const a = -W + i * 26; D.rr(x, a + 1, b + 1, 24, 23.5, 3, r.pick(L.base)); x.globalAlpha = 0.22; D.rr(x, a + 3, b + 2, 20, 1.6, 0.8, L.edge); x.globalAlpha = 1; } for (const o of [-1, 1]) for (let b = -E; b < E; b += 52) { D.rr(x, o * (W + 5) - 5, b + 1, 10, 50, 2, L.base[1]); x.globalAlpha = 0.3; D.rr(x, o * (W + 5) - 4, b + 2, 2, 47, 1, L.edge); x.globalAlpha = 1; } x.restore(); }
+    // Four carved plaques, plum-blossom shaped like a garden window
+    for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      x.save(); x.translate(a * 390, b * 390); const lobe = (q, f) => { x.fillStyle = f; x.beginPath(); for (let i = 0; i < 5; i++) { const g = i / 5 * TAU - 1.57; x.moveTo(Math.cos(g) * q + q * 0.72, Math.sin(g) * q); x.arc(Math.cos(g) * q, Math.sin(g) * q, q * 0.72, 0, TAU); } x.fill(); };
+      lobe(66, L.seam); lobe(62, L.base[3]); lobe(56, L.base[2]); x.globalAlpha = 0.3; x.strokeStyle = L.mark; x.lineWidth = 3; for (let i = 0; i < 5; i++) { x.save(); x.rotate(i / 5 * TAU); x.beginPath(); x.arc(0, -46, 21, 0, TAU); x.moveTo(8, -46); x.arc(0, -46, 8, 0, TAU); x.moveTo(0, -25); x.lineTo(0, -10); x.stroke(); x.restore(); } x.beginPath(); x.arc(0, 0, 10, 0, TAU); x.stroke(); x.restore();
+    }
+    // Wear: broad soft patches where many feet have passed or damp has crept in
+    for (let i = 0; i < 26; i++) { const a = r.range ? r.range(-E, E) : (r() - 0.5) * 2 * E, b = (r() - 0.5) * 2 * E, q = 90 + r() * 170, g = x.createRadialGradient(a, b, 0, a, b, q), d = i % 2; g.addColorStop(0, d ? L.seam : L.edge); g.addColorStop(1, 'rgba(0,0,0,0)'); x.globalAlpha = d ? 0.3 : 0.1; x.fillStyle = g; x.fillRect(a - q, b - q, q * 2, q * 2); } x.globalAlpha = 1;
     // Lucky clouds drift across the paving
     const cloud = (a, b, s, f) => { x.save(); x.translate(a, b); x.scale(s * f, s); x.strokeStyle = L.mark; x.lineWidth = 6; x.lineCap = 'round'; x.beginPath(); x.moveTo(-86, 22); x.lineTo(70, 22); x.moveTo(-52, 22); x.arc(-40, 4, 18, 1.9, 7.2); x.moveTo(-26, -8); x.arc(0, -16, 27, 2.8, 7.4); x.moveTo(30, -4); x.arc(44, 4, 17, 3.9, 8); x.moveTo(8, -14); x.arc(0, -14, 8, 0, 4.6); x.moveTo(-34, 6); x.arc(-40, 6, 6, 0, 4.6); x.stroke(); x.restore(); };
-    x.globalAlpha = 0.34; for (const [a, b, s, f] of [[-430, -330, 1.3, 1], [440, -400, 1.1, -1], [-470, 330, 1.1, -1], [430, 350, 1.35, 1], [0, -500, 0.95, 1], [-20, 510, 0.95, -1]]) cloud(a, b, s, f);
+    x.globalAlpha = 0.22; for (const [a, b, s, f] of [[-560, -190, 1.2, 1], [570, -210, 1.1, -1], [-570, 200, 1.1, -1], [560, 180, 1.25, 1], [-210, -560, 0.95, 1], [220, 570, 0.95, -1]]) cloud(a, b, s, f);
     // A paper-cut medallion set into the middle
-    x.globalAlpha = 0.5; x.strokeStyle = x.fillStyle = L.mark; x.lineWidth = 7;
+    D.circ(x, 0, 0, 256, L.seam); D.circ(x, 0, 0, 250, L.base[1]); D.circ(x, 0, 0, 226, L.base[2]); D.circ(x, 0, 0, 204, L.base[0]);
+    x.globalAlpha = 0.36; x.strokeStyle = x.fillStyle = L.mark; x.lineWidth = 6;
     for (const q of [236, 214]) { x.beginPath(); x.arc(0, 0, q, 0, TAU); x.stroke(); }
     for (let i = 0; i < 16; i++) { x.save(); x.rotate(i / 16 * TAU); x.beginPath(); x.moveTo(0, -198); x.quadraticCurveTo(34, -166, 0, -120); x.quadraticCurveTo(-34, -166, 0, -198); x.moveTo(0, -180); x.quadraticCurveTo(-13, -160, 0, -142); x.quadraticCurveTo(13, -160, 0, -180); x.fill('evenodd'); x.beginPath(); x.arc(0, -107, 5, 0, TAU); x.fill(); x.restore(); }
     x.lineWidth = 4; x.beginPath(); x.arc(0, 0, 94, 0, TAU); x.stroke(); x.font = '900 128px "GoRound TC",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(L.glyph, 0, 6);
     // Key-fret border
     x.lineWidth = 5; const K = E - 44; for (let s = 0; s < 4; s++) { x.save(); x.rotate(s * Math.PI / 2); x.beginPath(); for (let a = -K; a < K - 30; a += 44) { x.moveTo(a, -K); x.lineTo(a + 34, -K); x.lineTo(a + 34, -K + 20); x.lineTo(a + 12, -K + 20); x.lineTo(a + 12, -K + 10); x.lineTo(a + 23, -K + 10); } x.stroke(); x.restore(); }
-    x.globalAlpha = 1; x.restore();
+    // Shade that never moves: the walls lean over the edges, blossom dapples the corners
+    x.globalAlpha = 1; for (let s = 0; s < 4; s++) { x.save(); x.rotate(s * Math.PI / 2); const d = s === 0 ? 120 : 70, g = x.createLinearGradient(0, -E, 0, -E + d); g.addColorStop(0, 'rgba(12,4,26,.5)'); g.addColorStop(1, 'rgba(12,4,26,0)'); x.fillStyle = g; x.fillRect(-E, -E, E * 2, d); x.restore(); }
+    for (const [a, b] of [[-640, -640], [640, -640], [-690, 250], [690, 420]]) for (let i = 0; i < 34; i++) { const g = r() * TAU, d = Math.sqrt(r()) * 130; D.ell(x, a + Math.cos(g) * d + 26, b + Math.sin(g) * d * 0.8 + 40, 10 + r() * 14, 7 + r() * 9, 'rgba(14,4,28,.13)', r() * 3); }
+    x.restore();
     // Four low walls with tiled roofs; the far one is taller and shows a painted face
     const roof = (len, depth) => {
       x.fillStyle = 'rgba(8,4,20,.45)'; x.fillRect(-len, 0, len * 2, 26); x.fillStyle = L.wall; x.fillRect(-len, -20, len * 2, 26); x.fillStyle = PN.INK.INK; x.globalAlpha = 0.8; x.fillRect(-len, 2, len * 2, 4); x.globalAlpha = 1;

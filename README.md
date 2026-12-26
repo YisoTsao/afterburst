@@ -23,6 +23,14 @@ Open `index.html` in a browser with WebGL2. No install, no build step.
 
 普通攻擊全部自動。升級時左邊滑出三張紙條，遊戲不停，6 秒沒選就自動拿第一張。站著不動太久會被圍住，跑起來就解除。Esc 暫停，M 靜音。
 
+## 特效品質與預覽 / Effect quality and bench
+
+設定與暫停畫面可選「特效品質」：自動（依裝置表現調整）、低、中、高。
+
+打開 `index.html?vfx`（或 `#vfx`）進入特效預覽：逐項重播命中、爆炸、連鎖、衝刺、大招、Boss 死亡，切換 100／500／1000／3000 隻，並顯示 FPS、Frame Time、Draw Calls、粒子、怪物、痕跡與記憶體。
+
+Open `index.html?vfx` for the effects bench: every effect on its own, up to 3,000 beasts, with live cost figures.
+
 ## 專案結構 / Layout
 
 玩法、美術與數值的理由在 [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md)。
@@ -35,12 +43,17 @@ src/data          關卡、年獸、法術、養成、文字（調整內容只�
 src/game          規則，不碰 DOM，可在 Node 執行
 src/render        剪紙圖集、人物與場景物件、地面、WebGL2 批次繪圖、煙火
 src/ui            選單與讀數
+src/dev           特效預覽，只有 ?vfx 才載入
 tests             單元測試與機器人平衡表
 tools/fonts.mjs   改過文字後，重新產生字型子集
 ```
 
+沒有任何相依套件，不用安裝。指令統一用 [Bun](https://bun.sh) 執行：
+
 ```
-node --test tests/sim.test.js      # 單元測試
+bun run test                       # 全部測試（規則與特效預算）
+bun run balance                    # 機器人平衡表
+bun run fonts                      # 改過文字後重建字型子集
 node tests/balance.js 6 s1         # 機器人試玩小年夜，每種程度 6 局（沒有升級、沒有神獸）
 node tests/balance.js 5 s1 0.9 auto # 同上，但完全不選升級紙條
 node tests/idle.js                 # 站著不動和機器人的對照

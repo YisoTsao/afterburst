@@ -41,6 +41,7 @@
       this.kills = 0; this.score = 0; this.sent = 0; this.foeLevel = 1; this.boss = null; this.bossSent = false; this.giants = 0; this.bullAt = 0; this.bitten = 0;
       this.stringCd = 0; this.stringCdMax = STRING_CD; this.charge = 0; this.ultT = 0; this.ultKills = 0; this.ults = 0; this.bestUlt = 0; this.bestLoop = 0; this.slowT = 0; this.combo = 0; this.comboT = 0; this.bestCombo = 0;
       this.crowd = 0; this.crowdT = 0; this.crowdTick = 0; this.freeT = 0; this.crowdLong = 0; this.surrounded = false; this.coins = 0; this.offers = []; this.marks = 0; this.giantT = 0; this.bossWarned = false;
+      this.hits = { n: 0, a: new Float32Array(4 * 192) };   // damage dealt since the picture last looked: x, y, amount, heavy. Only read by effects
       this.dashCd = 0; this.dashCdMax = DASH_CD; this.dashT = 0; this.vortexCd = 3; this.vortexCdMax = VORTEX_CD; this.whirl = null; this.bestWhirl = 0;
       this.order = Object.keys(PN.SPELLS).filter((k) => k !== 'rocket'); for (let i = this.order.length - 1; i > 0; i--) { const j = this.rng.int(i + 1), q = this.order[i]; this.order[i] = this.order[j]; this.order[j] = q; }
       this.str = new PN.String(this.maxString()); for (let i = 0; i < (stage.gift || 0); i++) this.improve();
@@ -81,8 +82,11 @@
     }
     hurtFoe(e, dmg, x, y, knock, src) {
       if (e.dead) return;
-      if (e.mode === 'dizzy') dmg *= 1.6;
+      const weak = e.mode === 'dizzy'; if (weak) dmg *= 1.6;
       e.hp -= dmg * this.power; e.flash = 1; e.sore = 0.9;
+      // For the picture alone: which way it was struck, and the figure to show
+      if (e.jolt < 0.4) { const dx = e.x - x, dy = e.y - y, d = Math.sqrt(dx * dx + dy * dy) || 1; e.jolt = 1; e.hx = dx / d; e.hy = dy / d; }
+      const H = this.hits; if (H.n < 192) { const i = H.n++ * 4; H.a[i] = e.x; H.a[i + 1] = e.y - e.r * 2; H.a[i + 2] = dmg * this.power; H.a[i + 3] = weak && e.r > 20 ? 1 : 0; }
       if ((src === 'wheel' || src === 'sparkler') && this.t - this.bitten > 0.045) { this.bitten = this.t; this.ev('bite', { x: e.x, y: e.y - e.r, v: Math.round(dmg * this.power) }); }
       if (e.r < 20 && e.stun < 0.12) e.stun = 0.12;
       if (e.hp <= 0) { this.kill(e, x, y, src); return; }
@@ -303,7 +307,7 @@
     /* ---- arrivals ---- */
     spawn(type, x, y, o) {
       const T = FOES[type], lv = Math.max(1, this.foeLevel + (o && o.elite ? SQUAD_LV : 0) - (this.rng() < 0.4 ? 1 : 0)), hp = T.hp * PN.foeHp(lv), a = this.rng() * TAU, d = Math.sqrt(this.rng()) * 230;
-      const e = { type, lv, tier: Math.min(3, ((lv - 1) / 4) | 0), x: clamp(x, -HALF, HALF), y: clamp(y, -HALF, HALF), vx: 0, vy: 0, kx: 0, ky: 0, ox: Math.cos(a) * d, oy: Math.sin(a) * d, r: T.r, hp, top: hp, speed: T.speed * this.rng.range(1, 1.45) * (1 + lv * 0.012), flash: 0, sore: 0, age: 0, stun: 0, mode: 'chase', bold: T.r > 40 || type === 'fat', stand: 150 + Math.sqrt(this.rng()) * 400, side: this.rng() < 0.5 ? 1 : -1, mt: this.rng() * 3, face: 1, hop: this.rng() * 6, air: 0, dead: false };
+      const e = { type, lv, tier: Math.min(3, ((lv - 1) / 4) | 0), x: clamp(x, -HALF, HALF), y: clamp(y, -HALF, HALF), vx: 0, vy: 0, kx: 0, ky: 0, ox: Math.cos(a) * d, oy: Math.sin(a) * d, r: T.r, hp, top: hp, speed: T.speed * this.rng.range(1, 1.45) * (1 + lv * 0.012), flash: 0, jolt: 0, hx: 0, hy: 0, sore: 0, age: 0, stun: 0, mode: 'chase', bold: T.r > 40 || type === 'fat', stand: 150 + Math.sqrt(this.rng()) * 400, side: this.rng() < 0.5 ? 1 : -1, mt: this.rng() * 3, face: 1, hop: this.rng() * 6, air: 0, dead: false };
       if (o) Object.assign(e, o); this.foes.push(e); this.sent++; if (T.r > 40) this.ev('spawn', { type, x: e.x, y: e.y }); else if (type !== 'little' && !(this.met || (this.met = {}))[type]) { this.met[type] = true; this.ev('spawn', { type, x: e.x, y: e.y }); }
       return e;
     }
@@ -371,7 +375,7 @@
     stepFoes(dt, slow) {
       const F = this.foes, N = this.next, H = this.head, odd = this.tick & 1, p = this.p, m = dt * slow, fall = Math.exp(-dt * 7);
       for (let i = 0; i < F.length; i++) {
-        const e = F[i]; if (e.dead) continue; e.age += dt; if (e.flash > 0) e.flash -= dt * 7; if (e.sore > 0) e.sore -= dt;
+        const e = F[i]; if (e.dead) continue; e.age += dt; if (e.flash > 0) e.flash -= dt * 7; if (e.jolt > 0) e.jolt -= dt * 4.2; if (e.sore > 0) e.sore -= dt;
         if (e.type === 'boss') { this.stepBoss(e, m); continue; }
         if (e.stun > 0) { e.stun -= dt; e.vx = e.vy = 0; } else if ((i & 1) === odd) this.think(e, m * 2);
         if ((i & 1) === odd) {
