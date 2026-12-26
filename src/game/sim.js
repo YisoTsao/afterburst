@@ -5,6 +5,19 @@
   const PN = globalThis.PN, { clamp, TAU } = PN, FOES = PN.FOES;
   const HALF = PN.HALF = 740, CELL = 40, COLS = 40, ORG = -800;
   const STRING_CD = 6.5, DASH_CD = 4.5, DASH_TIME = 0.26, VORTEX_CD = 13, VORTEX_TIME = 2.3, MIN_STRING = 12, ULT_TIME = 3.6;
+  /* Standing still in a packed crowd stops being free: no regeneration, a shorter breath after each hit, a
+     smaller shove, and her wheel slowly burns down. It punishes staying, not being new: running for half a
+     second ends it. Her wheel burns whatever comes close, so the crowd is
+     counted out to CROWD_R beyond the wheel's edge. */
+  const CROWD_R = 70, CROWD_N = 30, CROWD_EVERY = 0.25, CROWD_TIME = 2, CROWD_FREE = 0.5, STILL = 0.15, RUNNING = 0.4;
+  const HURT_INV = 0.65, HURT_INV_CROWD = 0.45, SHOVE_R = 92, SHOVE_R_CROWD = 56, WHEEL_FADE = 0.012, WHEEL_MIN = 0.4;
+  /* Most experience lies on the ground, so running reaches further for it and standing still reaches less.
+     Peaches wait on the ground until she needs one. */
+  const REACH = 80, REACH_RUN = 1.5, REACH_STILL = 0.6, PEACH_HP = 0.85;
+  /* A level offers three slips. Play goes on, and the first one is taken when time runs out. */
+  const OFFER_TIME = PN.OFFER_TIME = 6, OFFER_N = 3, OFFER_MAX = 2;
+  /* Landmarks of a night. The giant's warning leaves time to back off; the boss is announced by progress. */
+  const GIANT_WARN = 3, BOSS_WARN = 0.82, BOSS_AT = PN.BOSS_AT = 0.86, RAIN_COINS = 24, SQUAD = 10, SQUAD_LV = 2;
   /* How many monsters one hit of each kind can hurt. Without a limit a packed yard melts in seconds. */
   const CAP = PN.CAP = { rocket: 5, bomb: 13, fountain: 6, dragon: 12, sparkler: 4, wheel: 4, string: 7, ult: 4, gong: 60, dash: 14, vortex: 10, collapse: 90, pet: 14, quake: 45, relic: 60 };
   /* Things in the yard she sets off by stepping on them. cd: seconds until they work again */
@@ -27,6 +40,7 @@
       this.shots = []; this.bombs = []; this.fires = []; this.dragons = []; this.blobs = []; this.picks = []; this.burns = []; this.later = [];
       this.kills = 0; this.score = 0; this.sent = 0; this.foeLevel = 1; this.boss = null; this.bossSent = false; this.giants = 0; this.bullAt = 0; this.bitten = 0;
       this.stringCd = 0; this.stringCdMax = STRING_CD; this.charge = 0; this.ultT = 0; this.ultKills = 0; this.ults = 0; this.bestUlt = 0; this.bestLoop = 0; this.slowT = 0; this.combo = 0; this.comboT = 0; this.bestCombo = 0;
+      this.crowd = 0; this.crowdT = 0; this.crowdTick = 0; this.freeT = 0; this.crowdLong = 0; this.surrounded = false; this.coins = 0; this.offers = []; this.marks = 0; this.giantT = 0; this.bossWarned = false;
       this.dashCd = 0; this.dashCdMax = DASH_CD; this.dashT = 0; this.vortexCd = 3; this.vortexCdMax = VORTEX_CD; this.whirl = null; this.bestWhirl = 0;
       this.order = Object.keys(PN.SPELLS).filter((k) => k !== 'rocket'); for (let i = this.order.length - 1; i > 0; i--) { const j = this.rng.int(i + 1), q = this.order[i]; this.order[i] = this.order[j]; this.order[j] = q; }
       this.str = new PN.String(this.maxString()); for (let i = 0; i < (stage.gift || 0); i++) this.improve();
@@ -81,6 +95,7 @@
       const dx = e.x - x, dy = e.y - y, d = Math.sqrt(dx * dx + dy * dy) || 1;
       this.ev('kill', { x: e.x, y: e.y, type: e.type, tier: e.tier, hue: T.hue, r: e.r, dx: dx / d, dy: dy / d, n: this.combo, src });
       if (e.type === 'boss') { this.bossDown(e); return; }
+      if (e.elite) for (let i = 0; i < 4; i++) this.drop('coin', e.x + (i - 1.5) * 16, e.y + 10, T.xp);   // a string of coins
       // Most coins go straight to her; some fall, so there is a reason to move
       if (T.xp > 5) { this.drop('coin', e.x, e.y, T.xp); if (e.type === 'giant') { for (let i = 0; i < 6; i++) this.drop('coin', e.x + (this.rng() - 0.5) * 90, e.y + (this.rng() - 0.5) * 90, 12); this.drop('peach', e.x, e.y, 40); } else if (this.rng() < 0.3) this.drop('peach', e.x + 12, e.y, 14); } else if (this.rng() < 0.25) this.drop('coin', e.x, e.y, T.xp * 3 * (1 + 0.12 * (e.lv - 1))); else this.gain(T.xp * 0.25 * (1 + 0.12 * (e.lv - 1)));
       if (this.rng() < 1 / 170) this.drop('peach', e.x, e.y, 12);
@@ -117,11 +132,11 @@
     /* The wheel she is born with: flame, lightning and light circling her. It grows with her level. */
     stepWheel(dt) {
       if (this.stage.wheel === false) return;
-      const p = this.p, L = this.level, n = Math.min(12, 6 + ((L / 4) | 0)), r = (22 + Math.min(8, L * 0.4)) * this.wide; this.turn = (this.turn || 0) - dt * 4.1;
+      const p = this.p, hot = this.heat, L = this.level, n = Math.min(12, 6 + ((L / 4) | 0)), r = (22 + Math.min(8, L * 0.4)) * this.wide; this.turn = (this.turn || 0) - dt * 4.1;
       const R = (90 + Math.min(38, L * 1.9)) * this.wide * (1 + 0.09 * Math.sin(this.t * 2.6)); this.wheel.length = n;
       for (let i = 0; i < n; i++) {
         const o = this.wheel[i] || (this.wheel[i] = { zap: 0.4 + i * 0.15 }), a = this.turn + i / n * TAU; o.kind = i % 3; o.a = a; o.R = R; o.x = p.x + Math.cos(a) * R; o.y = p.y + Math.sin(a) * R;
-        if ((this.tick + i) % 6 === 0) this.blast(o.x, o.y, r, 11, 130, 'wheel');
+        if ((this.tick + i) % 6 === 0) this.blast(o.x, o.y, r, 11 * hot, 130 * hot, 'wheel');
         if (o.kind === 1 && (o.zap -= dt) <= 0) { const e = this.around(o.x, o.y, 95)[0]; if (e) { o.zap = 0.75 * this.haste; this.bolt(e, 2 + (L >> 3), 80, 16, o); } }
       }
     }
@@ -287,7 +302,7 @@
 
     /* ---- arrivals ---- */
     spawn(type, x, y, o) {
-      const T = FOES[type], lv = Math.max(1, this.foeLevel - (this.rng() < 0.4 ? 1 : 0)), hp = T.hp * PN.foeHp(lv), a = this.rng() * TAU, d = Math.sqrt(this.rng()) * 230;
+      const T = FOES[type], lv = Math.max(1, this.foeLevel + (o && o.elite ? SQUAD_LV : 0) - (this.rng() < 0.4 ? 1 : 0)), hp = T.hp * PN.foeHp(lv), a = this.rng() * TAU, d = Math.sqrt(this.rng()) * 230;
       const e = { type, lv, tier: Math.min(3, ((lv - 1) / 4) | 0), x: clamp(x, -HALF, HALF), y: clamp(y, -HALF, HALF), vx: 0, vy: 0, kx: 0, ky: 0, ox: Math.cos(a) * d, oy: Math.sin(a) * d, r: T.r, hp, top: hp, speed: T.speed * this.rng.range(1, 1.45) * (1 + lv * 0.012), flash: 0, sore: 0, age: 0, stun: 0, mode: 'chase', bold: T.r > 40 || type === 'fat', stand: 150 + Math.sqrt(this.rng()) * 400, side: this.rng() < 0.5 ? 1 : -1, mt: this.rng() * 3, face: 1, hop: this.rng() * 6, air: 0, dead: false };
       if (o) Object.assign(e, o); this.foes.push(e); this.sent++; if (T.r > 40) this.ev('spawn', { type, x: e.x, y: e.y }); else if (type !== 'little' && !(this.met || (this.met = {}))[type]) { this.met[type] = true; this.ev('spawn', { type, x: e.x, y: e.y }); }
       return e;
@@ -312,9 +327,23 @@
       }
       // Hand out courage: nearest of a few samples first
       if (this.tick % 6 === 0) { let bold = 0; for (const e of this.foes) if (e.bold) bold++; const quota = this.quota; for (let i = 0; i < 14 && bold < quota; i++) { const e = this.pick(620, 5); if (e && !e.bold) { e.bold = true; bold++; } } }
-      if (this.giants < S.giants.length && u >= S.giants[this.giants]) { this.giants++; this.spawn('giant', ...this.edge()); this.ev('giant', {}); }
-      if (!this.bossSent && u > 0.86) this.callBoss();
+      if (this.giantT > 0) { if ((this.giantT -= dt) <= 0) { this.giants++; this.spawn('giant', ...this.edge()); this.ev('giant', {}); } } else if (this.giants < S.giants.length && u >= S.giants[this.giants]) { this.giantT = GIANT_WARN; this.ev('giantwarn', {}); }
+      if (S.events && this.marks < S.events.length && u >= S.events[this.marks][0]) this.landmark(S.events[this.marks++][1]);
+      if (!this.bossWarned && u >= BOSS_WARN) { this.bossWarned = true; this.ev('bosswarn', {}); }
+      if (!this.bossSent && u > BOSS_AT) this.callBoss();
       if (!this.boss && this.bossSent && this.left <= 0) this.win();
+    }
+    /* rain: coins well outside her reach, to draw her out. squad: the stage's toughest kind walks in from the
+       four corners, counted like any other arrival. relics: everything in the yard is ready at once. */
+    landmark(kind) {
+      const p = this.p; this.ev('landmark', { kind });
+      if (kind === 'rain') for (let i = 0; i <= RAIN_COINS; i++) {
+        let x, y, n = 0; do { const a = this.rng() * TAU, d = this.rng.range(300, 500); x = p.x + Math.cos(a) * d; y = p.y + Math.sin(a) * d; } while ((Math.abs(x) > HALF - 20 || Math.abs(y) > HALF - 20) && ++n < 40);
+        this.picks.push({ kind: i < RAIN_COINS ? 'coin' : 'peach', x: clamp(x, -HALF, HALF), y: clamp(y, -HALF, HALF), v: i < RAIN_COINS ? 6 + this.level * 1.5 : 25, age: 0, pull: 0 });
+      } else if (kind === 'squad') {
+        const type = Object.keys(this.stage.mix[this.stage.mix.length - 1][1]).pop();
+        for (let c = 0; c < 4; c++) { let x = (c & 1 ? 1 : -1) * (HALF - 60), y = (c & 2 ? 1 : -1) * (HALF - 60); if (Math.hypot(x - p.x, y - p.y) < 330) [x, y] = this.edge(); for (let i = 0; i < SQUAD; i++) this.spawn(type, x + this.rng.range(-60, 60), y + this.rng.range(-60, 60), { elite: true, bold: true }); }
+      } else if (kind === 'relics') for (const q of this.relics) { q.cd = 0; this.ev('relicready', { x: q.x, y: q.y, kind: q.kind }); }
     }
     get quota() { return Math.round((34 + this.foeLevel * 9 + Math.min(this.t, 90) * 0.25) * (this.stage.push || 1) * (this.boss ? 0.7 : 1)); }
     callBoss() {
@@ -323,7 +352,7 @@
     }
     bossDown(e) { this.boss = null; this.ev('bossdown', { x: e.x, y: e.y, segs: e.segs }); this.drop('peach', e.x, e.y, 50); for (let i = 0; i < 8; i++) this.drop('coin', e.x + this.rng.range(-80, 80), e.y + this.rng.range(-80, 80), 20); }
     win() {
-      if (this.stage.endless) { this.round++; this.sent = this.foes.length; this.bossSent = false; this.giants = 0; this.p.hp = Math.min(this.p.max, this.p.hp + 40); this.ev('round', { n: this.round }); } else { this.state = 'won'; this.ev('won', {}); }
+      if (this.stage.endless) { this.round++; this.sent = this.foes.length; this.bossSent = this.bossWarned = false; this.giants = this.giantT = this.marks = 0; this.p.hp = Math.min(this.p.max, this.p.hp + 40); this.ev('round', { n: this.round }); } else { this.state = 'won'; this.ev('won', {}); }
     }
 
     /* ---- monsters ---- */
@@ -375,49 +404,84 @@
       const p = this.p; if (p.inv > 0 || this.state !== 'play') return;
       const g = this.pet;
       if (g && g.id === 'tortoise' && g.guard <= 0) { g.guard = 15 - g.lv * 0.7; p.inv = 0.9; this.ev('block', { x: p.x, y: p.y }); this.blast(p.x, p.y, 130, 20 + g.lv * 6, 460, 'quake'); return; }
-      p.hp -= n; p.inv = 0.65; this.ev('hurt', { x: p.x, y: p.y, n, by, hp: p.hp });
-      for (const e of this.around(p.x, p.y, 92)) if (e.r < 40) { const dx = e.x - p.x, dy = e.y - p.y, d = Math.sqrt(dx * dx + dy * dy) || 1; e.kx = dx / d * 330; e.ky = dy / d * 330; e.stun = Math.max(e.stun, 0.35); }
+      p.hp -= n; p.inv = this.surrounded ? HURT_INV_CROWD : HURT_INV; this.ev('hurt', { x: p.x, y: p.y, n, by, hp: p.hp });
+      for (const e of this.around(p.x, p.y, this.surrounded ? SHOVE_R_CROWD : SHOVE_R)) if (e.r < 40) { const dx = e.x - p.x, dy = e.y - p.y, d = Math.sqrt(dx * dx + dy * dy) || 1; e.kx = dx / d * 330; e.ky = dy / d * 330; e.stun = Math.max(e.stun, 0.35); }
       if (p.hp <= 0) { p.hp = 0; this.state = 'lost'; this.ev('lost', { x: p.x, y: p.y }); }
     }
     stepPlayer(dt) {
       const p = this.p, i = this.input, l = Math.hypot(i.x, i.y), on = l > 0.08, n = l || 1, sp = on ? this.speed * Math.max(0.5, Math.min(1, l)) : 0, k = Math.min(1, dt * 26);
       if (this.dashT > 0) this.stepDash(dt); else { p.vx += (i.x / n * sp - p.vx) * k; p.vy += (i.y / n * sp - p.vy) * k; } p.x = clamp(p.x + p.vx * dt, -HALF + 12, HALF - 12); p.y = clamp(p.y + p.vy * dt, -HALF + 12, HALF - 12);
-      if (Math.abs(p.vx) > 12) p.face = Math.sign(p.vx); if (on && this.dashT <= 0) { p.ax = i.x / n; p.ay = i.y / n; } p.moving = Math.hypot(p.vx, p.vy) / this.speed; p.inv = Math.max(0, p.inv - dt); if (p.hp < p.max) p.hp = Math.min(p.max, p.hp + dt * (0.5 + 0.35 * this.pass('charm')));
+      if (Math.abs(p.vx) > 12) p.face = Math.sign(p.vx); if (on && this.dashT <= 0) { p.ax = i.x / n; p.ay = i.y / n; } p.moving = Math.hypot(p.vx, p.vy) / this.speed; p.inv = Math.max(0, p.inv - dt); if (p.hp < p.max && !this.surrounded) p.hp = Math.min(p.max, p.hp + dt * (0.5 + 0.35 * this.pass('charm')));
       for (const q of this.str.lay(p.x, p.y, () => false)) this.ev('loop', { x: p.x, y: p.y, loop: q }); for (const q of this.str.loops) q.age += dt;
     }
+    /* How hot her wheel burns: it fades slowly while she stands surrounded and is back at once when she runs */
+    get heat() { return Math.max(WHEEL_MIN, 1 - this.crowdLong * WHEEL_FADE); }
+    stepCrowd(dt) {
+      const p = this.p;
+      if (this.surrounded) { this.crowdLong += dt; this.freeT = p.moving >= RUNNING ? this.freeT + dt : 0; if (this.freeT >= CROWD_FREE) { this.surrounded = false; this.crowdT = this.crowdLong = 0; this.ev('surrounded', { on: false }); } }
+      if ((this.crowdTick -= dt) > 0) return; this.crowdTick += CROWD_EVERY; this.crowd = this.around(p.x, p.y, CROWD_R + (this.wheel.length ? this.wheel[0].R : 0)).length;
+      this.crowdT = this.crowd >= CROWD_N && p.moving < STILL ? this.crowdT + CROWD_EVERY : 0;
+      if (!this.surrounded && this.crowdT > CROWD_TIME) { this.surrounded = true; this.freeT = 0; this.ev('surrounded', { on: true }); }
+    }
+    get reach() { const m = this.p.moving; return REACH * (1 + 0.35 * this.pass('luck')) * (m >= RUNNING ? REACH_RUN : m < STILL ? REACH_STILL : 1); }
     stepPicks(dt) {
-      const p = this.p, R = 80 * (1 + 0.35 * this.pass('luck')), all = this.state === 'won'; let n = 0;
+      const p = this.p, R = this.reach, full = p.hp > p.max * PEACH_HP, all = this.state === 'won'; let n = 0;
       for (const c of this.picks) {
         c.age += dt; const dx = p.x - c.x, dy = p.y - c.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
-        if (c.pull || all || (d < R && c.age > 0.25)) { c.pull += dt; const s = Math.min(d, (200 + c.pull * 1000) * dt); c.x += dx / d * s; c.y += dy / d * s; if (d < 18) { if (c.kind === 'coin') { this.gain(c.v); this.ev('coin', {}); } else { p.hp = Math.min(p.max, p.hp + c.v); this.ev('heal', { x: p.x, y: p.y, n: c.v }); } continue; } }
+        if (c.pull || all || (d < R && c.age > 0.25 && !(full && c.kind === 'peach'))) { c.pull += dt; const s = Math.min(d, (200 + c.pull * 1000) * dt); c.x += dx / d * s; c.y += dy / d * s; if (d < 18) { if (c.kind === 'coin') { this.coins++; this.ev('coin', { x: c.x, y: c.y }); this.gain(c.v); } else { p.hp = Math.min(p.max, p.hp + c.v); this.ev('heal', { x: p.x, y: p.y, n: c.v }); } continue; } }
         if (c.age < 40) this.picks[n++] = c;
       }
       this.picks.length = n;
     }
-    gain(v) { if (this.state !== 'play') return; this.xp += v * (1 + 0.12 * this.pass('luck')); while (this.xp >= this.need()) { this.xp -= this.need(); this.level++; this.ev('levelup', { x: this.p.x, y: this.p.y, n: this.level }); this.improve(); if (this.mastery > this.mastered) { this.mastered = this.mastery; this.ev('mastery', { n: this.mastered }); } } }
+    gain(v) { if (this.state !== 'play') return; this.xp += v * (1 + 0.12 * this.pass('luck')); while (this.xp >= this.need()) { this.xp -= this.need(); this.level++; this.ev('levelup', { x: this.p.x, y: this.p.y, n: this.level }); this.offer(); if (this.mastery > this.mastered) { this.mastered = this.mastery; this.ev('mastery', { n: this.mastered }); } } }
     /* The four moves the player calls grow every six levels */
     get mastery() { return Math.min(6, 1 + ((this.level / 6) | 0)); }
+    /* Everything a level could still bring */
+    get pool() { return Object.keys(PN.SPELLS).filter((k) => (this.spells[k] || 0) < PN.SPELL_MAX).concat(Object.keys(PN.PASSIVES).filter((k) => this.pass(k) < PN.PASSIVES[k])); }
+    /* Three slips to choose from, the automatic choice first. With two sets already waiting, it just happens. */
+    offer() {
+      if (this.offers.length >= OFFER_MAX) { this.improve(); return; }
+      const id = this.plan(); if (!id) { this.rest(); return; }
+      const o = { options: [id], auto: 0, t: OFFER_TIME }; this.fill(o); this.offers.push(o); this.ev('offer', { options: o.options });
+    }
+    fill(o) { const rest = this.pool.filter((k) => !o.options.includes(k)); while (o.options.length < OFFER_N && rest.length) o.options.push(rest.splice(this.rng.int(rest.length), 1)[0]); }
+    /* Takes slip i of the set on show. False when there is no such slip. */
+    choose(i) {
+      const o = this.offers[0], id = o && o.options[i]; if (!id || this.state !== 'play') return false;
+      this.offers.shift(); this.take(id); return true;
+    }
+    /* A set still waiting may hold something that has just reached its last rank */
+    recheck() {
+      for (const q of this.offers) {
+        const open = this.pool, spare = open.filter((k) => !q.options.includes(k)), first = q.options[q.auto]; if (q.options.every((k) => open.includes(k))) continue;
+        // Swapped in place, so the slip under her finger never moves
+        q.options = q.options.map((k) => (open.includes(k) ? k : spare.length ? spare.splice(this.rng.int(spare.length), 1)[0] : null)); if (q.options[q.auto] !== first) { const n = this.plan(), i = q.options.indexOf(n); if (n) { if (i >= 0) q.options[i] = q.options[q.auto]; q.options[q.auto] = n; } } q.options = q.options.filter(Boolean);
+      }
+      while (this.offers.length && !this.offers[0].options.length) { this.offers.shift(); this.rest(); }
+    }
+    rest() { this.p.hp = Math.min(this.p.max, this.p.hp + 25); }
+    stepOffers(dt) { const o = this.offers[0]; if (o && (o.t -= dt) <= 0) this.choose(o.auto); }
+    improve() { const id = this.plan(); if (id) this.take(id); else this.rest(); return id; }
     /* One level, one upgrade, chosen for her: a new spell while she knows few, then the spells she
        has already put the most into, with a passive every third time. A charm comes early if she is hurt. */
-    improve() {
+    plan() {
       const n = this.taken = (this.taken || 0) + 1, open = Object.keys(this.spells).filter((k) => this.spells[k] < PN.SPELL_MAX), fresh = this.order.find((k) => !this.spells[k]), known = Object.keys(this.spells).length;
       const free = Object.keys(PN.PASSIVES).filter((k) => this.pass(k) < PN.PASSIVES[k]); let id;
       if (this.p.hp < this.p.max * 0.45 && free.includes('charm') && n - (this.charmed || -9) > 2) { id = 'charm'; this.charmed = n; } else if (n % 3 === 0 && free.length) id = this.rng() < 0.6 ? ['power', 'haste', 'wide'].find((k) => free.includes(k) && this.pass(k) <= n / 9) || free[this.rng.int(free.length)] : free[this.rng.int(free.length)];
       else if (fresh && known < 3 + n / 4) id = fresh; else if (open.length) { open.sort((a, b) => this.spells[b] - this.spells[a]); id = this.rng() < 0.55 ? open[0] : open[this.rng.int(open.length)]; } else id = fresh || free[0];
-      if (!id) { this.p.hp = Math.min(this.p.max, this.p.hp + 25); return null; }
-      this.take(id); return id;
+      return id || null;
     }
     take(id) {
       const spell = !!PN.SPELLS[id];
       if (spell) { this.spells[id] = (this.spells[id] || 0) + 1; this.cd[id] = 0.2; if (this.spells[id] === PN.SPELL_MAX) this.ev('awaken', { x: this.p.x, y: this.p.y, id }); } else { this.passives[id] = this.pass(id) + 1; if (id === 'charm') { this.p.max += 22; this.p.hp = Math.min(this.p.max, this.p.hp + 45); } if (id === 'long') this.str.max = this.maxString(); }
-      this.ev('learn', { id, k: spell ? this.spells[id] : this.passives[id], spell });
+      this.ev('learn', { id, k: spell ? this.spells[id] : this.passives[id], spell }); this.recheck();
     }
 
     step(dt) {
       this.t += dt; this.tick++; const live = this.state === 'play';
-      if (live) { this.stepPlayer(dt); this.direct(dt); } else { this.p.vx *= 0.9; this.p.vy *= 0.9; this.p.moving *= 0.9; }
+      if (live) { this.stepPlayer(dt); this.direct(dt); this.stepOffers(dt); } else { this.p.vx *= 0.9; this.p.vy *= 0.9; this.p.moving *= 0.9; }
       this.rebuild();
-      if (live) this.cast(dt); this.stepSpells(dt); this.stepVortex(dt); this.stepUlt(dt); if (live) { this.stepPet(dt); this.stepRelics(dt); } for (const b of this.burns) this.stepBurn(b, dt); this.burns = this.burns.filter((b) => !b.done);
+      if (live) { this.stepCrowd(dt); this.cast(dt); } this.stepSpells(dt); this.stepVortex(dt); this.stepUlt(dt); if (live) { this.stepPet(dt); this.stepRelics(dt); } for (const b of this.burns) this.stepBurn(b, dt); this.burns = this.burns.filter((b) => !b.done);
       const due = []; for (const l of this.later) if ((l.t -= dt) <= 0) { l.out = true; due.push(l); } if (due.length) { this.later = this.later.filter((l) => !l.out); for (const l of due) l.fn(); }
       this.slowT = Math.max(0, this.slowT - dt); this.stringCd = Math.max(0, this.stringCd - dt); this.dashCd = Math.max(0, this.dashCd - dt); this.vortexCd = Math.max(0, this.vortexCd - dt); if ((this.comboT -= dt) <= 0 && this.combo) this.combo = 0;
       if (this.state !== 'lost') this.stepFoes(dt, this.slowT > 0 ? 0.35 : 1);

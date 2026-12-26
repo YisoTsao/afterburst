@@ -104,6 +104,7 @@
         } else if (q.k === 4) { const u = q.life / q.max, w = q.size * (0.35 + u * 0.65); add('glow', q.x, q.y - q.z, w, w * 1.5, 0, [1, 0.25 + u * 0.55, 0.06 + u * u * 0.4], Math.min(1, u * 1.6) * 0.62); } else if (q.k === 5) { const u = q.life / q.max; add('streak', q.x, q.y, 120, q.size * (0.3 + u), q.rot, q.c, u); } else if (q.k === 3) { const u = q.life / q.max; add('glow', q.x, q.y - q.z, q.size, q.size, 0, q.c, u * 0.85 * busy); if (q.size > 170) add('flare', q.x, q.y - q.z, q.size * 1.3, q.size * 1.3, 0, [1, 0.92, 0.75], u * 0.7 * busy); }
       }
       this.magic(S, add, t, busy);
+      for (const f of S.foes) if (f.elite && seen(f.x, f.y, 60)) { add('ring', f.x, f.y, 78, 60, 0, [1, 0.78, 0.25], 0.8); add('glow', f.x, f.y - 26, 92, 92, 0, [1, 0.7, 0.2], 0.4); }
       const lit = 0.4 + 0.6 * calm;
       if (S.state !== 'lost' && S.wheel.length && this.quality > 0.3) { const R0 = S.wheel[0].R / 0.66; G.art(5, p.x, p.y - 8, R0, R0, t, 0, 0.3, this.flame, [0.35, 0.7, 1], (0.5 + Math.min(0.4, S.level * 0.015)) * lit); }
       for (const f of S.fires) if (!f.low && this.quality > 0.3 && seen(f.x, f.y, 150)) { const a = Math.min(1, f.t * 4, (f.dur - f.t) * 3); G.art(2, f.x, f.y - f.r * 1.55, f.r * 0.95, f.r * 1.75, t, 0, (f.x * 0.013) % 1, [1, 0.72, 0.25], [1, 0.2, 0.04], a * 0.9 * lit); }
@@ -219,6 +220,8 @@
     overlay(S, dt, t, V) {
       const p = S.p, fx = this.fx, u = 1 / Math.max(0.75, this.k);
       for (const q of S.relics) if (q.cd <= 0) this.sp('arrow', q.x, q.y - 104 + Math.sin(t * 6) * 6, 1.5, Math.PI / 2, rgba(1, 0.85, 0.35, 1));
+      // Surrounded: a red ring just outside her wheel closes in again and again, tighter the longer she stands
+      if (S.surrounded && S.state === 'play') { const u = fx.calm ? 1 : (t * 0.9) % 1, w = 2 * ((S.wheel.length ? S.wheel[0].R : 60) + 30 + 50 * S.heat), q = w * (1.35 - 0.35 * u); this.gl.quad(this.S.dash, p.x, p.y - 8, w, w * 0.94, -t * 0.5, rgba(1, 0.13, 0.13, 1), 0); this.gl.quad(this.S.ring, p.x, p.y - 8, q, q * 0.94, 0, rgba(1, 0.1, 0.1, 0.35 + 0.6 * u), 0); }
       if (S.pet && S.state !== 'lost') this.upright(S, 8, S.pet, t);
       if (S.state !== 'lost') this.upright(S, 7, p, t);   // painted again above all the light, so she never gets lost in the crowd
       if (S.state === 'play') { const w = 46, h = PN.clamp(p.hp / p.max, 0, 1), y = p.y + 14; this.box(p.x, y, w + 5, 9.5, 0, rgba(0.16, 0.08, 0.13, 0.92)); this.box(p.x - w / 2 * (1 - h), y, w * h, 5.5, 0, h > 0.3 ? rgba(0.45, 0.95, 0.45, 1) : rgba(1, 0.3, 0.25, 1)); }

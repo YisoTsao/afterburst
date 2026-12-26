@@ -30,9 +30,62 @@ test('kills charge the ultimate; it clears a crowd and she cannot be hurt while 
 });
 test('monsters get tougher as the night goes on', () => { const S = make(); const a = S.spawn('fat', 300, 0); S.foeLevel = 9; const b = S.spawn('fat', 300, 90); assert.ok(b.lv > a.lv && b.hp > a.hp * 3 && b.tier > a.tier); assert.ok(PN.foeHit(9) > PN.foeHit(1)); });
 test('levels turn into upgrades by themselves, until all eight spells awaken', () => {
-  const S = make({}, { seed: 9 }); S.spells = { rocket: 1 }; S.gain(300); const got = seen(S, 'learn'); assert.ok(S.level > 3); assert.equal(got.length, S.level - 1);
+  const S = make({}, { seed: 9 }); S.spells = { rocket: 1 }; S.gain(300); run(S, 13); const got = seen(S, 'learn'); assert.ok(S.level > 3); assert.equal(got.length, S.level - 1);
   for (let i = 0; i < 90; i++) S.improve(); for (const id in PN.SPELLS) assert.equal(S.spells[id], PN.SPELL_MAX, id); for (const id in PN.PASSIVES) assert.equal(S.pass(id), PN.PASSIVES[id], id); assert.equal(S.improve(), null);
 });
+/* Picks of a level: three slips, no pause */
+test('a level offers three different slips; choosing one takes it', () => {
+  const S = make(); S.spells = { rocket: 1 }; S.gain(S.need()); assert.equal(S.offers.length, 1); assert.equal(seen(S, 'offer').length, 1); assert.equal(seen(S, 'learn').length, 0);
+  const o = S.offers[0].options.slice(); assert.equal(o.length, 3); assert.equal(new Set(o).size, 3); assert.equal(S.choose(3), false); assert.equal(S.choose(-1), false); const was = S.spells[o[2]] || S.pass(o[2]);
+  assert.equal(S.choose(2), true); assert.equal(S.spells[o[2]] || S.pass(o[2]), was + 1); assert.equal(seen(S, 'learn')[0].id, o[2]); assert.equal(S.offers.length, 0); assert.equal(S.choose(0), false);
+});
+test('a slip left alone for six seconds takes what the old automatic rule would have, while play goes on', () => {
+  for (let seed = 1; seed < 30; seed++) {
+    const [a, b] = [0, 1].map(() => { const S = make({}, { seed }); S.spells = { rocket: 2, bee: 1 }; if (seed % 3 === 0) S.p.hp = 30; return S; }); const id = b.improve();
+    a.gain(a.need()); assert.equal(a.offers[0].options[a.offers[0].auto], id); if (seed % 3 === 0) assert.equal(id, 'charm'); const x = a.p.x; run(a, 5.9, 1, 0); assert.ok(a.p.x > x + 400); assert.equal(seen(a, 'learn').length, 0); run(a, 0.2); assert.deepEqual(seen(a, 'learn').map((e) => e.id), [id]);
+  }
+});
+test('at most two sets wait; further levels choose for themselves, and free gifts never ask', () => {
+  const S = make(); S.spells = { rocket: 1 }; for (let i = 0; i < 5; i++) S.gain(S.need() - S.xp); assert.equal(S.level, 6); assert.equal(S.offers.length, 2); assert.equal(seen(S, 'offer').length, 2); assert.equal(seen(S, 'learn').length, 3); run(S, 6.1); assert.equal(S.offers.length, 1); run(S, 6.1); assert.equal(S.offers.length, 0); assert.equal(seen(S, 'learn').length, 5);
+  const g = new PN.Sim(Object.assign({}, quiet, { gift: 4 }), { seed: 3 }); assert.equal(g.offers.length, 0); assert.equal(seen(g, 'offer').length, 0); assert.equal(seen(g, 'learn').length, 4);
+});
+test('no slip ever offers what is already full; with nothing left a level heals instead', () => {
+  const S = make(); for (const id in PN.SPELLS) S.spells[id] = PN.SPELL_MAX; for (const id in PN.PASSIVES) S.passives[id] = PN.PASSIVES[id]; S.p.hp = 40; S.gain(S.need()); assert.equal(S.offers.length, 0); assert.equal(S.p.hp, 65);
+  S.passives.power--; S.p.hp = 40; S.gain(S.need() * 2.3); assert.ok(S.offers.length >= 1); assert.deepEqual(S.offers[0].options, ['power']); S.choose(0); assert.equal(S.offers.length, 0); assert.equal(S.pass('power'), PN.PASSIVES.power); assert.ok(S.p.hp > 40);
+  for (let seed = 1; seed < 40; seed++) { const q = make({}, { seed }); q.spells = { rocket: 1 }; for (let i = 0; i < 60; i++) { q.gain(q.need()); q.choose(i % 3) || q.choose(0); for (const id in q.spells) assert.ok(q.spells[id] <= PN.SPELL_MAX, id); for (const id in q.passives) assert.ok(q.passives[id] <= PN.PASSIVES[id], id); for (const o of q.offers) assert.equal(new Set(o.options).size, o.options.length); } }
+});
+/* Standing still, and running */
+const ringed = () => { const S = make(); S.p.inv = 1e9; for (let i = 0; i < 36; i++) still(S, 'little', S.p.x + Math.cos(i) * 60, S.p.y + Math.sin(i) * 60); return S; };
+test('standing still in a crowd gets her surrounded; half a second of running ends it', () => {
+  const S = ringed(); run(S, 1.9, 0, 0); assert.equal(S.surrounded, false); run(S, 0.7, 0, 0); assert.equal(S.surrounded, true); assert.deepEqual(seen(S, 'surrounded').map((e) => e.on), [true]);
+  run(S, 0.3, 1, 0); assert.equal(S.surrounded, true); run(S, 0.4, 1, 0); assert.equal(S.surrounded, false); assert.deepEqual(seen(S, 'surrounded').map((e) => e.on), [true, false]); assert.equal(S.heat, 1);
+  const R = ringed(); for (let i = 0; i < 40; i++) run(R, 0.1, i % 2 ? 1 : -1, 0); assert.equal(R.surrounded, false); const E = make(); run(E, 5, 0, 0); assert.equal(E.surrounded, false);
+});
+test('while surrounded nothing regrows, safety is shorter, the shove is smaller and the wheel burns down', () => {
+  const S = ringed(); S.p.hp = 50; run(S, 3, 0, 0); assert.ok(S.surrounded); const hp = S.p.hp; run(S, 2, 0, 0); assert.equal(S.p.hp, hp); assert.ok(S.heat < 1); S.take('charm'); assert.equal(S.p.hp, hp + 45);
+  const far = still(S, 'little', S.p.x + 88, S.p.y); S.rebuild(); S.p.inv = 0; S.hurt(5); assert.equal(S.p.inv, 0.45); assert.equal(far.kx, 0);
+  const F = make(), near = still(F, 'little', F.p.x + 88, F.p.y); F.rebuild(); F.p.hp = 50; F.hurt(5); assert.equal(F.p.inv, 0.65); assert.ok(near.kx > 0); run(F, 2, 0, 0); assert.ok(F.p.hp > 45);
+});
+test('running pulls coins from further away than standing', () => {
+  const S = make(); run(S, 1, 0, 0); const still = S.reach; run(S, 1, 1, 0); const fast = S.reach; assert.ok(Math.abs(still - 48) < 1e-9 && Math.abs(fast - 120) < 1e-9, `${still} ${fast}`);
+  const got = (x) => { const q = make(); run(q, 0.5, x, 0); q.drop('coin', q.p.x, q.p.y + 100, 1); q.picks[0].age = 1; run(q, 0.1, x, 0); return q.picks.length === 0 || q.picks[0].pull > 0; }; assert.equal(got(0), false); assert.equal(got(1), true);
+});
+test('a peach waits on the ground until she needs it', () => {
+  const S = make(); S.drop('peach', 20, 0, 12); run(S, 2, 0, 0); assert.equal(S.picks.length, 1); S.p.hp = 86; run(S, 0.5, 0, 0); assert.equal(S.picks.length, 1); S.p.hp = 80; run(S, 1, 0, 0); assert.equal(S.picks.length, 0); assert.ok(S.p.hp > 91);
+  S.drop('coin', 20, 0, 1); run(S, 1, 0, 0); assert.equal(S.coins, 1); assert.equal(S.purse, 0);
+});
+/* Landmarks */
+const night = (id, end) => { const S = new PN.Sim(PN.stage(id), { seed: 8 }), b = new PN.Bot(S, 0.8, 2), log = []; let left = S.left; while (S.state === 'play' && S.t < 400 && !end(S)) { S.p.hp = S.p.max; b.step(1 / 60); const roar = S.boss && S.boss.mode === 'roar'; S.step(1 / 60); if (!roar && S.round === 1) assert.ok(S.left <= left, `${S.t} ${left} ${S.left}`); left = S.left; for (const e of S.events) log.push(Object.assign({ at: S.t, u: S.progress, round: S.round, sent: S.sent, n: S.foes.length }, e)); S.events.length = 0; } return { S, log }; };
+test('each landmark comes exactly once, warnings come before what they warn of, and the count never climbs', () => {
+  const { S, log } = night('s1', () => false), at = (t) => log.filter((e) => e.t === t); assert.equal(S.state, 'won'); assert.deepEqual(at('landmark').map((e) => e.kind), ['rain', 'squad', 'relics']); [0.25, 0.5, 0.75].forEach((u, i) => assert.ok(Math.abs(at('landmark')[i].u - u) < 0.03));
+  assert.equal(at('giantwarn').length, 1); assert.equal(at('giant').length, 1); assert.ok(Math.abs(at('giant')[0].at - at('giantwarn')[0].at - 3) < 0.05); assert.equal(at('bosswarn').length, 1); assert.equal(at('boss').length, 1); assert.ok(at('bosswarn')[0].at < at('boss')[0].at); assert.equal(S.kills, S.stage.total);
+});
+test('rain lies out of reach, the squad counts as arrivals, and the yard is ready again', () => {
+  const S = make({ relic: ['drum'], events: [], mix: [[0, { little: 1 }], [0.3, { little: 1, fat: 0.01 }]] }); S.landmark('rain'); assert.equal(S.picks.filter((c) => c.kind === 'coin').length, 24); assert.equal(S.picks.filter((c) => c.kind === 'peach').length, 1); for (const c of S.picks) { const d = Math.hypot(c.x, c.y); assert.ok(d > 299 && d < 501, d); }
+  const left = S.left, sent = S.sent; S.foeLevel = 5; S.landmark('squad'); assert.equal(S.foes.length, 40); assert.equal(S.sent, sent + 40); assert.equal(S.left, left); for (const e of S.foes) assert.ok(e.type === 'fat' && e.lv >= 6 && e.lv <= 7); S.rebuild(); S.hurtFoe(S.foes[0], 1e9, 0, 0, 0, 'rocket'); assert.ok(S.picks.length >= 29);
+  for (const q of S.relics) q.cd = 20; S.landmark('relics'); assert.ok(S.relics.every((q) => q.cd === 0)); assert.equal(seen(S, 'relicready').length, 2);
+});
+test('an endless night brings its landmarks again every round', () => { const { log } = night('sky', (S) => S.round > 2 || S.t > 390); for (const r of [1, 2]) assert.deepEqual(log.filter((e) => e.t === 'landmark' && e.round === r).map((e) => e.kind), ['rain', 'squad', 'relics'], 'round ' + r); });
 test('the dash crosses a crowd unhurt, leaves fire and needs time to recharge', () => {
   const S = make(); for (let i = 0; i < 40; i++) S.spawn('little', 40 + i * 6, (i % 5) * 8 - 16, { age: 1 }); S.input.x = 1; const hp = S.p.hp; assert.ok(S.dash()); assert.ok(!S.dash()); run(S, 0.3, 1, 0); assert.ok(S.p.x > 230, S.p.x); assert.equal(S.p.hp, hp); assert.ok(S.kills > 10 && S.fires.length > 2); assert.ok(S.dashCd > 3); run(S, 5); assert.ok(S.canDash);
 });
@@ -55,6 +108,7 @@ test('the same seed plays the same night', () => { const go = () => { const S = 
 test('every word exists in both languages', () => {
   const zh = PN.STR.zh, en = PN.STR.en; assert.deepEqual(Object.keys(zh).sort(), Object.keys(en).sort());
   for (const [o, ks] of [[PN.TRACKS, ['t_', 'td_']], [PN.PETS, ['p_', 'pd_']], [PN.OUTFITS, ['o_', 'od_']], [PN.RELICS, ['r_', 'new_r_']]]) for (const id in o) for (const k of ks) assert.ok(zh[k + id], k + id);
+  for (const id in PN.PASSIVES) assert.ok(zh['v_' + id], id); for (const id in PN.SPELLS) if (PN.SPELLS[id].n) assert.ok(zh['n_' + id], id); for (const e of PN.STAGES[0].events) for (const k of ['m_', 'mb_']) assert.ok(zh[k + e[1]], e[1]);
   for (const id in PN.SPELLS) for (const k of ['s_', 'd_', 'a_']) assert.ok(zh[k + id], k + id); for (const id in PN.PASSIVES) for (const k of ['s_', 'd_']) assert.ok(zh[k + id], k + id); for (const f in PN.FOES) if (f !== 'little') assert.ok(zh['new_' + f], f);
 });
 test('the wheel she starts with burns what it touches, shows it, and grows with her', () => {

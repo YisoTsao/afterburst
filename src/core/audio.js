@@ -63,6 +63,9 @@
         case 'beat': this.drum(0.95, 84 - e.i * 8); this.tone(70, 0.9, 'sine', 0.8, 26); this.noise(0.4, 0.3, 900, 70, 'lowpass'); break;
         case 'relic': this.run([0, 4, 7, 12, 14], 0.06, 4, 0.2); if (e.kind === 'bowl') this.gong(0.35, 196); break;
         case 'mastery': this.run([4, 7, 9, 12], 0.07, 4, 0.2); break;
+        case 'giantwarn': case 'bosswarn': for (let i = 0; i < 3; i++) this.drum(0.6, e.t === 'giantwarn' ? 96 : 76, AC.currentTime + i * 0.26); this.tone(e.t === 'giantwarn' ? 110 : 82, 0.9, 'sawtooth', 0.14, 60); break;
+        case 'landmark': this.run(e.kind === 'squad' ? [7, 4, 7, 4] : [0, 4, 7, 9, 12], 0.07, 4, 0.2); if (e.kind === 'relics') this.gong(0.3, 196); break;
+        case 'surrounded': if (e.on) { this.tone(200, 0.35, 'square', 0.09, 120); this.drum(0.4, 90); } break;
         case 'fall': if (gate('fall', 130)) this.tone(1500, 0.24, 'sine', 0.035, 500); break;
         case 'levelup': this.run([0, 2, 4, 7], 0.055, 4, 0.18); break;
         case 'awaken': this.gong(0.4, 150); this.run([0, 4, 7, 9, 12, 14], 0.07, 4, 0.22); break;

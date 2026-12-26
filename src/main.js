@@ -16,7 +16,7 @@
   function go(name) { if (!bot) attract(); mode = name; ui.show(name); release(); }
   function play(id) {
     const st = PN.stage(id); audio.start(); dress();
-    S = PN.sim = new PN.Sim(st, { seed: (Math.random() * 1e9) | 0, meta: PN.meta(PN.save.data) }); S.view = R.view(); bot = null; tips = {}; acc = endT = 0; R.setLook(st.look); R.fx.clear(); R.cam.x = 0; R.cam.y = 60; audio.boss = false; ui.reset(); mode = 'play'; ui.show('play'); keys.clear(); mouse.on = false; release();
+    S = PN.sim = new PN.Sim(st, { seed: (Math.random() * 1e9) | 0, meta: PN.meta(PN.save.data) }); S.view = R.view(); bot = null; tips = {}; acc = endT = 0; R.setLook(st.look); R.fx.clear(); R.cam.x = 0; R.cam.y = 60; audio.boss = false; ui.reset(); ui.ticks(st); mode = 'play'; ui.show('play'); keys.clear(); mouse.on = false; release();
     ui.banner(PN.t(id), PN.t('horde', { n: st.total.toLocaleString('en-US') }), 2.4);
   }
   function finish() {
@@ -47,6 +47,8 @@
   }
   const MOVES = { string: 'string', dash: 'dash', vortex: 'vortex', ult: 'ultimate' };
   function cast(kind) { if (mode !== 'play') return; if (S[MOVES[kind]]()) { tips[kind] = true; if (navigator.vibrate) navigator.vibrate(kind === 'ult' ? 90 : 35); } }
+  const slip = (i) => { if (mode === 'play' && ui.slipReady() && S.choose(i)) { tips.g = true; if (navigator.vibrate) navigator.vibrate(20); } };
+  $('slips').addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-slip]'); if (!b || e.button > 0) return; e.preventDefault(); touching(e); audio.start(); slip(+b.dataset.slip); });
   for (const [id, kind] of [['midBtn', 'string'], ['dashBtn', 'dash'], ['whirlBtn', 'vortex'], ['ultBtn', 'ult']]) $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); touching(e); audio.start(); cast(kind); });
   // The pad and big buttons show on touch screens, or as soon as a finger touches any screen
   const touching = (e) => { if (e.pointerType !== 'mouse') document.body.classList.add('touch'); };
@@ -89,21 +91,23 @@
     if (e.code === 'KeyM' && !e.repeat) { audio.muted = !audio.muted; audio.apply(); return; }
     if (mode !== 'play') { const m = $(mode) && $(mode).querySelector('.main'); if (m && e.code === 'Enter' && document.activeElement === document.body) m.click(); return; }
     if (/^(Arrow|Key[WASD])/.test(e.code)) { if (!keys.has(e.code) || !e.repeat) { keys.delete(e.code); keys.add(e.code); } keyboard = true; mouse.on = false; e.preventDefault(); audio.start(); }
-    const move = { Space: 'string', Digit1: 'string', ShiftLeft: 'dash', ShiftRight: 'dash', Digit2: 'dash', KeyQ: 'vortex', Digit3: 'vortex', KeyE: 'ult', Enter: 'ult', Digit4: 'ult' }[e.code];
+    // 1, 2 and 3 only ever pick a slip, so a late press never fires a move by accident
+    const pick = /^(?:Digit|Numpad)([123])$/.exec(e.code); if (pick) { e.preventDefault(); if (!e.repeat) { keyboard = true; slip(pick[1] - 1); } return; }
+    const move = { Space: 'string', ShiftLeft: 'dash', ShiftRight: 'dash', KeyQ: 'vortex', KeyE: 'ult', Enter: 'ult', Digit4: 'ult' }[e.code];
     if (move && !e.repeat) { e.preventDefault(); keyboard = true; cast(move); }
   });
   addEventListener('keyup', (e) => keys.delete(e.code));
 
   /* ---- buttons ---- */
   document.addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b || b.disabled || b.classList.contains('cast')) return; const d = b.dataset; audio.start(); audio.ui(b.classList.contains('main') || !!d.play);
+    const b = e.target.closest('button'); if (!b || b.disabled || b.classList.contains('cast') || b.dataset.slip) return; const d = b.dataset; audio.start(); audio.ui(b.classList.contains('main') || !!d.play);
     if (d.tab) { ui.tab = d.tab; ui.draw_shop(); } else if (d.buy) { const [kind, id] = d.buy.split(':'); if (PN.buy(PN.save.data, kind, id)) { PN.save.write(); if (kind === 'track' || kind === 'pet') audio.handle({ t: 'levelup' }); else audio.handle({ t: 'mastery' }); if (bot) { S.pet = null; attract(); } ui.bought = id; ui.draw_shop(); } } else if (d.go) go(d.go); else if (d.play) play(d.play); else if (d.act) setting(d.act, b);
     else if (d.res) { if (d.res === 'days') go('calendar'); else if (d.res === 'shop') { attract(); go('shop'); } else play(d.res === 'next' ? PN.STAGES[PN.STAGES.indexOf(S.stage) + 1].id : S.stage.id); } else if (b.id === 'startBtn' || b.id === 'shopPlay') play((PN.STAGES.find((s) => !s.endless && !PN.save.cleared(s.id)) || PN.stage('sky')).id);
     else if (b.id === 'pauseBtn') pause(); else if (b.id === 'resumeBtn') resume(); else if (b.id === 'retryBtn') play(S.stage.id); else if (b.id === 'quitBtn') { attract(); go('calendar'); }
   });
   function setting(act, b) {
     const s = PN.save.data.settings;
-    if (act === 'flash') { s.reduceFlash = R.fx.calm = !s.reduceFlash; b.textContent = PN.t(s.reduceFlash ? 'on' : 'off'); } else if (act === 'lang') { PN.lang = s.lang = PN.lang === 'zh' ? 'en' : 'zh'; ui.statics(); ui.draw_settings(); R.rebuild(); } else if (act === 'reset') { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = PN.t('resetAsk'); return; } PN.save.reset(); attract(); ui.statics(); ui.draw_settings(); }
+    if (act === 'flash') { s.reduceFlash = R.fx.calm = !s.reduceFlash; ui.calm(); b.textContent = PN.t(s.reduceFlash ? 'on' : 'off'); } else if (act === 'lang') { PN.lang = s.lang = PN.lang === 'zh' ? 'en' : 'zh'; ui.statics(); ui.draw_settings(); R.rebuild(); } else if (act === 'reset') { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = PN.t('resetAsk'); return; } PN.save.reset(); attract(); ui.statics(); ui.draw_settings(); }
     PN.save.write();
   }
   document.addEventListener('input', (e) => { const k = e.target.dataset.vol; if (!k) return; PN.save.data.settings[k] = +e.target.value; audio.start(); audio.apply(); PN.save.write(); });
@@ -114,8 +118,8 @@
     for (const e of S.events) {
       R.fx.handle(e, S); if (bot) continue; audio.handle(e, S);
       if (e.t === 'spawn' && e.type !== 'boss') { ui.hint(PN.t('new_' + e.type), 5); if (e.type === 'giant') ui.banner(PN.t('giantCome'), '', 1.8, 'small'); } else if (e.t === 'foelevel' && e.n > 1 && !S.boss && e.n % 2) ui.banner(PN.t('foeUp', { n: e.n }), '', 1.5, 'small');
-      else if (e.t === 'boss') { ui.banner(PN.t('bossCome'), '', 2.2, 'boss'); ui.hint(PN.t('new_boss'), 6); } else if (e.t === 'round') ui.banner(PN.t('roundN', { n: e.n }), '', 2); else if (e.t === 'ultend') ui.banner(PN.t('ultN', { n: e.n }), '', 1.8, 'boss');
-      else if (e.t === 'hearth' && e.n > 7) ui.banner(PN.t('loopN', { n: e.n }), '', 1.5, 'boss'); else if (e.t === 'won') ui.banner(PN.t('won'), '', 4.5, 'boss');
+      else if (e.t === 'boss') { ui.banner(PN.t('bossCome'), '', 2.2, 'boss', true); ui.hint(PN.t('new_boss'), 6); } else if (e.t === 'giantwarn') ui.banner(PN.t('giantWarn'), PN.t('giantWarnSub'), 2.6, 'small', true); else if (e.t === 'bosswarn') ui.banner(PN.t('bossWarn'), PN.t('bossWarnSub'), 2.8, 'small', true); else if (e.t === 'landmark') ui.banner(PN.t('m_' + e.kind), PN.t('mb_' + e.kind), 2.4, 'small', true); else if (e.t === 'coin') ui.coin(...R.toScreen(e.x, e.y)); else if (e.t === 'round') ui.banner(PN.t('roundN', { n: e.n }), '', 2); else if (e.t === 'ultend') ui.banner(PN.t('ultN', { n: e.n }), '', 1.8, 'boss');
+      else if (e.t === 'hearth' && e.n > 7) ui.banner(PN.t('loopN', { n: e.n }), '', 1.5, 'boss'); else if (e.t === 'won') ui.banner(PN.t('won'), '', 4.5, 'boss', true);
       if (navigator.vibrate && e.t === 'hurt') navigator.vibrate(50); if (e.t === 'hurt') ui.hurt(); if (e.t === 'learn') ui.learn(S, e); else if (e.t === 'mastery') ui.mastery(e.n); else if (e.t === 'relic') ui.banner(PN.t('r_' + e.kind), '', 1.4, 'small'); else if (e.t === 'collapse' && e.n > 7) ui.banner(PN.t('whirlN', { n: e.n }), '', 1.2, 'small');
     }
     S.events.length = 0;
@@ -127,7 +131,7 @@
     // The first time in each yard, say what the glowing thing does
     for (const q of S.relics) if (q.cd <= 0 && !met[q.kind] && S.t > 9 && (PN.save.data.taught || S.t > 40)) { met[q.kind] = 1; PN.save.write(); ui.hint(PN.t('new_r_' + q.kind), 7); return; }
     if (PN.save.data.taught) return;
-    if (!tips.a && S.t > 0.4) say('a', 'teach0' + key, 6); else if (!tips.b && S.t > 7 && S.canString && S.str.pts.length > 40) say('b', 'teach1' + key, 12); else if (!tips.c && tips.string && S.stringCd < 3) say('c', 'teach2', 7); else if (!tips.e && S.t > 24 && S.canDash) say('e', 'teach4' + key, 7); else if (!tips.f && S.t > 34 && S.canVortex) say('f', 'teach5' + key, 8); else if (!tips.d && S.canUlt) { say('d', 'teach3' + key, 12); } else if (tips.ult && tips.string) { PN.save.data.taught = true; PN.save.write(); }
+    if (!tips.a && S.t > 0.4) say('a', 'teach0' + key, 6); else if (!tips.g && S.offers.length && S.t > 3) say('g', 'teach6' + key, 6); else if (!tips.b && S.t > 7 && S.canString && S.str.pts.length > 40) say('b', 'teach1' + key, 12); else if (!tips.c && tips.string && S.stringCd < 3) say('c', 'teach2', 7); else if (!tips.e && S.t > 24 && S.canDash) say('e', 'teach4' + key, 7); else if (!tips.f && S.t > 34 && S.canVortex) say('f', 'teach5' + key, 8); else if (!tips.d && S.canUlt) { say('d', 'teach3' + key, 12); } else if (tips.ult && tips.string) { PN.save.data.taught = true; PN.save.write(); }
   }
   function tick(dt) {
     const fx = R.fx, live = mode === 'play' || mode === 'result' || bot; let sdt = dt;
@@ -139,7 +143,7 @@
     }
     if (mode === 'shop') ui.preview(dt);
     if (mode === 'play') {
-      ui.hud(S, dt); teach();
+      ui.hud(S, dt); teach(); if (S.surrounded) { const [x, y] = R.toScreen(S.p.x, S.p.y + 34); $('crowd').style.transform = `translate(${x}px, ${y}px) translateX(-50%)`; }
       if (S.state !== 'play') { if ((endT += dt) > (S.state === 'won' ? 4.2 : 1.5)) finish(); }
     }
     if ((S.state === 'won' || mode === 'title') && (showT -= dt) < 0) { showT = bot ? 0.55 : 0.1; const v = R.view(); fx.show(R.cx, R.cy + v.h * 0.35, v.w * 0.9, v.h * 0.7, bot ? 0 : 0.8); }
