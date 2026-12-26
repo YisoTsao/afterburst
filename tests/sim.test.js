@@ -108,7 +108,7 @@ test('the same seed plays the same night', () => { const go = () => { const S = 
 test('every word exists in both languages', () => {
   const zh = PN.STR.zh, en = PN.STR.en; assert.deepEqual(Object.keys(zh).sort(), Object.keys(en).sort());
   for (const [o, ks] of [[PN.TRACKS, ['t_', 'td_']], [PN.PETS, ['p_', 'pd_']], [PN.OUTFITS, ['o_', 'od_']], [PN.RELICS, ['r_', 'new_r_']]]) for (const id in o) for (const k of ks) assert.ok(zh[k + id], k + id);
-  for (const id in PN.PASSIVES) assert.ok(zh['v_' + id], id); for (const id in PN.SPELLS) if (PN.SPELLS[id].n) assert.ok(zh['n_' + id], id); for (const e of PN.STAGES[0].events) for (const k of ['m_', 'mb_']) assert.ok(zh[k + e[1]], e[1]);
+  for (const id in PN.PASSIVES) assert.ok(zh['v_' + id], id); for (const id in PN.SPELLS) if (PN.SPELLS[id].n) assert.ok(zh['n_' + id], id); for (const k in PN.GOALS) for (const q of ['g_', 'gb_', 'seal_']) assert.ok(zh[q + k], k); for (const k of PN.SURPRISES) for (const q of ['u_', 'ub_']) assert.ok(zh[q + k], k); for (const k in PN.PAIRS) for (const q of ['c_', 'c1_', 'c2_', 'cd_']) assert.ok(zh[q + k], k); for (const k in PN.FATES) for (const q of ['f_', 'fu_', 'fd_']) assert.ok(zh[q + k], k); for (const s of PN.STAGES) for (const q of ['rage_', 'rageb_']) assert.ok(zh[q + s.trick], s.id); for (const e of PN.STAGES[0].events) for (const k of ['m_', 'mb_']) assert.ok(zh[k + e[1]], e[1]);
   for (const id in PN.SPELLS) for (const k of ['s_', 'd_', 'a_']) assert.ok(zh[k + id], k + id); for (const id in PN.PASSIVES) for (const k of ['s_', 'd_']) assert.ok(zh[k + id], k + id); for (const f in PN.FOES) if (f !== 'little') assert.ok(zh['new_' + f], f);
 });
 test('the wheel she starts with burns what it touches, shows it, and grows with her', () => {
@@ -134,4 +134,31 @@ test('clearing a stage brings its beast home, and old saves keep what they earne
   store['pilipanian.save.v2'] = JSON.stringify({ v: 2, stages: { s1: { seals: [true, false, false], best: 5 }, s2: { seals: [true, false, false], best: 5 } }, settings: { music: 0.2 } });
   const d = PN.save.load(); assert.equal(d.money, 400); assert.equal(d.settings.music, 0.2); assert.deepEqual(Object.keys(d.pets).sort(), ['lion', 'phoenix', 'tortoise']); assert.ok(PN.save.unlocked('cai') && PN.save.unlocked('s3')); PN.save.write(); d.money = 5; PN.save.write(); assert.equal(PN.save.load().money, 5);
   d.stages.cai = { seals: [true, false, false], best: 1 }; Object.assign(PN.save.data, d); assert.deepEqual(PN.save.adopt(), ['qilin']); assert.deepEqual(PN.save.adopt(), []); PN.save.reset(); assert.equal(PN.save.data.money, 0); Object.defineProperty(globalThis, 'localStorage', { configurable: true, writable: true, value: keep });
+});
+
+/* ---- what each night asks for ---- */
+const go = (S, q, sec) => { S.p.x = q[0]; S.p.y = q[1]; run(S, sec || 0.05); };
+test('the chair walks only beside her, and pays out at the fourth stop', () => {
+  const S = make({ goal: 'escort' }), g = S.goal, x = g.x, y = g.y; S.p.x = x + 500; S.p.y = y; run(S, 3); assert.equal(g.x, x); assert.equal(g.y, y);
+  for (let i = 0; i < 6000 && !g.done; i++) { S.p.x = g.x; S.p.y = g.y - 40; S.step(1 / 60); } assert.ok(g.done); assert.equal(seen(S, 'goaldone').length, 1); assert.ok(S.purse >= 40);
+});
+test('four fires must burn together, and each goes out when left alone', () => {
+  const S = make({ goal: 'lamps' }), g = S.goal; for (const q of g.lamps) go(S, [q.x, q.y]); assert.equal(g.lit, 4); S.p.x = 0; S.p.y = 0; run(S, 40); assert.equal(g.lit, 0); assert.ok(g.n > 15 && !g.done, g.n); assert.equal(seen(S, 'lampout').length, 4);
+  for (let i = 0; i < 40 && !g.done; i++) for (const q of g.lamps) go(S, [q.x, q.y], 0.5); assert.ok(g.done);
+});
+test('ingots go to the altar, five at most, and a blow shakes one loose', () => {
+  const S = make({ goal: 'gold' }), g = S.goal; for (let i = 0; i < 400 && g.carry < 5; i++) go(S, [g.items[0].x, g.items[0].y], 0.6); assert.equal(g.carry, 5); assert.ok(S.burden < 1); S.p.inv = 0; S.hurt(5); assert.equal(g.carry, 4); go(S, [0, 0]); assert.equal(g.n, 4); assert.equal(g.carry, 0);
+});
+test('a lantern figure drawn to its end clears what stands inside', () => { const S = make({ goal: 'figure' }), g = S.goal; field(S, 120, 200); S.p.inv = 1e9; for (const q of PN.FIGURES[0]) go(S, q); assert.equal(g.n, 1); assert.ok(seen(S, 'figure')[0].n > 60); });
+test('a night with a task has four seals, and the task is never needed to win', () => { const S = make({ goal: 'gold' }); assert.equal(S.seals().length, 4); assert.equal(S.seals()[3], false); assert.equal(make().seals().length, 3); });
+test('each fortune stick gives one thing and takes another', () => {
+  const at = (fate) => make({}, { fate }), P = make(); assert.ok(at('wind').speed > P.speed && at('wind').p.max < P.p.max); assert.ok(at('dark').chargeMax < P.chargeMax); assert.ok(still(at('pupil'), 'giant', 0, 0).lv > still(P, 'giant', 0, 0).lv); for (const id in PN.FATES) assert.equal(at(id).fateId, id); assert.equal(new Set(PN.drawFates(Math.random)).size, 3);
+});
+test('two spells of rank three make their couplet once', () => { for (const id in PN.PAIRS) { const S = make(), [a, b] = PN.PAIRS[id]; S.spells = { [a]: 3, [b]: 2 }; S.match(); assert.ok(!S.paired(id)); S.spells[b] = 3; S.match(); S.match(); assert.ok(S.paired(id)); assert.equal(seen(S, 'pair').length, 1); field(S, 200, 260); run(S, 9); assert.ok(S.kills > 5, id); } });
+test('one keg sets off the next', () => { const S = make(); for (let i = 0; i < 6; i++) still(S, 'bang', 300 + i * 50, 300); S.hurtFoe(S.foes[0], 1e6, 0, 0, 0, 'bomb'); run(S, 3); assert.equal(S.kills, 6); assert.equal(S.bestChain, 6); });
+test('the golden shell shrugs off spells and cracks at the third blow of her own', () => {
+  const S = make({ trick: 'gold' }); S.callBoss(); const e = S.boss; S.hurtFoe(e, e.top * 0.6, 0, 0, 0, 'bomb'); assert.equal(e.armour, 3); const hp = e.hp; S.hurtFoe(e, 100, 0, 0, 0, 'bomb'); assert.ok(hp - e.hp < 20); for (let i = 0; i < 3; i++) { S.p.inv = 1e9; S.hurtFoe(e, 1, 0, 0, 0, 'string'); run(S, 0.8); } assert.equal(e.armour, 0); assert.equal(seen(S, 'shellbreak').length, 1);
+});
+test('every surprise runs its course, and the count of the night still adds up', () => {
+  for (const k of PN.SURPRISES) { const S = make({ total: 4000 }); S.p.inv = 1e9; S.surprise(k); run(S, 12); assert.equal(S.sent - S.kills, S.foes.filter((e) => !e.dead).length, k); if (k === 'fever') assert.ok(S.fever <= 0); else assert.ok(S.sent > 0, k); }
 });

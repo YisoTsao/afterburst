@@ -7,6 +7,9 @@
     quick:  { hp: 10, r: 12, speed: 96, xp: 1, hit: 7, score: 15, hue: 2 },
     bull:   { hp: 40, r: 17, speed: 58, xp: 3, hit: 10, score: 30, hue: 3 },
     water:  { hp: 26, r: 14, speed: 50, xp: 3, hit: 8, score: 30, hue: 4 },
+    bang:   { hp: 18, r: 13, speed: 60, xp: 2, hit: 8, score: 25, hue: 1 },     // blows up when it falls
+    drum:   { hp: 95, r: 19, speed: 46, xp: 6, hit: 8, score: 80, hue: 5 },      // hurries everyone near it
+    thief:  { hp: 260, r: 19, speed: 60, xp: 30, hit: 7, score: 900, hue: 5 },   // runs off with gold
     fat:    { hp: 170, r: 25, speed: 38, xp: 12, hit: 12, score: 120, hue: 1 },
     giant:  { hp: 1500, r: 50, speed: 46, xp: 60, hit: 18, score: 1500, hue: 1 },
     boss:   { hp: 3600, r: 46, speed: 95, xp: 0, hit: 20, score: 5000, hue: 5 }

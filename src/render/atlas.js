@@ -20,6 +20,8 @@
   function nian(c, o) {
     const r = o.r, y = -r - 3;
     for (const s of [-1, 1]) { ell(c, s * r * 0.5, -3, r * 0.34, 5, o.mane2); circ(c, s * r * 0.5, -2, 2, o.gold || GOLD); }
+    if (o.back === 'drum') { for (const s of [-1, 1]) { circ(c, s * r * 1.25, y + r * 0.1, r * 0.52, RED); circ(c, s * r * 1.25, y + r * 0.1, r * 0.38, '#ffe6b8'); circ(c, s * r * 1.25, y + r * 0.1, r * 0.13, RED); } }
+    if (o.back === 'sack') { circ(c, -r * 0.95, y - r * 0.55, r * 0.75, '#8a4a24'); circ(c, -r * 1.0, y - r * 0.6, r * 0.6, '#c98244'); for (const [a, b] of [[-1.3, -1.1], [-0.8, -1.25], [-1.05, -0.85]]) circ(c, r * a, y + r * b, r * 0.2, GOLD); }
     const n = o.curls || 11;
     for (let i = 0; i < n; i++) { const a = i / n * TAU + 0.2; circ(c, Math.cos(a) * r * 0.86, y + Math.sin(a) * r * 0.82, r * 0.33, i % 2 ? o.mane : o.mane2); }
     circ(c, 0, y, r * 0.95, o.mane);
@@ -27,6 +29,7 @@
     ell(c, 0, y + r * 0.12, r * 0.74, r * 0.66, o.face);
     if (o.horn === 'one') { poly(c, [[-r * 0.2, y - r * 0.62], [r * 0.2, y - r * 0.62], [r * 0.08, y - r * 1.42]], GOLD); line(c, [[-r * 0.12, y - r * 0.85], [r * 0.13, y - r * 0.92]], 1.6, AMBER); }
     if (o.horn === 'two') for (const s of [-1, 1]) { c.fillStyle = o.tusk || CREAM; c.beginPath(); c.moveTo(s * r * 0.4, y - r * 0.7); c.quadraticCurveTo(s * r * 1.3, y - r * 0.8, s * r * 1.35, y - r * 1.6); c.quadraticCurveTo(s * r * 0.9, y - r * 1.25, s * r * 0.15, y - r * 0.95); c.fill(); line(c, [[s * r * 0.85, y - r * 0.75], [s * r * 0.75, y - r * 1.02]], 1.8, AMBER); }
+    if (o.horn === 'keg') { rr(c, -r * 0.42, y - r * 1.75, r * 0.84, r * 1.1, 2, RED); rr(c, -r * 0.42, y - r * 1.62, r * 0.84, r * 0.2, 0, GOLD); rr(c, -r * 0.42, y - r * 0.98, r * 0.84, r * 0.2, 0, GOLD); curve(c, [0, y - r * 1.75, r * 0.1, y - r * 2.1, r * 0.4, y - r * 2.15], 2, CREAM); }
     if (o.horn === 'drop') { c.fillStyle = '#eafcff'; c.beginPath(); c.moveTo(0, y - r * 1.65); c.quadraticCurveTo(r * 0.42, y - r * 0.95, 0, y - r * 0.72); c.quadraticCurveTo(-r * 0.42, y - r * 0.95, 0, y - r * 1.65); c.fill(); }
     if (o.horn === 'tuft') for (const a of [-0.5, 0, 0.5]) ell(c, Math.sin(a) * r * 0.6, y - r * 0.95, r * 0.13, r * 0.42, o.mane2, a);
     const ey = y - r * 0.02, er = r * (o.scared ? 0.31 : 0.27);
@@ -35,6 +38,7 @@
       if (!o.scared) circ(c, s * r * 0.34 + r * 0.11, ey - r * 0.04, er * 0.2, '#fff');
       curve(c, o.scared ? [s * r * 0.16, ey - r * 0.55, s * r * 0.4, ey - r * 0.62, s * r * 0.62, ey - r * 0.36] : [s * r * 0.08, ey - r * 0.2, s * r * 0.36, ey - r * 0.5, s * r * 0.72, ey - r * 0.52], r * 0.17, o.brow || INK);
     }
+    if (o.mask && !o.scared) for (const s of [-1, 1]) { c.strokeStyle = INK; c.lineWidth = r * 0.16; c.beginPath(); c.arc(s * r * 0.34, ey, er * 1.12, 0, TAU); c.stroke(); }
     ell(c, 0, y + r * 0.27, r * 0.15, r * 0.1, o.nose || RED);
     if (o.scared) { ell(c, 0, y + r * 0.53, r * 0.17, r * 0.15, INK); return; }
     c.fillStyle = INK; c.beginPath(); c.moveTo(-r * 0.42, y + r * 0.38); c.quadraticCurveTo(0, y + r * (o.big ? 1.12 : 0.88), r * 0.42, y + r * 0.38); c.quadraticCurveTo(0, y + r * 0.5, -r * 0.42, y + r * 0.38); c.fill();
@@ -48,16 +52,23 @@
     for (const x of [16, 24, 32, 39]) poly(c, [[x - 3, 9], [x + 3, 9], [x, 15]], '#fff'); circ(c, 42, -5, 4, GOLD);
     for (const y of [0, 7]) line(c, [[-14, -22 + y], [-30, -42 + y], [-50, -42 + y]], 5, GOLD); circ(c, 2, -9, 11, CREAM); circ(c, 5, -9, 6, INK); circ(c, 7, -11, 2, '#fff'); curve(c, [-10, -20, 2, -30, 17, -18], 6, GOLD); curve(c, [38, -2, 58, -14, 66, 2], 3, GOLD);
   }
-  function bossHead(c, scared) {
-    for (let i = 0; i < 17; i++) { const a = i / 17 * TAU; circ(c, Math.cos(a) * 52, -56 + Math.sin(a) * 47, 17, ['#e2322d', '#ffc23d', '#18a58c'][i % 3]); }
+  /* mane: three colours in turn. skin, face, brow */
+  const NIANS = [
+    { mane: ['#e2322d', '#ffc23d', '#18a58c'], skin: '#c61f2b', face: '#ffcf56', brow: '#18a58c' },
+    { mane: ['#5a3fb0', '#ff7aa8', '#2a1850'], skin: '#3f2a86', face: '#ffb8d0', brow: '#ff5a7a' },
+    { mane: ['#3f62d8', '#ff8a3a', '#ffe27a'], skin: '#2c449e', face: '#ffd9a0', brow: '#ff7a2a' },
+    { mane: ['#ffc23d', '#fff0a8', '#e08a1d'], skin: '#d98a14', face: '#fff0b8', brow: '#c4161c' }
+  ];
+  function bossHead(c, scared, P) {
+    for (let i = 0; i < 17; i++) { const a = i / 17 * TAU; circ(c, Math.cos(a) * 52, -56 + Math.sin(a) * 47, 17, P.mane[i % 3]); }
     for (let i = 0; i < 17; i++) { const a = i / 17 * TAU; c.strokeStyle = CREAM; c.lineWidth = 2; c.beginPath(); c.arc(Math.cos(a) * 54, -56 + Math.sin(a) * 49, 8, a, a + 4.4); c.stroke(); }
-    ell(c, 0, -56, 51, 46, '#c61f2b'); ell(c, 0, -44, 43, 33, '#ffcf56');
+    ell(c, 0, -56, 51, 46, P.skin); ell(c, 0, -44, 43, 33, P.face);
     for (const s of [-1, 1]) { c.fillStyle = GOLD; c.beginPath(); c.moveTo(s * 14, -96); c.quadraticCurveTo(s * 62, -100, s * 66, -142); c.quadraticCurveTo(s * 38, -124, s * 4, -108); c.fill(); line(c, [[s * 34, -103], [s * 30, -114]], 3, AMBER); line(c, [[s * 47, -109], [s * 42, -122]], 3, AMBER); }
     circ(c, 0, -88, 11, '#eafcff'); circ(c, 0, -88, 7, '#4fd9d0'); circ(c, -2, -90, 2.4, '#fff');
     for (const s of [-1, 1]) {
       circ(c, s * 20, -62, 15, CREAM); circ(c, s * 20, -62, 12, '#fff');
       if (scared) { for (const a of [0.78, 2.35]) line(c, [[s * 20 - Math.cos(a) * 8, -62 - Math.sin(a) * 8], [s * 20 + Math.cos(a) * 8, -62 + Math.sin(a) * 8]], 3.6, INK); } else { circ(c, s * 18, -60, 7, INK); circ(c, s * 18 + 2.4, -63, 2.4, '#fff'); }
-      curve(c, [s * 5, -74, s * 22, -92, s * 40, -72], 7.5, '#18a58c'); circ(c, s * 42, -36, 6, '#ff7a5c');
+      curve(c, [s * 5, -74, s * 22, -92, s * 40, -72], 7.5, P.brow); circ(c, s * 42, -36, 6, '#ff7a5c');
     }
     ell(c, 0, -42, 12, 8, RED); circ(c, -4, -41, 2, INK); circ(c, 4, -41, 2, INK);
     c.fillStyle = INK; c.beginPath(); c.moveTo(-36, -34); c.quadraticCurveTo(0, 12, 36, -34); c.quadraticCurveTo(0, -20, -36, -34); c.fill();
@@ -93,6 +104,9 @@
       quick: { r: 12, mane: '#2f9e4f', mane2: '#8bd450', face: '#efffc4', horn: 'tuft', big: true },
       bull: { r: 17, mane: '#2f63c8', mane2: '#63a6ff', face: '#dfeeff', horn: 'two' },
       water: { r: 14, mane: '#1fa3b5', mane2: '#7be8e6', face: '#e2fffb', horn: 'drop' },
+      bang: { r: 13, mane: '#d9261f', mane2: '#ffb52e', face: '#fff0c4', horn: 'keg' },
+      drum: { r: 19, mane: '#1d8f86', mane2: '#8fe0c4', face: '#ffe6b8', horn: 'two', big: true, back: 'drum' },
+      thief: { r: 19, mane: '#ffc23d', mane2: '#fff0a8', face: '#ffe9c4', horn: 'one', mask: true, back: 'sack', line: AMBER },
       fat: { r: 25, mane: '#e8622a', mane2: '#ffa53a', face: '#ffe6b8', horn: 'tuft', curls: 14, big: true },
       giant: { r: 50, mane: '#3a1230', mane2: '#8f1f3a', face: '#ffb84a', horn: 'two', tusk: AMBER, curls: 17, big: true, line: GOLD }
     };
@@ -103,9 +117,9 @@
     for (const id in PN.THINGS) { const q = PN.THINGS[id]; cut(id, q.box, q.k, q.edge === undefined ? 2 : q.edge, q.draw); }
     cut('petal', [-7, -7, 14, 14], 2.4, 0, (c) => { ell(c, 0, 0, 5.5, 3.4, '#ff9dbb', 0.5); ell(c, 1, 0, 2.4, 1.4, '#ffe0ea', 0.5); });
     cut('skylamp', [-14, -20, 28, 32], 2.2, 1, (c) => { c.fillStyle = '#ff9a3a'; c.beginPath(); c.moveTo(-7, 8); c.lineTo(7, 8); c.quadraticCurveTo(14, -6, 9, -15); c.quadraticCurveTo(0, -20, -9, -15); c.quadraticCurveTo(-14, -6, -7, 8); c.fill(); ell(c, 0, 0, 6, 8, '#ffe08a'); }, '#c4511a');
-    cut('boss', [-84, -152, 168, 166], 2.1, 3.2, (c) => bossHead(c, false)); cut('boss!', [-84, -152, 168, 166], 2.1, 3.2, (c) => bossHead(c, true));
+    const nb = NIANS[who.boss || 0]; cut('boss', [-84, -152, 168, 166], 2.1, 3.2, (c) => bossHead(c, false, nb)); cut('boss!', [-84, -152, 168, 166], 2.1, 3.2, (c) => bossHead(c, true, nb));
     const seg = (a, b) => (c) => { for (let i = 0; i < 9; i++) circ(c, -28 + i * 7, -5, 6, i % 2 ? CREAM : GOLD); c.fillStyle = a; c.beginPath(); c.ellipse(0, -22, 33, 25, 0, 0, TAU); c.fill(); c.strokeStyle = b; c.lineWidth = 3; for (const y of [-34, -25, -16]) for (let i = -2; i <= 2; i++) { c.beginPath(); c.arc(i * 12, y + 5, 6, Math.PI, TAU); c.stroke(); } };
-    cut('seg0', [-40, -54, 80, 62], 2, 2.8, seg('#e2322d', '#ffc23d')); cut('seg1', [-40, -54, 80, 62], 2, 2.8, seg('#18a58c', '#c8fff0'));
+    cut('seg0', [-40, -54, 80, 62], 2, 2.8, seg(nb.mane[0], nb.mane[1])); cut('seg1', [-40, -54, 80, 62], 2, 2.8, seg(nb.mane[2], CREAM));
     cut('tail', [-34, -64, 68, 70], 2, 2.8, (c) => { for (const a of [-0.8, -0.4, 0, 0.4, 0.8]) ell(c, Math.sin(a) * 18, -28 - Math.cos(a) * 12, 8, 21, Math.abs(a) > 0.5 ? RED : a ? GOLD : '#18a58c', a); circ(c, 0, -13, 12, RED); });
 
     // String and props

@@ -42,6 +42,7 @@
         case 'kill': if (gate('kill', 48)) this.pluck((e.n >> 2) % 20, 2, 0.12); if (e.type === 'giant') { this.gong(0.4, 120); this.noise(1, 0.5, 2000, 80, 'lowpass'); } break;
         case 'boom':
           if (e.kind === 'rocket') { if (gate('boom', 65)) { this.tone(170, 0.2, 'sine', 0.24, 45); this.noise(0.17, 0.17, 1700, 160, 'lowpass'); } break; }
+          if (e.kind === 'bang') { if (gate('bang', 45)) { this.tone(190 + Math.min(12, e.n) * 22, 0.24, 'square', 0.12, 50); this.tone(130, 0.35, 'sine', 0.4, 34); this.noise(0.24, 0.26, 2600, 140, 'lowpass'); } break; }
           if (e.kind === 'ult') { if (gate('ultb', 55)) { this.tone(120 + Math.random() * 50, 0.45, 'sine', 0.42, 30); this.noise(0.4, 0.3, 2400, 90, 'lowpass'); this.noise(0.6, 0.05, 6500, 2500); } break; }
           if (gate('boomb', 60)) { const b = e.kind === 'tail' ? 1 : 0.45; this.tone(150, 0.3 + b * 0.5, 'sine', 0.3 + b * 0.5, 30); this.noise(0.2 + b * 0.5, 0.2 + b * 0.35, 1500, 90, 'lowpass'); } break;
         case 'bolt': if (gate('bolt', 90)) { this.noise(0.09, 0.32, 5200, 1400, 'highpass'); this.noise(0.45, 0.2, 900, 90, 'lowpass', AC.currentTime + 0.03); } break;
@@ -65,6 +66,23 @@
         case 'mastery': this.run([4, 7, 9, 12], 0.07, 4, 0.2); break;
         case 'giantwarn': case 'bosswarn': for (let i = 0; i < 3; i++) this.drum(0.6, e.t === 'giantwarn' ? 96 : 76, AC.currentTime + i * 0.26); this.tone(e.t === 'giantwarn' ? 110 : 82, 0.9, 'sawtooth', 0.14, 60); break;
         case 'landmark': this.run(e.kind === 'squad' ? [7, 4, 7, 4] : [0, 4, 7, 9, 12], 0.07, 4, 0.2); if (e.kind === 'relics') this.gong(0.3, 196); break;
+        case 'bell': if (gate('bell', 900)) this.gong(0.07, 392); break;
+        case 'grace': case 'node': this.run([0, 4, 7, 9].map((v) => v + (e.i || e.n || 0)), 0.05, 4, 0.18); this.gong(0.16, 262); break;
+        case 'lamplit': this.noise(0.5, 0.26, 500, 2600, 'bandpass'); this.run([2, 5, 9], 0.06, 2, 0.16); break;
+        case 'lampout': this.tone(420, 0.5, 'triangle', 0.14, 110); this.noise(0.5, 0.12, 2600, 500, 'bandpass'); break;
+        case 'pickup': this.run([5 + e.n, 7 + e.n], 0.05, 4, 0.16); break;
+        case 'offering': this.gong(0.2 + e.n * 0.06, 220 - e.n * 14); this.run([0, 2, 4, 5, 7, 9].slice(0, e.n + 1), 0.05, 4, 0.18); this.tone(110, 0.7, 'sine', 0.25 + e.n * 0.1, 28); break;
+        case 'fumble': case 'chairdown': this.tone(300, 0.4, 'sawtooth', 0.12, 70); this.drum(0.5, 80); break;
+        case 'figure': this.gong(0.45, 130); this.run([0, 4, 7, 9, 12, 14], 0.05, 4, 0.2); this.tone(100, 1.1, 'sine', 0.8, 24); this.noise(0.9, 0.4, 2600, 80, 'lowpass'); break;
+        case 'goaldone': this.gong(0.5, 98); this.gong(0.3, 196, AC.currentTime + 0.2); this.run([0, 2, 4, 5, 7, 9, 10, 12, 14], 0.07, 4, 0.22); break;
+        case 'surprise': for (let i = 0; i < 4; i++) this.drum(0.5, i % 2 ? 130 : 96, AC.currentTime + i * 0.14); this.run(e.kind === 'fever' ? [0, 4, 7, 12, 14, 16] : [7, 5, 7], 0.08, 4, 0.18); break;
+        case 'caught': this.run([7, 9, 12, 14, 16], 0.05, 4, 0.2); this.gong(0.25, 262); break;
+        case 'drumbeat': if (gate('dbeat', 240)) this.drum(0.22, 140); break;
+        case 'pair': this.gong(0.5, 131); this.run([0, 4, 7, 9, 12, 16], 0.08, 4, 0.24); this.clash(0.2); break;
+        case 'rage': this.tone(120, 1.2, 'sawtooth', 0.3, 48); this.gong(0.4, 82); break;
+        case 'shellhit': this.gong(0.35, 330); this.clash(0.25); break;
+        case 'shellbreak': this.gong(0.5, 175); this.noise(0.6, 0.4, 6000, 900, 'bandpass'); break;
+        case 'spray': this.noise(0.4, 0.2, 2800, 600); break;
         case 'surrounded': if (e.on) { this.tone(200, 0.35, 'square', 0.09, 120); this.drum(0.4, 90); } break;
         case 'fall': if (gate('fall', 130)) this.tone(1500, 0.24, 'sine', 0.035, 500); break;
         case 'levelup': this.run([0, 2, 4, 7], 0.055, 4, 0.18); break;

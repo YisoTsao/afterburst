@@ -9,11 +9,14 @@
       const S = this.S, p = S.p;
       if ((this.think -= dt) < 0) {
         this.think = 0.1 + (1 - this.k) * 0.45; let best = -1e9;
+        // The night's task pulls it, unless it is badly hurt or already there
+        const goal = p.hp > p.max * 0.35 && S.target; let gx = 0, gy = 0; if (goal) { const d = Math.hypot(goal.x - p.x, goal.y - p.y); if (d > (goal === S.goal ? 130 : 8)) { gx = (goal.x - p.x) / d; gy = (goal.y - p.y) / d; } }
         // Look along sixteen headings and take the one with the fewest monsters and the most coins
         for (let i = 0; i < 16; i++) {
           const a = i / 16 * PN.TAU, x = Math.cos(a), y = Math.sin(a); let s = (x * this.dx + y * this.dy) * 0.8 * this.k + this.r() * (1 - this.k) * 5;
           for (const d of [40, 95, 160]) { const qx = p.x + x * d, qy = p.y + y * d; if (Math.abs(qx) > PN.HALF - 40 || Math.abs(qy) > PN.HALF - 40) s -= 7; s -= S.around(qx, qy, 30).length * (1.6 - d * 0.006); }
           s -= Math.hypot(p.x + x * 100, p.y + y * 100) * 0.004; for (const c of S.picks) { const dx = c.x - p.x, dy = c.y - p.y, d = Math.hypot(dx, dy); if (d < 220 && d > 1) s += Math.max(0, (dx * x + dy * y) / d) * (c.kind === 'coin' ? 0.12 : 2.5 * (1 - p.hp / p.max)); }
+          if (goal) s += (x * gx + y * gy) * (5 + this.k * 9);
           if (s > best) { best = s; this.nx = x; this.ny = y; }
         }
         this.dx = this.nx; this.dy = this.ny;

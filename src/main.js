@@ -7,21 +7,24 @@
   const keys = new Set(), ptr = { id: null, ox: 0, oy: 0, x: 0, y: 0 }, mouse = { on: false, go: false, x: 0, y: 0 };
 
   /* ---- flow ---- */
-  const dress = () => { const d = PN.save.data; R.dress({ outfit: d.outfit, pet: d.pet, form: PN.petForm(d.pets[d.pet] || 0) }); };
+  const dress = (boss) => { const d = PN.save.data; R.dress({ boss: boss || 0, outfit: d.outfit, pet: d.pet, form: PN.petForm(d.pets[d.pet] || 0) }); };
   function attract() {
     const st = PN.STAGES.filter((s) => !s.endless && PN.save.unlocked(s.id)).pop(); dress();
-    S = PN.sim = new PN.Sim(Object.assign({}, st, { total: 1e9, alive: [[0, 620], [1, 620]], mix: [[0, { little: 1, quick: 0.12, fat: 0.01 }]], giants: [], push: 0.3, relic: [] }), { seed: (Math.random() * 1e6) | 0, meta: PN.meta(PN.save.data) });
+    S = PN.sim = new PN.Sim(Object.assign({}, st, { total: 1e9, alive: [[0, 620], [1, 620]], mix: [[0, { little: 1, quick: 0.12, fat: 0.01 }]], giants: [], push: 0.3, relic: [], goal: null, surprises: false }), { seed: (Math.random() * 1e6) | 0, meta: PN.meta(PN.save.data) });
     S.spells = { rocket: 3, sparkler: 3, bomb: 2, dragon: 2, thunder: 2 }; S.p.max = S.p.hp = 1e6; for (const e of S.foes) e.tier = (Math.random() * 4) | 0; bot = new PN.Bot(S, 0.85, 3); R.setLook(st.look); R.fx.clear(); audio.boss = false;
   }
   function go(name) { if (!bot) attract(); mode = name; ui.show(name); release(); }
-  function play(id) {
-    const st = PN.stage(id); audio.start(); dress();
-    S = PN.sim = new PN.Sim(st, { seed: (Math.random() * 1e9) | 0, meta: PN.meta(PN.save.data) }); S.view = R.view(); bot = null; tips = {}; acc = endT = 0; R.setLook(st.look); R.fx.clear(); R.cam.x = 0; R.cam.y = 60; audio.boss = false; ui.reset(); ui.ticks(st); mode = 'play'; ui.show('play'); keys.clear(); mouse.on = false; release();
-    ui.banner(PN.t(id), PN.t('horde', { n: st.total.toLocaleString('en-US') }), 2.4);
+  /* Before a night: three fortune sticks, once the first night has been won. Again after a night draws anew; restarting keeps the one she has. */
+  let night = 's1', fate = null;
+  function visit(id) { night = id; if (!PN.save.cleared('s1')) { play(id); return; } ui.fates = PN.drawFates(Math.random); ui.fateFor = id; go('fate'); }
+  function play(id, stick) {
+    const st = PN.stage(id); night = id; fate = stick || null; audio.start(); dress(st.endless ? 0 : st.look);
+    S = PN.sim = new PN.Sim(st, { seed: (Math.random() * 1e9) | 0, meta: PN.meta(PN.save.data), fate }); S.view = R.view(); bot = null; tips = {}; acc = endT = 0; R.setLook(st.look); R.fx.clear(); R.cam.x = 0; R.cam.y = 60; audio.boss = false; ui.reset(); ui.ticks(st); mode = 'play'; ui.show('play'); keys.clear(); mouse.on = false; document.body.classList.remove('fever'); release();
+    ui.banner(PN.t(id), fate ? PN.t('f_' + fate) : PN.t('horde', { n: st.total.toLocaleString('en-US') }), 2.4);
   }
   function finish() {
     const d = PN.save.data, st = S.stage; let best = false, fresh = 0;
-    if (st.endless) { best = S.score > d.endlessBest && d.endlessBest > 0; d.endlessBest = Math.max(d.endlessBest, S.score); d.endlessTime = Math.max(d.endlessTime, Math.round(S.t)); } else if (S.state === 'won') { const o = d.stages[st.id] || { seals: [false, false, false], best: 0 }, n = S.seals(); best = o.best > 0 && S.score > o.best; fresh = n.filter((x, i) => x && !o.seals[i]).length; d.stages[st.id] = { seals: o.seals.map((x, i) => x || n[i]), best: Math.max(o.best, S.score) }; }
+    if (st.endless) { best = S.score > d.endlessBest && d.endlessBest > 0; d.endlessBest = Math.max(d.endlessBest, S.score); d.endlessTime = Math.max(d.endlessTime, Math.round(S.t)); } else if (S.state === 'won') { const o = d.stages[st.id] || { seals: [], best: 0 }, n = S.seals(); best = o.best > 0 && S.score > o.best; fresh = n.filter((x, i) => x && !o.seals[i]).length; d.stages[st.id] = { seals: n.map((x, i) => x || !!o.seals[i]), best: Math.max(o.best, S.score) }; }
     const money = PN.earn(S, fresh), pets = PN.save.adopt(); d.money += money; PN.save.write(); mode = 'result'; ui.result(S, { best, money, pets });
   }
   function pause() { if (mode !== 'play' || S.state !== 'play') return; release(); mode = 'pause'; ui.show('pause'); }
@@ -87,7 +90,7 @@
   if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (!zoomed()) return; const m = document.querySelector('meta[name=viewport]'), v = m.content; m.content = v.replace('maximum-scale=1', 'maximum-scale=1.001'); setTimeout(() => { m.content = v; }, 60); });
   addEventListener('blur', () => { keys.clear(); if (mode === 'play' && !document.hasFocus()) pause(); });
   addEventListener('keydown', (e) => {
-    if (e.code === 'Escape' || e.code === 'KeyP') { if (mode === 'play') pause(); else if (mode === 'pause') resume(); else if (['calendar', 'help', 'settings', 'shop'].includes(mode)) go('title'); return; }
+    if (e.code === 'Escape' || e.code === 'KeyP') { if (mode === 'play') pause(); else if (mode === 'pause') resume(); else if (['calendar', 'help', 'settings', 'shop', 'fate'].includes(mode)) go('title'); return; }
     if (e.code === 'KeyM' && !e.repeat) { audio.muted = !audio.muted; audio.apply(); return; }
     if (mode !== 'play') { const m = $(mode) && $(mode).querySelector('.main'); if (m && e.code === 'Enter' && document.activeElement === document.body) m.click(); return; }
     if (/^(Arrow|Key[WASD])/.test(e.code)) { if (!keys.has(e.code) || !e.repeat) { keys.delete(e.code); keys.add(e.code); } keyboard = true; mouse.on = false; e.preventDefault(); audio.start(); }
@@ -101,9 +104,9 @@
   /* ---- buttons ---- */
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b || b.disabled || b.classList.contains('cast') || b.dataset.slip) return; const d = b.dataset; audio.start(); audio.ui(b.classList.contains('main') || !!d.play);
-    if (d.tab) { ui.tab = d.tab; ui.draw_shop(); } else if (d.buy) { const [kind, id] = d.buy.split(':'); if (PN.buy(PN.save.data, kind, id)) { PN.save.write(); if (kind === 'track' || kind === 'pet') audio.handle({ t: 'levelup' }); else audio.handle({ t: 'mastery' }); if (bot) { S.pet = null; attract(); } ui.bought = id; ui.draw_shop(); } } else if (d.go) go(d.go); else if (d.play) play(d.play); else if (d.act) setting(d.act, b);
-    else if (d.res) { if (d.res === 'days') go('calendar'); else if (d.res === 'shop') { attract(); go('shop'); } else play(d.res === 'next' ? PN.STAGES[PN.STAGES.indexOf(S.stage) + 1].id : S.stage.id); } else if (b.id === 'startBtn' || b.id === 'shopPlay') play((PN.STAGES.find((s) => !s.endless && !PN.save.cleared(s.id)) || PN.stage('sky')).id);
-    else if (b.id === 'pauseBtn') pause(); else if (b.id === 'resumeBtn') resume(); else if (b.id === 'retryBtn') play(S.stage.id); else if (b.id === 'quitBtn') { attract(); go('calendar'); }
+    if (d.tab) { ui.tab = d.tab; ui.draw_shop(); } else if (d.buy) { const [kind, id] = d.buy.split(':'); if (PN.buy(PN.save.data, kind, id)) { PN.save.write(); if (kind === 'track' || kind === 'pet') audio.handle({ t: 'levelup' }); else audio.handle({ t: 'mastery' }); if (bot) { S.pet = null; attract(); } ui.bought = id; ui.draw_shop(); } } else if (d.go) go(d.go); else if (d.fate) play(night, d.fate); else if (b.id === 'fateSkip') play(night); else if (d.play) visit(d.play); else if (d.act) setting(d.act, b);
+    else if (d.res) { if (d.res === 'days') go('calendar'); else if (d.res === 'shop') { attract(); go('shop'); } else visit(d.res === 'next' ? PN.STAGES[PN.STAGES.indexOf(S.stage) + 1].id : S.stage.id); } else if (b.id === 'startBtn' || b.id === 'shopPlay') visit((PN.STAGES.find((s) => !s.endless && !PN.save.cleared(s.id)) || PN.stage('sky')).id);
+    else if (b.id === 'pauseBtn') pause(); else if (b.id === 'resumeBtn') resume(); else if (b.id === 'retryBtn') play(S.stage.id, fate); else if (b.id === 'quitBtn') { attract(); go('calendar'); }
   });
   const VFX = ['auto', 'low', 'mid', 'high'];
   function setting(act, b) {
@@ -119,16 +122,41 @@
     for (const e of S.events) {
       R.fx.handle(e, S); if (bot) continue; audio.handle(e, S);
       if (e.t === 'spawn' && e.type !== 'boss') { ui.hint(PN.t('new_' + e.type), 5); if (e.type === 'giant') ui.banner(PN.t('giantCome'), '', 1.8, 'small'); } else if (e.t === 'foelevel' && e.n > 1 && !S.boss && e.n % 2) ui.banner(PN.t('foeUp', { n: e.n }), '', 1.5, 'small');
-      else if (e.t === 'boss') { ui.banner(PN.t('bossCome'), '', 2.2, 'boss', true); ui.hint(PN.t('new_boss'), 6); } else if (e.t === 'giantwarn') ui.banner(PN.t('giantWarn'), PN.t('giantWarnSub'), 2.6, 'small', true); else if (e.t === 'bosswarn') ui.banner(PN.t('bossWarn'), PN.t('bossWarnSub'), 2.8, 'small', true); else if (e.t === 'landmark') ui.banner(PN.t('m_' + e.kind), PN.t('mb_' + e.kind), 2.4, 'small', true); else if (e.t === 'coin') ui.coin(...R.toScreen(e.x, e.y)); else if (e.t === 'round') ui.banner(PN.t('roundN', { n: e.n }), '', 2); else if (e.t === 'ultend') ui.banner(PN.t('ultN', { n: e.n }), '', 1.8, 'boss');
+      else if (e.t === 'boss') { ui.banner(PN.t('come', { n: PN.t(ui.bossName(S)) }), '', 2.2, 'boss', true); ui.hint(PN.t('new_boss'), 6); } else if (news(e)) continue; else if (e.t === 'giantwarn') ui.banner(PN.t('giantWarn'), PN.t('giantWarnSub'), 2.6, 'small', true); else if (e.t === 'bosswarn') ui.banner(PN.t('bossWarn'), PN.t('bossWarnSub'), 2.8, 'small', true); else if (e.t === 'landmark') ui.banner(PN.t('m_' + e.kind), PN.t('mb_' + e.kind), 2.4, 'small', true); else if (e.t === 'coin') ui.coin(...R.toScreen(e.x, e.y)); else if (e.t === 'round') ui.banner(PN.t('roundN', { n: e.n }), '', 2); else if (e.t === 'ultend') ui.banner(PN.t('ultN', { n: e.n }), '', 1.8, 'boss');
       else if (e.t === 'hearth' && e.n > 7) ui.banner(PN.t('loopN', { n: e.n }), '', 1.5, 'boss'); else if (e.t === 'won') ui.banner(PN.t('won'), '', 4.5, 'boss', true);
       if (navigator.vibrate && e.t === 'hurt') navigator.vibrate(50); if (e.t === 'hurt') ui.hurt(); if (e.t === 'learn') ui.learn(S, e); else if (e.t === 'mastery') ui.mastery(e.n); else if (e.t === 'relic') ui.banner(PN.t('r_' + e.kind), '', 1.4, 'small'); else if (e.t === 'collapse' && e.n > 7) ui.banner(PN.t('whirlN', { n: e.n }), '', 1.2, 'small');
     }
     S.events.length = 0;
   }
+  /* What the task, the surprises and the boss have to say. True when it was theirs. */
+  function news(e) {
+    const small = (a, b, sec) => ui.banner(PN.t(a), b ? PN.t(b) : '', sec || 2.4, 'small', true);
+    switch (e.t) {
+      case 'surprise': small('u_' + e.kind, 'ub_' + e.kind, 2.8); document.body.classList.toggle('fever', e.kind === 'fever'); return true;
+      case 'feverend': document.body.classList.remove('fever'); return true;
+      case 'pair': ui.duo(e.id); if (navigator.vibrate) navigator.vibrate(60); return true;
+      case 'goaldone': ui.banner(PN.t('goalDone'), PN.t('goalGift'), 3, 'boss', true); return true;
+      case 'chairdown': small('chairDown', 'chairDownB'); return true;
+      case 'lampout': if (S.t > 5) ui.hint(PN.t('lampOut'), 3); return true;
+      case 'grace': small('graceN', '', 1.4); return true;
+      case 'offering': if (e.n > 2) ui.banner(PN.t('offerN', { n: e.n }), '', 1.4, 'small'); return true;
+      case 'figure': if (e.n) ui.banner(PN.t('figureN', { n: e.n }), '', 1.8, 'boss'); return true;
+      case 'fumble': ui.hint(PN.t('fumble'), 3); return true;
+      case 'pickup': if (e.n === 5) ui.hint(PN.t('goldFull'), 4); return true;
+      case 'caught': small('caught', 'caughtB', 2); return true;
+      case 'thieftired': return true;
+      case 'rage': small('rage_' + e.kind, 'rageb_' + e.kind, 3); return true;
+      case 'shellbreak': small('shellOff', '', 1.8); return true;
+      case 'boom': if (e.kind === 'bang' && e.n >= 4 && e.n % 4 === 0) ui.banner(PN.t('chainN', { n: e.n }), '', 1.1, 'small'); return false;
+    }
+    return false;
+  }
   /* First-game tips: each shows once, when it becomes useful */
   function teach() {
     const key = keyboard || !document.body.classList.contains('touch') ? 'k' : '', say = (k, id, sec) => { tips[k] = true; ui.hint(PN.t(id), sec); };
     if (S.state !== 'play') return; const met = PN.save.data.met;
+    // Tonight's task, a few seconds in; every round of an endless night brings another
+    if (S.goal && !S.goal.done && tips.goal !== S.goal && S.t > 3.2 && S.goal.t > 2.5) { tips.goal = S.goal; ui.banner(PN.t('g_' + S.goal.kind), PN.t('gb_' + S.goal.kind), 4.5, 'small task', true); }
     // The first time in each yard, say what the glowing thing does
     for (const q of S.relics) if (q.cd <= 0 && !met[q.kind] && S.t > 9 && (PN.save.data.taught || S.t > 40)) { met[q.kind] = 1; PN.save.write(); ui.hint(PN.t('new_r_' + q.kind), 7); return; }
     if (PN.save.data.taught) return;

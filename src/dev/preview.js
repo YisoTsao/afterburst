@@ -42,7 +42,7 @@
   const mark = () => box.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.n === String(want) || b.dataset.q === grade || (b.dataset.s === 'still' && still) || (b.dataset.s === 'auto' && !!auto)));
 
   function start() {
-    D.play(PN.STAGES.filter((s) => !s.endless)[look % 4].id); S = PN.sim; S.stage = Object.assign({}, S.stage, { total: 1e9 }); S.foes.length = 0; S.gain = S.hurt = S.direct = () => {}; S.offers.length = 0; S.relics.length = 0; S.level = 12; S.rebuild();
+    D.play(PN.STAGES.filter((s) => !s.endless)[look % 4].id); S = PN.sim; S.stage = Object.assign({}, S.stage, { total: 1e9 }); S.foes.length = 0; S.gain = S.hurt = S.direct = () => {}; S.offers.length = 0; S.goal = S.bag = null; S.relics.length = 0; S.level = 12; S.rebuild();
   }
   /* One tick of the bench, before each frame of the game */
   let bot = null, was = null;
