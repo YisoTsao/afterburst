@@ -8,7 +8,7 @@
   const GLYPH = { b: {}, h: {} }; for (const d of '-0123456789') { GLYPH.b[d] = 'b' + d; GLYPH.h[d] = 'h' + d; }
   PN.Renderer = class {
     constructor(canvas) {
-      this.c = canvas; this.gl = new PN.GL(canvas); this.fx = new PN.Fx(); this.grade = 'high'; this.spare = 1; this.t = 0; this.cam = { x: 0, y: 0 }; this.look = -1; this.k = 1; this.stats = {};
+      this.c = canvas; this.gl = new PN.GL(canvas); this.fx = new PN.Fx(); this.grade = 'high'; this.spare = 1; this.t = 0; this.cam = { x: 0, y: 0 }; this.look = -1; this.k = 1; this.stats = {}; this.field = PN.YARD0; this.lamps = PN.LAMPS; this.lead = 0.22;
       const v = PN.buildVfx(); this.X = v.X; this.vfx = this.gl.texture(v.canvas, true, 2); this.waveData = new Float32Array(24); this.heroAt = [0, 0, 0, 0]; this.yard = PN.spot(0, 0, 1, 1, 1, 1, 0.5, 0.5); this.scarred = PN.spot(0, 1, 1, 0, 1, 1, 0.5, 0.5);
       this.rows = Array.from({ length: 640 }, () => []); this.rebuild();
     }
@@ -20,13 +20,15 @@
       // The two halves of a torn one
       const half = (side) => (k) => { const s = S[k + '!'], m = (s.u0 + s.u1) / 2; return PN.spot(side ? m : s.u0, s.v0, side ? s.u1 : m, s.v1, s.w / 2, s.h, side ? s.ax * 2 - 1 : s.ax * 2, s.ay * 0.8); }; this.torn = [g(half(0)), g(half(1))];
     }
-    setLook(i) { const res = this.grade === 'high' && this.fine ? 3072 : 2048; if (i === this.look && res === this.res) return; this.look = i; this.res = res; if (this.ground) this.gl.g.deleteTexture(this.ground); this.ground = this.gl.texture(PN.paintGround(i, res), true); this.gl.tex = null; }
+    setLook(i) { const res = this.grade === 'high' && this.fine ? 3072 : 2048; if (i === this.look && res === this.res) return; this.look = i; this.res = res; if (this.ground) this.gl.g.deleteTexture(this.ground); this.ground = this.gl.texture(this.paint(i, res), true); this.gl.tex = null; }
+    paint(i, res) { return PN.paintGround(i, res); }
+    scale(W, H) { return Math.max(0.4, Math.sqrt(W * H / 1060000)); }
     /* grade: low, mid, high. spare: how much of that grade the machine keeps up with, 0..1 */
     level(grade, spare) { const was = this.grade; this.spare = spare; this.grade = grade; this.fx.level(grade, spare); if (was !== grade && this.W) { this.resize(); if (this.look >= 0) this.setLook(this.look); } }
     resize() {
       const W = this.c.clientWidth || innerWidth, H = this.c.clientHeight || innerHeight, G = this.fx.G, d = Math.min(G.dpr, devicePixelRatio || 1) * (this.grade === 'low' ? 0.8 : 1);
       this.W = W; this.H = H; this.c.width = Math.round(W * d); this.c.height = Math.round(H * d); this.dpr = this.c.width / W; this.fine = this.gl.g.getParameter(this.gl.g.MAX_TEXTURE_SIZE) >= 4096 && W >= 1000;
-      this.k = Math.max(0.4, Math.sqrt(W * H / 1060000)); this.gl.glowScale = G.glow; this.gl.size(this.c.width, this.c.height); if (this.scar !== G.scar) { this.scar = G.scar; this.gl.scars(G.scar); }
+      this.k = this.scale(W, H); this.gl.glowScale = G.glow; this.gl.size(this.c.width, this.c.height); if (this.scar !== G.scar) { this.scar = G.scar; this.gl.scars(G.scar); }
     }
     view() { return { w: this.W / this.k / 2, h: this.H / this.k / 2 }; }
     toScreen(x, y) { const k = this.k * this.z; return [(x - this.cx) * k + this.W / 2, (y - this.cy) * k + this.H / 2]; }
@@ -42,12 +44,12 @@
        then light and glow are worked in; then, on the finished picture where no effect can hide them:
        danger marks, the girl, damage figures. The readouts are page elements above it all. */
     draw(S, dt, o) {
-      o = o || {}; const G = this.gl, fx = this.fx, s = this.S, p = S.p, t = this.t += dt, V = this.view(), look = PN.LOOKS[this.look], alive = S.state !== 'lost', D = fx.G;
-      G.quads = G.calls = 0; this.flame = PN.OUTFITS[(this.who && this.who.outfit) || 'red'].fire; WHEEL[0] = this.flame;
+      o = o || {}; const G = this.gl, fx = this.fx, s = this.S, p = S.p, t = this.t += dt, F0 = this.field, V = this.view(), look = PN.LOOKS[this.look], alive = S.state !== 'lost', D = fx.G;
+      G.quads = G.calls = 0; this.flame = (PN.OUTFITS[this.who && this.who.outfit] || PN.OUTFITS.red).fire; WHEEL[0] = this.flame;
       // Camera leads the runner a little and stays inside the walls
-      const lim = (v, h) => { const m = Math.max(0, PN.HALF + 175 - h); return PN.clamp(v, -m, m); }, e = 1 - Math.exp(-dt * 7);
-      this.cam.x += (p.x + p.vx * 0.22 - this.cam.x) * e; this.cam.y += (p.y + p.vy * 0.22 - this.cam.y) * e; const z = this.z = (o.zoom || 1) * (1 + fx.zoom), vw = this.vw = V.w / z, vh = this.vh = V.h / z;
-      const cx = this.cx = lim(this.cam.x + (o.ox || 0), vw) + (fx.sx || 0), cy = this.cy = lim(this.cam.y - 14 + (o.oy || 0), vh) + (fx.sy || 0), kx = 2 * this.k * z / this.W, ky = 2 * this.k * z / this.H;
+      const lim = (v, h, half) => { const m = Math.max(0, half + F0.pad - h); return PN.clamp(v, -m, m); }, e = 1 - Math.exp(-dt * 7);
+      this.cam.x += (p.x + p.vx * this.lead - this.cam.x) * e; this.cam.y += (p.y + p.vy * this.lead - this.cam.y) * e; const z = this.z = (o.zoom || 1) * (1 + fx.zoom), vw = this.vw = V.w / z, vh = this.vh = V.h / z;
+      const cx = this.cx = lim(this.cam.x + (o.ox || 0), vw, F0.hw) + (fx.sx || 0), cy = this.cy = lim(this.cam.y - 14 + (o.oy || 0), vh, F0.hh) + (fx.sy || 0), kx = 2 * this.k * z / this.W, ky = 2 * this.k * z / this.H;
       fx.view.x = cx; fx.view.y = cy; fx.view.w = vw; fx.view.h = vh;
       // The busier it is around her, the more the effects there step aside
       this.busy = (this.busy || 0) + (Math.min(1, fx.crowdAt(p.x, p.y) * 0.6 + S.wheel.length * 0.03) - (this.busy || 0)) * Math.min(1, dt * 6); const clear = alive && !o.demo ? 0.45 + 0.4 * this.busy : alive ? 0.4 : 0;
@@ -55,8 +57,8 @@
 
       this.scars(cx, cy, kx, ky);
       /* ---- scene ---- */
-      G.target('scene', [0, 0, 0]); G.camera(cx, cy, kx, ky); G.mode(0); G.keepClear(false); G.bind(this.ground); G.quad(this.yard, 0, 0, PN.SPAN, PN.SPAN, 0, WHITE, 0);
-      G.bind(G.buf.scar.t); G.quad(this.scarred, 0, 0, PN.SPAN, PN.SPAN, 0, rgba(1, 1, 1, 0.85), 0);
+      G.target('scene', [0, 0, 0]); G.camera(cx, cy, kx, ky); G.mode(0); G.keepClear(false); G.bind(this.ground); G.quad(this.yard, 0, 0, F0.sw, F0.sh, 0, WHITE, 0);
+      G.bind(G.buf.scar.t); G.quad(this.scarred, 0, 0, F0.sw, F0.sh, 0, rgba(1, 1, 1, 0.85), 0);
       G.bind(this.vfx); for (let i = 0, n = D.litter; i < n; i++) { const q = fx.litter[i]; if (q.on && this.seen(q.x, q.y, 10)) G.quad(this.X['scrap' + q.v], q.x, q.y, q.size * 1.5, q.size, q.rot, rgba(q.c[0], q.c[1], q.c[2], 0.95), 0); }
       G.bind(this.atlas); this.string(S, (x, y, m) => this.seen(x, y, m));
       this.y0 = cy - V.h - 60; this.top = 0; let shown = 0; const F = S.foes;
@@ -68,8 +70,8 @@
       this.shown = shown;
       for (let i = 0; i < fx.bodies.n; i++) { const b = fx.bodies.a[i]; this.dark(b.x, b.y, 14, 0.3); this.put(b.y + 2, 4, b); }
       for (const c of S.picks) if (this.seen(c.x, c.y, 20)) this.put(c.y - 4, 5, c);
-      for (const l of PN.LAMPS) if (this.seen(l[0], l[1], 90)) this.put(l[1] + 6, 6, l);
-      for (const q of PN.SCENERY[this.look]) if (this.seen(q[1], q[2] - 60, 190)) this.put(q[2], 9, q);
+      for (const l of this.lamps) if (this.seen(l[0], l[1], 90)) this.put(l[1] + 6, 6, l);
+      for (const q of this.scenery || PN.SCENERY[this.look]) if (this.seen(q[1], q[2] - 60, 190)) this.put(q[2], 9, q);
       for (const q of S.relics) if (this.seen(q.x, q.y, 90)) { this.dark(q.x, q.y, 36, 0.5); this.put(q.y, 10, q); }
       this.props(S);
       if (S.pet && alive) { this.dark(S.pet.x, S.pet.y, 19, 0.4); this.put(S.pet.y, 8, S.pet); } if (alive) { this.dark(p.x, p.y, 18, 0.5); this.put(p.y, 7, p); }
@@ -82,7 +84,7 @@
       /* ---- light ---- */
       const night = o.dark || S.fate.dark ? 0.42 : 1, calm = fx.calm ? 0.55 : 1, A = look.amb; G.target('light', [A[0] * night, A[1] * night, A[2] * night, 0]); G.lightPass = true; G.bind(this.atlas); G.mode(1);
       const lamp = (x, y, r, c, a) => { if (this.seen(x, y, r)) G.quad(s.glow, x, y, r * 2, r * 1.7, 0, rgba(c[0], c[1], c[2], a > 1 ? 1 : a), 0); };
-      for (let i = 0; i < PN.LAMPS.length; i++) lamp(PN.LAMPS[i][0], PN.LAMPS[i][1] + 10, 260, look.lamp, 0.66 + 0.08 * Math.sin(t * 3 + i * 2));
+      for (let i = 0; i < this.lamps.length; i++) lamp(this.lamps[i][0], this.lamps[i][1] + 10, 260, look.lamp, 0.66 + 0.08 * Math.sin(t * 3 + i * 2));
       if (alive) lamp(p.x, p.y - 10, 270 + S.level * 4, [1, 0.9, 0.76], 0.55);
       for (const q of S.relics) lamp(q.x, q.y - 20, 170, look.lamp, q.cd > 0 ? 0.2 : 0.7);
       if (S.pet && alive) lamp(S.pet.x, S.pet.y - 20, 150 + S.pet.form * 40, [1, 0.9, 0.75], 0.4);
@@ -98,7 +100,7 @@
 
       /* ---- glow: only what truly shines is drawn here, and only this is blurred into bloom ---- */
       G.target('glow', [0, 0, 0]); G.mode(1); G.keepClear(true);
-      for (let i = 0; i < PN.LAMPS.length; i++) { const l = PN.LAMPS[i]; if (this.seen(l[0], l[1], 80)) this.add('glow', l[0], l[1] - 66, 86, 86, 0, look.lamp, 0.36 + 0.05 * Math.sin(t * 5 + i)); }
+      for (let i = 0; i < this.lamps.length; i++) { const l = this.lamps[i]; if (this.seen(l[0], l[1], 80)) this.add('glow', l[0], l[1] - 66, 86, 86, 0, look.lamp, 0.36 + 0.05 * Math.sin(t * 5 + i)); }
       this.tip(S, t); this.air(t, cx, cy, V, 1);
       for (const q of S.relics) if (q.cd <= 0 && this.seen(q.x, q.y, 120)) { const u = (t * 0.7) % 1; this.add('dash', q.x, q.y, 104, 90, t * 0.8, [1, 0.85, 0.45], 0.7); this.add('ring', q.x, q.y, 90 + u * 60, 78 + u * 52, 0, [1, 0.8, 0.4], 0.5 * (1 - u)); this.add('glow', q.x, q.y - 26, 120, 120, 0, [1, 0.7, 0.3], 0.22); }
       if (S.pet && S.pet.form && alive) { const g = S.pet, c = AURA[g.id]; this.add('glow', g.x, g.y - g.z - 24, 84 + g.form * 24, 84 + g.form * 24, 0, c, 0.16 + g.form * 0.08); for (let i = 0; i < g.form * 3; i++) { const a = t * 2.4 + i / (g.form * 3) * TAU; this.add('flare', g.x + Math.cos(a) * 34, g.y - g.z - 24 + Math.sin(a) * 18, 20, 20, a, c, 0.7); } }
@@ -113,7 +115,7 @@
       this.magic(S, t); this.propGlow(S, t); this.blastLight(calm);
       for (const f of F) if (f.elite && this.seen(f.x, f.y, 60)) this.add('glow', f.x, f.y - 26, 86, 86, 0, [1, 0.7, 0.2], 0.3);
       const lit = (0.4 + 0.6 * calm) * 0.8, rich = this.grade !== 'low';
-      if (alive && S.wheel.length && rich) { const R0 = S.wheel[0].R / 0.66; G.art(5, p.x, p.y - 8, R0, R0, t, 0, 0.3, this.flame, [0.35, 0.7, 1], (0.42 + Math.min(0.2, S.level * 0.008)) * lit * (0.5 + 0.5 * S.heat)); }
+      if (alive && S.wheel.length && rich && !this.plain) { const R0 = S.wheel[0].R / 0.66; G.art(5, p.x, p.y - 8, R0, R0, t, 0, 0.3, this.flame, [0.35, 0.7, 1], (0.42 + Math.min(0.2, S.level * 0.008)) * lit * (0.5 + 0.5 * S.heat)); }
       if (rich) for (const f of S.fires) if (!f.low && this.seen(f.x, f.y, 150)) { const a = Math.min(1, f.t * 4, (f.dur - f.t) * 3); G.art(2, f.x, f.y - f.r * 1.4, f.r * 0.85, f.r * 1.55, t, 0, (f.x * 0.013) % 1, [1, 0.9, 0.72], [0.55, 0.5, 0.95], a * 0.75 * lit); }
       if (S.whirl) { const w = S.whirl, a = Math.min(1, w.t * 4, (w.dur - w.t) * 6 + 0.4), z = w.r * (1.05 - 0.25 * Math.pow(w.t / w.dur, 3)); G.art(0, w.x, w.y, z, z * 0.9, t, 0, 0.5, [0.72, 0.52, 1], [0.2, 0.3, 0.95], a * lit); }
       for (let i = 0; i < fx.arts.n; i++) { const q = fx.arts.a[i], u = 1 - q.life / q.max; if (this.seen(q.x, q.y, Math.max(q.w, q.h))) G.art(q.k, q.x, q.y, q.w, q.h, t, u, q.seed, q.c1, q.c2, q.a * lit * Math.min(1, u * 7, (1 - u) * 3)); }
@@ -135,7 +137,7 @@
        so a long night grows worn but never black */
     scars(cx, cy, kx, ky) {
       const fx = this.fx, G = this.gl, Q = fx.stamps; if (fx.fresh) { fx.fresh = false; this.marks = 0; G.scars(this.scar); this.aged = this.t; } if (!Q.length && this.t - this.aged < 4) return;
-      G.target('scar'); G.camera(0, 0, 2 / PN.SPAN, 2 / PN.SPAN); G.keepClear(false); if (this.t - this.aged >= 4) { this.aged = this.t; G.weather(0.95); } G.mode(0); G.bind(this.vfx);
+      G.target('scar'); G.camera(0, 0, 2 / this.field.sw, 2 / this.field.sh); G.keepClear(false); if (this.t - this.aged >= 4) { this.aged = this.t; G.weather(0.95); } G.mode(0); G.bind(this.vfx);
       for (const q of Q) { const c = q.c || SOOT, w = q.flat ? q.s * 1.6 : q.s * 2; G.quad(this.X[q.cut], q.x, q.y, w, q.flat ? q.s * 1.2 : w * 0.76, q.rot, rgba(c[0], c[1], c[2], q.a), 0); } this.marks = (this.marks || 0) + Q.length; Q.length = 0; G.flush();
     }
 
@@ -268,7 +270,7 @@
         const f = q[3] || 1, M = PN.MOVING[q[0]], w = this.fx.windX / 24, hung = q[0] === 'garland'; this.sp(q[0], q[1], q[2], 1, hung ? Math.sin(t * 0.9 + q[1]) * 0.012 * w : 0, WHITE, 0, f); if (!M) return;
         for (let i = 0; i < M.length; i++) { const m = M[i], s = Math.sin(t * (1.1 + i * 0.13) + q[1] + i * 1.7); this.sp(m[0], q[1] + m[1] * f + (m[3] === 'nod' ? s * 2.2 * w : 0), q[2] + m[2] + (m[3] === 'nod' ? s * 1.4 : 0), m[4], m[3] === 'spin' ? t * (2 + i * 0.4) * w * f : m[3] === 'sway' ? (-0.05 * w + s * 0.05 * w) : s * 0.03 * w, WHITE, 0, f); }
       }
-      else if (k === 11) this.prop(S, q, t);
+      else if (k === 11) this.prop(S, q, t); else if (k > 11) this.other(S, k, q, t);
       else if (k === 10) { const on = q.cd <= 0, b = on ? 1 + 0.03 * Math.sin(t * 6) : 1; this.sp('r_' + q.kind, q.x, q.y + 4, 1.12 * b, 0, on ? WHITE : rgba(0.45, 0.42, 0.55, 1)); }
       else if (k === 8) {
         const go = q.moving > 0.15 || q.id === 'phoenix', f = go ? [0, 1, 2, 1][(t * (q.id === 'phoenix' ? 9 : 12) | 0) % 4] : 1, n = this.S['pet' + f]; if (!n) return; const z = 0.95 + q.form * 0.12, hop = go && q.id !== 'phoenix' ? Math.abs(Math.sin(t * 17)) * 3 : 0;

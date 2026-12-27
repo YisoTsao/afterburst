@@ -5,7 +5,7 @@
   const T = {
     zh: {
       name: '劈哩啪年', tagline: '一個小女孩，對上一萬隻年獸',
-      start: '開打', go: '繼續', stages: '選日子', settings: '設定', help: '怎麼玩', back: '返回',
+      start: '開打', newMode: '燈陣局', go: '繼續', stages: '選日子', settings: '設定', help: '怎麼玩', back: '返回',
       s1: '小年夜', s1b: '土地公廟口', s2: '除夕夜', s2b: '老街', cai: '迎財神', caib: '金玉市集', s3: '元宵節', s3b: '燈會廣場', sky: '天公生', skyb: '放到天亮',
       month12: '農曆十二月', month1: '農曆正月', locked1: '過「{n}」解鎖', best: '最佳 {n}', horde: '年獸 {n} 隻',
       seal0: '清光年獸，打倒大年獸', seal1: '一次大招清掉 {n} 隻', seal2: '一圈圍住 {n} 隻', skyGoal: '沒有終點，看你能撐幾輪',
@@ -46,7 +46,7 @@
     },
     en: {
       name: 'PILI PA NIAN', tagline: 'One little girl against ten thousand beasts',
-      start: 'Fight', go: 'Continue', stages: 'Calendar', settings: 'Settings', help: 'How to play', back: 'Back',
+      start: 'Fight', newMode: 'Lantern run', go: 'Continue', stages: 'Calendar', settings: 'Settings', help: 'How to play', back: 'Back',
       s1: 'Little New Year', s1b: 'Temple yard', s2: 'New Year’s Eve', s2b: 'Old street', cai: 'Fortune’s Day', caib: 'Gold and jade market', s3: 'Lantern Festival', s3b: 'Lantern square', sky: 'Jade Emperor’s Day', skyb: 'Until dawn',
       month12: 'Twelfth month', month1: 'First month', locked1: 'Clear {n} first', best: 'Best {n}', horde: '{n} beasts',
       seal0: 'Clear them all and beat the great Nian', seal1: 'Clear {n} with one ultimate', seal2: 'Catch {n} in one loop', skyGoal: 'No ending. How many rounds can you last?',

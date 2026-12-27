@@ -4,6 +4,12 @@
 
 One little girl against more than a thousand beasts on screen. Spells cast themselves; each level slides in three upgrade slips to pick from while play goes on; you steer and choose when to light the string, dash, open a whirl or call the ultimate. Lucky money from each night trains her, raises a mythical beast that fights beside her, and buys outfits.
 
+## 兩種玩法 / Two games
+
+打開就是 **V3「牽燈引獸，圍陣放炮」**：碰亮三盞燈，把年獸圍進燈繩裡，整圈鞭炮一起炸。七分鐘一局，最後打年獸王。原本的遊戲完整保留為「經典局」，標題頁可以互相切換，網址 `#v3`、`#classic` 直接指定。V3 的操作：WASD 移動（或滑鼠帶路）、左鍵或空白鍵放炮、Q 漩渦、E 或右鍵大招、Shift 衝刺、Esc 暫停；手機是左邊拖曳、右邊四顆按鈕。規格對照、和規格不同的地方、還沒實測的項目都在 [docs/V3_SPEC.md](docs/V3_SPEC.md)。以下說明的是經典局。
+
+V3 opens by default: light three lamps, close the rope around the beasts, and the whole ring goes off. The classic game is one tap away.
+
 ## 開始玩 / Play
 
 用瀏覽器打開 `index.html`。不用安裝、不用建置，需要 WebGL2。`?lang=zh` 或 `?lang=en` 可指定語言。
