@@ -1,7 +1,7 @@
 /* Paints every sprite once, as paper cut-outs with a cream edge, into one texture. Sizes are world units. */
 (function () {
   'use strict';
-  const PN = globalThis.PN, TAU = Math.PI * 2, SIZE = 2048, TALL = 2560;
+  const PN = globalThis.PN, TAU = Math.PI * 2, SIZE = 2048;
   const CREAM = '#fff3d9', INK = '#2a1420', RED = '#e2322d', DEEP = '#a81c25', GOLD = '#ffc23d', AMBER = '#f08a1d';
   PN.INK = { CREAM, INK, RED, DEEP, GOLD, AMBER };
   /* Firework colours by monster: little, fat, thief, bull, water, boss */
@@ -86,7 +86,7 @@
 
   /* who: { outfit, pet, form }. Only what she wears tonight is painted. */
   PN.buildAtlas = function (who) {
-    who = who || {};
+    who = who || {}; const TALL = who.tall || 2560;
     const cv = el(SIZE, TALL), A = cv.getContext('2d'), S = {}; let px = 2, py = 2, row = 0;
     const put = (name, c, w, h, ax, ay) => {
       if (px + c.width + 2 > SIZE) { px = 2; py += row + 3; row = 0; }
@@ -155,6 +155,7 @@
     word('lvup', PN.t('levelup'), 34, '#ffe27a', '#c3161f'); word('awake', PN.t('awaken'), 46, '#ffe27a', '#c3161f');
     // Her four moves are called by name, each in the colour of its own signs
     word('w_string', PN.t('mid'), 38, '#ffd9c2', '#c3161f'); word('w_dash', PN.t('dash'), 38, '#fff0b8', '#c4560a'); word('w_vortex', PN.t('whirl'), 38, '#f3e2ff', '#5a23a8'); word('w_ult', PN.t('big'), 50, '#fff3c4', '#b3541e');
+    if (who.extra) who.extra({ cut, word, nian });   // V3 adds its own pictures
     return { canvas: cv, S, used: py + row };
   };
 })();

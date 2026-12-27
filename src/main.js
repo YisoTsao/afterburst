@@ -1,9 +1,9 @@
 /* The original game's entry: input, the fixed-step loop, and moving between screens.
-   Nothing here runs until src/v2/app.js hands over; while V2 is up, this side stays asleep. */
+   Nothing here runs until src/v3/app.js hands over; while V3 is up, this side stays asleep. */
 globalThis.PN.bootOld = function () {
   'use strict';
   const PN = globalThis.PN; if (PN.wakeOld) { PN.wakeOld(); return; }
-  const awake = (f) => (e) => { if (PN.live !== 2) f(e); }, addEventListener = (n, f, o) => globalThis.addEventListener(n, awake(f), o), listen = (n, f, o) => globalThis.document.addEventListener(n, awake(f), o);
+  const awake = (f) => (e) => { if (PN.live !== 3) f(e); }, addEventListener = (n, f, o) => globalThis.addEventListener(n, awake(f), o), listen = (n, f, o) => globalThis.document.addEventListener(n, awake(f), o);
   let ticking = false; PN.wakeOld = () => { ui.show(mode); last = performance.now(); audio.boss = false; if (!ticking && !/[?&]still/.test(location.search)) { ticking = true; requestAnimationFrame(frame); } };
   const $ = (id) => document.getElementById(id), STEP = 1 / 60, ui = PN.ui, audio = PN.audio, cv = $('game');
   PN.save.load(); PN.lang = PN.pickLang(); ui.statics();
@@ -197,7 +197,7 @@ globalThis.PN.bootOld = function () {
     if (was !== auto.at * 10 + auto.spare) quality();
   }
   function frame(now) {
-    if (PN.live === 2) { ticking = false; return; }
+    if (PN.live === 3) { ticking = false; return; }
     const raw = now - last; last = now; const dt = Math.min(0.05, raw / 1000), bench = PN.debug; if (bench.before) bench.before(dt); tick(dt); if (bench.after) bench.after(performance.now() - now); ema += (Math.min(80, raw) - ema) * 0.05; if (++warm > 60) { warm = 0; adapt(); }
     requestAnimationFrame(frame);
   }

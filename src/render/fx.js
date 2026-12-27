@@ -35,7 +35,7 @@
       this.arts = new Pool(16, bare); this.waves = new Pool(6, bare); this.nums = new Pool(22, bare); this.shells = new Pool(40, bare); this.falls = new Pool(48, bare); this.words = new Pool(3, bare); this.ghosts = new Pool(14, bare); this.bodies = new Pool(26, bare); this.hearths = new Pool(4, bare); this.embers = new Pool(24, bare);
       this.bolts = new Pool(40, () => ({ p: new Float32Array(260), n: 0, at: new Float32Array(48), m: 0, life: 0, max: 1, big: false }));
       this.litter = Array.from({ length: 900 }, () => ({ on: false, x: 0, y: 0, rot: 0, size: 4, v: 0, c: PAPER[0], vx: 0, vy: 0 })); this.li = 0; this.stamps = [];
-      this.load = new Float32Array(400); this.path = new Float32Array(36); this.view = { x: 0, y: 0, w: 900, h: 700 }; this.calm = false; this.level('high'); this.clear();
+      this.load = new Float32Array(400); this.field = { x: 800, y: 800, lx: 760, ly: 760 }; this.path = new Float32Array(36); this.view = { x: 0, y: 0, w: 900, h: 700 }; this.calm = false; this.level('high'); this.clear();
     }
     /* grade: low, mid or high. spare: 0..1, how much of it the machine can take right now */
     level(grade, spare) {
@@ -64,9 +64,11 @@
 
     /* ---- small things ---- */
     seen(x, y, m) { const v = this.view; return Math.abs(x - v.x) < v.w + m && Math.abs(y - v.y) < v.h + m; }
+    /* field: half of what the light budget covers (x, y) and how far paper can blow (lx, ly) */
     /* Light from many blasts in one place: each new one there gets less, so a spot never burns out */
-    room(x, y, w) { const i = clamp(((y + 800) / 80) | 0, 0, 19) * 20 + clamp(((x + 800) / 80) | 0, 0, 19), k = 1 / (1 + this.load[i] * 0.9); this.load[i] += w; return k; }
-    crowdAt(x, y) { return this.load[clamp(((y + 800) / 80) | 0, 0, 19) * 20 + clamp(((x + 800) / 80) | 0, 0, 19)]; }
+    spot(x, y) { const F = this.field; return clamp(((y + F.y) / F.y * 10) | 0, 0, 19) * 20 + clamp(((x + F.x) / F.x * 10) | 0, 0, 19); }
+    room(x, y, w) { const i = this.spot(x, y), k = 1 / (1 + this.load[i] * 0.9); this.load[i] += w; return k; }
+    crowdAt(x, y) { return this.load[this.spot(x, y)]; }
     part(k, x, y, z, vx, vy, vz, g, drag, life, size, c) {
       const p = this.P.take() || this.sink; p.k = k; p.x = x; p.y = y; p.z = z; p.vx = vx; p.vy = vy; p.vz = vz; p.g = g; p.drag = drag; p.life = p.max = life; p.size = size; p.c = c; p.rot = p.vr = p.em = p.air = p.v = 0; p.tw = false; p.s = null; return p;
     }
@@ -258,7 +260,7 @@
       }
       // Whatever was born during the loop follows the survivors
       for (let i = n0; i < this.P.n; i++, m++) if (m !== i) { const o = A[i]; A[i] = A[m]; A[m] = o; } this.P.n = m;
-      for (let i = 0, n = this.G.litter; i < n; i++) { const q = this.litter[i]; if (!q.on || (!q.vx && !q.vy)) continue; q.x = clamp(q.x + q.vx * dt, -760, 760); q.y = clamp(q.y + q.vy * dt, -760, 760); q.rot += (q.vx + q.vy) * dt * 0.03; q.vx *= fade; q.vy *= fade; if (Math.abs(q.vx) + Math.abs(q.vy) < 3) q.vx = q.vy = 0; }
+      for (let i = 0, n = this.G.litter; i < n; i++) { const q = this.litter[i]; if (!q.on || (!q.vx && !q.vy)) continue; q.x = clamp(q.x + q.vx * dt, -this.field.lx, this.field.lx); q.y = clamp(q.y + q.vy * dt, -this.field.ly, this.field.ly); q.rot += (q.vx + q.vy) * dt * 0.03; q.vx *= fade; q.vy *= fade; if (Math.abs(q.vx) + Math.abs(q.vy) < 3) q.vx = q.vy = 0; }
       // Now and then the wind picks up a scrap
       if (R() < dt * 6 * this.quality) { const q = this.litter[(R() * this.G.litter) | 0]; if (q.on && this.seen(q.x, q.y, 0)) { const o = this.part(1, q.x, q.y, 1, wind * 2, rnd(-10, 10), rnd(50, 110), 130, 1.2, 4, q.size, q.c); if (o !== this.sink) { o.rot = q.rot; o.vr = rnd(-5, 5); o.v = q.v; o.air = 1; q.on = false; } } }
       const N = this.nums; for (let i = 0; i < N.n; i++) { const q = N.a[i]; q.t += dt; q.pop = Math.max(0, q.pop - dt * 6); }
@@ -272,7 +274,7 @@
       for (let i = 0; i < this.shells.n; i++) { const s = this.shells.a[i]; s.t += dt; s.z = s.h * (1 - Math.pow(1 - Math.min(1, s.t / s.dur), 2)); if (R() < 0.3 + this.quality) this.spark(s.x, s.y, s.z, R() * TAU, 14, -60, GOLD, 0.35, 4); if (s.life - dt <= 0) { this.burst(s.x, s.y, s.h, s.c, s.size, s.shape); if (this.onShell) this.onShell(s); } } this.shells.sweep(dt);
     }
     /* Paper that has landed. The oldest scrap is pressed into the ground for good to make room. */
-    settle(p) { const q = this.litter[this.li]; this.li = (this.li + 1) % this.G.litter; if (q.on && this.stamps.length < 40) this.stamps.push({ cut: 'scrap' + q.v, x: q.x, y: q.y, s: q.size, a: 0.85, rot: q.rot, c: q.c, flat: true }); q.on = true; q.x = clamp(p.x, -760, 760); q.y = clamp(p.y, -760, 760); q.rot = p.rot; q.size = p.size; q.v = p.v; q.c = p.c; q.vx = p.vx * 0.3; q.vy = p.vy * 0.3; }
+    settle(p) { const q = this.litter[this.li]; this.li = (this.li + 1) % this.G.litter; if (q.on && this.stamps.length < 40) this.stamps.push({ cut: 'scrap' + q.v, x: q.x, y: q.y, s: q.size, a: 0.85, rot: q.rot, c: q.c, flat: true }); q.on = true; q.x = clamp(p.x, -this.field.lx, this.field.lx); q.y = clamp(p.y, -this.field.ly, this.field.ly); q.rot = p.rot; q.size = p.size; q.v = p.v; q.c = p.c; q.vx = p.vx * 0.3; q.vy = p.vy * 0.3; }
     get active() { return this.P.n + this.B.n; }
   };
 })();

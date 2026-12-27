@@ -6,6 +6,12 @@
   const han = (c, s, x, y, size, f) => { c.fillStyle = f; c.font = `900 ${size}px "GoRound TC",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, x, y); };
   const arc = (c, x, y, r, a, b, w, s) => { c.strokeStyle = s; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.arc(x, y, r, a, b); c.stroke(); };
 
+  /* The lion's head she wears: a white edge, big eyes and a fringe. It hides none of her face. */
+  const hood = (c, fur, dark) => {
+    for (let i = 0; i < 11; i++) { const a = Math.PI + i / 10 * Math.PI; circ(c, 1 + Math.cos(a) * 19, -45 + Math.sin(a) * 15, 5.6, i % 2 ? CREAM : dark); } ell(c, 1, -54, 18, 12, CREAM); ell(c, 1, -54, 16, 10.4, fur);
+    for (const s of [-1, 1]) { ell(c, 1 + s * 17, -62, 5, 7, dark, s * 0.5); circ(c, 1 + s * 7.5, -56.5, 5.4, '#fff'); circ(c, 2 + s * 7.5, -56, 2.9, INK); circ(c, 3 + s * 7.5, -57.2, 1, '#fff'); curve(c, [1 + s * 2, -62, 1 + s * 9, -68, 1 + s * 15, -60], 3, '#18a58c'); } ell(c, 1, -49.6, 3.6, 2.4, dark === '#9c1a24' ? GOLD : RED); poly(c, [[-3, -63], [5, -63], [1, -72]], GOLD); circ(c, 1, -64, 2.6, '#eafcff');
+  };
+
   /* ---- outfits ---- */
   const LOOK = {
     red: { robe: RED, sleeve: DEEP, trim: CREAM, line: GOLD, tie: RED, bead: GOLD, shoe: DEEP },
@@ -20,6 +26,8 @@
     caishen: { robe: GOLD, sleeve: AMBER, trim: RED, line: RED, tie: RED, bead: RED, shoe: DEEP, cloth: (c) => { circ(c, 0, -17, 5.4, RED); circ(c, 0, -17, 3.6, GOLD); c.fillStyle = RED; c.fillRect(-1.3, -18.3, 2.6, 2.6); }, over: (c) => { rr(c, -12, -59, 26, 12, 4, '#c4161c'); rr(c, -8, -66, 18, 10, 4, INK); for (const s of [-1, 1]) { line(c, [[1 + s * 12, -55], [1 + s * 26, -58]], 4.6, INK); circ(c, 1 + s * 26, -58, 3.4, GOLD); } poly(c, [[-6, -57], [8, -57], [5, -50], [-3, -50]], GOLD); circ(c, 1, -56, 3.2, '#fff0a8'); } },
     crown: { robe: '#8a2fc0', sleeve: '#5e1a90', trim: GOLD, line: GOLD, tie: '#c3161f', bead: GOLD, shoe: '#5e1a90', cloth: (c) => { arc(c, -4, -15, 4, 0.5, 4.6, 1.8, GOLD); arc(c, 5, -13, 3.4, 3.6, 8, 1.8, GOLD); }, over: (c) => { for (const s of [-1, 0, 1]) { poly(c, [[1 + s * 9 - 5, -50], [1 + s * 9 + 5, -50], [1 + s * 11, -65 + Math.abs(s) * 5]], GOLD); circ(c, 1 + s * 11, -64 + Math.abs(s) * 5, 2.6, s ? '#4fd9d0' : '#ff3b52'); } rr(c, -14, -53, 30, 5, 2, AMBER); for (const s of [-1, 1]) { line(c, [[1 + s * 15, -50], [1 + s * 17, -38]], 1.6, GOLD); circ(c, 1 + s * 17, -37, 2.2, '#ff3b52'); } } }
   };
+  /* The three lion masks of V3: the same hood over a robe that goes with it */
+  for (const [id, robe, sleeve, line, shoe] of [['red', '#d92b2b', '#9c1a24', GOLD, '#7a1420'], ['blue', '#2b7fc4', '#1b4f94', '#bfe9ff', '#143a78'], ['gold', '#ffb52e', '#e8622a', RED, RED]]) LOOK['mask_' + id] = { robe, sleeve, trim: CREAM, line, tie: RED, bead: '#18a58c', shoe, over: (c) => hood(c, robe, sleeve) };
   /* Twin buns with ribbons, a trimmed robe, and a sparkler for a wand. step -1..1 is her stride. */
   PN.paintKid = function (c, step, outfit) {
     const o = LOOK[outfit] || LOOK.red, f = step * 5, H = '#2b1a33';
@@ -43,7 +51,7 @@
   const halo = (c, y) => { for (let i = 0; i < 9; i++) { const a = Math.PI * 0.75 + i / 8 * Math.PI * 1.5; poly(c, [[Math.cos(a - 0.16) * 24, y + Math.sin(a - 0.16) * 24], [Math.cos(a + 0.16) * 24, y + Math.sin(a + 0.16) * 24], [Math.cos(a) * 36, y + Math.sin(a) * 36]], i % 2 ? GOLD : '#ff8a3a'); } };
   const BEAST = {
     lion(c, k, f) {
-      const fur = [RED, '#f08a1d', '#ffd23d'][k], tip = [GOLD, CREAM, RED][k]; if (k > 1) halo(c, -28);
+      const fur = [RED, '#f08a1d', '#ffd23d', '#2f7fd0'][k], tip = [GOLD, CREAM, RED, '#bfe9ff'][k]; if (k === 2) halo(c, -28);   // 3: the blue cub that shows her the way in V3
       for (const [x, s] of [[-17, 1], [-8, -1], [8, 1], [16, -1]]) { line(c, [[x, -13], [x + f * s * 5, -3]], 8, fur); ell(c, x + f * s * 5 + 1, -2, 6, 3.4, CREAM); }
       ell(c, -3, -20, 23, 13, fur); for (let i = 0; i < 7; i++) circ(c, -22 + i * 6, -10, 4, i % 2 ? CREAM : tip); for (let i = 0; i < 4; i++) arc(c, -16 + i * 8, -21, 4.5, Math.PI, TAU, 2, tip);
       for (const a of [-1.2, -0.7, -0.2]) ell(c, -27 + a * 3, -28 - (a + 1.2) * 8, 4, 9, a > -0.9 && a < -0.5 ? tip : fur, a);
