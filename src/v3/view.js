@@ -67,8 +67,9 @@
     }
     crowdCap(n) { let v = 1; for (const [top, k] of CAPS) if (n <= top) { v = k; break; } if (v !== this.crowd) { this.crowd = v; if (this.pick) this.grade3(this.pick[0], this.pick[1]); } }
 
-    /* Effects move with this, never the rules. `heard` gets every event too, for the sounds. */
-    play(S, dt, heard) { const W = this.sync(S, dt), fx = this.fx; fx.tally(W); fx.tier = Math.min(3, (S.wave - 1) >> 1); for (const e of S.events) { fx.handle3(e, S, W); if (heard) heard(e); } S.events.length = 0; fx.burn3(S, W, dt); fx.step(dt); fx.camera(dt); }
+    /* Effects move with this, never the rules. `heard` gets every event too, for the sounds.
+       While a heavy hit holds the picture, dt is slowed and `real` is the time that passed. */
+    play(S, dt, heard, real) { const W = this.sync(S, dt), fx = this.fx; fx.tally(W); fx.tier = Math.min(3, (S.wave - 1) >> 1); for (const e of S.events) { fx.handle3(e, S, W); if (heard) heard(e); } S.events.length = 0; fx.burn3(S, W, dt); fx.step(dt); fx.camera(real === undefined ? dt : real); }
     draw3(S, dt, o) { this.draw(this.night, dt, o); }
 
     /* ---- on the ground, under everyone ---- */

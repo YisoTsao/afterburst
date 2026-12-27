@@ -9,8 +9,10 @@
   <meta name="theme-color" content="#10313b">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/v3.css">
 </head>
 <body data-screen="title">
+  <main id="v3"></main>
   <canvas id="game"></canvas>
 
   <div id="hud">
@@ -41,6 +43,7 @@
       <button class="lian" data-go="help"><em data-pic="help"></em><span data-t="help"></span></button>
       <button class="lian" data-go="settings"><em data-pic="settings"></em><span data-t="settings"></span></button>
     </nav>
+    <button id="newBtn"><em data-pic="string"></em><span data-t="newMode"></span></button>
   </section>
 
   <section class="screen page" id="calendar" hidden><header><button class="btn" data-go="title" data-t="back"></button><h2 data-t="stages"></h2></header><div id="days"></div></section>
@@ -88,5 +91,18 @@
   <script src="src/render/boss.js"></script>
   <script src="src/ui/ui.js"></script>
   <script src="src/main.js"></script>
+  <script src="src/v3/data.js"></script>
+  <script src="src/v3/street.js"></script>
+  <script src="src/v3/sim.js"></script>
+  <script src="src/v3/arms.js"></script>
+  <script src="src/v3/beasts.js"></script>
+  <script src="src/v3/lamps.js"></script>
+  <script src="src/v3/bot.js"></script>
+  <script src="src/v3/profile.js"></script>
+  <script src="src/v3/art.js"></script>
+  <script src="src/v3/fx.js"></script>
+  <script src="src/v3/view.js"></script>
+  <script src="src/v3/ui.js"></script>
+  <script src="src/v3/app.js"></script>
 </body>
 </html>
