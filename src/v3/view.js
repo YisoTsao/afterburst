@@ -13,15 +13,15 @@
     constructor(canvas) {
       super(canvas); this.fx = new PN.Fx3(); this.field = F; this.lead = 0.05; this.plain = true; this.map = ''; this.ids = 0; this.night = this.fresh(); this.crowd = 1;
     }
-    rebuild() { this.who = this.who || { outfit: 'mask_red', pet: 'lion', form: 3, extra: PN.extra3, tall: 3072 }; super.rebuild(); }
-    wear(mask) { const o = 'mask_' + mask; if (this.who.outfit === o) return; this.who = Object.assign({}, this.who, { outfit: o }); this.rebuild(); }
+    rebuild() { this.who = this.who || { outfit: 'mask_red', pet: 'lion', form: 3, extra: PN.extra3, tall: 3584 }; super.rebuild(); }
+    wear(mask, who) { const o = (who === 'smith' ? 'smith_' : 'mask_') + mask; if (this.who.outfit === o) return; this.who = Object.assign({}, this.who, { outfit: o }); this.rebuild(); }
     /* The short side always shows the same stretch of street */
     scale(W, H) { return Math.max(0.2, Math.min(W, H) / (D.SHORT * K)); }
     paint(i, res) { return PN.ground3(this.map, res); }
     street(map) { if (this.map !== map) { this.map = map; this.look = -1; this.scenery = PN.scenery3(map); this.lamps = PN.lamps3(map); } this.setLook(D.MAPS[map].look); }
     /* Half of what the screen shows, in units of the rules */
     half() { const v = this.view(); return { w: v.w / K, h: v.h / K }; }
-    start(S) { this.night = this.fresh(); this.ids++; this.street(S.map); this.wear(S.mask); this.fx.clear(); const v = this.view(); [this.cam.x, this.cam.y] = PN.camera3(S.p.x, S.p.y, { w: v.w / K, h: v.h / K }).map((q) => q * K); this.cam.y += 14; }
+    start(S) { this.night = this.fresh(); this.ids++; this.street(S.map); this.wear(S.mask, S.who); this.fx.clear(); const v = this.view(); [this.cam.x, this.cam.y] = PN.camera3(S.p.x, S.p.y, { w: v.w / K, h: v.h / K }).map((q) => q * K); this.cam.y += 14; }
     grade3(grade, spare) { this.pick = [grade, spare]; this.level(grade, spare * this.crowd); this.fx.nums.max = this.W < 700 ? 6 : 10; }
 
     fresh() {

@@ -6,7 +6,7 @@ const root = new URL('..', import.meta.url).pathname;
 const read = (list) => list.map((f) => readFileSync(root + f, 'utf8')).join(''), chars = (s) => new Set(s.replace(/[\x00-\x1f]/g, ''));
 const src = read(['src/data/strings.js', 'src/data/stages.js', 'index.html', 'src/ui/ui.js', 'src/render/atlas.js', 'src/render/figures.js', 'src/render/ground.js', 'src/render/nights.js', 'src/dev/preview.js']);
 // V3's extra characters go into a second pair of files: the service answers only so many at a time
-const more = read(['data', 'art', 'fx', 'ui', 'app'].map((f) => `src/v3/${f}.js`));
+const more = read(['data', 'art', 'fx', 'ui', 'app', 'smith', 'smithart', 'smithfx'].map((f) => `src/v3/${f}.js`));
 const ascii = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('');
 const base = chars(src + ascii), extra = [...chars(more)].filter((c) => !base.has(c)).sort();
 const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';

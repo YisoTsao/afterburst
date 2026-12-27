@@ -16,19 +16,20 @@
     constructor(opt) {
       opt = opt || {}; this.gifts = Object.assign({}, opt.talents); this.owned = opt.owned || null; this.seed = opt.seed || 1; this.rng = PN.makeRng(this.seed); this.rngDraw = PN.makeRng(this.seed * 31 + 7); this.rngLamp = PN.makeRng(this.seed * 17 + 3); this.runId = opt.runId || 'seed-' + this.seed;
       this.mode = opt.mode || 'std'; this.mask = D.MASKS[opt.mask] ? opt.mask : 'red'; this.street = new PN.Street3(opt.map); this.map = this.street.id; this.view = Object.assign({}, opt.view || D.VIEW); this.tutor = !!opt.tutor;
-      const hp = D.PLAYER.hp + this.gift('peach') + (D.MASKS[this.mask].hp || 0), [sx, sy] = this.street.map.start; this.phase = 'play'; this.t = 0; this.tick = 0; this.events = []; this.later = [];
+      this.who = D.HEROES[opt.who] ? opt.who : (D.WEAPONS[opt.main] || {}).hero || 'girl'; this.kin = D.HEROES[this.who]; const hp = D.PLAYER.hp + (this.kin.hp || 0) + this.gift('peach') + (D.MASKS[this.mask].hp || 0), [sx, sy] = this.street.map.start; this.phase = 'play'; this.t = 0; this.tick = 0; this.events = []; this.later = [];
       this.p = { x: sx, y: sy, vx: 0, vy: 0, hp, max: hp, inv: 0, face: 1, ax: 0, ay: -1, moving: false };
       this.input = { x: 0, y: 0 }; this.aim = { x: 0, y: -1 }; this.active = { dash: 1, cannon: 1, vortex: 1, ult: 1 }; this.prizes = 0;
       this.weapons = []; this.passives = {}; this.level = 1; this.xp = 0; this.offer = null; this.offers = 0; this.again = D.DRAW.again; this.bans = D.DRAW.bans; this.banned = {};
       this.foes = []; this.ids = 0; this.head = new Int32Array(COLS * COLS); this.next = new Int32Array(4096); this.found = [];
       this.sweeps = []; this.discs = []; this.lamps = []; this.links = []; this.gusts = []; this.patches = [];   // see arms.js
+      this.pools = []; this.rains = []; this.anvils = []; this.trees = []; this.scoops = []; this.blow = this.charging = null; this.blooms = this.run = this.runT = this.bestRun = 0;   // see smith.js
       this.shots = []; this.bombs = []; this.bags = []; this.hazards = []; this.whirl = null; this.spare = { foes: [], shots: [] };
       this.cd = { dash: 0, cannon: 0, vortex: 0 }; this.dashing = null; this.energy = 0;
       this.kills = 0; this.bagN = 0; this.score = 0; this.coins = 0; this.streak = 0; this.streakT = 0; this.bestStreak = 0; this.elites = 0; this.dashes = 0; this.dealt = {}; this.took = {}; this.sent = 0; this.skipped = 0; this.firstUp = 0; this.evolvedAt = 0;
       this.king = null; this.giant = null; this.kingDown = false; this.kings = 0; this.kingAt = 0; this.giants = 0;
       this.lampSet = null; this.lampId = 0; this.lampNext = D.LAMP.first * 60; this.lampSafe = 0; this.rings = 0; this.bestCatch = 0; this.caught = 0; this.noLamps = !!(opt.noLamps || opt.empty);
       this.wave = 0; this.waves = 0; this.spots = { at: -1, list: [] }; this.free = !!opt.empty; [this.cx, this.cy] = PN.camera3(this.p.x, this.p.y, this.view);   // empty: a yard for tests
-      this.gain(opt.main || 'fire', true); if (!this.free) this.nextWave(); this.rebuild();
+      this.gain(this.kin.main || opt.main || 'fire', true); if (!this.free) this.nextWave(); this.rebuild();
     }
     ev(t, o) { if (this.events.length < 600) { o = o || {}; o.t = t; this.events.push(o); } }
     get main() { return this.weapons[0]; }
@@ -36,7 +37,7 @@
     gift(id) { return (this.gifts[id] || 0) * D.TALENTS[id].each; }
     get wide() { return 1 + this.pass('knot'); }
     get wait() { return Math.max(D.MIN_WAIT, 1 - this.pass('glass')); }
-    get speed() { return D.PLAYER.speed * (1 + this.pass('wheel') + this.gift('pace') + (D.MASKS[this.mask].speed || 0)); }
+    get speed() { return D.PLAYER.speed * (1 + this.pass('wheel') + this.gift('pace') + (this.kin.speed || 0) + (D.MASKS[this.mask].speed || 0)); }
     /* The four keys: what the giants' prizes have made of them */
     act(id) { return (this.active[id] - 1) * D.ACTIVE[id].each; }
     get dashLen() { return D.DASH.len + this.act('dash'); }
@@ -78,7 +79,7 @@
 
     spawn(type, x, y, o) {
       const T = D.FOES[type], e = this.spare.foes.pop() || {}; const hp = Math.round(D.foeHp(clamp(this.wave, 1, 7)) * T.hp * this.tough);
-      Object.assign(e, { id: ++this.ids, type, x, y, r: T.r, hp, max: hp, kx: 0, ky: 0, burn: 0, burnAt: 0, burnD: 0, burnBy: '', slow: 0, slowBy: 1, patched: -9, bitten: -9, touched: -9, hurt: -9, roped: 0, dead: false, gone: false, kind: '', part: 1, way: null, wayAt: 0, born: this.t, march: 0, mx: 0, my: 0, off: 0, still: false }, o); this.foes.push(e); return e;
+      Object.assign(e, { id: ++this.ids, type, x, y, r: T.r, hp, max: hp, kx: 0, ky: 0, burn: 0, burnAt: 0, burnD: 0, burnBy: '', slow: 0, slowBy: 1, patched: -9, balled: -9, rained: -9, bitten: -9, touched: -9, hurt: -9, roped: 0, dead: false, gone: false, kind: '', part: 1, way: null, wayAt: 0, born: this.t, march: 0, mx: 0, my: 0, off: 0, still: false }, o); this.foes.push(e); return e;
     }
 
     /* ---- waves ---- a minute each, by the clock and never by what is left */
@@ -175,7 +176,7 @@
     power(w) { return w.main ? 1 + this.gift('power') : D.SUB.power; }
     stepWeapons(dt) {
       for (const w of this.weapons) { if (w.id === 'fire') { this.stepFire(w, dt); continue; } w.cd -= dt; if (w.cd <= 0) { if (this[w.id](w)) w.cd += this.every(w); else w.cd = 0; } this.keep(w, dt); }
-      this.stepShots(dt); this.stepBombs(dt); this.stepArms(dt);
+      this.stepShots(dt); this.stepBombs(dt); this.stepArms(dt); if (this.who === 'smith') this.stepSmith(dt);
     }
     stepFire(w, dt) {
       const T = D.FIRE, k = w.lv - 1, n = T.n[k], p = this.p, r = T.r * this.wide; w.t += dt; w.a += TAU / (T.turn[k] * this.wait) * dt;
@@ -233,11 +234,11 @@
       if (!this.can('dash')) return false; const p = this.p, i = this.input, l = Math.hypot(i.x, i.y); if (l > 0.08) { p.ax = i.x / l; p.ay = i.y / l; }
       const to = { x: clamp(p.x + p.ax * this.dashLen, -D.YARD.w, D.YARD.w), y: clamp(p.y + p.ay * this.dashLen, -D.YARD.h, D.YARD.h) }, S = this.street;
       if (!S.open) for (let n = this.dashLen; n > 0 && !S.clear(p.x, p.y, to.x, to.y, D.PLAYER.r - 0.5); n -= 5) { to.x = clamp(p.x + p.ax * n, -D.YARD.w, D.YARD.w); to.y = clamp(p.y + p.ay * n, -D.YARD.h, D.YARD.h); } const x = to.x, y = to.y;
-      this.dashing = { x0: p.x, y0: p.y, x, y, t: 0 }; p.inv = Math.max(p.inv, D.DASH.inv); this.cd.dash = this.dashWait; this.dashes++; this.ev('dash', { x: p.x, y: p.y, x1: x, y1: y }); return true;
+      this.dashing = { x0: p.x, y0: p.y, x, y, t: 0 }; p.inv = Math.max(p.inv, D.DASH.inv); this.cd.dash = this.dashWait; this.dashes++; if (this.who === 'smith') this.charge(); this.ev(this.who === 'smith' ? 'charge' : 'dash', { x: p.x, y: p.y, x1: x, y1: y }); return true;
     }
     /* a: direction she drags to, or nothing for the nearest one */
     cannon(a) {
-      if (!this.can('cannon')) return false; const p = this.p, T = D.CANNON; if (a === undefined || a === null) { const e = this.nearest(500); if (!e) return false; a = Math.atan2(e.y - p.y, e.x - p.x); }
+      if (!this.can('cannon')) return false; if (this.who === 'smith') return this.splash(a); const p = this.p, T = D.CANNON; if (a === undefined || a === null) { const e = this.nearest(500); if (!e) return false; a = Math.atan2(e.y - p.y, e.x - p.x); }
       const c = Math.cos(a), s = Math.sin(a), w = T.w / 2, dmg = this.cannonDmg; this.cd.cannon = this.cannonWait; this.aim.x = c; this.aim.y = s; this.ev('cannon', { x: p.x, y: p.y, a });
       for (const e of this.around(p.x + c * T.len / 2, p.y + s * T.len / 2, T.len / 2 + w).slice()) { const dx = e.x - p.x, dy = e.y - p.y, u = dx * c + dy * s, m = this.half(e, c, s); if (u < -m || u > T.len + m || Math.abs(dy * c - dx * s) > w + this.half(e, -s, c)) continue; if (!this.hurtFoe(e, dmg, true, 'cannon')) this.push(e, c, s, T.push); }
       return true;
@@ -246,10 +247,10 @@
     vortex(at) {
       if (!this.can('vortex')) return false; const p = this.p, T = D.VORTEX; let x, y;
       if (at) { const d = Math.hypot(at.x, at.y) || 1, k = Math.min(1, T.range / d); x = p.x + at.x * k; y = p.y + at.y * k; } else { const c = this.packed(T.range)[0]; if (!c) return false; x = c.x; y = c.y; }
-      [x, y] = [clamp(x, -D.YARD.w, D.YARD.w), clamp(y, -D.YARD.h, D.YARD.h)]; this.whirl = { x, y, r: this.whirlR, t: 0 }; this.cd.vortex = T.cd; this.ev('vortex', { x, y }); return true;
+      [x, y] = [clamp(x, -D.YARD.w, D.YARD.w), clamp(y, -D.YARD.h, D.YARD.h)]; if (this.who === 'smith') return this.anvil(x, y); this.whirl = { x, y, r: this.whirlR, t: 0 }; this.cd.vortex = T.cd; this.ev('vortex', { x, y }); return true;
     }
     ult() {
-      if (!this.can('ult')) return false; if (this.main.awake) return this.wakened(); const p = this.p, T = D.ULT, list = this.around(p.x, p.y, T.r).slice(); if (!list.length) return false; this.energy = 0; this.ev('ult', { x: p.x, y: p.y, r: T.r, id: this.main.id });
+      if (!this.can('ult')) return false; if (this.who === 'smith') return this.iron(); if (this.main.awake) return this.wakened(); const p = this.p, T = D.ULT, list = this.around(p.x, p.y, T.r).slice(); if (!list.length) return false; this.energy = 0; this.ev('ult', { x: p.x, y: p.y, r: T.r, id: this.main.id });
       for (const e of list) if (!this.hurtFoe(e, T.dmg, true, 'ult')) this.push(e, e.x - p.x, e.y - p.y, T.push); return true;
     }
 
@@ -286,7 +287,7 @@
     pool(skip) {
       const no = (k) => this.banned[k] || skip.includes(k), m = this.main, o = { main: [], sub: [], passive: [] }, kinds = Object.keys(this.passives).length;
       if (m.lv < 5 && !no(m.id)) o.main.push({ kind: 'main', id: m.id, lv: m.lv + 1 });
-      if (this.level >= D.SUB.slots[0]) { for (let i = 1; i < this.weapons.length; i++) { const w = this.weapons[i]; if (w.lv < 5 && !no(w.id)) o.sub.push({ kind: 'sub', id: w.id, lv: w.lv + 1 }); } if (this.subs < this.slots) for (const id in D.WEAPONS) if ((!this.owned || this.owned.includes(id) || D.WEAPONS[id].sub) && !this.has(id) && !no(id)) o.sub.push({ kind: 'sub', id, lv: 1 }); }
+      if (this.level >= D.SUB.slots[0]) { for (let i = 1; i < this.weapons.length; i++) { const w = this.weapons[i]; if (w.lv < 5 && !no(w.id)) o.sub.push({ kind: 'sub', id: w.id, lv: w.lv + 1 }); } if (this.subs < this.slots) for (const id in D.WEAPONS) if ((D.WEAPONS[id].hero || 'girl') === this.who && (!this.owned || this.owned.includes(id) || D.WEAPONS[id].sub) && !this.has(id) && !no(id)) o.sub.push({ kind: 'sub', id, lv: 1 }); }
       for (const id in D.PASSIVES) { const lv = this.passives[id] || 0; if (lv < D.PASSIVE_MAX && (lv || kinds < D.PASSIVE_SLOTS) && this.fits(id) && !no(id)) o.passive.push({ kind: 'passive', id, lv: lv + 1 }); }
       return o;
     }

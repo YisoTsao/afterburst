@@ -2,8 +2,8 @@
 (function () {
   'use strict';
   const PN = globalThis.PN, D = PN.D3, P = PN.profile3, U = PN.ui3, audio = PN.audio, root = document.getElementById('v3'), STEP = PN.STEP3, $ = (s) => root.querySelector(s), DEV = /[?&#]dev\b/.test(location.search + location.hash);
-  let R = null, S = null, stage = null, mode = 'choose', acc = 0, last = 0, raf = 0, from = 'choose', endT = 0, count = 0, bot = null, seedNext = 0, tips = {}, frames = [], shown = null;
-  const q = { pick: 'fire', map: 'temple', mask: 'red', mode: 'std' };
+  let R = null, S = null, stage = null, mode = 'choose', acc = 0, last = 0, raf = 0, from = 'choose', endT = 0, count = 0, bot = null, seedNext = 0, tips = {}, frames = [], shown = null, ironTip = false;
+  const q = { who: 'girl', show: 'hammer', pick: 'fire', map: 'temple', mask: 'red', mode: 'std' };
   /* Everything that can hold the night still. It runs only when nothing does. */
   const holds = new Set(), hold = (why, on) => { if (on) holds.add(why); else holds.delete(why); };
 
@@ -13,19 +13,25 @@
   }
 
   /* ---- the stage ---- behind the choosing page: the real rules and the real effects, two seconds of each weapon at a time */
+  const weapon = () => D.HEROES[q.who].main || q.pick;
   function show() {
-    const s = new PN.Sim3({ seed: 7, main: q.pick, map: q.map, mask: q.mask, empty: true, view: R.half() }); s.safe = s.calm = true; s.wave = 2; s.main.lv = q.pick === 'fire' || q.pick === 'charm' || q.pick === 'cracker' ? 3 : 2; const o = s.street.map.start; s.p.x = o[0]; s.p.y = o[1]; stage = { S: s, t: 0, id: q.pick }; fill(s, 46); R.start(s); shown = q.map;
+    const s = new PN.Sim3({ seed: 7, who: q.who, main: weapon(), map: q.map, mask: q.mask, empty: true, view: R.half() }); s.safe = s.calm = true; s.wave = 2; s.main.lv = q.pick === 'fire' || q.pick === 'charm' || q.pick === 'cracker' ? 3 : 2; const o = s.street.map.start; s.p.x = o[0]; s.p.y = o[1]; stage = { S: s, t: 0, id: weapon(), next: 0.5, turn: 0 }; if (q.who !== 'girl') s.main.lv = 3; fill(s, 46); R.start(s); shown = q.map;
   }
   function fill(s, n) { let have = s.alive; const p = s.p; for (let i = 0; have < n && i < 80; i++) { const a = s.rng() * 6.283, d = 105 + s.rng() * 95, x = p.x + Math.cos(a) * d, y = p.y + Math.sin(a) * d; if (!s.street.free(x, y, 9)) continue; have++; s.spawn(s.rng() < 0.12 ? 'quick' : 'nian', x, y, { hp: 34, max: 34 }); } }
-  function perform(dt) { const s = stage.S; stage.t += dt; acc += dt; let n = 0; while (acc >= STEP && n++ < 4) { acc -= STEP; s.step(); fill(s, 46); for (const e of s.foes) if (!e.dead && Math.hypot(e.x - s.p.x, e.y - s.p.y) < 34) { e.kx += (e.x - s.p.x) * 1.4; e.ky += (e.y - s.p.y) * 1.4; } } if (acc > STEP * 4) acc = 0; R.play(s, dt); const [tx, ty] = spot(), z = 1.12, k = R.k * z; R.draw3(s, dt, { demo: true, ox: (R.W / 2 - tx) / k, oy: (R.H / 2 - ty) / k, zoom: z }); }
+  /* The move that was tapped, over and over. The great blow gets a few pools to burst, or there would be nothing to see. */
+  function act(s) {
+    if (q.who === 'girl' || q.show === 'hammer' || stage.t < stage.next) return; stage.next = stage.t + (q.show === 'iron' ? 3 : 2.2); stage.turn++; const p = s.p; s.energy = 100; for (const k in s.cd) s.cd[k] = 0;
+    if (q.show === 'splash') s.cannon(stage.turn * 2.2); else if (q.show === 'anvil') { const a = stage.turn * 2.2; for (let i = 0; i < 3; i++) s.pour(p.x + Math.cos(a) * 85 + Math.cos(i * 2.1) * 38, p.y + Math.sin(a) * 85 + Math.sin(i * 2.1) * 38, 'splash'); s.vortex({ x: Math.cos(a) * 85, y: Math.sin(a) * 85 }); } else if (q.show === 'charge') { s.input.x = stage.turn % 2 ? 1 : -1; s.dash(); s.input.x = 0; } else { for (let i = 0; i < 7; i++) { const a = i * 0.9 + stage.turn; s.pour(p.x + Math.cos(a) * 95, p.y + Math.sin(a) * 95, 'splash'); } s.ult(); }
+  }
+  function perform(dt) { const s = stage.S; stage.t += dt; act(s); acc += dt; let n = 0; while (acc >= STEP && n++ < 4) { acc -= STEP; s.step(); fill(s, 46); for (const e of s.foes) if (!e.dead && Math.hypot(e.x - s.p.x, e.y - s.p.y) < 34) { e.kx += (e.x - s.p.x) * 1.4; e.ky += (e.y - s.p.y) * 1.4; } } if (acc > STEP * 4) acc = 0; R.play(s, dt); const [tx, ty] = spot(), z = 1.12, k = R.k * z; R.draw3(s, dt, { demo: true, ox: (R.W / 2 - tx) / k, oy: (R.H / 2 - ty) / k, zoom: z }); }
   /* The middle of what the paper deck leaves free */
   function spot() { const d = $('.deck').getBoundingClientRect(), t = $('.choose .top').getBoundingClientRect(); return !d.width ? [R.W / 2, R.H / 2] : root.classList.contains('tall') ? [R.W / 2, (t.bottom + d.top) / 2 + 14] : [d.left / 2, Math.max(R.H * 0.58, (t.bottom + R.H) / 2)]; }
 
   /* ---- flow ---- */
-  function choosing() { mode = 'choose'; S = null; bot = null; holds.clear(); if (!P.mapOpen(q.map)) q.map = 'temple'; if (!P.maskOpen(q.mask)) q.mask = 'red'; if (q.mode === 'endless' && !P.endlessOpen) q.mode = 'std'; show(); U.choose(P, q); release(); audio.boss = false; }
+  function choosing() { mode = 'choose'; U.dress(q.who); S = null; bot = null; holds.clear(); if (!P.mapOpen(q.map)) q.map = 'temple'; if (!P.maskOpen(q.mask)) q.mask = 'red'; if (q.mode === 'endless' && !P.endlessOpen) q.mode = 'std'; show(); U.choose(P, q); release(); audio.boss = false; }
   function start() {
-    if (!P.open(q.pick) && !DEV) return; const d = P.data; d.lastWeapon = q.pick; d.map = q.map; d.masks.worn = q.mask; P.write(); const seed = seedNext || (Math.random() * 1e9) | 0;
-    S = PN.sim3 = new PN.Sim3({ seed, main: q.pick, map: q.map, mask: q.mask, mode: q.mode, owned: Object.keys(D.WEAPONS).filter((k) => DEV || P.open(k)), talents: d.talents, view: R.half(), tutor: !d.taught, runId: Date.now().toString(36) + '-' + seed.toString(36) });
+    if (!P.open(weapon()) && !DEV) return; const d = P.data; d.who = q.who; U.dress(q.who); d.lastWeapon = q.pick; d.map = q.map; d.masks.worn = q.mask; P.write(); const seed = seedNext || (Math.random() * 1e9) | 0;
+    S = PN.sim3 = new PN.Sim3({ seed, who: q.who, main: weapon(), map: q.map, mask: q.mask, mode: q.mode, owned: Object.keys(D.WEAPONS).filter((k) => DEV || P.open(k)), talents: d.talents, view: R.half(), tutor: !d.taught, runId: Date.now().toString(36) + '-' + seed.toString(36) });
     stage = null; R.start(S); tune(); acc = endT = count = 0; tips = {}; frames.length = 0; holds.clear(); U.fresh(); play(); audio.boss = false; last = performance.now(); U.note(D.MAPS[q.map].name);
   }
   function play() { mode = 'play'; U.show(null); release(); }
@@ -80,7 +86,7 @@
     root.addEventListener('contextmenu', (e) => e.preventDefault());
     for (const n of ['touchstart', 'touchmove']) root.addEventListener(n, (e) => { if (e.cancelable && (e.touches.length > 1 || e.target === cv || (e.target.closest && e.target.closest('.move')))) e.preventDefault(); }, { passive: false }); let tapped = 0;
     root.addEventListener('touchend', (e) => { const quick = e.timeStamp - tapped < 350; tapped = e.timeStamp; if (!quick || !e.cancelable) return; const b = e.target.closest && e.target.closest('button:not(.move)'); if (b || !e.target.closest('.dev')) { e.preventDefault(); if (b) b.click(); } }, { passive: false });   // no zoom on a double tap
-    root.addEventListener('click', click); root.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse' || mode !== 'choose') return; const b = e.target.closest('.arm:not(.shut)'); if (b && b.dataset.pick !== q.pick) { q.pick = b.dataset.pick; look(); } });
+    root.addEventListener('click', click); root.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse' || mode !== 'choose') return; const b = e.target.closest('.arm:not(.shut)'); if (b && b.dataset.show && b.dataset.show !== q.show) { q.show = b.dataset.show; look(); } else if (b && b.dataset.pick && b.dataset.pick !== q.pick) { q.pick = b.dataset.pick; look(); } });
     on('keydown', keydown); addEventListener('keyup', (e) => keys.delete(e.code)); on('resize', layout); on('blur', () => { if (!document.hasFocus()) { release(); pause(); } }); on('orientationchange', () => { release(); pause(); });
     document.addEventListener('visibilitychange', live(() => { hold('hidden', document.hidden); if (document.hidden) { release(); pause(); } audio.suspend(document.hidden); last = performance.now(); }));
   }
@@ -106,7 +112,7 @@
   function click(e) {
     const b = e.target.closest('button'); if (!b || b.disabled || b.dataset.move) return; const d = b.dataset, a = d.act;
     if (d.card) { if (calmly() && S.choose(+d.card, token)) { audio.ui(true); after(); } } else if (d.ban) { if (calmly() && S.ban(+d.ban, token)) { audio.ui(); ask(); } } else if (d.fork) { if (calmly() && S.evolve(d.fork, token)) { audio.ui(true); after(); } } else if (d.prize) { if (calmly() && S.prize(d.prize, token)) { audio.ui(true); after(); } } else if (d.give) { if (calmly() && S.swap(d.give, token)) { audio.ui(true); after(); } }
-    else if (d.pick) { audio.ui(); q.pick = d.pick; look(); } else if (d.map) { if (!P.mapOpen(d.map)) U.shut(d.map); else { audio.ui(); q.map = d.map; look(); } } else if (d.mask) { if (!P.maskOpen(d.mask)) U.shut(d.mask); else { audio.ui(); q.mask = d.mask; look(); } } else if (d.mode) { if (d.mode === 'std' || P.endlessOpen) { audio.ui(); q.mode = d.mode; U.choose(P, q); } } else if (d.buy) { if (mode === 'talents' && P.buy(d.buy)) { audio.ui(true); U.talents(P); } } else if (d.set) setting(d.set); else if (b.classList.contains('hold')) pause();
+    else if (d.who) { audio.ui(); q.who = d.who; U.dress(q.who); look(); } else if (d.show) { audio.ui(); q.show = d.show; look(); } else if (d.pick) { audio.ui(); q.pick = d.pick; look(); } else if (d.map) { if (!P.mapOpen(d.map)) U.shut(d.map); else { audio.ui(); q.map = d.map; look(); } } else if (d.mask) { if (!P.maskOpen(d.mask)) U.shut(d.mask); else { audio.ui(); q.mask = d.mask; look(); } } else if (d.mode) { if (d.mode === 'std' || P.endlessOpen) { audio.ui(); q.mode = d.mode; U.choose(P, q); } } else if (d.buy) { if (mode === 'talents' && P.buy(d.buy)) { audio.ui(true); U.talents(P); } } else if (d.set) setting(d.set); else if (b.classList.contains('hold')) pause();
     else if (a === 'go') { audio.ui(true); start(); } else if (a === 'again') again(); else if (a === 'fuse' || a === 'later') { if (calmly() && S.fuse(a === 'fuse', token)) { audio.ui(true); after(); } } else if (a === 'untrade') { if (S.unswap(token)) { audio.ui(); ask(); } } else if (a === 'resume') resume(); else if (a === 'openfuse') { if (S.openFusion()) { hold('player', false); audio.ui(); ask(); } }
     else if (a === 'retry') { if (performance.now() < U.readyAt) return; leave(); start(); } else if (a === 'menu') { if (performance.now() < U.readyAt) return; leave(); audio.ui(); choosing(); } else if (a === 'settle') { if (S.settle()) { hold('player', false); heard(); finish(); } } else if (a === 'talents') { audio.ui(); talents(); } else if (a === 'options') { audio.ui(); from = mode; mode = 'options'; U.options(P); } else if (a === 'back' || a === 'close') { audio.ui(); back(); } else if (a === 'classic') PN.goClassic();
   }
@@ -125,16 +131,16 @@
   /* Three woodblocks, each higher than the last */
   const block = (i) => { audio.tone([523, 659, 880][i], 0.16, 'triangle', 0.3, [523, 659, 880][i] * 0.96); audio.noise(0.05, 0.3, 1800 + i * 500, 900, 'bandpass', 0, 0, 2); };
   function said(e) {
-    const p = P.data, first = !p.taught; switch (e.t) {
+    const p = P.data, first = !p.taught; if (S.who !== 'girl') PN.heard3(e, S, audio, U); switch (e.t) {
       case 'kill': audio.handle({ t: 'kill', n: S.streak, type: e.type === 'elite' ? 'fat' : 'little' }); break; case 'burst': if (!e.small) audio.handle({ t: 'boom', kind: 'rocket' }); break; case 'charm': audio.tone(1500, 0.05, 'triangle', 0.022, 700); break; case 'coins': audio.tone(2100, 0.06, 'triangle', 0.03, 2600); break; case 'slash': if (!e.back) audio.tone(420, 0.07, 'triangle', 0.035, 180); break; case 'gust': audio.tone(300, 0.14, 'sine', 0.035, 620); break; case 'dragon': audio.tone(170, 0.2, 'sawtooth', 0.02, 330); break; case 'bees': audio.handle({ t: 'bee' }); break; case 'lamp': audio.tone(880, 0.18, 'sine', 0.03, 660); break;
       case 'lamplit': block(Math.min(2, e.n - 1)); if (e.n === 1 && first) U.tip('再碰兩燈，圈住年獸', 5); if (e.n === 2 && first) U.tip('虛線是最後的範圍，等年獸走進來再碰第三盞', 5); break; case 'lampclose': buzz(50); if (e.n) U.note(`圈住 ${e.n} 隻`); break; case 'lampslost': if (!e.quiet) audio.handle({ t: 'lampout' }); break; case 'lamps': if (first && !tips.lamps) { tips.lamps = 1; U.tip('走去碰亮三盞燈，順序不拘', 5); } audio.tone(660, 0.2, 'sine', 0.06, 880); break;
       case 'stun': audio.handle({ t: 'shellhit' }); U.tip('年獸王撞上燈繩，暈了二秒', 2.4); break; case 'streak': U.note(`連殺 ${e.n}`); break; case 'prize': audio.handle({ t: 'giant' }); break;
       case 'giant': audio.handle({ t: 'giantwarn' }); U.note(D.NAMES[e.kind]); if (!tips[e.kind]) { tips[e.kind] = 1; U.tip({ lion: '石獅會沿紅色長條直衝，往旁邊躲', drum: '紅環有綠色缺口，從缺口走進去', wind: '紅圈會連丟三次，一直走不要停' }[e.kind], 5); } break; case 'flee': U.tip(`${D.NAMES[e.kind]}要跑了`, 2.4); break;
       case 'king': audio.handle({ t: 'boss' }); U.note('年獸王'); U.tip('先拉好第二盞燈，讓牠衝撞時撞上燈繩', 6); buzz(120); break; case 'kingdown': audio.handle({ t: 'bossdown' }); break; case 'warn': if (S.t - (tips.aim || -9) > 0.25) { tips.aim = S.t; if (e.by === 'king') audio.drum(0.6, 70); else audio.handle({ t: 'aim' }); } break; case 'strike': audio.handle({ t: 'land' }); break;
       case 'evolve': case 'levelup': audio.handle({ t: 'levelup' }); break; case 'awake': U.note('大招覺醒'); U.tip(D.WEAPONS[e.id].wake[1], 4); audio.handle({ t: 'awaken' }); break; case 'fused': U.note(D.WEAPONS[e.id].fuse[0]); audio.handle({ t: 'awaken' }); break;
-      case 'picked': { const W = D.WEAPONS[e.id]; if (e.kind === 'branch') U.note(W.branch[e.k][0]); else if (e.kind !== 'fill') U.badge(e.id, `${(W || D.PASSIVES[e.id] || D.ACTIVE[e.id]).name} Lv ${e.lv}`); break; }
+      case 'picked': { const W = D.WEAPONS[e.id]; if (e.kind === 'branch') U.note(W.branch[e.k][0]); else if (e.kind !== 'fill') U.badge(((D.HEROES[S.who].moves || {})[e.id] || { icon: e.id }).icon, `${(W || D.PASSIVES[e.id] || (D.HEROES[S.who].moves || {})[e.id] || D.ACTIVE[e.id]).name} Lv ${e.lv}`); break; }
       case 'cannon': audio.tone(150, 0.16, 'sine', 0.8, 45); audio.noise(0.14, 0.5, 2600, 300, 'lowpass'); break; case 'ult': audio.handle({ t: e.awake ? 'ult' : 'collapse' }); break;
-      case 'hurt': audio.handle(e); buzz(40); if (!tips.hurt && first) { tips.hurt = 1; U.tip(KEYS() ? '被圍住就按 Shift 衝刺脫身' : '被圍住就按「衝刺」脫身', 4); } break; case 'wave': if (e.n > 1) { if (e.n < 7 || S.mode === 'endless') U.note(`第 ${e.n} 波　${e.name}`); audio.handle({ t: 'foelevel', n: e.n }); } break; case 'dash': case 'vortex': case 'coin': case 'heal': case 'won': case 'lost': audio.handle(e); break; case 'settled': audio.handle({ t: 'won' }); break;
+      case 'hurt': audio.handle(e); buzz(40); if (!tips.hurt && first) { tips.hurt = 1; { const n = S.who === 'girl' ? '衝刺' : D.HEROES[S.who].moves.dash.name; U.tip(KEYS() ? `被圍住就按 Shift ${n}脫身` : `被圍住就按「${n}」脫身`, 4); } } break; case 'wave': if (e.n > 1) { if (e.n < 7 || S.mode === 'endless') U.note(`第 ${e.n} 波　${e.name}`); audio.handle({ t: 'foelevel', n: e.n }); } break; case 'dash': case 'vortex': case 'coin': case 'heal': case 'won': case 'lost': audio.handle(e); break; case 'settled': audio.handle({ t: 'won' }); break;
     }
   }
   function tick(dt) {
@@ -142,6 +148,7 @@
     let run = 0; if (mode === 'play') {
       if (count > 0) { const n = Math.ceil(count); count -= dt; const m = Math.ceil(Math.max(0, count)); if (m !== n) U.count(m); steer(); } else if (!holds.size) {
         if (!tips.move && S.t > 0.2) { tips.move = 1; if (!P.data.taught) U.tip(KEYS() ? 'WASD 移動，或用滑鼠帶路；法寶會自動攻擊' : '拖曳左邊移動，法寶會自動攻擊', 4.6); }
+        if (S.who !== 'girl' && !ironTip && S.t > 7) { ironTip = true; U.tip('地上的鐵水別浪費：站近一點，第三錘砸下去就炸開', 5); }
         steer(); onehand(); let slow = 1; if (R.fx.stop > 0) { R.fx.stop -= dt; slow = 0.12; } acc += dt * slow; let n = 0; while (acc >= STEP && S.phase === 'play' && n < 6) { acc -= STEP; n++; if (bot) bot.step(); S.step(); } if (acc > STEP * 6) acc = 0; run = dt; R.play(S, dt * slow, said, dt);   // a slow machine slows down; it never jumps
       }
       U.hud(S, dt); if (PAGE[S.phase]) ask(); else if (S.phase !== 'play') { run = dt; if (!holds.size && (endT += dt) > (S.phase === 'won' ? 2.6 : 1.5)) finish(); }
@@ -156,7 +163,7 @@
   let panel = null, seenAt = 0;
   function workshop() {
     panel = document.createElement('div'); panel.className = 'dev'; const B = (n, f) => { const b = document.createElement('button'); b.textContent = n; b.onclick = (e) => { e.stopPropagation(); f(); }; panel.append(b); }, seed = document.createElement('input'); seed.placeholder = 'seed'; seed.onchange = () => { seedNext = +seed.value | 0; }; panel.append(seed); const go = (f) => () => { if (S && mode === 'play') f(); };
-    for (const id in D.WEAPONS) if (!D.WEAPONS[id].sub) B(D.WEAPONS[id].name, () => { leave(); q.pick = id; start(); }); for (let i = 2; i <= 7; i++) B('波' + i, go(() => jump(i))); for (const k of ['A', 'B']) B('全開' + k, go(() => full(k)));
+    for (const id in D.WEAPONS) if (!D.WEAPONS[id].sub) B(D.WEAPONS[id].name, () => { leave(); q.who = D.WEAPONS[id].hero || 'girl'; if (q.who === 'girl') q.pick = id; start(); }); for (let i = 2; i <= 7; i++) B('波' + i, go(() => jump(i))); for (const k of ['A', 'B']) B('全開' + k, go(() => full(k)));
     for (const k of ['lion', 'drum', 'wind']) B(D.NAMES[k], go(() => { if (!S.giant) S.callGiant(k); })); B('王', go(() => { if (!S.king && !S.kingDown) S.callKing(); })); B('王剩一', go(() => { if (S.king) S.king.hp = 1; })); B('升級', go(() => { S.xp += D.need(S.level); })); B('滿氣', go(() => { S.energy = 100; })); B('不死', go(() => { S.safe = !S.safe; })); B('不升級', go(() => { S.calm = !S.calm; })); for (const n of [100, 300, 600, 1000]) B('+' + n, go(() => stress(n))); B('機器人', go(() => { bot = bot ? null : new PN.Bot3(S, 0.9, 3); })); B('+1000 錢', () => { P.data.coins += 1000; P.write(); if (mode === 'choose') U.choose(P, q); }); B('全街', () => { for (const m in D.MAPS) P.data.cleared[m] = P.data.cleared[m] || 1; P.write(); if (mode === 'choose') U.choose(P, q); });
     panel.out = document.createElement('pre'); panel.append(panel.out); root.append(panel);
   }
@@ -172,7 +179,7 @@
   PN.goNew = () => { PN.live = 3; remember('3'); document.body.classList.add('v3'); PN.lang = 'zh'; audio.levels = P.data.settings; audio.apply(); begin(); };
   let began = false;
   function begin() {
-    if (began) { if (R) { layout(); choosing(); last = performance.now(); if (!raf && !PN.still) raf = requestAnimationFrame(frame); } return; } began = true; P.load(); const d = P.data; audio.levels = d.settings; Object.assign(q, { pick: d.lastWeapon || 'fire', map: d.map, mask: d.masks.worn }); U.build(root); if (matchMedia('(pointer:coarse)').matches) root.classList.add('touch');
+    if (began) { if (R) { layout(); choosing(); last = performance.now(); if (!raf && !PN.still) raf = requestAnimationFrame(frame); } return; } began = true; P.load(); const d = P.data; audio.levels = d.settings; Object.assign(q, { who: d.who, pick: d.lastWeapon || 'fire', map: d.map, mask: d.masks.worn }); U.build(root); if (matchMedia('(pointer:coarse)').matches) root.classList.add('touch');
     const fonts = document.fonts ? Promise.race([Promise.all(['700 20px "GoRound TC"', '900 20px "GoRound TC"'].map((f) => document.fonts.load(f, '劈年1敕'))), new Promise((r) => setTimeout(r, 2500))]).catch(() => {}) : Promise.resolve();
     fonts.then(() => {
       R = new PN.View3($('#v3c')); layout(); bind(); tune(); if (DEV) workshop(); choosing(); PN.debug3 = { q, start, tick, layout, stress, stats, choosing, pause, talents, jump, full, frames, P, ask, get S() { return S; }, get R() { return R; }, get mode() { return mode; }, get stage() { return stage; }, bot: (k) => { bot = k ? new PN.Bot3(S, k, 3) : null; } }; document.body.classList.add('ready3'); last = performance.now(); if (/[?&]still/.test(location.search)) PN.still = true; else raf = requestAnimationFrame(frame);

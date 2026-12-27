@@ -104,5 +104,5 @@
   Object.assign(DRAW, { guard: DRAW.bell, mend: DRAW.heal, pace: DRAW.wheel, reach: DRAW.cat, thief: DRAW.cash });
   /* A picture's address. Weapons that are drawn in the yard keep the same colours here. */
   PN.icon3 = (id) => made[id] || (made[id] = PN.cutout([-34, -36, 68, 72], 2.6, 2.4, DRAW[id] || DRAW.lamp).toDataURL());
-  PN.icons3 = Object.keys(DRAW);
+  PN.icons3 = Object.keys(DRAW); PN.draw3 = DRAW;   // smithart.js adds his
 })();

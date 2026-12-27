@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const PN = globalThis.PN, D = PN.D3, KEY = 'pilipanian.v3.profile', V2 = 'pilipanian.v2.profile', V1 = 'pilipanian.save.v2', SCHEMA = 3, KEEP = 60;
-  const fresh = () => ({ schemaVersion: SCHEMA, coins: 0, counters: { kills: 0, elites: 0, dashes: 0, wave: 0, king: 0, rings: 0, runs: 0 }, unlocks: [], talents: {}, masks: { worn: 'red' }, cleared: {}, map: 'temple', lastWeapon: null, best: 0, bestCatch: 0, endless: 0, taught: false, settledRunIds: [], legacy: {}, movedV2: false,
+  const fresh = () => ({ schemaVersion: SCHEMA, who: 'girl', coins: 0, counters: { kills: 0, elites: 0, dashes: 0, wave: 0, king: 0, rings: 0, runs: 0 }, unlocks: [], talents: {}, masks: { worn: 'red' }, cleared: {}, map: 'temple', lastWeapon: null, best: 0, bestCatch: 0, endless: 0, taught: false, settledRunIds: [], legacy: {}, movedV2: false,
     settings: { music: 0.7, sfx: 0.8, calm: false, numbers: true, vfx: 'auto', auto: false, onehand: false } });
   const num = (v) => (typeof v === 'number' && isFinite(v) ? v : 0);
   PN.profile3 = {
@@ -21,7 +21,7 @@
     migrate(o) {
       if (!o || typeof o !== 'object' || o.schemaVersion !== SCHEMA) throw new Error('unknown profile'); const f = fresh(), whole = (v) => Math.max(0, num(v));
       f.coins = whole(o.coins); for (const k in f.counters) f.counters[k] = whole(o.counters && o.counters[k]); for (const k of ['best', 'bestCatch', 'endless']) f[k] = whole(o[k]); f.taught = !!o.taught; f.movedV2 = !!o.movedV2; f.unlocks = Array.isArray(o.unlocks) ? o.unlocks.filter((k) => D.WEAPONS[k]) : []; this.readTalents(o.talents, f);
-      for (const k in D.MAPS) if (o.cleared && o.cleared[k]) f.cleared[k] = whole(o.cleared[k]) || 1; f.map = D.MAPS[o.map] ? o.map : 'temple'; f.masks.worn = o.masks && D.MASKS[o.masks.worn] ? o.masks.worn : 'red'; f.lastWeapon = D.WEAPONS[o.lastWeapon] && !D.WEAPONS[o.lastWeapon].sub ? o.lastWeapon : null; f.settledRunIds = Array.isArray(o.settledRunIds) ? o.settledRunIds.slice(-KEEP) : []; if (o.legacy && typeof o.legacy === 'object') f.legacy = o.legacy;
+      for (const k in D.MAPS) if (o.cleared && o.cleared[k]) f.cleared[k] = whole(o.cleared[k]) || 1; f.map = D.MAPS[o.map] ? o.map : 'temple'; f.masks.worn = o.masks && D.MASKS[o.masks.worn] ? o.masks.worn : 'red'; f.who = D.HEROES[o.who] ? o.who : 'girl'; f.lastWeapon = D.WEAPONS[o.lastWeapon] && !D.WEAPONS[o.lastWeapon].sub && !D.WEAPONS[o.lastWeapon].hero ? o.lastWeapon : null; f.settledRunIds = Array.isArray(o.settledRunIds) ? o.settledRunIds.slice(-KEEP) : []; if (o.legacy && typeof o.legacy === 'object') f.legacy = o.legacy;
       for (const k in f.settings) if (o.settings && typeof o.settings[k] === typeof f.settings[k]) f.settings[k] = o.settings[k]; return f;
     },
     readTalents(from, f) { for (const k in from || {}) { const v = Math.floor(num(from[k])); if (v <= 0) continue; if (D.TALENTS[k]) f.talents[k] = Math.min(D.TALENT_MAX, v); else (f.legacy.talents = f.legacy.talents || {})[k] = v; } },
