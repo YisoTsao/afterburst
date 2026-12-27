@@ -13,7 +13,8 @@
     girl: { name: '小女孩', tag: '煙火法寶，遠近皆宜', pic: 'hero_girl' },
     smith: { name: '阿鐵', tag: '鐵花師傅，近身重錘', pic: 'hero_smith', main: 'hammer', hp: 5, speed: -0.05,
       moves: { cannon: { name: '潑鐵水', icon: 'splash', text: '潑鐵傷害' }, vortex: { name: '落鐵砧', icon: 'anvil', text: '鐵砧範圍' }, dash: { name: '鐵肩撞', icon: 'charge', text: '衝撞距離' }, ult: { name: '大招', icon: 'iron', text: '大招所需能量' } },
-      by: { bloom: '鐵花', pool: '鐵水', splash: '潑鐵水', anvil: '落鐵砧', charge: '鐵肩撞' },
+      tree: { gun: '潑鐵傷害', spin: '落鐵砧冷卻', dash: '鐵肩撞冷卻', twin: '潑鐵水後馬上再潑一次，第二次有 60% 傷害', trail: '鐵肩撞會在身後留下一條火路，持續燒二秒' },
+      by: { flower: '鐵花', pool: '鐵水', splash: '潑鐵水', anvil: '落鐵砧', charge: '鐵肩撞' },
       lesson: { nian: '被一般年獸圍住時，先用鐵肩撞撞開一條路，再繞一圈把牠們帶進燈陣', quick: '綠色快獸跑得快，等牠貼近再用落鐵砧砸暈', elite: '精英年獸血厚，先在牠腳邊潑鐵水，再一錘砸開' },
       show: { hammer: ['鐵花錘', '自動攻擊，三拍一輪：左掃、右掃、砸地。砸到鐵水就炸開鐵花'], splash: ['潑鐵水', '朝前方潑出一片鐵水，留下六灘，等著被砸開'], anvil: ['落鐵砧', '鐵砧從天而降，砸暈年獸，也砸開底下的鐵水'], charge: ['鐵肩撞', '撞開擋路的年獸，沿路滴下鐵水'], iron: ['滿地開花', '大招：重錘震地，場上的鐵水全部炸成鐵花'] } }
   };
@@ -38,23 +39,23 @@
     /* ---- molten iron ---- */
     pour(x, y, by) {
       const T = D.POOL; if (Math.abs(x) > D.YARD.w || Math.abs(y) > D.YARD.h || !this.street.free(x, y, 6)) return null; if (this.pools.length >= T.most) this.pools.shift();
-      const q = { x, y, r: T.r * this.wide, t: 0, tk: 0, life: T.life, fuse: -1, n: 0, by }; this.pools.push(q); this.ev('pour', { x, y, r: q.r }); return q;
+      const q = { x, y, r: T.r * this.wide, t: 0, tk: 0, life: T.life + this.gift('coal'), fuse: -1, n: 0, by }; this.pools.push(q); this.ev('pour', { x, y, r: q.r }); return q;
     },
     /* A blow lands: every pool it touches is about to burst, the near ones first */
     temper(x, y, r) { let n = 0; for (const q of this.pools) if (q.fuse < 0 && Math.hypot(q.x - x, q.y - y) < r + q.r) { q.fuse = Math.hypot(q.x - x, q.y - y) * 0.0012; q.n = 1; n++; } return n; },
-    bloom(q) {
+    flower(q) {
       const T = D.POOL, m = this.main, r = T.bloom * this.wide * Math.max(1, q.r / (T.r * this.wide)), pw = this.power(m); q.out = true; this.blooms++; this.run = Math.max(this.run, 0) + 1; this.runT = 0.4; this.ev('bloom', { x: q.x, y: q.y, r, n: this.run });
-      for (const e of this.around(q.x, q.y, r).slice()) this.hurtFoe(e, T.dmg * pw, true, 'bloom'); if (m.fused) this.rains.push({ x: q.x, y: q.y, r: D.HAMMER.rain.r * this.wide, t: 0, tk: 0.1 });
+      for (const e of this.around(q.x, q.y, r).slice()) this.hurtFoe(e, T.dmg * pw * (1 + this.gift('spark')), true, 'flower'); if (m.fused) this.rains.push({ x: q.x, y: q.y, r: D.HAMMER.rain.r * this.wide, t: 0, tk: 0.1 });
       if (m.lv >= 3) for (const o of this.pools) if (o.fuse < 0 && !o.out && o.t > T.arm && far(o, q) < r + o.r * 0.6) o.fuse = T.next;
     },
     stepPools(dt) {
       const T = D.POOL, hot = this.weapons.some((w) => w.id === 'ladle' && w.lv >= 5) ? 2 : 1, pw = this.power(this.main);
       for (const q of this.pools.slice()) {
-        q.t += dt; if (q.fuse >= 0 && (q.fuse -= dt) <= 0) { this.bloom(q); continue; } if (q.t >= q.life && q.fuse < 0) { q.out = true; continue; }
+        q.t += dt; if (q.fuse >= 0 && (q.fuse -= dt) <= 0) { this.flower(q); continue; } if (q.t >= q.life && q.fuse < 0) { q.out = true; continue; }
         if ((q.tk -= dt) <= 0) { q.tk += 0.15; for (const e of this.around(q.x, q.y, q.r).slice()) if (this.t - e.patched >= 0.5) { e.patched = this.t; this.hurtFoe(e, T.dps * 0.5 * hot * pw, false, 'pool'); } }
       }
       this.pools = this.pools.filter((q) => !q.out); if (this.runT > 0 && (this.runT -= dt) <= 0) { if (this.run > this.bestRun) this.bestRun = this.run; if (this.run >= 5) this.ev('chainrun', { n: this.run }); this.run = 0; }
-      for (const q of this.rains) { q.t += dt; if ((q.tk -= dt) <= 0) { q.tk += 0.5; for (const e of this.around(q.x, q.y, q.r).slice()) if (this.t - e.rained >= 0.45) { e.rained = this.t; this.hurtFoe(e, D.HAMMER.rain.dps * 0.5 * pw, false, 'bloom'); } } } this.rains = this.rains.filter((q) => q.t < D.HAMMER.rain.life);
+      for (const q of this.rains) { q.t += dt; if ((q.tk -= dt) <= 0) { q.tk += 0.5; for (const e of this.around(q.x, q.y, q.r).slice()) if (this.t - e.rained >= 0.45) { e.rained = this.t; this.hurtFoe(e, D.HAMMER.rain.dps * 0.5 * pw, false, 'flower'); } } } this.rains = this.rains.filter((q) => q.t < D.HAMMER.rain.life);
     },
 
     /* ---- the hammer ---- */
@@ -64,19 +65,21 @@
       this.wedge(p.x, p.y, a, T.arc, reach, (q) => { if (!this.hurtFoe(q, T.dmg * pw, true, 'hammer')) this.push(q, q.x - p.x, q.y - p.y, T.push); }); this.ev('swing', { x: p.x, y: p.y, a, arc: T.arc, r: reach, dir: beat ? -1 : 1 });
       if (w.branch === 'B') this.pour(p.x + Math.cos(a) * reach * 0.8, p.y + Math.sin(a) * reach * 0.8, 'hammer'); return true;
     },
-    slam(a) {
-      const T = D.HAMMER, w = this.main, p = this.p, big = w.branch === 'A', pw = this.power(w), r = T.slam[w.lv - 1] * this.wide * (big ? T.wideA : 1), x = p.x + Math.cos(a) * T.ahead, y = p.y + Math.sin(a) * T.ahead;
+    /* again: the second, weaker blow of 回馬錘, on the ground of the first */
+    slam(a, again) {
+      const T = D.HAMMER, w = this.main, p = this.p, big = w.branch === 'A', pw = this.power(w) * (again ? D.PERK.encore.k : 1), r = T.slam[w.lv - 1] * this.wide * (big ? T.wideA : 1) * (1 + this.gift('steel')), x = again ? again.x : p.x + Math.cos(a) * T.ahead, y = again ? again.y : p.y + Math.sin(a) * T.ahead;
       for (const e of this.around(x, y, r).slice()) if (!this.hurtFoe(e, T.slamDmg * (big ? T.timesA : 1) * pw, true, 'hammer')) this.push(e, e.x - x, e.y - y, T.slamPush); const n = this.temper(x, y, r); this.ev('slam', { x, y, r, a, big, n });
       if (w.lv >= 5) { const R = r + T.ring; for (const e of this.around(x, y, R).slice()) if (Math.hypot(e.x - x, e.y - y) > r && !this.hurtFoe(e, T.ringDmg * pw, true, 'hammer')) this.push(e, e.x - x, e.y - y, T.ringPush); this.ev('tremor', { x, y, r: R }); }
-      this.pour(x, y, 'hammer');
+      if (again) return; this.pour(x, y, 'hammer'); if (this.perk('encore')) this.after(D.PERK.encore.wait, () => this.slam(a, { x, y }));
     },
 
     /* ---- the four keys ---- the same waits and the same prizes as hers */
-    splash(a) {
-      const p = this.p, T = D.SPLASH; if (a === undefined || a === null) { const e = this.nearest(500); if (!e) return false; a = Math.atan2(e.y - p.y, e.x - p.x); } this.aim.x = Math.cos(a); this.aim.y = Math.sin(a); this.cd.cannon = this.cannonWait; this.ev('splash', { x: p.x, y: p.y, a, arc: T.arc, r: T.reach });
-      this.wedge(p.x, p.y, a, T.arc, T.reach, (e) => { if (!this.hurtFoe(e, this.cannonDmg, true, 'splash')) { this.push(e, e.x - p.x, e.y - p.y, T.push); this.ignite(e, T.burn, T.burnT, 'splash'); } }); for (const [d, o] of T.spots) this.pour(p.x + Math.cos(a + o) * d, p.y + Math.sin(a + o) * d, 'splash'); return true;
+    /* k: how strong; the second throw of 雙響炮 is weaker */
+    splash(a, k) {
+      const p = this.p, T = D.SPLASH; this.aim.x = Math.cos(a); this.aim.y = Math.sin(a); this.ev('splash', { x: p.x, y: p.y, a, arc: T.arc, r: T.reach });
+      this.wedge(p.x, p.y, a, T.arc, T.reach, (e) => { if (!this.hurtFoe(e, this.cannonDmg * k, true, 'splash')) { this.push(e, e.x - p.x, e.y - p.y, T.push); this.ignite(e, T.burn, T.burnT, 'splash'); } }); for (const [d, o] of T.spots) this.pour(p.x + Math.cos(a + o) * d, p.y + Math.sin(a + o) * d, 'splash');
     },
-    anvil(x, y) { this.anvils.push({ x, y, r: this.whirlR, t: 0, wait: D.ANVIL.wait, down: false }); this.cd.vortex = D.VORTEX.cd; this.ev('anvil', { x, y, r: this.whirlR }); return true; },
+    anvil(x, y) { this.anvils.push({ x, y, r: this.whirlR, t: 0, wait: D.ANVIL.wait, down: false }); this.cd.vortex = this.vortexWait; this.ev('anvil', { x, y, r: this.whirlR }); return true; },
     charge() { this.charging = { seen: new Set(), x: this.p.x, y: this.p.y, a: Math.atan2(this.p.ay, this.p.ax) }; },
     iron() {
       const p = this.p, awake = this.main.awake, T = D.IRON, A = D.AWAKE.hammer, near = this.nearest(awake ? 600 : T.r + 20); if (!near) return false; this.energy = 0; this.ev('iron', { x: p.x, y: p.y, r: awake ? A.R + A.r : T.r, awake });
@@ -101,12 +104,12 @@
     },
 
     stepSmith(dt) {
-      const p = this.p; if (this.blow && (this.blow.t += dt) >= this.blow.wait) { const a = this.blow.a; this.blow = null; this.slam(a); }
+      const p = this.p; if (this.perk('steps') && p.moving && (this.stepT = (this.stepT || 0) + dt) >= D.PERK.steps.every) { this.stepT = 0; this.pour(p.x, p.y, 'steps'); } if (this.blow && (this.blow.t += dt) >= this.blow.wait) { const a = this.blow.a; this.blow = null; this.slam(a); }
       const c = this.charging; if (c) {
         for (const e of this.around(p.x, p.y, D.CHARGE.r).slice()) { if (c.seen.has(e.id)) continue; c.seen.add(e.id); if (!this.hurtFoe(e, D.CHARGE.dmg, true, 'charge')) { const s = Math.cos(c.a) * (e.y - p.y) - Math.sin(c.a) * (e.x - p.x) < 0 ? -1 : 1; this.push(e, Math.cos(c.a) * 0.5 - Math.sin(c.a) * s, Math.sin(c.a) * 0.5 + Math.cos(c.a) * s, D.CHARGE.push); } this.ev('clunk', { x: e.x, y: e.y }); }
         if (Math.hypot(p.x - c.x, p.y - c.y) >= D.CHARGE.drip) { c.x = p.x; c.y = p.y; this.pour(p.x, p.y, 'charge'); } if (!this.dashing) { this.charging = null; this.ev('skid', { x: p.x, y: p.y, a: c.a }); }
       }
-      for (const q of this.anvils) { q.t += dt; if (!q.down && q.t >= q.wait) { q.down = true; for (const e of this.around(q.x, q.y, q.r).slice()) if (!this.hurtFoe(e, D.ANVIL.dmg, true, 'anvil') && !this.strong(e)) this.slow(e, 0, D.ANVIL.stun); this.ev('clang', { x: q.x, y: q.y, r: q.r }); this.temper(q.x, q.y, q.r); } } if (this.anvils.length) this.anvils = this.anvils.filter((q) => q.t < q.wait + 0.9);
+      for (const q of this.anvils) { q.t += dt; if (!q.down && q.t >= q.wait) { q.down = true; for (const e of this.around(q.x, q.y, q.r).slice()) if (!this.hurtFoe(e, D.ANVIL.dmg, true, 'anvil') && !this.strong(e)) this.slow(e, 0, D.ANVIL.stun + this.gift('daze')); this.ev('clang', { x: q.x, y: q.y, r: q.r }); this.temper(q.x, q.y, q.r); } } if (this.anvils.length) this.anvils = this.anvils.filter((q) => q.t < q.wait + 0.9);
       for (const q of this.trees) { q.t += dt; if (q.t >= q.wait) { q.out = true; this.ev('tree', { x: q.x, y: q.y, r: q.r }); for (const e of this.around(q.x, q.y, q.r).slice()) this.hurtFoe(e, D.AWAKE.hammer.dmg, true, 'ult'); const o = this.pour(q.x, q.y, 'ult'); if (o) { o.fuse = 0.75; } } } if (this.trees.length) this.trees = this.trees.filter((q) => !q.out);
       for (const q of this.scoops) { q.t += dt; if (q.t >= q.wait) { q.out = true; this.ev('plop', { x: q.x, y: q.y, r: D.LADLE.r }); for (const e of this.around(q.x, q.y, D.LADLE.r * this.wide).slice()) this.hurtFoe(e, q.dmg, true, 'ladle'); this.pour(q.x, q.y, 'ladle'); } } if (this.scoops.length) this.scoops = this.scoops.filter((q) => !q.out);
       const w = this.has('chain'); if (w) this.stepBall(w, dt); this.stepPools(dt);

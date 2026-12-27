@@ -32,14 +32,14 @@
   };
   D.KING = {
     hp: 6000, first: 1.6, walk: 26, run: 120, claws: { w: 48, len: 350, gap: 70, wait: 1, dmg: 20, rest: 2 }, slam: { r: 95, wait: 1.2, dmg: 25, rest: 3, far: 150 },
-    charge: { len: 250, w: 80, wait: 1.2, dmg: 20, run: 0.4, rest: 2, stun: 2 }, late: 480, up: 5, upEvery: 20, upMost: 20
+    charge: { len: 250, w: 80, wait: 1.2, dmg: 20, run: 0.4, rest: 2, stun: 2 }, up: 5, upEvery: 20, upMost: 20
   };
 
   /* rate: how many a second for the whole minute. shape: how they come, see Sim3.place(). giant: who comes at its half */
   /* herd (ours): how many beasts one place in the spec's quota brings. With 1, bots won every run almost unhurt, never more
      than about 200 beasts were alive, and a closed triangle caught less than one of them. Each beast of a herd is worth its
      share of one, so levels, energy and coins keep the spec's pace. See docs/V3_SPEC.md. */
-  D.WAVE_T = 60; D.ELITE_EVERY = 25;
+  D.ELITE_EVERY = 25;
   D.WAVES = [
     { rate: 4, herd: 2, quick: 0, shape: 'gate', name: '廟門開了' },
     { rate: 6, herd: 3, quick: 0, shape: 'both', giant: 'lion', name: '左右夾擊' },
@@ -49,7 +49,10 @@
     { rate: 14, herd: 7, quick: 0, shape: 'tide', giant: 'wind', name: '密集包圍' },
     { rate: 5, herd: 8, quick: 0, shape: 'both', king: true, name: '年獸王' }
   ];
-  D.QUOTA = D.WAVES.slice(0, 6).reduce((s, w) => s + w.rate * D.WAVE_T, 0);
+  /* How long a night is. This one number sets it: six waves and a king who gets a wave and a half. The spec's own clock was
+     a minute a wave (7.5 here). Experience grows by what the waves lose, so she reaches the king as strong either way. */
+  D.pace = (minutes) => { D.MINUTES = minutes; D.WAVE_T = minutes * 8; D.GAIN = 60 / D.WAVE_T; D.KING.late = 8 * D.WAVE_T; D.QUOTA = D.WAVES.slice(0, 6).reduce((s, w) => s + w.rate * D.WAVE_T, 0); };
+  D.pace(5);
   D.ENDLESS = { hp: 1.12, speed: 1.05, top: 75, king: 3 };   // speed per wave: ours, the ceiling is the spec's
 
   /* Three lamps, any order. side, area, walk: what a good triangle is. */
@@ -141,13 +144,5 @@
   D.FIRST_THREE = ['fire', 'charm', 'cracker'];
   D.STREAK = 2; D.MILESTONES = [50, 100, 200, 300, 500, 800, 1200, 2000];
 
-  /* What coins buy for good: three columns of three, five levels each; three levels open the next row.
-     Kept apart from the passives of a night, and never a fusing material. */
-  D.TALENTS = {
-    power: { col: 0, row: 0, name: '本命強化', each: 0.02, text: '本命法寶傷害', unit: '%' }, crit: { col: 0, row: 1, name: '暴擊率', each: 0.01, text: '暴擊率', unit: '%' }, king: { col: 0, row: 2, name: '鎮王', each: 0.03, text: '對年獸王傷害', unit: '%' },
-    peach: { col: 1, row: 0, name: '長壽桃', each: 10, text: '生命上限', unit: '' }, guard: { col: 1, row: 1, name: '護身', each: 0.01, text: '受到的傷害', unit: '%', minus: true }, mend: { col: 1, row: 2, name: '生命回復', each: 2, text: '每波開始回復生命', unit: '' },
-    pace: { col: 2, row: 0, name: '身輕如燕', each: 0.02, text: '移動速度', unit: '%' }, reach: { col: 2, row: 1, name: '招財手', each: 10, text: '拾取距離', unit: '' }, dash: { col: 2, row: 2, name: '衝刺冷卻', each: 0.1, text: '衝刺冷卻', unit: ' 秒', minus: true }
-  };
-  D.TALENT_MAX = 5; D.TALENT_OPEN = 3; D.TALENT_COST = [100, 200, 300, 500, 800];
   D.REWARD = { clear: 150, king: 300 };
 })();

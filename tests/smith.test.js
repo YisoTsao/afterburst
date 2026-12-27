@@ -21,6 +21,16 @@ test('his four keys do his own moves', () => {
   assert.ok(S.vortex({ x: 70, y: 0 })); run(S, 0.8); assert.equal(of(S, 'clang').length, 1); assert.ok(S.dealt.anvil > 0); S.input.x = 1; assert.ok(S.dash()); run(S, 0.6); S.input.x = 0; assert.equal(of(S, 'charge').length, 1); S.energy = 100; assert.ok(S.ult()); run(S, 0.5); assert.equal(of(S, 'iron').length, 1); assert.ok(S.dealt.ult > 0); for (const t of ['cannon', 'vortex', 'dash']) assert.equal(of(S, t).length, 0, t);
 });
 test('awake, the great blow raises seven trees of iron', () => { const S = night(); Object.assign(S.main, { lv: 5, branch: 'A', fused: true, awake: true }); beast(S, 50, 0); S.energy = 100; assert.ok(S.ult()); run(S, 3); assert.equal(of(S, 'tree').length, 7); });
+test('his limb of the tree is his alone, and each talent does what it says', () => {
+  const all = {}; for (const k of PN.tree3.of('smith')) all[k] = PN.tree3.max(k); assert.deepEqual(PN.tree3.carried(all, 'girl'), {}); assert.equal(Object.keys(PN.tree3.carried(all, 'smith')).length, 7); assert.ok(!PN.tree3.limbs('girl').includes('smith') && !PN.tree3.limbs('smith').includes('girl'));
+  const A = night({ talents: { coal: 3, steel: 3, tempo: 2, daze: 2 } }), B = night(); assert.ok(A.pour(A.p.x, A.p.y).life > B.pour(B.p.x, B.p.y).life + 2); assert.ok(A.cannonWait < B.cannonWait);
+  for (const S of [A, B]) { beast(S, 40, 0); run(S, 3); } assert.ok(of(A, 'slam')[0].r > of(B, 'slam')[0].r * 1.1);
+  const E = night({ talents: { encore: 1 } }); beast(E, 40, 0); run(E, 2.4); assert.equal(of(E, 'slam').length, 2, 'the ground shakes twice'); assert.ok(of(E, 'bloom').length >= 1);
+  const W = night({ talents: { steps: 1 } }); W.input.x = 1; run(W, 3); assert.equal(of(W, 'pour').length, 2);
+});
+test('the shared big talents work for him too', () => {
+  const S = night({ talents: { twin: 1, trail: 1 } }); beast(S, 70, 0); run(S, 0.1); assert.ok(S.cannon(0)); run(S, 0.5); assert.equal(of(S, 'splash').length, 2); S.input.x = 1; assert.ok(S.dash()); assert.ok(S.patches.some((q) => q.by === 'trail')); run(S, 2);
+});
 test('each of them is only offered helpers of their own', () => {
   for (const who of ['girl', 'smith']) for (let seed = 1; seed < 25; seed++) { const S = new PN.Sim3({ seed, who, main: 'fire' }); S.safe = true; S.xp = 500; for (let i = 0; i < 900 && S.phase === 'play'; i++) S.step(); assert.equal(S.phase, 'levelup'); for (const c of S.offer.cards) if (c.kind === 'sub' || c.kind === 'main') assert.equal(D.WEAPONS[c.id].hero || 'girl', who, c.id); }
 });

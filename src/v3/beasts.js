@@ -46,8 +46,8 @@
     callKing() {
       const T = D.KING, hp = Math.round(T.hp * this.tough), [x, y] = this.offscreen(-1, true); this.clearLamps(); const k = this.king = this.spawn('king', x, y, { hp, max: hp, still: true, beat: 0, wait: T.first, mood: 'walk', moodT: 0, run: null, stun: 0 }); this.kingAt = this.t; this.kings++; this.ev('king', { x, y }); return k;
     },
-    /* From the eighth minute on: he hits harder and nobody new comes. In the endless run it counts from when he came. */
-    get kingUp() { const T = D.KING, over = this.t - (this.mode === 'endless' && this.wave > 7 ? this.kingAt + (T.late - 360) : T.late); return over < 0 ? 0 : Math.min(T.upMost, T.up * (1 + Math.floor(over / T.upEvery))); },
+    /* Once he has had two waves' time: he hits harder and nobody new comes. In the endless run it counts from when he came. */
+    get kingUp() { const T = D.KING, over = this.t - (this.mode === 'endless' && this.wave > 7 ? this.kingAt + (T.late - 6 * D.WAVE_T) : T.late); return over < 0 ? 0 : Math.min(T.upMost, T.up * (1 + Math.floor(over / T.upEvery))); },
     stepKing(dt) {
       const k = this.king, T = D.KING, p = this.p; if (!k) return; const dx = p.x - k.x, dy = p.y - k.y, d = Math.hypot(dx, dy) || 1, on = Math.abs(k.x - this.cx) < this.view.w - 60 && Math.abs(k.y - this.cy) < this.view.h - 40, mood = (m) => { k.mood = m; k.moodT = 0; }; k.moodT += dt;
       if (k.run) { this.slideStep(k, dt); if (this.inKing(p.x, p.y, D.PLAYER.r)) this.hurt(D.FOES.king.hit + this.kingUp, 'king'); return; }

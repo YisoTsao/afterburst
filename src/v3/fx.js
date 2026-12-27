@@ -97,6 +97,11 @@
         case 'lamplit': this.blast('relic', x, y - 30, 86, { lv: 4, tint: T.gold }); this.wave(x, y, 260, 0.5, 0.016); this.light(x, y - 60, 420, [1, 0.76, 0.36], 0.8, 1); this.shell(x, y - 80, GOLD, 1.5, 'star', 130); for (let i = 0; i < 20 * q; i++) this.spark(x, y, 70, R() * TAU, rnd(40, 200), rnd(60, 300), PALE, rnd(0.4, 0.8), 5); if (e.n > 1) this.squash = 1; break;
         case 'lampslost': for (const o of e.set.pts) this.blast('poof', o.x * K, o.y * K - 60, 46, { tint: T.dust }); break;
         case 'lampclose': this.closing(e, S); break;
+        case 'echo': {   // the same three corners once more, from the edge inwards
+          const A = e.pts.map((o) => [o.x * K, o.y * K]); this.call('w_cannon', x, y - 40, 0.8, 0.6); this.wave(x, y, 520, 0.7, 0.04); this.jolt(0.3, 0.7); this.light(x, y, 620, [1, 0.62, 0.28], 0.6, 1);
+          A.forEach((a, i) => { const b = A[(i + 1) % 3]; for (let j = 0; j < 4; j++) this.soon(j * 0.05, () => this.blast('volley', lerp(a[0], b[0], j / 4), lerp(a[1], b[1], j / 4), 62, { lv: 5, tint: T.gold })); for (const u of [0.35, 0.7]) this.soon(0.16 + u * 0.2, () => this.blast('bomb', lerp(a[0], x, u), lerp(a[1], y, u), 78, { lv: 5, tint: T.fire })); }); this.soon(0.34, () => this.shell(x, y - 40, GOLD, 2, 'peony', 200)); break;
+        }
+        case 'again': { const r = e.r * K; super.handle({ t: 'awaken', x, y }, W); this.words.n = 0; this.blast('finale', x, y, r, { lv: 6, tint: T.gold }); this.wave(x, y, r * 2.6, 0.9, 0.05); this.light(x, y, r * 3, [1, 0.8, 0.4], 1, 1); this.halt(0.09); this.paper(x, y, 60, 2.2); break; }
         case 'roped': for (let i = 0; i < 2; i++) this.spark(x, y, 6, R() * TAU, rnd(30, 90), rnd(60, 160), GOLD, 0.3, 3.6); break;
 
         /* her weapons */
