@@ -12,7 +12,7 @@
     thief:  { hp: 260, r: 19, speed: 60, xp: 30, hit: 7, score: 900, hue: 5 },   // runs off with gold
     fat:    { hp: 170, r: 25, speed: 38, xp: 12, hit: 12, score: 120, hue: 1 },
     giant:  { hp: 1500, r: 50, speed: 46, xp: 60, hit: 18, score: 1500, hue: 1 },
-    boss:   { hp: 3600, r: 46, speed: 95, xp: 0, hit: 20, score: 5000, hue: 5 }
+    boss:   { hp: 9600, r: 46, speed: 95, xp: 0, hit: 20, score: 5000, hue: 5 }
   };
   /* How much tougher a monster of level n is */
   PN.foeHp = (n) => 5 * (1 + 0.38 * (n - 1) + 0.03 * (n - 1) * (n - 1));

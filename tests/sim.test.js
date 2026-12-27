@@ -1,7 +1,7 @@
 /* node --test tests/sim.test.js */
 const test = require('node:test'), assert = require('node:assert'), PN = require('./load.js');
 /* An empty yard that never fills by itself */
-const quiet = { id: 't', wheel: false, total: 1e6, top: 5, boss: 1, moves: ['charge'], alive: [[0, 0], [1, 0]], giants: [], mix: [[0, { little: 1 }]], goalUlt: 5, goalLoop: 3 };
+const quiet = { id: 't', wheel: false, total: 1e6, top: 5, boss: 1, acts: [['charge']], alive: [[0, 0], [1, 0]], giants: [], mix: [[0, { little: 1 }]], goalUlt: 5, goalLoop: 3 };
 const make = (o, s) => { const S = new PN.Sim(Object.assign({}, quiet, o), Object.assign({ seed: 3 }, s)); S.spells = {}; return S; };
 const run = (S, sec, x, y) => { for (let i = 0; i < Math.round(sec * 60); i++) { if (x !== undefined) { S.input.x = x; S.input.y = y; } S.step(1 / 60); } };
 const seen = (S, t) => S.events.filter((e) => e.t === t);
@@ -102,7 +102,7 @@ test('only so many dare to attack at once', () => { const S = new PN.Sim(PN.stag
 test('clearing the last monster after the boss wins; endless goes to the next round', () => {
   for (const endless of [false, true]) { const S = make({ total: 1, endless }); S.sent = 1; S.callBoss(); S.hurtFoe(S.boss, 1e9, 0, 0, 0, 'rocket'); run(S, 0.2); assert.equal(S.state, endless ? 'play' : 'won'); assert.equal(S.round, endless ? 2 : 1); }
 });
-test('a boss roar keeps the count honest and the stage intact', () => { const st = Object.assign({}, quiet, { moves: ['roar'] }), S = new PN.Sim(st, { seed: 3 }); S.spells = {}; S.callBoss(); S.p.inv = 1e9; const left = S.left; run(S, 6); assert.equal(S.stage, st); assert.ok(S.foes.length > 20); assert.ok(S.left <= left + 60); });
+test('a boss roar keeps the count honest and the stage intact', () => { const st = Object.assign({}, quiet, { acts: [['roar']] }), S = new PN.Sim(st, { seed: 3 }); S.spells = {}; S.callBoss(); S.p.inv = 1e9; const left = S.left; run(S, 6); assert.equal(S.stage, st); assert.ok(S.foes.length > 20); assert.ok(S.left <= left + 60); });
 test('a boss in mid-air cannot be hit', () => { const S = make(); S.callBoss(); S.boss.air = 0.5; S.rebuild(); const hp = S.boss.hp; S.blast(S.boss.x, S.boss.y, 50, 5, 0, 'bomb'); assert.equal(S.boss.hp, hp); });
 test('the same seed plays the same night', () => { const go = () => { const S = new PN.Sim(PN.stage('s1'), { seed: 12 }), b = new PN.Bot(S, 0.7, 4); run(S, 0); for (let i = 0; i < 1200; i++) { b.step(1 / 60); S.step(1 / 60); } return [S.kills, S.score, S.p.x.toFixed(4)]; }; assert.deepEqual(go(), go()); });
 test('every word exists in both languages', () => {
@@ -157,8 +157,29 @@ test('each fortune stick gives one thing and takes another', () => {
 test('two spells of rank three make their couplet once', () => { for (const id in PN.PAIRS) { const S = make(), [a, b] = PN.PAIRS[id]; S.spells = { [a]: 3, [b]: 2 }; S.match(); assert.ok(!S.paired(id)); S.spells[b] = 3; S.match(); S.match(); assert.ok(S.paired(id)); assert.equal(seen(S, 'pair').length, 1); field(S, 200, 260); run(S, 9); assert.ok(S.kills > 5, id); } });
 test('one keg sets off the next', () => { const S = make(); for (let i = 0; i < 6; i++) still(S, 'bang', 300 + i * 50, 300); S.hurtFoe(S.foes[0], 1e6, 0, 0, 0, 'bomb'); run(S, 3); assert.equal(S.kills, 6); assert.equal(S.bestChain, 6); });
 test('the golden shell shrugs off spells and cracks at the third blow of her own', () => {
-  const S = make({ trick: 'gold' }); S.callBoss(); const e = S.boss; S.hurtFoe(e, e.top * 0.6, 0, 0, 0, 'bomb'); assert.equal(e.armour, 3); const hp = e.hp; S.hurtFoe(e, 100, 0, 0, 0, 'bomb'); assert.ok(hp - e.hp < 20); for (let i = 0; i < 3; i++) { S.p.inv = 1e9; S.hurtFoe(e, 1, 0, 0, 0, 'string'); run(S, 0.8); } assert.equal(e.armour, 0); assert.equal(seen(S, 'shellbreak').length, 1);
+  const S = make({ trick: 'gold', acts: [['charge'], ['charge']] }); S.callBoss(); const e = S.boss; S.hurtFoe(e, e.top * 9, 0, 0, 0, 'bomb'); assert.equal(e.armour, 3); e.guard = 0; const hp = e.hp; S.hurtFoe(e, 100, 0, 0, 0, 'bomb'); assert.ok(hp - e.hp < 20); for (let i = 0; i < 3; i++) { S.p.inv = 1e9; S.hurtFoe(e, 1, 0, 0, 0, 'string'); run(S, 0.8); } assert.equal(e.armour, 0); assert.equal(seen(S, 'shellbreak').length, 1);
 });
 test('every surprise runs its course, and the count of the night still adds up', () => {
   for (const k of PN.SURPRISES) { const S = make({ total: 4000 }); S.p.inv = 1e9; S.surprise(k); run(S, 12); assert.equal(S.sent - S.kills, S.foes.filter((e) => !e.dead).length, k); if (k === 'fever') assert.ok(S.fever <= 0); else assert.ok(S.sent > 0, k); }
 });
+/* The great Nian in three acts */
+const duel = (moves, act) => { const S = make({ acts: [moves, moves, moves] }); S.callBoss(); const e = S.boss; e.x = S.p.x + 260; e.y = S.p.y; for (const q of e.segs) { q.x = e.x; q.y = e.y; } e.act = act || 1; e.mt = 0; S.p.max = S.p.hp = 1e6; return S; };
+test('no blow skips an act: each one stops at its mark, cannot be hurt while it changes, and only the last ends it', () => {
+  const S = make({ acts: [['charge'], ['ring'], ['rain']], trick: 'ring' }); S.callBoss(); const e = S.boss; S.p.inv = 1e9;
+  for (const [i, at] of PN.BOSS.at.entries()) { S.hurtFoe(e, 1e9, 0, 0, 0, 'ult'); assert.equal(e.hp, e.top * at); assert.equal(e.act, i + 2); S.hurtFoe(e, 1e9, 0, 0, 0, 'ult'); assert.equal(e.hp, e.top * at); run(S, PN.BOSS.shift + 0.1); }
+  assert.deepEqual(seen(S, 'rage').map((q) => q.kind), ['ring', 'last']); S.hurtFoe(e, 1e9, 0, 0, 0, 'ult'); assert.equal(S.boss, null); assert.equal(S.zones.length + S.blobs.length, 0);
+});
+test('out of breath it takes about four times as much as on its feet', () => { const hit = (mode) => { const S = make({ acts: [['charge']] }); S.callBoss(); const e = S.boss, hp = e.hp; e.mode = mode; S.hurtFoe(e, 10, 0, 0, 0, 'bomb'); return hp - e.hp; }; const k = hit('dizzy') / hit('roam'); assert.ok(k > 3.5 && k < 5, k); });
+test('every move of every night runs its course and leaves the boss open; each has a name on screen', () => {
+  const all = new Set(); for (const id in PN.ACTS) for (const act of PN.ACTS[id]) for (const m of act) all.add(m); assert.ok(all.size > 10);
+  for (const m of all) for (const act of [1, 3]) { const S = duel([m], act); S.boss.chain = 0; S.p.inv = 1e9; let open = false; for (let i = 0; i < 60 * 14 && !open; i++) { S.step(1 / 60); open = S.boss.mode === 'dizzy'; assert.ok(Number.isFinite(S.boss.x + S.p.x)); } assert.ok(open, m + ' act ' + act); assert.ok(PN.STR.zh['mv_' + m.split(':')[0]], m); }
+  for (const s of PN.STAGES) assert.equal(new PN.Sim(s, { seed: 1 }).acts.length, 3, s.id);
+});
+test('every mark on the ground is seen for a second before it hurts, and stepping off it is enough', () => {
+  for (const stay of [true, false]) { const S = make(); S.callBoss(); const e = S.boss; e.x = 600; e.mode = 'dizzy'; e.mt = 1e9; S.zones.push({ k: 'disc', x: 0, y: 0, r: 72, t: 0, dur: 1.05 }, { k: 'lane', x: -300, y: 0, ax: 1, ay: 0, L: 640, w: 66, t: 0, dur: 1.1 }); run(S, 0.95, 0, stay ? 0 : 1); assert.equal(S.p.hp, 100); run(S, 0.3, 0, stay ? 0 : 1); assert.equal(S.p.hp < 100, stay); assert.equal(S.zones.length, 0); }
+});
+test('the running ring is safe in its two gaps and can be dashed through', () => {
+  const go = (gap, dash) => { const S = make(); S.callBoss(); const e = S.boss; e.x = -260; e.y = 0; e.mode = 'dizzy'; e.mt = 1e9; S.shock(e); S.zones[0].gap = gap; S.p.ax = -1; for (let i = 0; i < 90; i++) { if (dash && S.zones[0] && S.zones[0].R > 200) { S.input.x = -1; S.dash(); } S.step(1 / 60); if (dash && S.dashT <= 0 && S.p.x < -60) break; } return S.p.hp; };
+  assert.equal(go(0), 100); assert.equal(go(Math.PI), 100); assert.ok(go(Math.PI / 2) < 100); assert.equal(go(Math.PI / 2, true), 100);
+});
+test('leading a charge into the wall ends the whole string of them', () => { const S = duel(['charge:3'], 3), e = S.boss; S.p.x = 700; S.p.y = 0; e.x = 420; e.y = 0; S.p.inv = 1e9; run(S, 2.2); assert.equal(seen(S, 'wall').length, 1); assert.equal(e.mode, 'dizzy'); });

@@ -114,7 +114,7 @@
       for (const f of F) if (f.elite && this.seen(f.x, f.y, 60)) this.add('glow', f.x, f.y - 26, 86, 86, 0, [1, 0.7, 0.2], 0.3);
       const lit = (0.4 + 0.6 * calm) * 0.8, rich = this.grade !== 'low';
       if (alive && S.wheel.length && rich) { const R0 = S.wheel[0].R / 0.66; G.art(5, p.x, p.y - 8, R0, R0, t, 0, 0.3, this.flame, [0.35, 0.7, 1], (0.42 + Math.min(0.2, S.level * 0.008)) * lit * (0.5 + 0.5 * S.heat)); }
-      if (rich) for (const f of S.fires) if (!f.low && this.seen(f.x, f.y, 150)) { const a = Math.min(1, f.t * 4, (f.dur - f.t) * 3); G.art(2, f.x, f.y - f.r * 1.4, f.r * 0.85, f.r * 1.55, t, 0, (f.x * 0.013) % 1, [1, 0.66, 0.2], [0.95, 0.2, 0.05], a * 0.75 * lit); }
+      if (rich) for (const f of S.fires) if (!f.low && this.seen(f.x, f.y, 150)) { const a = Math.min(1, f.t * 4, (f.dur - f.t) * 3); G.art(2, f.x, f.y - f.r * 1.4, f.r * 0.85, f.r * 1.55, t, 0, (f.x * 0.013) % 1, [1, 0.9, 0.72], [0.55, 0.5, 0.95], a * 0.75 * lit); }
       if (S.whirl) { const w = S.whirl, a = Math.min(1, w.t * 4, (w.dur - w.t) * 6 + 0.4), z = w.r * (1.05 - 0.25 * Math.pow(w.t / w.dur, 3)); G.art(0, w.x, w.y, z, z * 0.9, t, 0, 0.5, [0.72, 0.52, 1], [0.2, 0.3, 0.95], a * lit); }
       for (let i = 0; i < fx.arts.n; i++) { const q = fx.arts.a[i], u = 1 - q.life / q.max; if (this.seen(q.x, q.y, Math.max(q.w, q.h))) G.art(q.k, q.x, q.y, q.w, q.h, t, u, q.seed, q.c1, q.c2, q.a * lit * Math.min(1, u * 7, (1 - u) * 3)); }
       for (const c of S.picks) if (this.seen(c.x, c.y, 10) && ((t * 1.3 + c.x * 0.013) % 1) < 0.12) this.add('flare', c.x + 3, c.y - 10, 20, 20, 0, [1, 0.9, 0.6], 0.8);
@@ -123,7 +123,7 @@
       const W = this.waveData, scale = this.k * z / this.H, bend = fx.calm ? 0.3 : 1, wh = S.whirl, ux = (x) => (x - cx) * kx * 0.5 + 0.5, uy = (y) => 0.5 - (y - cy) * ky * 0.5; let n = 0;
       for (let i = 0; i < fx.waves.n; i++) { const w = fx.waves.a[i], u = 1 - w.life / w.max; W[n++] = ux(w.x); W[n++] = uy(w.y); W[n++] = w.r * scale * (1 - Math.pow(1 - u, 2)); W[n++] = w.s * (1 - u) * bend; }
       const H = this.heroAt; H[0] = ux(p.x); H[1] = uy(p.y - 26); H[2] = 96 * scale; H[3] = clear * 0.55; const low = p.hp < p.max * 0.3 && S.state === 'play' && !o.demo;
-      G.compose({ T: t, waves: W, waveN: n / 4, hero: H, hole: wh && [ux(wh.x), uy(wh.y), wh.r * 1.25 * scale, Math.min(1, wh.t * 3, (wh.dur - wh.t) * 8) * bend], bloom: D.bloom * calm, dim: Math.max(o.dim || 0, S.ultT > 0 ? 0.3 : 0), red: Math.max(fx.red, low ? 0.45 + 0.25 * Math.sin(t * 7) : 0) });
+      G.compose({ T: t, waves: W, waveN: n / 4, hero: H, hole: wh && [ux(wh.x), uy(wh.y), wh.r * 1.25 * scale, Math.min(1, wh.t * 3, (wh.dur - wh.t) * 8) * bend], bloom: D.bloom * calm, dim: Math.max(o.dim || 0, S.ultT > 0 ? 0.42 : 0, S.whirl ? 0.3 : 0, S.burns.length ? 0.3 : 0, Math.min(0.42, fx.hush)), red: Math.max(fx.red, low ? 0.45 + 0.25 * Math.sin(t * 7) : 0) });
 
       /* ---- on top of the finished picture ---- */
       G.target(null); G.camera(cx, cy, kx, ky); G.mode(0); G.bind(this.atlas);
@@ -193,7 +193,7 @@
       const G = this.gl, still = this.fx.calm;
       for (const f of S.foes) {
         if (f.mode === 'aim') {
-          const boss = f.type === 'boss', L = boss ? 560 : 290, w = boss ? 92 : 34, a = Math.atan2(f.ay, f.ax), u = PN.clamp(1 - f.mt / (boss ? 0.95 : 0.8), 0, 1), at = (d, o, l, h, c) => this.box(f.x + f.ax * d - f.ay * o, f.y + f.ay * d + f.ax * o, l, h, a, c);
+          const boss = f.type === 'boss', L = boss ? 560 : 290, w = boss ? 92 : 34, a = Math.atan2(f.ay, f.ax), u = PN.clamp(1 - f.mt / (boss ? f.aimT : 0.8), 0, 1), at = (d, o, l, h, c) => this.box(f.x + f.ax * d - f.ay * o, f.y + f.ay * d + f.ax * o, l, h, a, c);
           at(L / 2, 0, L, w, rgba(0.62, 0.02, 0.1, 0.34)); at(L * u / 2, 0, L * u, w, rgba(0.95, 0.12, 0.14, 0.42)); for (const o of [-1, 1]) { at(L / 2, o * w / 2, L, 6, rgba(0.2, 0.02, 0.08, 0.9)); at(L / 2, o * w / 2, L, 3, rgba(1, 0.86, 0.3, 1)); }
           const gap = boss ? 70 : 48, run = still ? 0 : (t * 150) % gap; for (let d = gap * 0.4 + run; d < L - 8; d += gap) { this.sp('arrow', f.x + f.ax * d, f.y + f.ay * d, w / 40, a, rgba(0.2, 0.02, 0.08, 0.85)); this.sp('arrow', f.x + f.ax * d, f.y + f.ay * d, w / 52, a, rgba(1, 0.9, 0.4, 1)); }
           this.alarm(f.x, f.y - (boss ? 178 : 66), boss ? 1.5 : 0.9, t);
@@ -236,8 +236,8 @@
         const R = S.wheel[0].R, dim = 0.45 + 0.55 * S.heat;
         for (const q of S.wheel) { const c = WHEEL[q.kind], n = arc(R, q.a, 1.05, 12); G.ribbon(T, n, 30, c[0], c[1], c[2], 0.5 * dim); G.ribbon(T, 8, 11, Math.min(1, c[0] + 0.25), Math.min(1, c[1] + 0.25), Math.min(1, c[2] + 0.2), 0.8 * dim); const f = 1 + 0.15 * Math.sin(t * 31 + q.a); this.add('glow', q.x, q.y - 8, 58 * f, 58 * f, 0, c, 0.5 * dim); this.add('flare', q.x, q.y - 8, 66 * f, 66 * f, q.kind === 1 ? t * 21 : t * 5, q.kind === 1 ? [0.85, 0.95, 1] : [1, 0.88, 0.6], 0.8 * dim); }
       }
-      if (S.spells.sparkler && S.orbs && S.state === 'play') { const big = S.spells.sparkler > 5 ? 1.4 : 1; for (const q of S.orbs) { const n = arc(Math.hypot(q.x - p.x, q.y - p.y), q.a, -0.75, 8); G.ribbon(T, n, 20 * big, 1, 0.76, 0.4, 0.6); this.add('flare', q.x, q.y - 8, 56 * big, 56 * big, t * 11 + q.a, [1, 0.92, 0.7], 0.85); } }
-      for (const q of S.shots) { if (q.t < 0 || !this.seen(q.x, q.y, 40)) continue; if (q.kind === 'bee') { const a = Math.atan2(q.vy, q.vx); this.add('streak', q.x - Math.cos(a) * 20, q.y - 10 - Math.sin(a) * 20, 54, 10, a, [1, 0.8, 0.34], 0.95); } else { if (q.trailN > 1) { G.ribbon(q.trail, q.trailN, 17, 1, 0.5, 0.16, 0.75); G.ribbon(q.trail, Math.min(5, q.trailN), 7, 1, 0.88, 0.5, 0.9); } this.add('glow', q.x, q.y - 12, 34, 34, 0, hot, 0.6); } }
+      if (S.spells.sparkler && S.orbs && S.state === 'play') { const big = S.spells.sparkler > 5 ? 1.4 : 1; for (const q of S.orbs) { const n = arc(Math.hypot(q.x - p.x, q.y - p.y), q.a, -0.75, 8); G.ribbon(T, n, 20 * big, 1, 0.5, 0.74, 0.7); this.add('flare', q.x, q.y - 8, 56 * big, 56 * big, t * 11 + q.a, [1, 0.8, 0.9], 0.85); } }
+      for (const q of S.shots) { if (q.t < 0 || !this.seen(q.x, q.y, 40)) continue; if (q.kind === 'bee') { const a = Math.atan2(q.vy, q.vx); this.add('streak', q.x - Math.cos(a) * 20, q.y - 10 - Math.sin(a) * 20, 54, 10, a, PN.SIGNS.bee, 0.95); } else { if (q.trailN > 1) { G.ribbon(q.trail, q.trailN, 17, 1, 0.5, 0.16, 0.75); G.ribbon(q.trail, Math.min(5, q.trailN), 7, 1, 0.88, 0.5, 0.9); } this.add('glow', q.x, q.y - 12, 34, 34, 0, hot, 0.6); } }
       // Where a banger will land: a ring of beads drawing in, the breath before the blast
       for (const b of S.bombs) if (b.t > 0) { const u = b.t / b.dur, x = PN.lerp(b.x0, b.x, u), y = PN.lerp(b.y0, b.y, u) - Math.sin(u * Math.PI) * 130, w = b.r * 2 * (1.5 - 0.6 * u); this.add('flare', x, y, 40, 40, t * 12, hot, 0.85); this.add('dash', b.x, b.y, w, w * 0.88, t * 2, [1, 0.5, 0.2], 0.2 + 0.4 * u); }
       for (const d of S.dragons) { let n = 0; for (let i = 0; i < d.tail.length && n < 24; i += 2) { T[n * 2] = d.tail[i].x; T[n * 2 + 1] = d.tail[i].y - 14 + Math.sin(t * 12 - i * 0.5) * 4; n++; } G.ribbon(T, n, d.r * 2.1, 1, 0.36, 0.1, 0.42); G.ribbon(T, n, d.r * 1.1, 1, 0.66, 0.24, 0.36); this.add('glow', d.x, d.y - 14, d.r * 3, d.r * 3, 0, hot, 0.36); }
@@ -297,18 +297,22 @@
         else if (this.look === 2) { if (pass === 'scene') this.sp('skylamp', x, y, s * 0.95, Math.sin(t + i) * 0.12); else add('glow', x, y, 74 * s, 74 * s, 0, [1, 0.6, 0.25], 0.4); } else if (this.look === 0 && pass === 'glow') add('glow', x, y, 11 * s, 11 * s, 0, [1, 0.6, 0.25], 0.75 * Math.abs(Math.sin(t * 1.7 + i)));
       }
     }
+    // One figure per knot of beasts, swelling as its hits add up. Those go behind her so her face stays clear; her own losses go in front.
+    figures(u, hers) {
+      const G = this.gl, fx = this.fx;
+      for (let i = 0; i < fx.nums.n; i++) {
+        const w = fx.nums.a[i], own = w.f === 'h'; if (own !== hers) continue; const v = Math.round(w.v), big = own ? 1 : Math.min(1.1, 0.4 + Math.log10(1 + v) * 0.19) * (w.crit ? 1.45 : 1), s = big * u * (1 + 0.38 * w.pop * w.pop), a = Math.min(1, w.life * 5), c = rgba(1, 1, 1, a), fl = w.crit ? rgba(1, 0.45, 0.12, 0.45) : 0, rise = 1 - Math.pow(1 - Math.min(1, w.t / 0.7), 2), y = w.y - rise * 34, x0 = w.x + w.dir * rise, str = (own ? '-' : '') + v, G0 = GLYPH[w.f]; let l = 0; for (let k = 0; k < str.length; k++) l += this.S[G0[str[k]]].adv * s; let x = x0 - l / 2; for (let k = 0; k < str.length; k++) { const g = this.S[G0[str[k]]], d = g.adv * s; G.quad(g, x + d / 2, y, g.w * s, g.h * s, 0, c, fl); x += d; }
+      }
+    }
     overlay(S, dt, t, V) {
-      const p = S.p, fx = this.fx, G = this.gl, u = 1 / Math.max(0.75, this.k), alive = S.state !== 'lost'; if (S.state === 'play') { this.propMarks(S, t, V); this.warnings(S, t); }
+      const p = S.p, fx = this.fx, G = this.gl, u = 1 / Math.max(0.75, this.k), alive = S.state !== 'lost'; this.signs(S, t); if (S.state === 'play') { this.propMarks(S, t, V); this.warnings(S, t); this.bossMarks(S, t); }
       for (const q of S.relics) if (q.cd <= 0) this.sp('arrow', q.x, q.y - 104 + Math.sin(t * 6) * 6, 1.5, Math.PI / 2, rgba(1, 0.85, 0.35, 1));
       // Surrounded: a red ring just outside her wheel closes in again and again, tighter the longer she stands
       if (S.surrounded && S.state === 'play') { const u = fx.calm ? 1 : (t * 0.9) % 1, w = 2 * ((S.wheel.length ? S.wheel[0].R : 60) + 30 + 50 * S.heat), q = w * (1.35 - 0.35 * u); G.quad(this.S.dash, p.x, p.y - 8, w * 1.02, w * 0.96, -t * 0.5, rgba(0.2, 0.02, 0.08, 0.8), 0); G.quad(this.S.dash, p.x, p.y - 8, w, w * 0.94, -t * 0.5, rgba(1, 0.2, 0.18, 1), 0); G.quad(this.S.ring, p.x, p.y - 8, q, q * 0.94, 0, rgba(1, 0.14, 0.12, 0.3 + 0.5 * u), 0); }
-      if (S.pet && alive) this.upright(S, 8, S.pet, t); if (alive) this.hero(S, p, t);
+      this.figures(u, false); if (S.pet && alive) this.upright(S, 8, S.pet, t); if (alive) this.hero(S, p, t);
       if (S.state === 'play') { const w = 46, h = PN.clamp(p.hp / p.max, 0, 1), y = p.y + 14; this.box(p.x, y, w + 6, 11, 0, rgba(1, 0.76, 0.26, 1)); this.box(p.x, y, w + 3, 8, 0, rgba(0.16, 0.05, 0.1, 1)); this.box(p.x - w / 2 * (1 - h), y, w * h, 5.5, 0, h > 0.3 ? rgba(0.42, 0.86, 0.36, 1) : rgba(1, 0.3, 0.25, 1)); }
-      // One figure per knot of beasts, swelling as its hits add up
-      for (let i = 0; i < fx.nums.n; i++) {
-        const w = fx.nums.a[i], own = w.f === 'h', v = Math.round(w.v), big = own ? 1 : Math.min(1.1, 0.4 + Math.log10(1 + v) * 0.19) * (w.crit ? 1.45 : 1), s = big * u * (1 + 0.38 * w.pop * w.pop), a = Math.min(1, w.life * 5), c = rgba(1, 1, 1, a), fl = w.crit ? rgba(1, 0.45, 0.12, 0.45) : 0, rise = 1 - Math.pow(1 - Math.min(1, w.t / 0.7), 2), y = w.y - rise * 34, x0 = w.x + w.dir * rise, str = (own ? '-' : '') + v, G0 = GLYPH[w.f]; let l = 0; for (let k = 0; k < str.length; k++) l += this.S[G0[str[k]]].adv * s; let x = x0 - l / 2; for (let k = 0; k < str.length; k++) { const g = this.S[G0[str[k]]], d = g.adv * s; G.quad(g, x + d / 2, y, g.w * s, g.h * s, 0, c, fl); x += d; }
-      }
-      for (let i = 0; i < fx.words.n; i++) { const w = fx.words.a[i], a = Math.min(1, w.t * 7), s = (a < 1 ? 1.9 - 0.9 * a : 1) * u, out = Math.min(1, (w.dur - w.t) * 5); this.sp(w.s, w.x, w.y - w.t * 26, s, 0, rgba(1, 1, 1, out)); }
+      this.figures(u, true);
+      for (let i = 0; i < fx.words.n; i++) { const w = fx.words.a[i], a = Math.min(1, w.t * 7), s = (a < 1 ? 1.9 - 0.9 * a : 1) * u, out = Math.min(1, (w.dur - w.t) * 5); this.sp(w.s, w.x, w.y - w.t * 26 - (S.ultT > 0 ? 48 : 0), s, 0, rgba(1, 1, 1, out)); }
       const b = S.boss; if (b) { const dx = b.x - this.cx, dy = b.y - 40 - this.cy, w = V.w - 34, h = V.h - 92; if (Math.abs(dx) > w + 30 || Math.abs(dy) > h + 60) { const m = Math.min(w / Math.abs(dx), h / Math.abs(dy)), a = Math.atan2(dy, dx); this.gl.quad(this.S.disc, this.cx + dx * m, this.cy + dy * m, 44, 44, 0, rgba(0.76, 0.08, 0.13, 0.95), 0); this.sp('arrow', this.cx + dx * m, this.cy + dy * m, 0.9 + 0.1 * Math.sin(t * 10), a); } }
     }
   };

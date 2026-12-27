@@ -1,7 +1,7 @@
 /* Paints every sprite once, as paper cut-outs with a cream edge, into one texture. Sizes are world units. */
 (function () {
   'use strict';
-  const PN = globalThis.PN, TAU = Math.PI * 2, SIZE = 2048, TALL = 2304;
+  const PN = globalThis.PN, TAU = Math.PI * 2, SIZE = 2048, TALL = 2560;
   const CREAM = '#fff3d9', INK = '#2a1420', RED = '#e2322d', DEEP = '#a81c25', GOLD = '#ffc23d', AMBER = '#f08a1d';
   PN.INK = { CREAM, INK, RED, DEEP, GOLD, AMBER };
   /* Firework colours by monster: little, fat, thief, bull, water, boss */
@@ -153,6 +153,8 @@
     const word = (name, s, size, fill, edge) => { const m = el(4, 4).getContext('2d'), f = `900 ${size}px "GoRound TC",sans-serif`; m.font = f; const w = m.measureText(s).width + 18, h = size * 1.3 + 8; cut(name, [-w / 2, -h / 2, w, h], size > 50 ? 1.7 : 2, 4, (c) => { c.font = f; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = fill; c.fillText(s, 0, size * 0.04); }, edge); S[name].adv = w - 18; };
     for (const d of '-0123456789') { word('h' + d, d, 40, '#ff5a4a', '#fff3d9'); word('b' + d, d, 24, '#ffe27a', '#7a1420'); }
     word('lvup', PN.t('levelup'), 34, '#ffe27a', '#c3161f'); word('awake', PN.t('awaken'), 46, '#ffe27a', '#c3161f');
+    // Her four moves are called by name, each in the colour of its own signs
+    word('w_string', PN.t('mid'), 38, '#ffd9c2', '#c3161f'); word('w_dash', PN.t('dash'), 38, '#fff0b8', '#c4560a'); word('w_vortex', PN.t('whirl'), 38, '#f3e2ff', '#5a23a8'); word('w_ult', PN.t('big'), 50, '#fff3c4', '#b3541e');
     return { canvas: cv, S, used: py + row };
   };
 })();

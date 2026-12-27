@@ -1,4 +1,4 @@
-/* The tasks, surprises, couplets and boss tricks of data/nights.js. Same rules as sim.js: no DOM, and every
+/* The tasks, surprises and couplets of data/nights.js. Same rules as sim.js: no DOM, and every
    random choice comes from the night's own generator. These are methods of PN.Sim, kept apart to stay readable. */
 (function () {
   'use strict';
@@ -8,9 +8,7 @@
   /* A vigil fire burns for this long untouched, and faster with beasts on it. Stepping close feeds it. */
   const FUEL = 22, FEED_R = 66, SNUFF = 0.0045;
   const GOLD_MAX = 5, GOLD_OUT = 6, GOLD_SLOW = 0.04, TOUCH = 46, ALTAR_R = 78;
-  const LURE = 230, FEVER = 8, THIEF_TIME = 16, ARMOUR = 3, ARMOUR_TIME = 20;
-  /* What her own hand set off. Only this cracks a boss's golden shell. */
-  const BY_HAND = { string: 1, dash: 1, vortex: 1, collapse: 1, ult: 1, relic: 1 };
+  const LURE = 230, FEVER = 8, THIEF_TIME = 16;
 
   // Copied as descriptors, so that getters stay getters
   Object.defineProperties(PN.Sim.prototype, Object.getOwnPropertyDescriptors({
@@ -135,28 +133,6 @@
     stepCoil(d, dt) {
       const p = this.p, k = this.spells.dragon || 3; d.t += dt; d.a += dt * 2.5; d.r = (36 + k * 2) * this.wide; const R = 205 + Math.sin(d.t * 1.3) * 34; d.x = p.x + Math.cos(d.a) * R; d.y = p.y + Math.sin(d.a) * R * 0.88; d.tail.unshift({ x: d.x, y: d.y }); if (d.tail.length > 46) d.tail.pop();
       if ((d.tick -= dt) <= 0) { d.tick = 0.13; const dmg = PN.SPELLS.dragon.dmg[k - 1] * 0.42; this.blast(d.x, d.y, d.r, dmg, 110, 'dragon'); const m = d.tail[24]; if (m) this.blast(m.x, m.y, d.r * 0.75, dmg * 0.5, 0, 'dragon'); }
-    },
-
-    /* ---- the great Nian's second wind ---- one new trick per night, below half health */
-    rage(e) {
-      e.raged = true; const m = this.stage.trick; if (!m) return; const kind = this.stage.endless ? ['ring', 'douse', 'gold', 'spiral'][(this.round - 1) % 4] : m; this.ev('rage', { x: e.x, y: e.y, kind });
-      if (kind === 'gold') { e.armour = ARMOUR; e.armourT = ARMOUR_TIME; e.crackAt = -9; } else e.trick = kind; if (e.mode === 'roam' || e.mode === 'dizzy') { e.mode = 'roam'; e.mt = 0.5; }
-    },
-    /* Returns how much of the blow gets through */
-    shell(e, src) {
-      if (!e.armour) return 1; if (BY_HAND[src] && this.t - e.crackAt > 0.7) { e.crackAt = this.t; e.armour--; this.ev('shellhit', { x: e.x, y: e.y, left: e.armour }); if (!e.armour) { this.ev('shellbreak', { x: e.x, y: e.y }); this.dizzy(e, 4); return 1; } } return 0.12;
-    },
-    spit(e, a, v) { const x = e.x + Math.cos(a) * 44, y = e.y - 14 + Math.sin(a) * 40; this.blobs.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, hit: 12 }); },
-    stepTrick(e, dt) {
-      if (e.mode === 'ring') {
-        // Two rings of water with a gap to slip through. The second gap is elsewhere.
-        if (e.mt < 1.1 && e.shot < 2 && e.mt < 1.1 - e.shot * 0.75) { const gap = this.rng() * TAU, n = 26; for (let i = 0; i < n; i++) { const a = gap + 0.55 + i / (n - 1) * (TAU - 1.1); this.spit(e, a, 172); } e.shot++; this.ev('spray', { x: e.x, y: e.y }); } if (e.mt < 0) this.dizzy(e, 1.8);
-      } else if (e.mode === 'spiral') {
-        if (e.mt < 3.2) { e.shot += dt * 15; while (e.shot >= 1) { e.shot--; e.spin += 0.23; for (let k = 0; k < 2; k++) this.spit(e, e.spin + k * Math.PI, 158); } } if (e.mt < 0) this.dizzy(e, 2.2);
-      } else if (e.mode === 'douse' && e.mt < 0) {
-        const g = this.goal; if (g && g.lamps && !g.done) for (const q of g.lamps) if (q.fuel > 0) { q.fuel = 0; this.ev('lampout', { x: q.x, y: q.y }); }
-        const n = 18; for (let i = 0; i < n; i++) this.spit(e, i / n * TAU, 140); this.ev('spray', { x: e.x, y: e.y, wind: true }); this.dizzy(e, 1.6);
-      }
     }
   }));
 })();

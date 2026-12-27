@@ -94,6 +94,13 @@
         case 'coin': if (gate('coin', 45)) this.tone(1568, 0.09, 'triangle', 0.055, 2093); break;
         case 'aim': this.tone(330, 0.12, 'square', 0.08); this.tone(330, 0.12, 'square', 0.08, 0, AC.currentTime + 0.18); break;
         case 'roar': case 'boss': this.tone(105, 1, 'sawtooth', 0.26, 55); this.noise(0.9, 0.24, 500, 160); if (e.t === 'boss') { this.boss = true; this.gong(0.4, 98); } break;
+        case 'strike': if (gate('strike', 90)) { this.tone(120, 0.4, 'sine', 0.5, 34); this.noise(0.3, 0.26, 1400, 110, 'lowpass'); } break;
+        case 'split': if (gate('split', 90)) { this.tone(80, 0.6, 'sine', 0.75, 26); this.noise(0.5, 0.42, 1100, 80, 'lowpass'); } break;
+        case 'crackle': this.noise(0.9, 0.18, 200, 1800, 'bandpass'); this.drum(0.5, 70); break;
+        case 'breath': this.noise(2.5, 0.34, 500, 1500, 'bandpass', 0, 0, 1.2); this.tone(90, 2.5, 'sawtooth', 0.14, 70); break;
+        case 'sweep': case 'pull': this.tone(e.t === 'pull' ? 70 : 180, e.t === 'pull' ? 2.2 : 0.9, 'sawtooth', 0.18, e.t === 'pull' ? 230 : 420); this.noise(e.t === 'pull' ? 2.2 : 0.9, 0.2, 300, 2400, 'bandpass'); break;
+        case 'rain': case 'cross': this.tone(330, 0.12, 'square', 0.08); this.tone(247, 0.2, 'square', 0.08, 0, AC.currentTime + 0.16); break;
+        case 'shock': this.noise(0.8, 0.22, 900, 200, 'bandpass'); break;
         case 'wall': case 'land': this.tone(95, 0.55, 'sine', 0.85, 28); this.noise(0.4, 0.4, 700, 80, 'lowpass'); break;
         case 'hurt': if (gate('hurt', 220)) { this.tone(240, 0.3, 'sawtooth', 0.17, 70); this.noise(0.2, 0.2, 900, 200); } break;
         case 'heal': this.run([0, 4, 7, 9], 0.08, 4, 0.18); break;
