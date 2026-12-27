@@ -1,7 +1,11 @@
-/* Entry point: input, the fixed-step loop, and moving between screens */
-(function () {
+/* The original game's entry: input, the fixed-step loop, and moving between screens.
+   Nothing here runs until src/v2/app.js hands over; while V2 is up, this side stays asleep. */
+globalThis.PN.bootOld = function () {
   'use strict';
-  const PN = globalThis.PN, $ = (id) => document.getElementById(id), STEP = 1 / 60, ui = PN.ui, audio = PN.audio, cv = $('game');
+  const PN = globalThis.PN; if (PN.wakeOld) { PN.wakeOld(); return; }
+  const awake = (f) => (e) => { if (PN.live !== 2) f(e); }, addEventListener = (n, f, o) => globalThis.addEventListener(n, awake(f), o), listen = (n, f, o) => globalThis.document.addEventListener(n, awake(f), o);
+  let ticking = false; PN.wakeOld = () => { ui.show(mode); last = performance.now(); audio.boss = false; if (!ticking && !/[?&]still/.test(location.search)) { ticking = true; requestAnimationFrame(frame); } };
+  const $ = (id) => document.getElementById(id), STEP = 1 / 60, ui = PN.ui, audio = PN.audio, cv = $('game');
   PN.save.load(); PN.lang = PN.pickLang(); ui.statics();
   let R, S, bot = null, mode = 'title', acc = 0, last = 0, ema = 16, warm = 0, endT = 0, showT = 0, keyboard = false, tips = {};
   const keys = new Set(), ptr = { id: null, ox: 0, oy: 0, x: 0, y: 0 }, mouse = { on: false, go: false, x: 0, y: 0 };
@@ -78,14 +82,14 @@
   const zoomed = () => !!window.visualViewport && visualViewport.scale > 1.02, hard = { passive: false, capture: true };
   let tapAt = -1e9, from = null;
   const isInput = (e) => e.target.closest && e.target.closest('input');
-  document.addEventListener('touchstart', (e) => { from = e.touches[0]; if (zoomed() || isInput(e)) return; if (e.cancelable && ((mode === 'play' && !e.target.closest('#pauseBtn')) || e.touches.length > 1)) e.preventDefault(); }, hard);
-  document.addEventListener('touchmove', (e) => { if (!zoomed() && e.cancelable && (mode === 'play' || e.touches.length > 1)) e.preventDefault(); }, hard);
-  document.addEventListener('touchend', (e) => {
+  listen('touchstart', (e) => { from = e.touches[0]; if (zoomed() || isInput(e)) return; if (e.cancelable && ((mode === 'play' && !e.target.closest('#pauseBtn')) || e.touches.length > 1)) e.preventDefault(); }, hard);
+  listen('touchmove', (e) => { if (!zoomed() && e.cancelable && (mode === 'play' || e.touches.length > 1)) e.preventDefault(); }, hard);
+  listen('touchend', (e) => {
     const quick = e.timeStamp - tapAt < 500; tapAt = e.timeStamp; if (!quick || !e.cancelable || isInput(e)) return; e.preventDefault();
     const b = e.target.closest && e.target.closest('button'), t = e.changedTouches[0]; if (b && from && Math.hypot(t.clientX - from.clientX, t.clientY - from.clientY) < 14 && !b.classList.contains('cast') && b.contains(document.elementFromPoint(t.clientX, t.clientY))) b.click();
   }, hard);
-  for (const n of ['gesturestart', 'gesturechange']) document.addEventListener(n, (e) => { if (!zoomed()) e.preventDefault(); }, hard);
-  document.addEventListener('dblclick', (e) => e.preventDefault(), hard);
+  for (const n of ['gesturestart', 'gesturechange']) listen(n, (e) => { if (!zoomed()) e.preventDefault(); }, hard);
+  listen('dblclick', (e) => e.preventDefault(), hard);
   // Writing the viewport again makes iOS drop back to full size
   if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (!zoomed()) return; const m = document.querySelector('meta[name=viewport]'), v = m.content; m.content = v.replace('maximum-scale=1', 'maximum-scale=1.001'); setTimeout(() => { m.content = v; }, 60); });
   addEventListener('blur', () => { keys.clear(); if (mode === 'play' && !document.hasFocus()) pause(); });
@@ -102,7 +106,7 @@
   addEventListener('keyup', (e) => keys.delete(e.code));
 
   /* ---- buttons ---- */
-  document.addEventListener('click', (e) => {
+  listen('click', (e) => {
     const b = e.target.closest('button'); if (!b || b.disabled || b.classList.contains('cast') || b.dataset.slip) return; const d = b.dataset; audio.start(); audio.ui(b.classList.contains('main') || !!d.play);
     if (d.tab) { ui.tab = d.tab; ui.draw_shop(); } else if (d.buy) { const [kind, id] = d.buy.split(':'); if (PN.buy(PN.save.data, kind, id)) { PN.save.write(); if (kind === 'track' || kind === 'pet') audio.handle({ t: 'levelup' }); else audio.handle({ t: 'mastery' }); if (bot) { S.pet = null; attract(); } ui.bought = id; ui.draw_shop(); } } else if (d.go) go(d.go); else if (d.fate) play(night, d.fate); else if (b.id === 'fateSkip') play(night); else if (d.play) visit(d.play); else if (d.act) setting(d.act, b);
     else if (d.res) { if (d.res === 'days') go('calendar'); else if (d.res === 'shop') { attract(); go('shop'); } else visit(d.res === 'next' ? PN.STAGES[PN.STAGES.indexOf(S.stage) + 1].id : S.stage.id); } else if (b.id === 'startBtn' || b.id === 'shopPlay') visit((PN.STAGES.find((s) => !s.endless && !PN.save.cleared(s.id)) || PN.stage('sky')).id);
@@ -114,8 +118,8 @@
     if (act === 'flash') { s.reduceFlash = R.fx.calm = !s.reduceFlash; ui.calm(); b.textContent = PN.t(s.reduceFlash ? 'on' : 'off'); } else if (act === 'vfx') { s.vfx = VFX[(VFX.indexOf(s.vfx || 'auto') + 1) % 4]; quality(); b.textContent = PN.t('vfx_' + s.vfx); } else if (act === 'lang') { PN.lang = s.lang = PN.lang === 'zh' ? 'en' : 'zh'; ui.statics(); ui.draw_settings(); R.rebuild(); } else if (act === 'reset') { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = PN.t('resetAsk'); return; } PN.save.reset(); attract(); ui.statics(); ui.draw_settings(); }
     PN.save.write();
   }
-  document.addEventListener('input', (e) => { const k = e.target.dataset.vol; if (!k) return; PN.save.data.settings[k] = +e.target.value; audio.start(); audio.apply(); PN.save.write(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); audio.suspend(document.hidden); last = performance.now(); });
+  listen('input', (e) => { const k = e.target.dataset.vol; if (!k) return; PN.save.data.settings[k] = +e.target.value; audio.start(); audio.apply(); PN.save.write(); });
+  listen('visibilitychange', () => { if (document.hidden) pause(); audio.suspend(document.hidden); last = performance.now(); });
 
   /* ---- loop ---- */
   function drain() {
@@ -193,6 +197,7 @@
     if (was !== auto.at * 10 + auto.spare) quality();
   }
   function frame(now) {
+    if (PN.live === 2) { ticking = false; return; }
     const raw = now - last; last = now; const dt = Math.min(0.05, raw / 1000), bench = PN.debug; if (bench.before) bench.before(dt); tick(dt); if (bench.after) bench.after(performance.now() - now); ema += (Math.min(80, raw) - ema) * 0.05; if (++warm > 60) { warm = 0; adapt(); }
     requestAnimationFrame(frame);
   }
@@ -204,6 +209,6 @@
     R.fx.calm = PN.save.data.settings.reduceFlash; R.fx.onShell = () => { if (!bot) audio.shell(); }; if (matchMedia('(pointer:coarse)').matches) auto.at = 1; quality(); R.resize(); addEventListener('resize', () => R.resize());
     PN.debug = { play, go, tick, finish, quality, get mode() { return mode; }, get sim() { return S; } };
     attract(); go('title');
-    if (/[?&#]vfx\b/.test(location.search + location.hash)) { const n = document.createElement('script'); n.src = 'src/dev/preview.js'; document.body.append(n); } document.body.classList.add('ready'); last = performance.now(); if (!/[?&]still/.test(location.search)) requestAnimationFrame(frame);
+    if (/[?&#]vfx\b/.test(location.search + location.hash)) { const n = document.createElement('script'); n.src = 'src/dev/preview.js'; document.body.append(n); } document.body.classList.add('ready'); last = performance.now(); $('newBtn').addEventListener('click', () => PN.goNew()); if (!ticking && !/[?&]still/.test(location.search)) { ticking = true; requestAnimationFrame(frame); }
   });
-})();
+};
