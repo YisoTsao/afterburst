@@ -17,7 +17,8 @@
         this.apply();
       } catch (e) { AC = null; }
     },
-    apply() { if (!AC) return; const s = PN.save.data.settings; master.gain.value = this.muted ? 0 : 0.7; music.gain.value = s.music * 0.8; sfx.gain.value = s.sfx; },
+    levels: null,   // V2 brings its own volumes
+    apply() { if (!AC) return; const s = this.levels || PN.save.data.settings; master.gain.value = this.muted ? 0 : 0.7; music.gain.value = s.music * 0.8; sfx.gain.value = s.sfx; },
     suspend(on) { if (AC) on ? AC.suspend() : AC.resume(); },
     tone(fr, dur, type, vol, to, at, out) {
       if (!AC) return; const t = at || AC.currentTime, o = AC.createOscillator(), g = AC.createGain();

@@ -4,6 +4,14 @@
 
 One little girl against more than a thousand beasts on screen. Spells cast themselves; each level slides in three upgrade slips to pick from while play goes on; you steer and choose when to light the string, dash, open a whirl or call the ultimate. Lucky money from each night trains her, raises a mythical beast that fights beside her, and buys outfits.
 
+## 年獸大作戰 V2（開發中，P0、P1）
+
+打開後先進 V2：選火焰、符咒或鞭炮當本命法寶，趕跑 3,000 隻年獸，升級時暫停三選一。左上「玩原版」可以隨時回到下面介紹的原版。規格對照、改動與未實測項目在 [docs/V2_SPEC.md](docs/V2_SPEC.md)。
+
+V2 opens first: pick a weapon, clear 3,000 beasts, and choose one of three cards at each level while the game waits. 「玩原版」 at the top left returns to the original described below.
+
+V2 操作：手機左手拖曳移動，右手四鈕（放炮、漩渦可拖曳瞄準，拖遠取消）。電腦滑鼠指哪跑哪或 WASD，空白鍵衝刺，J 放炮（左鍵），K 漩渦，L 大招（右鍵），Esc 暫停。
+
 ## 開始玩 / Play
 
 用瀏覽器打開 `index.html`。不用安裝、不用建置，需要 WebGL2。`?lang=zh` 或 `?lang=en` 可指定語言。
@@ -47,6 +55,8 @@ src/data          關卡、任務、籤、對聯、年獸、法術、養成、�
 src/game          規則，不碰 DOM，可在 Node 執行
 src/render        剪紙圖集、人物與場景物件、地面、WebGL2 批次繪圖、煙火
 src/ui            選單與讀數
+src/v2            年獸大作戰 V2，規則、畫面、介面、存檔都在這裡
+art/v2            從母版切出的介面圖（tools/v2-art.py 產生）
 src/dev           特效預覽，只有 ?vfx 才載入
 tests             單元測試與機器人平衡表
 tools/fonts.mjs   改過文字後，重新產生字型子集

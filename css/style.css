@@ -188,3 +188,4 @@ body[data-screen=play] canvas#game { cursor: crosshair; }
 @media (max-width: 700px), (max-height: 480px) { .stick .pic { width: 46px; height: 46px; padding: 6px; margin: 0; } } @media (max-width: 700px) { .stick .pic { position: absolute; right: 12px; top: 12px; } #banner.small { top: 33% !important; } }
 @media (max-height: 480px) { #banner.small { top: 34%; } #banner.duo { top: 14%; left: 0; right: 0; } #banner.duo b { font-size: 26px; padding: 4px 22px 6px; } #banner.duo span { font-size: 15px; margin-top: 8px; } [data-lang=en] #duo p { display: none; } }
 #banner.duo span { padding: 2px 14px 4px; border-radius: 12px; background: var(--deep); text-shadow: none; }
+#newBtn { margin-top: 12px; pointer-events: auto; }
