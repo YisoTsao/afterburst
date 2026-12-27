@@ -173,7 +173,7 @@
   let began = false;
   function begin() {
     if (began) { if (R) { layout(); choosing(); last = performance.now(); if (!raf && !PN.still) raf = requestAnimationFrame(frame); } return; } began = true; P.load(); const d = P.data; audio.levels = d.settings; Object.assign(q, { pick: d.lastWeapon || 'fire', map: d.map, mask: d.masks.worn }); U.build(root); if (matchMedia('(pointer:coarse)').matches) root.classList.add('touch');
-    const fonts = document.fonts ? Promise.race([Promise.all(['700 20px "GoRound TC"', '900 20px "GoRound TC"'].map((f) => document.fonts.load(f, '劈年1'))), new Promise((r) => setTimeout(r, 2500))]).catch(() => {}) : Promise.resolve();
+    const fonts = document.fonts ? Promise.race([Promise.all(['700 20px "GoRound TC"', '900 20px "GoRound TC"'].map((f) => document.fonts.load(f, '劈年1敕'))), new Promise((r) => setTimeout(r, 2500))]).catch(() => {}) : Promise.resolve();
     fonts.then(() => {
       R = new PN.View3($('#v3c')); layout(); bind(); tune(); if (DEV) workshop(); choosing(); PN.debug3 = { q, start, tick, layout, stress, stats, choosing, pause, talents, jump, full, frames, P, ask, get S() { return S; }, get R() { return R; }, get mode() { return mode; }, get stage() { return stage; }, bot: (k) => { bot = k ? new PN.Bot3(S, k, 3) : null; } }; document.body.classList.add('ready3'); last = performance.now(); if (/[?&]still/.test(location.search)) PN.still = true; else raf = requestAnimationFrame(frame);
     }).catch((e) => { console.error(e); PN.goClassic(); });
