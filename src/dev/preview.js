@@ -22,8 +22,9 @@
     [L('漩渦', 'Vortex'), () => { near(160, ...far(), 240); S.vortexCd = 0; S.vortex(); }],
     [L('大招', 'Ultimate'), () => { near(300, S.p.x, S.p.y, 420); S.charge = S.chargeMax; S.ultimate(); }],
     [L('全技能同時', 'All skills'), () => { for (const id in PN.SPELLS) S.spells[id] = PN.SPELL_MAX; S.charge = S.chargeMax; S.ultimate(); S.vortexCd = S.dashCd = 0; S.vortex(); S.dash(); }],
-    [L('Boss 預警', 'Boss warnings'), () => { const b = boss(), dx = S.p.x - b.x, dy = S.p.y - b.y, d = Math.hypot(dx, dy) || 1; b.mode = 'aim'; b.ax = dx / d; b.ay = dy / d; b.mt = 0.95; }],
-    [L('Boss 死亡', 'Boss death'), () => { const b = boss(); wait(0.4, () => { if (S.boss) S.hurtFoe(b, b.hp, S.p.x, S.p.y, 0, 'bomb'); }); }]
+    [L('Boss 預警', 'Boss warnings'), () => { const b = boss(), dx = S.p.x - b.x, dy = S.p.y - b.y, d = Math.hypot(dx, dy) || 1; b.mode = 'aim'; b.ax = dx / d; b.ay = dy / d; b.mt = b.aimT = 0.95; }],
+    ...['slam:2', 'rain', 'cross', 'sweep', 'pull', 'ring:3', 'spiral:3'].map((m) => { const k = 'mv_' + m.split(':')[0]; return ['Boss ' + PN.t(k), () => { const b = boss(), [x, y] = off(-0.5, 240); S.zones.length = 0; b.x = x; b.y = y; b.act = 3; b.turn = 0; S.stage = Object.assign({}, S.stage, { acts: [[m], [m], [m]] }); S.begin(b); }]; }),
+    [L('Boss 死亡', 'Boss death'), () => { const b = boss(); wait(0.4, () => { b.act = 3; b.guard = 0; if (S.boss) S.hurtFoe(b, b.hp * 9, S.p.x, S.p.y, 0, 'bomb'); }); }]
   ];
 
   const css = document.createElement('style'); css.textContent = `

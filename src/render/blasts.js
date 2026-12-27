@@ -13,6 +13,7 @@
     violet: { ink: [0.18, 0.06, 0.32], deep: [0.4, 0.17, 0.74], mid: [0.68, 0.4, 1], hot: [1, 0.68, 0.92], cream: [1, 0.93, 1], smoke: [[0.56, 0.46, 0.72], [0.34, 0.25, 0.5]] },
     jade:   { ink: [0.03, 0.2, 0.22], deep: [0.06, 0.45, 0.42], mid: [0.2, 0.78, 0.62], hot: [0.62, 0.98, 0.76], cream: [0.94, 1, 0.9], smoke: [[0.6, 0.68, 0.6], [0.36, 0.46, 0.44]] },
     red:    { ink: [0.3, 0.03, 0.08], deep: [0.72, 0.07, 0.13], mid: [0.96, 0.22, 0.18], hot: [1, 0.68, 0.32], cream: [1, 0.94, 0.8], smoke: [[0.66, 0.5, 0.48], [0.42, 0.28, 0.32]] },
+    silver: { ink: [0.14, 0.12, 0.34], deep: [0.44, 0.46, 0.78], mid: [0.8, 0.86, 1], hot: [1, 0.94, 0.8], cream: [1, 1, 1], smoke: [[0.72, 0.74, 0.86], [0.46, 0.47, 0.66]] },
     rose:   { ink: [0.34, 0.05, 0.2], deep: [0.82, 0.16, 0.42], mid: [1, 0.42, 0.62], hot: [1, 0.76, 0.8], cream: [1, 0.95, 0.95], smoke: [[0.72, 0.56, 0.64], [0.48, 0.34, 0.44]] },
     dust:   { ink: [0.24, 0.17, 0.19], deep: [0.5, 0.38, 0.35], mid: [0.76, 0.62, 0.5], hot: [0.92, 0.8, 0.62], cream: [1, 0.94, 0.82], smoke: [[0.76, 0.66, 0.58], [0.52, 0.42, 0.42]] }
   };
@@ -34,7 +35,7 @@
     gong:     { tint: C.gold, ring: [['cloud', 'petals'], 1.08, 0.5], sparks: 8, weight: 1 },
     thunder:  { tint: C.volt, star: [['bolt0', 'bolt1'], 1.35, 0.2], ring: [['jag'], 1, 0.26], sparks: 7, mark: ['volt', 1.05, 0.5], weight: 1 },
     spark:    { tint: C.volt, star: [['bolt0', 'bolt1'], 1, 0.13], weight: 0 },
-    fountain: { tint: C.gold, ring: [['petals'], 1.15, 0.4], smoke: [4, 0.42, 0.7], sparks: 8, mark: ['burn', 1.05, 0.55], weight: 1 },
+    fountain: { tint: C.silver, ring: [['petals'], 1.15, 0.4], smoke: [4, 0.42, 0.7], sparks: 8, mark: ['burn', 1.05, 0.55], weight: 1 },
     dash:     { tint: C.fire, star: [['sweep'], 1.5, 0.2], smoke: [4, 0.5, 0.55], sparks: 12, weight: 1, aim: 1 },
     dashend:  { tint: C.fire, star: [['sweep'], 1.55, 0.26], fire: [6, 0.5, 0.42], ring: [['brush1'], 1.25, 0.36], smoke: [5, 0.42, 0.8], sparks: 14, scraps: 10, mark: ['burn', 0.95, 0.5], bend: 0.014, kick: [0.14, 0.4], push: 0.7, weight: 2, aim: 1 },
     whirl:    { tint: C.violet, ring: [['petals'], 1.05, 0.6], weight: 2 },

@@ -32,7 +32,9 @@
     fates: [], fateFor: 's1',
     draw_fate() { $('fateLead').textContent = t('fateLead', { n: t(this.fateFor) }); $('sticks').innerHTML = this.fates.map((id, i) => `<button class="stick" data-fate="${id}" style="--i:${i}"><em>${t('fateN' + i)}</em>${pic(PN.FATES[id].icon)}<b>${t('f_' + id)}</b><p class="up">${t('fu_' + id)}</p><p class="down">${t('fd_' + id)}</p></button>`).join(''); },
     /* Each night has its own great Nian. An endless night borrows them in turn. */
-    bossName(S) { return 'boss_' + (S.stage.endless ? 's1' : S.stage.id); },
+    bossName(S) { return 'boss_' + (S.stage.endless ? PN.ACTS_ENDLESS[(S.round - 1) % 4] : S.stage.id); },
+    /* What the great Nian is doing, beside its name; green while it is open */
+    bossMove(S) { const b = S.boss, e = $('bossMove'); if (!b) return; $('bossBar').querySelector('b').textContent = t(this.bossName(S)); const open = b.mode === 'dizzy', move = open ? 'mv_open' : b.mode === 'shift' ? 'mv_shift' : b.mode === 'roam' || !b.move ? '' : 'mv_' + b.move, n = !open && move && b.move !== 'rain' && b.count > 1 && b.mode !== 'shift' ? ' ×' + b.count : ''; const s = move ? t(move) + n : ''; if (e.textContent !== s) e.textContent = s; e.className = open ? 'open' : ''; },
     /* The task, under the count of beasts */
     goalText(g) { return g.done ? t('goalOk') : g.kind === 'lamps' ? Math.floor(g.n) + '/' + g.need + t('sec') : g.n + '/' + g.need; },
     task(S) {
@@ -153,7 +155,7 @@
       set('score', num(S.score)); this.combo(S.combo);
       set('left', num(S.left)); set('foeLv', (S.stage.endless ? t('roundN', { n: S.round }) + ' · ' : '') + t('foeLv', { n: S.foeLevel })); set('night', pct(S.progress), (v) => { $('night').style.width = v + '%'; }); set('ticks', [...$('ticks').children].filter((n) => S.progress >= +n.dataset.u).length, () => { for (const n of $('ticks').children) n.classList.toggle('on', S.progress >= +n.dataset.u); });
       set('xp', pct(S.xp / S.need()), (v) => { $('xp').style.width = v + '%'; });
-      set('boss', S.boss ? Math.ceil(S.boss.hp / S.boss.top * 100) : -1, (v) => { $('bossBar').hidden = v < 0; if (v >= 0) $('bossFill').style.width = $('bossLag').style.width = v + '%'; });
+      this.bossMove(S); set('boss', S.boss ? Math.ceil(S.boss.hp / S.boss.top * 100) : -1, (v) => { $('bossBar').hidden = v < 0; if (v >= 0) $('bossFill').style.width = $('bossLag').style.width = v + '%'; });
       // The buttons fill up like a clock face
       const cd = (id, left, max, ok) => { set(id + 'v', left > 0 ? pct(1 - left / max) : 100, (v) => $(id).style.setProperty('--v', v)); set(id + 'ok', ok, (v) => { const b = $(id); b.classList.toggle('ready', v); if (v && left <= 0 && max && !calm() && b.animate) b.animate([{ transform: 'scale(1.2)' }, { transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.2,1.7,.4,1)' }); }); set(id + 's', left > 0 ? Math.ceil(left) : '', (v) => { $(id).querySelector('em').textContent = v; }); };
       cd('midBtn', S.stringCd, S.stringCdMax, S.canString); cd('dashBtn', S.dashCd, S.dashCdMax, S.canDash); cd('whirlBtn', S.vortexCd, S.vortexCdMax, S.canVortex);

@@ -82,7 +82,7 @@
       if (g && g.carry) for (let i = 0; i < g.carry; i++) this.sp('ingot', p.x + Math.sin(t * 7 + i * 0.6) * i * 0.9, p.y - 84 - i * 13 - Math.abs(Math.sin(t * 14)) * 2, 0.72, Math.sin(t * 7 + i) * 0.05);
       const thief = S.foes.length && S.bag ? (this.thief && !this.thief.dead && S.foes.includes(this.thief) ? this.thief : this.thief = null) : null; if (S.bag && !thief && (this.look4 = (this.look4 || 0) + 1) % 20 === 0) this.thief = S.foes.find((f) => f.type === 'thief' && !f.spent) || null;
       const q = S.target; if (q && Math.hypot(q.x - p.x, q.y - p.y) > (q === g ? 200 : 90)) this.pointer(q.x, q.y, t, V, [0.85, 0.36, 0.05]); if (thief && !thief.spent) { this.gauge(thief.x, thief.y - 72, 50, thief.mt / 16, [1, 0.8, 0.3]); this.pointer(thief.x, thief.y, t, V, [0.55, 0.16, 0.6]); }
-      if (S.boss && (S.boss.mode === 'ring' || S.boss.mode === 'spiral' || S.boss.mode === 'douse')) { const b = S.boss, r = 170 + 30 * Math.sin(t * 16); G.quad(this.S.ring, b.x, b.y - 30, r, r, 0, rgba(1, 0.86, 0.3, 0.9), 0); this.alarm(b.x, b.y - 178, 1.5, t); }
+      if (S.boss && (S.boss.mode === 'ring' || S.boss.mode === 'spiral' || S.boss.mode === 'douse')) { const b = S.boss, r = 170 + 30 * Math.sin(t * 16); G.quad(this.S.ring, b.x, b.y - 30, r, r, 0, rgba(1, 0.86, 0.3, 0.9), 0); }
     },
     /* An arrow: beside the thing itself while it is in view, at the edge of the screen when not */
     pointer(x, y, t, V, c) {
@@ -115,7 +115,7 @@
       case 'drumbeat': if (this.seen(e.x, e.y, 0)) this.blast('gong', e.x, e.y, 120, { tint: T.red }); return;
       case 'surprise': if (e.kind === 'fever') { this.blast('awaken', S.p.x, S.p.y, 180, { lv: 6, tint: T.red }); this.wave(S.p.x, S.p.y, 500, 0.7, 0.03); } return;
       case 'pair': this.blast('awaken', e.x, e.y, 190, { lv: 6, tint: T.red }); this.art(3, e.x, e.y, 170, 150, 1.8, [1, 0.8, 0.4], [1, 0.25, 0.2], 0.9, true); this.punch(0.04); for (let i = 0; i < 4; i++) this.shell(e.x + (i - 1.5) * 90, e.y, SHOW[i], 1.9, 'willow', 250); return;
-      case 'rage': this.jolt(0.5, 0.75); this.blast('collapse', e.x, e.y - 30, 170, { lv: 5, tint: e.kind === 'gold' ? T.gold : T.red, from: S.p }); this.wave(e.x, e.y, 700, 0.8, 0.04); return;
+      case 'rage': this.jolt(0.5, 0.75); this.blast('collapse', e.x, e.y - 30, 170, { lv: 5, tint: e.kind === 'gold' ? T.gold : T.bane, from: S.p }); this.wave(e.x, e.y, 700, 0.8, 0.04); return;
       case 'shellhit': this.blast('block', e.x, e.y - 40, 130, { tint: T.gold }); gold(e.x, e.y - 40, 24); this.jolt(0.2, 0.5); return;
       case 'shellbreak': this.halt(0.1); this.blast('hearth', e.x, e.y - 30, 160, { lv: 6, tint: T.gold }); gold(e.x, e.y - 40, 70, 600); return;
       case 'spray': this.blast('gong', e.x, e.y - 10, 120, { tint: T.volt }); return;
