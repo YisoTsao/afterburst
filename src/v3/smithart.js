@@ -35,7 +35,7 @@
 
   const extra = PN.extra3; PN.extra3 = (T) => {
     extra(T); const { cut, word } = T; cut('hammer', [-31, -75, 62, 85], 2.6, 2.4, hammer); cut('anvil', [-64, -58, 110, 66], 2.2, 3, anvil); cut('ball0', [-26, -26, 52, 52], 2.2, 1.8, ball(false)); cut('ball1', [-26, -26, 52, 52], 2.2, 1.8, ball(true)); cut('link', [-6, -4, 12, 8], 2.6, 1, (c) => { c.strokeStyle = PALE; c.lineWidth = 2.4; c.beginPath(); c.ellipse(0, 0, 4, 2.3, 0, 0, TAU); c.stroke(); }, '#1c2436');
-    word('w_splash', '潑鐵水', 38, '#fff0b8', '#a33a0c'); word('w_anvil', '落鐵砧', 38, '#f2f8ff', '#33476e'); word('w_charge', '鐵肩撞', 36, '#f2f8ff', '#33476e'); word('w_iron', '鐵花', 52, '#fff6c8', '#a33a0c');
+    word('w_splash', PN.t3('w_splash'), 38, '#fff0b8', '#a33a0c'); word('w_anvil', PN.t3('w_anvil'), 38, '#f2f8ff', '#33476e'); word('w_charge', PN.t3('w_charge'), 36, '#f2f8ff', '#33476e'); word('w_iron', PN.t3('w_iron'), 52, '#fff6c8', '#a33a0c');
   };
 
   /* ---- cards and buttons ---- in a box 64 wide around (0, 0) */

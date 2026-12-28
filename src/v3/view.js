@@ -107,7 +107,20 @@
       for (const l of W.zones3) lamp(l.x, l.y, l.r * 1.9, [1, 0.72, 0.4], 0.75); for (const v of W.big) lamp(v.x, v.y - 40, 230, [1, 0.86, 0.76], 0.5); for (const s of W.sweeps) if (s.kind !== 'coin') lamp(s.x, s.y, 420, [1, 0.62, 0.3], 0.9); for (const h of S.hazards) lamp((h.x + (h.kind === 'lane' ? Math.cos(h.a) * h.len / 2 : 0)) * K, (h.y + (h.kind === 'lane' ? Math.sin(h.a) * h.len / 2 : 0)) * K, 220, [1, 0.25, 0.2], 0.4);
       const c = this.fx.lane; if (c) for (let i = 1; i < 4; i++) lamp(c.x + Math.cos(c.a) * c.L * i / 4, c.y + Math.sin(c.a) * c.L * i / 4, 240, [1, 0.6, 0.28], 0.8 * (1 - c.t / 0.34));
     }
+    /* What mastery of her weapon looks like: sparks in her steps, more of them and another colour with every star. Only looks. */
+    wake(S, t) {
+      const n = S.flair | 0, L = this.steps || (this.steps = []); if (!n) { L.length = 0; return; } const x = S.p.x * K, y = S.p.y * K, last = L[0]; if (!last || Math.hypot(last.x - x, last.y - y) > 9) { if (last && Math.hypot(last.x - x, last.y - y) > 400) L.length = 0; L.unshift({ x, y, t }); if (L.length > 9 + n * 6) L.pop(); }
+      const C = [[1, 0.74, 0.3], [0.35, 1, 0.78], [1, 0.45, 0.86]][n - 1]; for (let i = 1; i < L.length; i++) {
+        const q = L[i], age = t - q.t, u = 1 - i / L.length, side = (i % 2 ? 1 : -1) * (6 + 7 * Math.sin(i * 2.4 + q.x)); if (age > 1.8) continue; this.add('glow', q.x + side, q.y - 4, 76 + 34 * u, 64 + 30 * u, 0, C, u); const w = (54 + 12 * n) * (0.55 + 0.45 * u), y1 = q.y - 8 - age * 26; for (const [k, c] of [[1, C], [0.6, [1, 1, 0.9]]]) this.add('flare', q.x + side, y1, w * k, w * k, t * 3 + i, c, u);
+      }
+    }
+    /* Under her feet: a red ring that closes in while she stays put, and a bright one for as long as a lamp shields her */
+    footing(S, t) {
+      this.wake(S, t); if (S.free) return; const x = S.p.x * K, y = S.p.y * K, k = S.pressed, left = (S.shield || 0) - S.t; if (k > 0) { const w = lerp(240, 108, k) + 7 * Math.sin(t * (8 + 8 * k)); this.add('glow', x, y, w * 1.5, w * 1.4, 0, [1, 0.12, 0.08], 0.2 + 0.4 * k); for (const m of [1, 0.95, 0.9]) this.add('ring', x, y, w * m, w * 0.92 * m, 0, [1, 0.2, 0.14], 0.5 + 0.5 * k); }
+      if (left > 0) { const a = Math.min(1, left * 3), w = 116 + 6 * Math.sin(t * 14); this.add('ring', x, y - 12, w, w, 0, [1, 0.86, 0.46], 0.95 * a); this.add('glow', x, y - 12, w * 1.25, w * 1.25, 0, [1, 0.72, 0.34], 0.4 * a); }
+    }
     propGlow(W, t) {
+      this.footing(W.sim, t);
       const S = W.sim, G = this.gl, g = S.lampSet, T = this.pts; if (g && g.status === 'open') for (const q of g.pts) { const x = q.x * K, y = q.y * K - 73; if (!this.seen(x, y, 90)) continue; if (q.lit) { this.add('glow', x, y, 190, 190, 0, [1, 0.62, 0.22], 0.62); this.add('flare', x, y, 120 + 10 * Math.sin(t * 9), 120, t * 0.6, [1, 0.86, 0.5], 0.55); } else this.add('glow', x, y, 120, 120, 0, CYAN, 0.26 + 0.1 * Math.sin(t * 5 + q.x)); }
       for (const l of W.zones3) { const a = Math.min(1, l.t * 5, (l.life - l.t) * 2); this.add('glow', l.x, l.y - 40, 150, 150, 0, [1, 0.6, 0.26], 0.5 * a); this.add('ring', l.x, l.y, l.r * 2, l.r * 1.9, 0, [1, 0.6, 0.24], (0.25 + 0.15 * Math.sin(t * 6)) * a); }
       for (const [x0, y0, x1, y1] of W.links) for (const [w, a] of [[34, 0.4], [10, 0.95]]) { T[0] = x0; T[1] = y0 - 30; for (let i = 1; i < 6; i++) { T[i * 2] = lerp(x0, x1, i / 6) + Math.sin(t * 13 + i * 2) * 5; T[i * 2 + 1] = lerp(y0, y1, i / 6) - 30 + Math.cos(t * 17 + i) * 5; } T[12] = x1; T[13] = y1 - 30; G.ribbon(T, 7, w, 1, 0.74, 0.36, a, true); }

@@ -125,7 +125,7 @@
     switch (e.t) {
       case 'swing': A.noise(0.16, 0.12, 500, 1500, 'bandpass'); ring(A, e.dir > 0 ? 880 : 990, 0.05, 0.16); break; case 'slam': A.tone(120, 0.2, 'sine', 0.5, 42); ring(A, 640, 0.09, 0.3); break; case 'tremor': A.tone(70, 0.24, 'sine', 0.3, 34); break;
       case 'bloom': { const now = performance.now(); if (now - bloomed < 45) break; bloomed = now; A.noise(0.32, 0.2, 7000, 1600, 'bandpass'); A.tone(520 + Math.min(12, e.n) * 70, 0.16, 'triangle', 0.08, 1200); A.tone(110, 0.14, 'sine', 0.3, 50); break; }
-      case 'chainrun': U.note(`連環鐵花 ${e.n}`); break; case 'splash': A.noise(0.45, 0.4, 900, 4200, 'bandpass'); A.tone(180, 0.2, 'sine', 0.4, 70); break; case 'plop': A.noise(0.2, 0.16, 3200, 700, 'bandpass'); break;
+      case 'chainrun': U.note(PN.t3('flowerRun', { n: e.n })); break; case 'splash': A.noise(0.45, 0.4, 900, 4200, 'bandpass'); A.tone(180, 0.2, 'sine', 0.4, 70); break; case 'plop': A.noise(0.2, 0.16, 3200, 700, 'bandpass'); break;
       case 'anvil': A.tone(1500, 0.45, 'sine', 0.07, 320); break; case 'clang': ring(A, 430, 0.26, 0.9); A.tone(84, 0.4, 'sine', 0.8, 30); break; case 'charge': A.noise(0.26, 0.32, 400, 2400, 'bandpass'); A.tone(140, 0.24, 'sawtooth', 0.12, 260); break; case 'skid': A.tone(100, 0.16, 'sine', 0.5, 44); break;
       case 'whip': A.noise(0.18, 0.08, 700, 2000, 'bandpass'); break; case 'puff': A.noise(0.4, 0.2, 300, 1300, 'lowpass'); break; case 'iron': ring(A, 330, 0.3, 1.4); A.handle({ t: 'collapse' }); break; case 'tree': A.handle({ t: 'boom', kind: 'rocket' }); ring(A, 760, 0.1, 0.5); break;
     }

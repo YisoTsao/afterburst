@@ -4,9 +4,9 @@ globalThis.PN.bootOld = function () {
   'use strict';
   const PN = globalThis.PN; if (PN.wakeOld) { PN.wakeOld(); return; }
   const awake = (f) => (e) => { if (PN.live !== 3) f(e); }, addEventListener = (n, f, o) => globalThis.addEventListener(n, awake(f), o), listen = (n, f, o) => globalThis.document.addEventListener(n, awake(f), o);
-  let ticking = false; PN.wakeOld = () => { ui.show(mode); last = performance.now(); audio.boss = false; if (!ticking && !/[?&]still/.test(location.search)) { ticking = true; requestAnimationFrame(frame); } };
+  let ticking = false; PN.wakeOld = () => { PN.lang = PN.pickLang(); ui.statics(); if (told !== PN.lang) { told = PN.lang; if (R) R.rebuild(); } ui.show(mode); last = performance.now(); audio.boss = false; if (!ticking && !/[?&]still/.test(location.search)) { ticking = true; requestAnimationFrame(frame); } };
   const $ = (id) => document.getElementById(id), STEP = 1 / 60, ui = PN.ui, audio = PN.audio, cv = $('game');
-  PN.save.load(); PN.lang = PN.pickLang(); ui.statics();
+  PN.save.load(); PN.lang = PN.pickLang(); let told = PN.lang; ui.statics();
   let R, S, bot = null, mode = 'title', acc = 0, last = 0, ema = 16, warm = 0, endT = 0, showT = 0, keyboard = false, tips = {};
   const keys = new Set(), ptr = { id: null, ox: 0, oy: 0, x: 0, y: 0 }, mouse = { on: false, go: false, x: 0, y: 0 };
 
@@ -115,7 +115,7 @@ globalThis.PN.bootOld = function () {
   const VFX = ['auto', 'low', 'mid', 'high'];
   function setting(act, b) {
     const s = PN.save.data.settings;
-    if (act === 'flash') { s.reduceFlash = R.fx.calm = !s.reduceFlash; ui.calm(); b.textContent = PN.t(s.reduceFlash ? 'on' : 'off'); } else if (act === 'vfx') { s.vfx = VFX[(VFX.indexOf(s.vfx || 'auto') + 1) % 4]; quality(); b.textContent = PN.t('vfx_' + s.vfx); } else if (act === 'lang') { PN.lang = s.lang = PN.lang === 'zh' ? 'en' : 'zh'; ui.statics(); ui.draw_settings(); R.rebuild(); } else if (act === 'reset') { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = PN.t('resetAsk'); return; } PN.save.reset(); attract(); ui.statics(); ui.draw_settings(); }
+    if (act === 'flash') { s.reduceFlash = R.fx.calm = !s.reduceFlash; ui.calm(); b.textContent = PN.t(s.reduceFlash ? 'on' : 'off'); } else if (act === 'vfx') { s.vfx = VFX[(VFX.indexOf(s.vfx || 'auto') + 1) % 4]; quality(); b.textContent = PN.t('vfx_' + s.vfx); } else if (act === 'lang') { s.lang = PN.lang === 'zh' ? 'en' : 'zh'; PN.setLang(s.lang); told = PN.lang; ui.statics(); ui.draw_settings(); R.rebuild(); } else if (act === 'reset') { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = PN.t('resetAsk'); return; } PN.save.reset(); attract(); ui.statics(); ui.draw_settings(); }
     PN.save.write();
   }
   listen('input', (e) => { const k = e.target.dataset.vol; if (!k) return; PN.save.data.settings[k] = +e.target.value; audio.start(); audio.apply(); PN.save.write(); });

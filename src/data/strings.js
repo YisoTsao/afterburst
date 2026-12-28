@@ -15,7 +15,7 @@
       won: '新年快樂', lost: '被年獸淹沒了', skyDone: '天亮了',
       wonSub: '一隻都不剩，整條街都安靜了', lostSub: '還剩 {n} 隻，練強一點再來', skySub: '撐了 {n} 輪',
       rScore: '分數', rTotal: '消滅年獸', rUlt: '最強大招', rLoop: '最滿一圈', rLv: '小女孩等級', unit: '隻', newBest: '新紀錄',
-      bossName: '大年獸', bossCome: '大年獸來了', roundN: '第 {n} 輪', left: '還剩', foeLv: '年獸 {n} 級', foeUp: '年獸升到 {n} 級', giantCome: '巨年來了', giantWarn: '巨年要來了', giantWarnSub: '先拉開距離', bossWarn: '大年獸快到了', bossWarnSub: '留好大招', m_rain: '紅包雨', mb_rain: '跑出去撿銅錢', m_squad: '精英小隊', mb_squad: '打倒會掉一串銅錢', m_relics: '機關全開', mb_relics: '發光的都能踩',
+      bossName: '大年獸', bossCome: '大年獸來了', roundN: '第 {n} 輪', left: '今晚還剩', foeLv: '年獸 {n} 級', foeUp: '年獸升到 {n} 級', giantCome: '巨年來了', giantWarn: '巨年要來了', giantWarnSub: '先拉開距離', bossWarn: '大年獸快到了', bossWarnSub: '留好大招', m_rain: '紅包雨', mb_rain: '跑出去撿銅錢', m_squad: '精英小隊', mb_squad: '打倒會掉一串銅錢', m_relics: '機關全開', mb_relics: '發光的都能踩',
       crowd: '被圍住了！跑起來', coins: '銅錢', tickGiant: '巨', tickBoss: '王', auto: '自動', autoIn: '自動 {n} 秒', slips: '選一張升級',
       n_rocket: '一次 {v} 支', n_sparkler: '{v} 團火花', n_bee: '一次 {v} 支', n_thunder: '{v} 道雷', n_bomb: '一次 {v} 顆', n_fountain: '{v} 座', n_dragon: '{v} 條', v_dmg: '傷害 {v}', v_cd: '冷卻 {v} 秒', v_r: '範圍 {v}', v_links: '連跳 {v} 隻', v_orbit: '半徑 {v}', join: '、',
       v_power: '所有傷害 {v}', v_haste: '法術與放炮冷卻 {v}', v_wide: '所有範圍 {v}', v_feet: '跑速 {v}', v_luck: '經驗 {v}', v_pull: '吸錢距離 {v}', v_charm: '血量上限 {v}', v_heal: '馬上補 45', v_long: '鞭炮 {v} 節', combo: '連殺', ultN: '大招清掉 {n} 隻', loopN: '圍爐 {n} 隻', levelup: '升級', awaken: '法術覺醒',
@@ -55,7 +55,7 @@
       rank: 'Rank {n}', fresh: 'New spell', max: 'Awakens',
       won: 'Happy New Year', lost: 'Buried in beasts', skyDone: 'Dawn', wonSub: 'Not one left. The street is quiet.', lostSub: '{n} were left. Train a little and come back.', skySub: 'You lasted {n} rounds',
       rScore: 'Score', rTotal: 'Beasts cleared', rUlt: 'Best ultimate', rLoop: 'Fullest loop', rLv: 'Girl’s level', unit: '', newBest: 'New best',
-      bossName: 'Great Nian', bossCome: 'The great Nian is here', roundN: 'Round {n}', left: 'Left', foeLv: 'Beasts Lv {n}', foeUp: 'Beasts reach Lv {n}', giantCome: 'A giant Nian', giantWarn: 'A giant is coming', giantWarnSub: 'Back off first', bossWarn: 'The great Nian is near', bossWarnSub: 'Save your ultimate', m_rain: 'Red envelope rain', mb_rain: 'Run out and grab the coins', m_squad: 'Elite squad', mb_squad: 'Each one drops a string of coins', m_relics: 'Everything is ready', mb_relics: 'Step on whatever glows',
+      bossName: 'Great Nian', bossCome: 'The great Nian is here', roundN: 'Round {n}', left: 'Left tonight', foeLv: 'Beasts Lv {n}', foeUp: 'Beasts reach Lv {n}', giantCome: 'A giant Nian', giantWarn: 'A giant is coming', giantWarnSub: 'Back off first', bossWarn: 'The great Nian is near', bossWarnSub: 'Save your ultimate', m_rain: 'Red envelope rain', mb_rain: 'Run out and grab the coins', m_squad: 'Elite squad', mb_squad: 'Each one drops a string of coins', m_relics: 'Everything is ready', mb_relics: 'Step on whatever glows',
       crowd: 'Surrounded! Run', coins: 'Coins', tickGiant: 'G', tickBoss: 'B', auto: 'Auto', autoIn: 'Auto {n}s', slips: 'Pick an upgrade',
       n_rocket: 'rockets {v}', n_sparkler: 'flares {v}', n_bee: 'darts {v}', n_thunder: 'bolts {v}', n_bomb: 'bangers {v}', n_fountain: 'trees {v}', n_dragon: 'dragons {v}', v_dmg: 'damage {v}', v_cd: 'every {v}s', v_r: 'area {v}', v_links: 'leaps {v}', v_orbit: 'radius {v}', join: ', ',
       v_power: 'All damage {v}', v_haste: 'Spell and Light cooldown {v}', v_wide: 'All areas {v}', v_feet: 'Speed {v}', v_luck: 'Experience {v}', v_pull: 'coin reach {v}', v_charm: 'Health {v}', v_heal: 'heal 45 now', v_long: 'String length {v}', combo: 'Streak', ultN: 'Ultimate: {n}', loopN: 'Loop: {n}', levelup: 'LEVEL UP', awaken: 'AWAKENED',
@@ -87,8 +87,13 @@
   };
   PN.STR = T; PN.lang = 'zh';
   PN.t = (k, p) => PN.fmt(T[PN.lang][k] !== undefined ? T[PN.lang][k] : k, p);
+  /* One language for both games. What was chosen in the settings wins, then ?lang= in the address, then the browser's own.
+     Only a choice is kept; an address or a browser is asked again each time.
+     TODO: with the CrazyGames SDK, read the player's locale from its system info here, before the browser's. */
+  const KEPT = 'pilipanian.lang', known = (l) => l === 'zh' || l === 'en';
+  PN.setLang = (l) => { PN.lang = l; try { localStorage.setItem(KEPT, l); } catch (e) { /* for this visit only */ } };
   PN.pickLang = () => {
-    const q = globalThis.location && /[?&]lang=(zh|en)/.exec(location.search);
-    return q ? q[1] : (PN.save.data.settings.lang || (globalThis.navigator && !/^zh/i.test(navigator.language || 'zh') ? 'en' : 'zh'));
+    let kept = null; try { kept = localStorage.getItem(KEPT); } catch (e) { /* not kept */ } if (known(kept)) return kept; const old = PN.save && PN.save.data && PN.save.data.settings.lang; if (known(old)) return old;
+    const q = globalThis.location && /[?&]lang=(zh|en)/.exec(location.search); return q ? q[1] : globalThis.navigator && !/^zh/i.test(navigator.language || 'zh') ? 'en' : 'zh';
   };
 })();

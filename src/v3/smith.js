@@ -10,21 +10,10 @@
 
   /* hp, speed: added to what the girl has. moves: what the four keys are called, and what a giant's prize improves */
   D.HEROES = {
-    girl: { name: '小女孩', tag: '煙火法寶，遠近皆宜', pic: 'hero_girl' },
-    smith: { name: '阿鐵', tag: '鐵花師傅，近身重錘', pic: 'hero_smith', main: 'hammer', hp: 5, speed: -0.05,
-      moves: { cannon: { name: '潑鐵水', icon: 'splash', text: '潑鐵傷害' }, vortex: { name: '落鐵砧', icon: 'anvil', text: '鐵砧範圍' }, dash: { name: '鐵肩撞', icon: 'charge', text: '衝撞距離' }, ult: { name: '大招', icon: 'iron', text: '大招所需能量' } },
-      tree: { gun: '潑鐵傷害', spin: '落鐵砧冷卻', dash: '鐵肩撞冷卻', twin: '潑鐵水後馬上再潑一次，第二次有 60% 傷害', trail: '鐵肩撞會在身後留下一條火路，持續燒二秒' },
-      by: { flower: '鐵花', pool: '鐵水', splash: '潑鐵水', anvil: '落鐵砧', charge: '鐵肩撞' },
-      lesson: { nian: '被一般年獸圍住時，先用鐵肩撞撞開一條路，再繞一圈把牠們帶進燈陣', quick: '綠色快獸跑得快，等牠貼近再用落鐵砧砸暈', elite: '精英年獸血厚，先在牠腳邊潑鐵水，再一錘砸開' },
-      show: { hammer: ['鐵花錘', '自動攻擊，三拍一輪：左掃、右掃、砸地。砸到鐵水就炸開鐵花'], splash: ['潑鐵水', '朝前方潑出一片鐵水，留下六灘，等著被砸開'], anvil: ['落鐵砧', '鐵砧從天而降，砸暈年獸，也砸開底下的鐵水'], charge: ['鐵肩撞', '撞開擋路的年獸，沿路滴下鐵水'], iron: ['滿地開花', '大招：重錘震地，場上的鐵水全部炸成鐵花'] } }
+    girl: { pic: 'hero_girl' },
+    smith: { pic: 'hero_smith', main: 'hammer', hp: 5, speed: -0.05, moves: { cannon: { icon: 'splash' }, vortex: { icon: 'anvil' }, dash: { icon: 'charge' }, ult: { icon: 'iron' } } }
   };
-  Object.assign(D.WEAPONS, {
-    hammer: { hero: 'smith', name: '鐵花錘', tag: '重錘', recipe: 'bell', lines: ['左掃、右掃、第三錘砸地。砸到鐵水就炸開鐵花', '砸地範圍 58 → 74', '鐵花會引爆旁邊的鐵水，一路炸下去', '出錘間隔 0.72 → 0.54 秒', '砸地再震出一圈，把外圍年獸推開'],
-      branch: { A: ['開山錘', '砸地範圍更大，傷害增加 60%'], B: ['流火錘', '左掃右掃也會甩出鐵水'] }, fuse: ['萬點金', '鐵花炸開後落下鐵雨，持續灼燒'], wake: ['火樹銀花', '大招：七棵鐵花樹圍著你升起，最後一起炸開'] },
-    chain: { hero: 'smith', name: '鐵鍊球', tag: '鍊球', sub: true, lines: ['拖著一顆鐵球，甩到誰就打誰', '鍊子 62 → 80', '鐵球變大一圈', '甩球間隔 1.8 → 1.2 秒', '鐵球燒紅，碰到鐵水就炸開鐵花'] },
-    bellows: { hero: 'smith', name: '大風箱', tag: '風箱', sub: true, lines: ['每三秒鼓出熱風，把年獸推開', '熱風範圍 90 → 115', '熱風讓年獸灼燒二秒', '鼓風間隔 3 → 2.2 秒', '吹過的鐵水變大，也留得更久'] },
-    ladle: { hero: 'smith', name: '鐵水瓢', tag: '鐵水', sub: true, lines: ['朝最擠的地方潑一瓢，留下鐵水', '一次 1 → 2 瓢', '落地傷害 18 → 28', '間隔 2.4 → 1.8 秒', '鐵水的灼燒傷害加倍'] }
-  });
+  Object.assign(D.WEAPONS, { hammer: { hero: 'smith', recipe: 'bell' }, chain: { hero: 'smith', sub: true }, bellows: { hero: 'smith', sub: true }, ladle: { hero: 'smith', sub: true } });
   D.POOL = { r: 26, life: 6, dps: 10, most: 36, bloom: 54, dmg: 22, arm: 0.3, next: 0.09 };       // arm: a fresh pool isn't set off by its neighbour at once
   D.HAMMER = { every: [0.72, 0.72, 0.72, 0.54, 0.54], reach: 68, arc: 150 * Math.PI / 180, dmg: 14, push: 5, ahead: 44, raise: 0.15, slam: [58, 74, 74, 74, 74], slamDmg: 28, slamPush: 10, ring: 60, ringDmg: 14, ringPush: 24, wideA: 1.25, timesA: 1.6, rain: { r: 66, life: 1.8, dps: 20 } };
   D.SPLASH = { reach: 180, arc: 72 * Math.PI / 180, push: 20, burn: 5, burnT: 2, spots: [[62, 0], [112, -0.3], [112, 0.3], [160, -0.42], [160, 0], [160, 0.42]] };

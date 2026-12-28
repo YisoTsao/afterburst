@@ -89,6 +89,7 @@
     who = who || {}; const TALL = who.tall || 2560;
     const cv = el(SIZE, TALL), A = cv.getContext('2d'), S = {}; let px = 2, py = 2, row = 0;
     const put = (name, c, w, h, ax, ay) => {
+      if (PN.pics && name in PN.pics) PN.pics[name] = c;   // the book shows a few of them as they are
       if (px + c.width + 2 > SIZE) { px = 2; py += row + 3; row = 0; }
       if (py + c.height > TALL) throw new Error('atlas full at ' + name);
       A.drawImage(c, px, py); S[name] = PN.spot(px / SIZE, py / TALL, (px + c.width) / SIZE, (py + c.height) / TALL, w, h, ax, ay);
