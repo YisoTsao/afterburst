@@ -45,7 +45,7 @@
     helper: { limb: 'girl', x: R, row: 1, from: ['bless'], name: '好幫手', cost: MID, each: 0.06, text: '副武器傷害', unit: '%' },
     early: { limb: 'girl', x: L, row: 2, from: ['quick'], name: '早開竅', cost: HIGH, each: 1, text: '法寶進化等級', unit: ' 級', minus: true },
     redraw: { limb: 'girl', x: R, row: 2, from: ['helper'], name: '手氣好', cost: HIGH, each: 1, text: '升級重抽', unit: ' 次' },
-    dawn: { limb: 'girl', x: L, row: 3, from: ['early'], not: 'bees', name: '天生神力', cost: BIG, say: '大招提早到 16 級覺醒' },
+    dawn: { limb: 'girl', x: L, row: 3, from: ['early'], not: 'bees', name: '天生神力', cost: BIG, get say() { return `大招提早到 ${D.WAKE - D.PERK.dawn} 級覺醒`; } },
     bees: { limb: 'girl', x: R, row: 3, from: ['redraw'], not: 'dawn', name: '帶蜂炮出門', cost: BIG, say: '每局開始就帶著副武器蜂炮，而且不佔欄位' },
 
     coal: { limb: 'smith', x: C, row: 0, name: '旺爐', cost: LOW, each: 0.8, text: '鐵水停留時間', unit: ' 秒' },
@@ -56,7 +56,7 @@
     encore: { limb: 'smith', x: L, row: 3, from: ['tempo'], not: 'steps', name: '回馬錘', cost: BIG, say: '第三錘砸地後，同一塊地馬上再震一次，有 60% 傷害，剛留下的鐵水也會炸開' },
     steps: { limb: 'smith', x: R, row: 3, from: ['daze'], not: 'encore', name: '步步生花', cost: BIG, say: '走動時，腳下每 1.2 秒滴下一灘鐵水' }
   };
-  D.PERK = { twin: { wait: 0.24, k: 0.6 }, bloom: { r: 36, dmg: 14 }, echo: { wait: 1, k: 0.6 }, again: { hp: 0.4, inv: 2, r: 150, dmg: 60, push: 70 }, trail: { n: 5, r: 24 }, dawn: 4, encore: { wait: 0.32, k: 0.6 }, steps: { every: 1.2 } };
+  D.PERK = { twin: { wait: 0.24, k: 0.6 }, bloom: { r: 36, dmg: 14 }, echo: { wait: 1, k: 0.6 }, again: { hp: 0.4, inv: 2, r: 150, dmg: 60, push: 70 }, trail: { n: 5, r: 24 }, dawn: 2, encore: { wait: 0.32, k: 0.6 }, steps: { every: 1.2 } };
   const T = D.TALENTS;
 
   /* ---- the rules of buying ---- `have` is { id: level }; nothing here keeps anything */

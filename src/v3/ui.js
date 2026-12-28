@@ -93,8 +93,8 @@
     cards(S, P) {
       const o = S.offer, main = D.WEAPONS[S.main.id]; this.head(`升到 ${o.level} 級`, '', true);
       $('.up .cards').innerHTML = o.cards.map((c, i) => {
-        const step = c.lv > 1 ? `Lv ${c.lv - 1} → ${c.lv}` : '新的'; let tag, cls = c.kind, name, lv = step, text; const need = c.id === main.recipe && !S.main.fused;
-        if (c.kind === 'main' || c.kind === 'sub') { const W = D.WEAPONS[c.id]; name = W.name; text = W.lines[c.lv - 1]; tag = c.kind === 'main' ? '本命' : '副武器'; } else if (c.kind === 'passive' || c.kind === 'swap') { const T = D.PASSIVES[c.id]; name = T.name; tag = need ? '融合材料' : '被動'; if (need) cls += ' need'; if (c.kind === 'swap') lv = '用一個被動來換'; text = `${T.text} ${c.lv > 1 ? sum(T, c.lv - 1) + ' → ' : ''}<u>${sum(T, c.lv)}</u>`; } else { const F = D.FILL[c.id]; name = F.name; text = F.text; tag = '補給'; lv = ''; }
+        const step = c.was ? `Lv ${c.was} → ${c.lv}` : c.lv > 1 ? `新的 Lv ${c.lv}` : '新的'; let tag, cls = c.kind, name, lv = step, text; const need = c.id === main.recipe && !S.main.fused;
+        if (c.kind === 'main' || c.kind === 'sub') { const W = D.WEAPONS[c.id]; name = W.name; text = W.lines.slice(c.was, c.lv).join('；'); tag = c.kind === 'main' ? '本命' : '副武器'; } else if (c.kind === 'passive' || c.kind === 'swap') { const T = D.PASSIVES[c.id]; name = T.name; tag = need ? '融合材料' : '被動'; if (need) cls += ' need'; if (c.kind === 'swap') lv = '用一個被動來換'; text = `${T.text} ${c.was ? sum(T, c.was) + ' → ' : ''}<u>${sum(T, c.lv)}</u>`; } else { const F = D.FILL[c.id]; name = F.name; text = F.text; tag = '補給'; lv = ''; }
         return this.card(`data-card="${i}"`, i, c.id, tag, cls, name, lv, text, S.canBan(c) ? `<button class="ban" data-ban="${i}" aria-label="封印${name}，還能封印 ${S.bans} 次">封印 ${S.bans}</button>` : '');
       }).join(''); const a = $('.again'); a.disabled = S.again <= 0; a.querySelector('b').textContent = S.again; $('.up [data-set=auto]').textContent = '自動升級：' + (P.data.settings.auto ? '開' : '關');
     },
@@ -104,7 +104,7 @@
       this.show('fuse'); const W = D.WEAPONS[S.main.id], T = D.PASSIVES[W.recipe], half = (id, name, lv) => `<div>${medal(id)}<b>${name}</b><small>${lv}</small></div>`; $('.pairup').innerHTML = half(S.main.id, W.branch[S.main.branch][0], `${W.name} Lv 5`) + '<i>＋</i>' + half(W.recipe, T.name, `Lv ${S.passives[W.recipe]}`);
       $('.made').innerHTML = `<strong>${W.fuse[0]}</strong><span>${W.fuse[1]}</span><small>被動和「${W.branch[S.main.branch][0]}」都保留。${S.level >= S.wakeAt ? '融合後立刻覺醒' : `升到 ${S.wakeAt} 級再覺醒`}，大招變成「${W.wake[0]}」</small>`; this.lock();
     },
-    trade(S) { this.show('trade'); const id = D.WEAPONS[S.main.id].recipe, T = D.PASSIVES[id]; $('.trade .lead').textContent = `換成 ${T.name} Lv 1（${T.text} ${sum(T, 1)}）。選一個要放棄的被動`; $('.give').innerHTML = Object.keys(S.passives).map((k) => `<button data-give="${k}">${medal(k)}<span><b>${D.PASSIVES[k].name} Lv ${S.passives[k]}</b><small>會失去 ${D.PASSIVES[k].text} ${sum(D.PASSIVES[k], S.passives[k])}</small></span></button>`).join(''); this.lock(); },
+    trade(S) { this.show('trade'); const id = D.WEAPONS[S.main.id].recipe, T = D.PASSIVES[id]; $('.trade .lead').textContent = `換成 ${T.name} Lv ${D.STEP}（${T.text} ${sum(T, D.STEP)}）。選一個要放棄的被動`; $('.give').innerHTML = Object.keys(S.passives).map((k) => `<button data-give="${k}">${medal(k)}<span><b>${D.PASSIVES[k].name} Lv ${S.passives[k]}</b><small>會失去 ${D.PASSIVES[k].text} ${sum(D.PASSIVES[k], S.passives[k])}</small></span></button>`).join(''); this.lock(); },
 
     /* ---- pause and settings ---- */
     sets(box, P) {
