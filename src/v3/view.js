@@ -109,12 +109,14 @@
     }
     /* What mastery of her weapon looks like: sparks in her steps, more of them and another colour with every star. Only looks. */
     wake(S, t) {
-      const n = S.flair | 0, L = this.steps || (this.steps = []); if (!n) { L.length = 0; return; } const x = S.p.x * K, y = S.p.y * K, last = L[0]; if (!last || Math.hypot(last.x - x, last.y - y) > 9) { if (last && Math.hypot(last.x - x, last.y - y) > 400) L.length = 0; L.unshift({ x, y, t }); if (L.length > 8 + n * 5) L.pop(); }
-      const C = [[1, 0.74, 0.3], [0.35, 1, 0.78], [1, 0.45, 0.86]][n - 1]; for (let i = 1; i < L.length; i++) { const q = L[i], u = 1 - i / L.length, j = Math.sin(q.t * 40 + i) * 7; if (t - q.t > 1.4) continue; this.add('glow', q.x + j, q.y - 6 - (t - q.t) * 14, 22 + 26 * u, 22 + 26 * u, 0, C, 0.55 * u); if (i % 3 === 0) this.add('flare', q.x - j, q.y - 10 - (t - q.t) * 22, 24 + 6 * n, 24 + 6 * n, t * 3 + i, C, 0.8 * u); }
+      const n = S.flair | 0, L = this.steps || (this.steps = []); if (!n) { L.length = 0; return; } const x = S.p.x * K, y = S.p.y * K, last = L[0]; if (!last || Math.hypot(last.x - x, last.y - y) > 9) { if (last && Math.hypot(last.x - x, last.y - y) > 400) L.length = 0; L.unshift({ x, y, t }); if (L.length > 9 + n * 6) L.pop(); }
+      const C = [[1, 0.74, 0.3], [0.35, 1, 0.78], [1, 0.45, 0.86]][n - 1]; for (let i = 1; i < L.length; i++) {
+        const q = L[i], age = t - q.t, u = 1 - i / L.length, side = (i % 2 ? 1 : -1) * (6 + 7 * Math.sin(i * 2.4 + q.x)); if (age > 1.8) continue; this.add('glow', q.x + side, q.y - 4, 76 + 34 * u, 64 + 30 * u, 0, C, u); const w = (54 + 12 * n) * (0.55 + 0.45 * u), y1 = q.y - 8 - age * 26; for (const [k, c] of [[1, C], [0.6, [1, 1, 0.9]]]) this.add('flare', q.x + side, y1, w * k, w * k, t * 3 + i, c, u);
+      }
     }
     /* Under her feet: a red ring that closes in while she stays put, and a bright one for as long as a lamp shields her */
     footing(S, t) {
-      this.wake(S, t); if (S.free) return; const x = S.p.x * K, y = S.p.y * K, k = S.pressed, left = (S.shield || 0) - S.t; if (k > 0) { const w = lerp(230, 84, k) + 7 * Math.sin(t * (8 + 8 * k)); for (const m of [1, 0.93]) this.add('ring', x, y, w * m, w * 0.92 * m, 0, [1, 0.2, 0.14], 0.45 + 0.55 * k); }
+      this.wake(S, t); if (S.free) return; const x = S.p.x * K, y = S.p.y * K, k = S.pressed, left = (S.shield || 0) - S.t; if (k > 0) { const w = lerp(240, 108, k) + 7 * Math.sin(t * (8 + 8 * k)); this.add('glow', x, y, w * 1.5, w * 1.4, 0, [1, 0.12, 0.08], 0.2 + 0.4 * k); for (const m of [1, 0.95, 0.9]) this.add('ring', x, y, w * m, w * 0.92 * m, 0, [1, 0.2, 0.14], 0.5 + 0.5 * k); }
       if (left > 0) { const a = Math.min(1, left * 3), w = 116 + 6 * Math.sin(t * 14); this.add('ring', x, y - 12, w, w, 0, [1, 0.86, 0.46], 0.95 * a); this.add('glow', x, y - 12, w * 1.25, w * 1.25, 0, [1, 0.72, 0.34], 0.4 * a); }
     }
     propGlow(W, t) {

@@ -5,7 +5,7 @@
 'use strict';
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads'), os = require('node:os'), path = require('node:path');
 const [, , runs = 12, ids = 'fire', map = 'temple', who = 'old', root = path.join(__dirname, '..')] = process.argv;
-const DRIVES = [['stand still', 0], ['stand still, all moves', -1], ['bot 0.35', 0.35], ['bot 0.55', 0.55], ['bot 0.9', 0.9]].filter(([n]) => !process.env.ONLY || process.env.ONLY.split(',').some((k) => n.includes(k)));
+const DRIVES = [['stand still', 0], ['stand still, all moves', -1], ['bot 0.1', 0.1], ['bot 0.35', 0.35], ['bot 0.55', 0.55], ['bot 0.9', 0.9]].filter(([n]) => !process.env.ONLY || process.env.ONLY.split(',').some((k) => n.includes(k)));
 if (isMainThread) {
   const jobs = [], got = []; for (const fresh of who === 'both' ? [true, false] : [who === 'new']) for (const id of ids.split(',')) for (const [name, k] of DRIVES) for (let i = 0; i < +runs; i++) jobs.push({ fresh, id, name, k, seed: 101 + i * 7, bot: 11 + i });
   const med = (a) => { a = a.slice().sort((x, y) => x - y); return a.length % 2 ? a[a.length >> 1] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2; }, mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;

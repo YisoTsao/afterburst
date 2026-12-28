@@ -15,7 +15,7 @@
     /* Shown once she has played a night: the very first page has enough on it */
     today(P, date) {
       const d = P.data, box = $('.today'); box.hidden = !d.counters.runs; if (box.hidden) return; const id = PN.fateOf(date), F = D.FATES[id], w = w3('fates')[id], done = d.fateDays.includes(date), next = D.DAYS.find((g) => g.day > d.days);
-      box.classList.toggle('done', done); box.innerHTML = `<div class="omen"><small>${tx('fateToday')}</small><b>${w.name}</b><q>${w.poem}</q><p>${factors(F.good)} ${factors(F.bad)}</p><p class="goal">${F.goal ? tx('goalWave', { n: F.goal }) : tx('goalClear')}${tx('comma')}${done ? `<mark>${tx('fateDone')}</mark>` : tx('fatePay', { n: D.FATE.pay })}</p>${done ? '' : `<button class="flat" data-act="fate">${tx('fateGo')}</button>`}</div><p class="days">${tx('days', { n: d.days })}${next ? `<br>${tx('nextGift', { n: next.day, t: this.gift(next) })}` : ''}</p>`;
+      box.classList.toggle('came', done); box.innerHTML = `<div class="omen"><small>${tx('fateToday')}</small><b>${w.name}</b><q>${w.poem}</q><p>${factors(F.good)} ${factors(F.bad)}</p><p class="goal">${F.goal ? tx('goalWave', { n: F.goal }) : tx('goalClear')}${tx('then')}${done ? `<mark>${tx('fateDone')}</mark>` : tx('fatePay', { n: D.FATE.pay })}</p>${done ? '' : `<button class="flat" data-act="fate">${tx('fateGo')}</button>`}</div><p class="days">${tx('days', { n: d.days })}${next ? `<br>${tx('nextGift', { n: next.day, t: this.gift(next) })}` : ''}</p>`;
     },
     gift: (g) => (g.title ? tx('giftTitle', { n: w3('titles')[g.title] }) : tx('giftCoins', { n: g.coins })),
 
@@ -48,8 +48,8 @@
     /* ---- what is nearly done ---- */
     goals(P, S) {
       const L = P.goals(S.who, P.receipt.before); $('.goals').innerHTML = L.length ? `<h3>${tx('goals')}</h3>` + L.map((g) => {
-        const n = g.kind === 'arm' ? tx('g_arm', { t: D.WEAPONS[g.id].need3, n: D.WEAPONS[g.id].name }) : g.kind === 'map' ? tx('g_map', { m: D.MAPS[D.MAPS[g.id].need].name, n: D.MAPS[g.id].name }) : g.kind === 'talent' ? tx(g.k >= 1 ? 'g_ripe' : 'g_talent', { n: D.TALENTS[g.id].name }) : g.kind === 'tier' ? tx('g_tier', { m: D.MAPS[g.id].name }) : g.kind === 'book' ? tx('g_book') : tx('g_endless', { n: g.b }), b = g.kind === 'map' ? 7 : g.b, was = Math.min(g.was, g.a);
-        return `<${g.kind === 'talent' && g.k >= 1 ? 'button data-act="talents"' : 'div'} class="goal${g.k >= 1 ? ' done2' : ''}"><b>${n}</b><span>${was < g.a ? `${num(was)} → ` : ''}<u>${num(g.a)}</u>/${num(b)}</span><i style="--w:${was / g.b * 100}%;--v:${g.k * 100}%"></i></${g.kind === 'talent' && g.k >= 1 ? 'button' : 'div'}>`;
+        const n = g.kind === 'arm' ? tx('g_arm', { t: D.WEAPONS[g.id].need3, n: D.WEAPONS[g.id].name }) : g.kind === 'map' ? tx('g_map', { m: D.MAPS[D.MAPS[g.id].need].name, n: D.MAPS[g.id].name }) : g.kind === 'talent' ? tx(g.k >= 1 ? 'g_ripe' : 'g_talent', { n: D.TALENTS[g.id].name }) : g.kind === 'tier' ? tx('g_tier', { m: D.MAPS[g.id].name }) : g.kind === 'book' ? tx('g_book') : tx('g_endless', { n: g.b }), b = g.kind === 'map' ? 7 : g.b, was = Math.min(g.was, g.a), far = g.kind === 'map' && g.a >= 7 ? `<u>${tx('onlyKing')}</u>` : `${was < g.a ? `${num(was)} → ` : ''}<u>${num(g.a)}</u>/${num(b)}`;
+        return `<${g.kind === 'talent' && g.k >= 1 ? 'button data-act="talents"' : 'div'} class="goal${g.k >= 1 ? ' done2' : ''}"><b>${n}</b><span>${far}</span><i style="--w:${was / g.b * 100}%;--v:${g.k * 100}%"></i></${g.kind === 'talent' && g.k >= 1 ? 'button' : 'div'}>`;
       }).join('') : '';
     },
     /* Who did it and what to do about it. Where nothing is certain, a word about the wave she was in. */
