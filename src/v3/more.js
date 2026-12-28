@@ -1,0 +1,65 @@
+/* 劈哩啪年 V3: the pages that make her come back. Today's stick, the blessings, the book, the challenge code, and what is
+   nearly done. Rules and numbers are in keep.js and profile.js; here they are only shown. */
+(function () {
+  'use strict';
+  const PN = globalThis.PN, D = PN.D3, U = PN.ui3, tx = PN.t3, w3 = PN.w3, $ = (s) => document.querySelector('#v3 ' + s), num = (n) => Math.round(n).toLocaleString('en-US'), icon = (id) => PN.icon3(id);
+  const medal = (id, cls) => `<span class="medal ${cls || ''}"><img src="${icon(id)}" alt=""></span>`, clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+  /* The other game's pictures of beasts, for the book: the same cut paper the street shows */
+  const FEWER = ['hurt', 'wait', 'dash', 'gap', 'foeHp', 'foeSpeed', 'herd', 'elite', 'giant', 'king'];   // where less is good for her
+  /* A set of factors in words: "+15% speed". Green when it helps, red when it costs. */
+  const factors = (mod) => Object.keys(mod).map((k) => { const v = k === 'crit' ? Math.round(mod[k] * 100) : Math.round((mod[k] - 1) * 100), good = FEWER.includes(k) ? v < 0 : v > 0; return `<span class="${good ? 'good' : 'bad'}">${w3('mods')[k]} ${v > 0 ? '+' : '−'}${Math.abs(v)}%</span>`; }).join(' ');
+
+  Object.assign(U, {
+    factors, stars: (n) => (n ? `<i class="stars" aria-label="${n}">${'★'.repeat(n)}</i>` : ''),
+    /* ---- today ---- */
+    /* Shown once she has played a night: the very first page has enough on it */
+    today(P, date) {
+      const d = P.data, box = $('.today'); box.hidden = !d.counters.runs; if (box.hidden) return; const id = PN.fateOf(date), F = D.FATES[id], w = w3('fates')[id], done = d.fateDays.includes(date), next = D.DAYS.find((g) => g.day > d.days);
+      box.classList.toggle('done', done); box.innerHTML = `<div class="omen"><small>${tx('fateToday')}</small><b>${w.name}</b><q>${w.poem}</q><p>${factors(F.good)} ${factors(F.bad)}</p><p class="goal">${F.goal ? tx('goalWave', { n: F.goal }) : tx('goalClear')}${tx('comma')}${done ? `<mark>${tx('fateDone')}</mark>` : tx('fatePay', { n: D.FATE.pay })}</p>${done ? '' : `<button class="flat" data-act="fate">${tx('fateGo')}</button>`}</div><p class="days">${tx('days', { n: d.days })}${next ? `<br>${tx('nextGift', { n: next.day, t: this.gift(next) })}` : ''}</p>`;
+    },
+    gift: (g) => (g.title ? tx('giftTitle', { n: w3('titles')[g.title] }) : tx('giftCoins', { n: g.coins })),
+
+    /* A line on the choosing page itself, for a gift or a save that works again */
+    word(s) { const e = $('.days'); if ($('.today').hidden) { $('.today').hidden = false; $('.today').innerHTML = `<p class="days"></p>`; } ($('.days') || e).innerHTML = `<mark>${s}</mark>`; },
+    /* Where to look: the row she came back to change */
+    point(row) { const e = $(row); e.classList.remove('look'); void e.offsetWidth; e.classList.add('look'); if (e.scrollIntoView) e.scrollIntoView({ block: 'nearest' }); const b = e.querySelector('.on') || e.querySelector('button'); if (b) b.focus({ preventScroll: true }); },
+
+    /* ---- one of three blessings ---- */
+    boons(ids) {
+      this.show('boon'); $('.boon .cards').innerHTML = ids.map((k, i) => { const B = D.BOONS[k]; return `<div class="card fill" style="--i:${i}"><button class="take" data-boon="${k}"><kbd>${i + 1}</kbd><strong>${w3('boons')[k].name}</strong><span class="give2"><em class="good">${tx('up')}</em>${factors(B.up)}</span><span class="give2"><em class="bad">${tx('down')}</em>${factors(B.down)}</span></button></div>`; }).join(''); this.lock();
+    },
+
+    /* ---- the book ---- */
+    leaf: null,
+    book(P) {
+      const all = P.book(), at = all.find((e) => e.part + e.id === this.leaf) || all.find((e) => e.on) || all[0]; if ($('.book').hidden) this.show('book'); $('.book .share').textContent = tx('bookShare', { n: P.bookShare() }); const name = (e) => (e.part === 'beasts' ? D.NAMES[e.id] : e.part === 'arms' ? D.WEAPONS[e.id].name : e.part === 'fused' ? D.WEAPONS[e.id].fuse[0] : e.part === 'masks' ? D.MASKS[e.id].name : D.MAPS[e.id].name);
+      const pic = (e) => (e.part === 'beasts' ? 'beast_' + e.id : e.part === 'masks' ? 'mask_' + e.id : e.id);
+      $('.leaves').innerHTML = ['beasts', 'arms', 'fused', 'masks', 'maps'].map((part) => { const L = all.filter((e) => e.part === part); return `<section><h3>${tx('b_' + part)} <small>${L.filter((e) => e.on).length}/${L.length}</small></h3><div>${L.map((e) => `<button class="leaf ${e.part}${e.on ? '' : ' dark'}${e === at ? ' on' : ''}" data-leaf="${e.part + e.id}" aria-label="${e.on ? name(e) : tx('unknown')}">${this.photo(pic(e))}${e.part === 'arms' ? this.stars(P.master(e.id)) : ''}</button>`).join('')}</div></section>`; }).join('')
+        + (P.data.titles.length ? `<section><h3>${tx('b_titles')}</h3><div>${P.data.titles.map((k) => `<button class="title3${P.data.title === k ? ' on' : ''}" data-title="${k}">${w3('titles')[k]}</button>`).join('')}</div></section>` : '');
+      const W = w3('book')[at.part === 'fused' ? 'f_' + at.id : at.id], n = P.master(at.id), a = P.data.arms[at.id] || { runs: 0, kills: 0 }, nx = D.MASTERY[n];
+      $('.tale').innerHTML = `<div class="${at.on ? '' : 'dark'}">${this.photo(pic(at))}</div><strong>${at.on ? name(at) : tx('unknown')}</strong><p>${at.on ? W.say : W.how}</p>${at.on && at.part === 'arms' && !D.WEAPONS[at.id].sub ? `<p class="mast">${this.stars(n)}${nx ? tx('starNext', { a: Math.max(1, nx[0] - a.runs), b: num(Math.max(1, nx[1] - a.kills)) }) : tx('starFull')}</p>` : ''}`;
+    },
+    photo(id) { const src = id.startsWith('beast_') ? PN.beast3(id.slice(6)) : icon(id); return `<img src="${src}" alt="">`; },
+
+    /* ---- a challenge ---- everything is in the code itself; nothing is sent anywhere */
+    codePage(text) { this.show('code'); const i = $('.code input'); i.value = text || ''; i.placeholder = tx('codePlace'); $('.code .go').disabled = true; $('.code .shows').textContent = ''; this.lock(); setTimeout(() => i.focus(), 60); this.codeLook(); },
+    codeLook() { const v = $('.code input').value.trim(), c = PN.readCode3(v), e = $('.code .shows'); e.classList.toggle('bad', !!v && !c); e.textContent = !v ? '' : c ? tx('codeShows', { m: D.MAPS[c.map].name, t: c.mode === 'endless' ? tx('endless') : w3('tiers')[D.TIERS[c.tier].id].name, h: D.HEROES[c.who].name, w: D.WEAPONS[c.main].name, s: num(c.score) }) : tx('codeBad'); $('.code .go').disabled = !c; return c; },
+
+    /* ---- what is nearly done ---- */
+    goals(P, S) {
+      const L = P.goals(S.who, P.receipt.before); $('.goals').innerHTML = L.length ? `<h3>${tx('goals')}</h3>` + L.map((g) => {
+        const n = g.kind === 'arm' ? tx('g_arm', { t: D.WEAPONS[g.id].need3, n: D.WEAPONS[g.id].name }) : g.kind === 'map' ? tx('g_map', { m: D.MAPS[D.MAPS[g.id].need].name, n: D.MAPS[g.id].name }) : g.kind === 'talent' ? tx(g.k >= 1 ? 'g_ripe' : 'g_talent', { n: D.TALENTS[g.id].name }) : g.kind === 'tier' ? tx('g_tier', { m: D.MAPS[g.id].name }) : g.kind === 'book' ? tx('g_book') : tx('g_endless', { n: g.b }), b = g.kind === 'map' ? 7 : g.b, was = Math.min(g.was, g.a);
+        return `<${g.kind === 'talent' && g.k >= 1 ? 'button data-act="talents"' : 'div'} class="goal${g.k >= 1 ? ' done2' : ''}"><b>${n}</b><span>${was < g.a ? `${num(was)} → ` : ''}<u>${num(g.a)}</u>/${num(b)}</span><i style="--w:${was / g.b * 100}%;--v:${g.k * 100}%"></i></${g.kind === 'talent' && g.k >= 1 ? 'button' : 'div'}>`;
+      }).join('') : '';
+    },
+    /* Who did it and what to do about it. Where nothing is certain, a word about the wave she was in. */
+    why(S) {
+      const f = S.fall, his = (D.HEROES[S.who].lesson || {}); if (!f) return ['', tx('wave_' + Math.min(7, Math.max(1, S.wave)))]; const small = f.by === 'nian' || f.by === 'quick' || f.by === 'elite', name = D.NAMES[f.by] || tx('someBeast');
+      if (small && f.still) return [tx('fellTo', { n: name }), tx('lesson_still')]; if (small && f.crowd >= 6) return [tx('fellCrowd'), his.nian || tx('lesson_crowd')];
+      if (f.by === 'king') return [tx('fellHow', { n: name, m: tx('how_' + f.how) }), his['king_' + f.how] || tx(f.how === 'charge' || f.how === 'mark' ? 'lesson_king' : 'lesson_king_' + f.how)]; if (!D.NAMES[f.by]) return ['', tx('wave_' + Math.min(7, Math.max(1, S.wave)))];
+      return [small ? tx('fellTo', { n: name }) : tx('fellHow', { n: name, m: tx('how_' + f.how) }), his[f.by] || tx('lesson_' + f.by)];
+    },
+    /* How this night was different */
+    extras(S) { const L = []; if (S.tier) L.push(w3('tiers')[D.TIERS[S.tier].id].name); if (S.fate) L.push(tx('fateIs', { n: w3('fates')[S.fate].name })); if (S.boon) L.push(tx('boonIs', { n: w3('boons')[S.boon].name })); return L.join(tx('comma')); }
+  });
+})();

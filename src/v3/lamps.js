@@ -15,7 +15,7 @@
   const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), size = (P) => Math.abs((P[1].x - P[0].x) * (P[2].y - P[0].y) - (P[1].y - P[0].y) * (P[2].x - P[0].x)) / 2;
 
   const more = {
-    get lampTime() { return T.time + (D.MASKS[this.mask].time || 0) + this.gift('wick'); },
+    get lampTime() { return (T.time + (D.MASKS[this.mask].time || 0) + this.gift('wick')) * this.mods.lamp; },
     /* A triangle she can really run: long enough sides, room inside, no edge through a stall, no lamp too far to walk to */
     goodLamps(P, from) {
       const S = this.street, sides = [far(P[0], P[1]), far(P[1], P[2]), far(P[2], P[0])]; if (sides.some((v) => v < T.side[0] - 0.01 || v > T.side[1] + 0.01) || size(P) < T.area) return false;
@@ -49,17 +49,17 @@
     },
     touchLamp(g, i, free) {   // free: lit by itself, which starts no clock
       if (g.status !== 'open' || g.visited.includes(i)) return false; g.visited.push(i); g.pts[i].lit = g.visited.length; const n = g.visited.length, q = g.pts[i];
-      if (g.deadline < 0 && !g.untimed && !free) g.deadline = this.tick + TICKS(this.lampTime); this.ev('lamplit', { n, x: q.x, y: q.y, set: g }); if (n === 3) this.closeLamps(g); return true;
+      if (g.deadline < 0 && !g.untimed && !free) g.deadline = this.tick + TICKS(this.lampTime); this.ev('lamplit', { n, x: q.x, y: q.y, set: g }); if (!free) { this.p.inv = Math.max(this.p.inv, T.shield); this.shield = this.t + T.shield; this.ev('shield', { n }); } if (n === 3) this.closeLamps(g); return true;
     },
     ropeSlow(e) { if (this.tick < (e.roped || 0)) return; e.roped = this.tick + TICKS(T.slowEvery); this.slow(e, T.slow, T.slowT); if (this.tick % 3 === 0) this.ev('roped', { x: e.x, y: e.y }); },
     holdRope(g) { const a = g.pts[g.visited[0]], b = g.pts[g.visited[1]], h = T.rope / 2; for (const e of this.around((a.x + b.x) / 2, (a.y + b.y) / 2, far(a, b) / 2 + h)) { if (e.type === 'king' || e.type === 'giant') continue; if (segment(e.x, e.y, a, b) <= h) this.ropeSlow(e); } },
     /* Who is inside is settled here and now, from where their feet are; what runs along the rope afterwards is only for show */
     closeLamps(g) {
-      if (g.status !== 'open') return; g.status = 'closed'; g.resolved = this.tick; this.lampNext = this.tick + TICKS(T.again); const P = g.pts, inn = [], h = T.rope / 2, by = {};
+      if (g.status !== 'open') return; g.status = 'closed'; g.resolved = this.tick; this.lampNext = this.tick + TICKS(T.again * this.mods.gap); const P = g.pts, inn = [], h = T.rope / 2, by = {};
       for (const e of this.foes) { if (e.dead) continue; if (within(P, e.x, e.y)) inn.push(e); else if (e.type !== 'king' && e.type !== 'giant' && Math.min(segment(e.x, e.y, P[0], P[1]), segment(e.x, e.y, P[1], P[2]), segment(e.x, e.y, P[2], P[0])) <= h) this.ropeSlow(e); }
       let fell = 0; this.ev('lampclose', { set: g, n: inn.length, x: (P[0].x + P[1].x + P[2].x) / 3, y: (P[0].y + P[1].y + P[2].y) / 3, who: inn.map((e) => [e.x, e.y]) });
       for (const e of inn) { by[e.type] = (by[e.type] || 0) + 1; const cut = T.cut[e.type]; if (this.hurtFoe(e, cut >= 1 ? e.hp : e.max * cut, false, 'lamp', true)) fell++; }
-      this.xp += (T.xp + (D.MASKS[this.mask].xp || 0) + this.gift('oil')) * D.GAIN; this.gainEnergy(T.energy + this.gift('heat')); if (this.perk('echo')) this.echoLamps(g); this.score += inn.length * T.score; if (inn.length >= T.many) this.heal(T.heal);
+      this.xp += (T.xp + (D.MASKS[this.mask].xp || 0) + this.gift('oil')) * D.GAIN * this.mods.xp; this.gainEnergy(T.energy + this.gift('heat')); if (this.perk('echo')) this.echoLamps(g); this.score += inn.length * T.score; if (inn.length >= T.many) this.heal(Math.round(T.heal * this.mods.ringHeal));
       g.caught = inn.length; g.fell = fell; this.rings++; this.bestCatch = Math.max(this.bestCatch, inn.length); this.caught += inn.length; this.ev('lampdone', { n: inn.length, fell, by });
     },
     /* The king walks in: the old set goes out. Two lamps already lit are still worth something. */

@@ -9,6 +9,12 @@
   D.VIEW = { w: 480, h: 270 };            // half of what a 16:9 screen shows; the page tells the rules the real one
   D.YARD = { w: 900, h: 600 };            // half sizes of the yard she can walk
   D.PLAYER = { r: 10, speed: 145, hp: 75, inv: 0.65 };
+  /* The price of standing still, ours. Inside a circle of `r` for `grace` seconds, the beasts start to press: over the next `grow`
+     seconds their pace rises by `speed` and their bite by `hit`. One step out of the circle and it is gone. tests/v3idle.js measures it. */
+  D.REST = { r: 46, lure: 95, grace: 4, grow: 12, speed: 0.5, hit: 0.75 };
+  /* A first street, until it has been cleared once: what beasts take from her in the first waves is this share of the usual,
+     and the crowd leans on her no harder than `rest` when she stands still */
+  D.NOVICE = { map: 'temple', waves: 2, hurt: 0.5, rest: 0.4 };
   D.MAX_FOES = 750;
   D.SPAWN = { far: 210, lane: 60, edge: 26 };
 
@@ -58,7 +64,7 @@
   D.LAMP = {
     r: 28, first: 5, time: 18, again: 16, retry: 6, side: [150, 330], area: 12000, walk: 1100, tries: 20, pick: 5, near: 60,
     rope: 16, slow: 0.7, slowT: 1.5, slowEvery: 1, cut: { nian: 1, quick: 1, elite: 0.6, giant: 0.15, king: 0.08 },
-    xp: 20, energy: 15, many: 20, heal: 5, score: 20, late: 10, spark: 0.45, last: 5
+    xp: 20, energy: 15, many: 12, heal: 10, shield: 1.5, score: 20, late: 10, spark: 0.45, last: 5
   };
 
   /* Three streets. solids: boxes nobody walks through (x, y: the middle; w, h: whole sizes). safe: open triangles checked beforehand. */
@@ -82,7 +88,7 @@
      what she has by the time the king comes is the same. The first still comes about fifteen seconds in.
      BREATH: the least time to play between two stops; whatever comes due sooner waits and is asked together. */
   D.climb = (step) => {
-    const two = step > 1; D.STEP = step; D.BREATH = two ? 8 : 0; D.need = two ? (lv) => (lv < 2 ? 40 : 48 + 20 * lv) : (lv) => 40 + 6 * (lv - 1);
+    const two = step > 1; D.STEP = step; D.BREATH = two ? 8 : 0; D.need = two ? (lv) => (lv < 2 ? 42 : 48 + 20 * lv) : (lv) => 40 + 6 * (lv - 1);
     D.EVOLVE = two ? 6 : 10; D.WAKE = two ? 11 : 20;     // her level for a branch, and for the ultimate to wake
     D.SLOTS = two ? [3, 8] : [5, 15]; D.EARLY = two ? 3 : 4;     // one more helper weapon at each; up to which level her own weapon is always offered
   };

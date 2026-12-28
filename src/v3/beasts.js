@@ -19,7 +19,7 @@
     },
     stepHazards(dt) {
       if (!this.hazards.length) return; const p = this.p;
-      for (const h of this.hazards) { h.t += dt; if (h.t < h.wait) continue; h.out = true; this.ev('strike', { h }); if (this.inMark(h, p.x, p.y) && !(h.one && h.one.hit)) { this.hurt(h.dmg, h.by); if (h.one) h.one.hit = true; } if (h.then) h.then(); }
+      for (const h of this.hazards) { h.t += dt; if (h.t < h.wait) continue; h.out = true; this.ev('strike', { h }); if (this.inMark(h, p.x, p.y) && !(h.one && h.one.hit)) { this.hurt(h.dmg, h.by, h.claw ? 'claws' : h.slam ? 'slam' : h.charge ? 'charge' : 'mark'); if (h.one) h.one.hit = true; } if (h.then) h.then(); }
       this.hazards = this.hazards.filter((h) => !h.out);
     },
     /* Slides a big one along the road it has just struck */
@@ -28,7 +28,7 @@
 
     /* ---- giants ---- */
     callGiant(kind) {
-      const T = G[kind], hp = Math.round(T.hp * this.tough), o = this.offscreen(kind === 'lion' ? -1 : 1), e = this.spawn('giant', o[0], o[1], { hp, max: hp, still: true, kind, wait: T.first, age: 0, run: null, flee: false, mood: 'walk' }); this.giant = e; this.ev('giant', { kind, x: e.x, y: e.y }); return e;
+      const T = G[kind], hp = Math.round(T.hp * this.tough * this.mods.giant), o = this.offscreen(kind === 'lion' ? -1 : 1), e = this.spawn('giant', o[0], o[1], { hp, max: hp, still: true, kind, wait: T.first, age: 0, run: null, flee: false, mood: 'walk' }); this.giant = e; this.ev('giant', { kind, x: e.x, y: e.y }); return e;
     },
     stepGiant(e, dt) {
       const T = G[e.kind], p = this.p, dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) || 1; e.age += dt; e.wait -= dt; if (e.run) { this.slideStep(e, dt); if (e.dead) return; }
@@ -44,7 +44,7 @@
 
     /* ---- the king ---- */
     callKing() {
-      const T = D.KING, hp = Math.round(T.hp * this.tough), [x, y] = this.offscreen(-1, true); this.clearLamps(); const k = this.king = this.spawn('king', x, y, { hp, max: hp, still: true, beat: 0, wait: T.first, mood: 'walk', moodT: 0, run: null, stun: 0 }); this.kingAt = this.t; this.kings++; this.ev('king', { x, y }); return k;
+      const T = D.KING, hp = Math.round(T.hp * this.tough * this.mods.king), [x, y] = this.offscreen(-1, true); this.clearLamps(); const k = this.king = this.spawn('king', x, y, { hp, max: hp, still: true, beat: 0, wait: T.first, mood: 'walk', moodT: 0, run: null, stun: 0 }); this.kingAt = this.t; this.kings++; this.ev('king', { x, y }); return k;
     },
     /* Once he has had two waves' time: he hits harder and nobody new comes. In the endless run it counts from when he came. */
     get kingUp() { const T = D.KING, over = this.t - (this.mode === 'endless' && this.wave > 7 ? this.kingAt + (T.late - 6 * D.WAVE_T) : T.late); return over < 0 ? 0 : Math.min(T.upMost, T.up * (1 + Math.floor(over / T.upEvery))); },

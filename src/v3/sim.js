@@ -16,7 +16,9 @@
     constructor(opt) {
       opt = opt || {}; this.who = D.HEROES[opt.who] ? opt.who : (D.WEAPONS[opt.main] || {}).hero || 'girl'; this.kin = D.HEROES[this.who]; this.gifts = PN.tree3.carried(opt.talents, this.who); this.owned = opt.owned || null; this.seed = opt.seed || 1; this.rng = PN.makeRng(this.seed); this.rngDraw = PN.makeRng(this.seed * 31 + 7); this.rngLamp = PN.makeRng(this.seed * 17 + 3); this.runId = opt.runId || 'seed-' + this.seed;
       this.mode = opt.mode || 'std'; this.mask = D.MASKS[opt.mask] ? opt.mask : 'red'; this.street = new PN.Street3(opt.map); this.map = this.street.id; this.view = Object.assign({}, opt.view || D.VIEW); this.tutor = !!opt.tutor;
-      const hp = D.PLAYER.hp + (this.kin.hp || 0) + this.gift('peach') + (D.MASKS[this.mask].hp || 0), [sx, sy] = this.street.map.start; this.phase = 'play'; this.t = 0; this.tick = 0; this.events = []; this.later = [];
+      /* tier: how loud the street is, fate: today's stick, boon: a blessing and its price. All three are only numbers, see keep.js. novice: a first street, not yet cleared */
+      this.tier = opt.tier || 0; this.fate = opt.fate || null; this.fateDate = opt.fateDate || ''; this.boon = opt.boon || null; this.novice = !!opt.novice; this.mods = PN.mods3(this); this.still = { x: 0, y: 0, t: 0 };
+      const hp = Math.round((D.PLAYER.hp + (this.kin.hp || 0) + this.gift('peach') + (D.MASKS[this.mask].hp || 0)) * this.mods.hp), [sx, sy] = this.street.map.start; this.phase = 'play'; this.t = 0; this.tick = 0; this.events = []; this.later = [];
       this.p = { x: sx, y: sy, vx: 0, vy: 0, hp, max: hp, inv: 0, face: 1, ax: 0, ay: -1, moving: false };
       this.input = { x: 0, y: 0 }; this.aim = { x: 0, y: -1 }; this.active = { dash: 1, cannon: 1, vortex: 1, ult: 1 }; this.prizes = 0;
       this.weapons = []; this.passives = {}; this.level = 1; this.xp = 0; this.restUntil = 0; this.offer = null; this.offers = 0; this.again = D.DRAW.again + this.gift('redraw'); this.bans = D.DRAW.bans; this.banned = {};
@@ -27,16 +29,16 @@
       this.cd = { dash: 0, cannon: 0, vortex: 0 }; this.dashing = null; this.energy = 0;
       this.kills = 0; this.bagN = 0; this.score = 0; this.coins = 0; this.streak = 0; this.streakT = 0; this.bestStreak = 0; this.elites = 0; this.dashes = 0; this.dealt = {}; this.took = {}; this.sent = 0; this.skipped = 0; this.firstUp = 0; this.evolvedAt = 0;
       this.king = null; this.giant = null; this.kingDown = false; this.kings = 0; this.kingAt = 0; this.giants = 0;
-      this.lampSet = null; this.lampId = 0; this.lampNext = D.LAMP.first * 60; this.lampSafe = 0; this.rings = 0; this.bestCatch = 0; this.caught = 0; this.noLamps = !!(opt.noLamps || opt.empty);
+      this.lampSet = null; this.lampId = 0; this.lampNext = D.LAMP.first * 60; this.lampSafe = 0; this.met = {}; this.felled = {}; this.fall = null; this.rings = 0; this.bestCatch = 0; this.caught = 0; this.noLamps = !!(opt.noLamps || opt.empty);
       this.wave = 0; this.waves = 0; this.spots = { at: -1, list: [] }; this.free = !!opt.empty; [this.cx, this.cy] = PN.camera3(this.p.x, this.p.y, this.view);   // empty: a yard for tests
       this.gain(this.kin.main || opt.main || 'fire', true); if (this.perk('bees')) this.gain('bee'); if (!this.free) this.nextWave(); this.rebuild();
     }
     ev(t, o) { if (this.events.length < 600) { o = o || {}; o.t = t; this.events.push(o); } }
     get main() { return this.weapons[0]; }
     pass(id) { return (this.passives[id] || 0) * D.PASSIVES[id].each; }
-    get wide() { return 1 + this.pass('knot') + this.gift('bless'); }
-    get wait() { return Math.max(D.MIN_WAIT, 1 - this.pass('glass') - this.gift('quick') - this.gift('tempo')); }
-    get speed() { return D.PLAYER.speed * (1 + this.pass('wheel') + this.gift('pace') + (this.kin.speed || 0) + (D.MASKS[this.mask].speed || 0)); }
+    get wide() { return (1 + this.pass('knot') + this.gift('bless')) * this.mods.wide; }
+    get wait() { return Math.max(D.MIN_WAIT, (1 - this.pass('glass') - this.gift('quick') - this.gift('tempo')) * this.mods.wait); }
+    get speed() { return D.PLAYER.speed * (1 + this.pass('wheel') + this.gift('pace') + (this.kin.speed || 0) + (D.MASKS[this.mask].speed || 0)) * this.mods.speed; }
     /* The four keys: what the giants' prizes have made of them */
     act(id) { return (this.active[id] - 1) * D.ACTIVE[id].each; }
     get dashLen() { return D.DASH.len + this.act('dash'); }
@@ -44,12 +46,12 @@
     get whirlR() { return D.VORTEX.r + this.act('vortex'); }
     get ultCost() { return D.ULT.cost + this.act('ult'); }
     get cannonWait() { return D.CANNON.cd * this.wait; }
-    gainEnergy(n) { this.energy = Math.min(this.ultCost, this.energy + n); }
+    gainEnergy(n) { this.energy = Math.min(this.ultCost, this.energy + n * this.mods.energy); }
     /* How much harder the street and the endless waves make them */
-    get tough() { return this.street.map.hp * (this.wave > 7 ? Math.pow(D.ENDLESS.hp, this.wave - 7) : 1); }
-    get dashWait() { return D.DASH.cd - this.gift('dash'); }
+    get tough() { return this.mods.foeHp * this.street.map.hp * (this.wave > 7 ? Math.pow(D.ENDLESS.hp, this.wave - 7) : 1); }
+    get dashWait() { return (D.DASH.cd - this.gift('dash')) * this.mods.dash; }
     get guard() { return Math.min(D.MAX_GUARD, this.pass('bell') + this.gift('guard') + (this.main.branch === 'A' && this.inLamp() ? D.LANTERN.guard : 0)); }
-    get crit() { return D.CRIT.rate + this.pass('luck') + this.gift('crit'); }
+    get crit() { return D.CRIT.rate + this.pass('luck') + this.gift('crit') + this.mods.crit; }
     get reach() { return D.BAG.r + this.pass('cat'); }
 
     /* ---- the crowd ---- */
@@ -78,7 +80,7 @@
 
     spawn(type, x, y, o) {
       const T = D.FOES[type], e = this.spare.foes.pop() || {}; const hp = Math.round(D.foeHp(clamp(this.wave, 1, 7)) * T.hp * this.tough);
-      Object.assign(e, { id: ++this.ids, type, x, y, r: T.r, hp, max: hp, kx: 0, ky: 0, burn: 0, burnAt: 0, burnD: 0, burnBy: '', slow: 0, slowBy: 1, patched: -9, balled: -9, rained: -9, bitten: -9, touched: -9, hurt: -9, roped: 0, dead: false, gone: false, kind: '', part: 1, way: null, wayAt: 0, born: this.t, march: 0, mx: 0, my: 0, off: 0, still: false }, o); this.foes.push(e); return e;
+      Object.assign(e, { id: ++this.ids, type, x, y, r: T.r, hp, max: hp, kx: 0, ky: 0, burn: 0, burnAt: 0, burnD: 0, burnBy: '', slow: 0, slowBy: 1, patched: -9, balled: -9, rained: -9, bitten: -9, touched: -9, hurt: -9, roped: 0, dead: false, gone: false, kind: '', part: 1, way: null, wayAt: 0, born: this.t, march: 0, mx: 0, my: 0, off: 0, still: false }, o); this.foes.push(e); this.met[e.kind || e.type] = 1; return e;
     }
 
     /* ---- waves ---- a minute each, by the clock and never by what is left */
@@ -114,16 +116,16 @@
     /* One beast. Every 25th place in the minute's quota is a strong one from the second wave on; quick ones take the place of
        plain ones. A place brings a small herd, and each of them carries only its share of what a place is worth. */
     enter() {
-      const w = this.plan, i = this.quota++, every = D.ELITE_EVERY * w.herd; let kind = 'nian'; if (this.wave > 1 && this.quota % every === 0) kind = 'elite'; else if (w.quick && (this.quickAcc += w.quick * every / (every - 1)) >= 1) { this.quickAcc--; kind = 'quick'; }
-      this.sent++; if (this.foes.length >= D.MAX_FOES) { this.skipped++; return null; } const [x, y, o] = this.place(i); o.part = kind === 'elite' ? 1 : 1 / w.herd; return this.spawn(kind, x, y, o);
+      const w = this.plan, i = this.quota++, herd = w.herd * this.mods.herd, every = Math.max(2, Math.round(D.ELITE_EVERY * herd / this.mods.elite)); let kind = 'nian'; if (this.wave > 1 && this.quota % every === 0) kind = 'elite'; else if (w.quick && (this.quickAcc += w.quick * every / (every - 1)) >= 1) { this.quickAcc--; kind = 'quick'; }
+      this.sent++; if (this.foes.length >= D.MAX_FOES) { this.skipped++; return null; } const [x, y, o] = this.place(i); o.part = kind === 'elite' ? 1 / this.mods.elite : 1 / herd; return this.spawn(kind, x, y, o);
     }
     stepWaves(dt) {
       if (this.free) return; if (this.waveT >= D.WAVE_T - 1e-9 && (this.wave < 7 || this.mode === 'endless')) this.nextWave(); const w = this.plan; this.waveT += dt; if (w.giant && !this.gave && this.waveT >= D.WAVE_T / 2) { this.gave = true; this.callGiant(w.giant); }
-      if (this.wave === 7 && this.t >= D.KING.late) return; this.acc += w.rate * w.herd * dt; while (this.acc >= 1 - 1e-9) { this.acc--; this.enter(); }
+      if (this.wave === 7 && this.t >= D.KING.late) return; this.acc += w.rate * w.herd * this.mods.herd * dt; while (this.acc >= 1 - 1e-9) { this.acc--; this.enter(); }
     }
 
     stepFoes(dt) {
-      const F = this.foes, p = this.p, N = this.next, H = this.head, W = this.whirl, K = this.king, S = this.street, pace = this.pace, wr = W ? W.r : 0; this.stepKing(dt);
+      const F = this.foes, p = this.p, N = this.next, H = this.head, W = this.whirl, K = this.king, S = this.street, pace = this.pace * this.mods.foeSpeed, rush = 1 + D.REST.speed * this.pressed, bite = 1 + D.REST.hit * this.pressed, wr = W ? W.r : 0; this.stepKing(dt);
       for (let i = 0; i < F.length; i++) {
         const e = F[i]; if (e.dead) continue; const T = D.FOES[e.type];
         if (e.burn > 0) { e.burn -= dt; if (this.t >= e.burnAt) { e.burnAt += 0.5; this.hurtFoe(e, e.burnD * 0.5, false, e.burnBy); if (e.dead) continue; } }
@@ -131,7 +133,7 @@
         let tx = p.x - e.x, ty = p.y - e.y; const near = tx * tx + ty * ty;
         if (e.march > 0) { e.march -= dt; if (e.mx || e.my) { tx = e.mx; ty = e.my; if (near < 8100) e.march = 0; } if (e.march <= 0) e.mx = e.my = 0; } else if (!S.open) { if (this.tick >= e.wayAt) { e.wayAt = this.tick + 10 + (e.id % 7); e.way = S.toward(e, p); } if (e.way) { tx = e.way[0] - e.x; ty = e.way[1] - e.y; if (tx * tx + ty * ty < 36) e.wayAt = 0; } }
         if (e.slow > 0) e.slow -= dt;
-        const d = Math.sqrt(tx * tx + ty * ty) || 1, v = e.still ? 0 : (e.slow > 0 ? e.slowBy : 1) * Math.min(D.ENDLESS.top, T.speed * pace); let mx = tx / d * v * dt, my = ty / d * v * dt;
+        const d = Math.sqrt(tx * tx + ty * ty) || 1, v = e.still ? 0 : (e.slow > 0 ? e.slowBy : 1) * Math.min(D.ENDLESS.top, T.speed * pace) * (near > 6400 ? rush : 1); let mx = tx / d * v * dt, my = ty / d * v * dt;
         if (W) { const wx = W.x - e.x, wy = W.y - e.y, wd = Math.sqrt(wx * wx + wy * wy) || 1; if (wd < wr + e.r && wd > 6) { const s = Math.min(wd, D.VORTEX.pull * dt); mx = wx / wd * s; my = wy / wd * s; } }
         if (e.kx || e.ky) { const k = Math.min(1, dt * 12); mx += e.kx * k; my += e.ky * k; e.kx -= e.kx * k; e.ky -= e.ky * k; if (Math.abs(e.kx) + Math.abs(e.ky) < 0.05) e.kx = e.ky = 0; }
         // Shoulder to shoulder: half of them make room each step
@@ -146,7 +148,7 @@
         e.x += mx; e.y += my; if (!S.open) S.keep(e, e.r * 0.7); if (K && this.inKing(e.x, e.y, e.r)) { const R = D.FOES.king, ux = (e.x - K.x) / (R.rx + e.r), uy = (e.y - K.y) / (R.ry + e.r), l = Math.hypot(ux, uy) || 1, s = Math.min(1, dt * 6) * (1 / l - 1); e.x += (e.x - K.x || 1) * s; e.y += (e.y - K.y) * s; }   // the crowd parts around him
         // Against her: it stops at her edge and bites
         const dx = e.x - p.x, dy = e.y - p.y, r = D.PLAYER.r + e.r, q = dx * dx + dy * dy;
-        if (q < r * r) { this.hurt(T.hit, e.type); const l = Math.sqrt(q) || 1, m = r - 2; if (l < m && !e.still) { e.x = p.x + dx / l * m; e.y = p.y + dy / l * m; } }
+        if (q < r * r) { this.hurt(T.hit * bite, e.type); const l = Math.sqrt(q) || 1, m = r - 2; if (l < m && !e.still) { e.x = p.x + dx / l * m; e.y = p.y + dy / l * m; } }
       }
     }
     push(e, x, y, far) { const k = far * D.FOES[e.type].knock, d = Math.hypot(x, y) || 1; e.kx += x / d * k; e.ky += y / d * k; }
@@ -154,19 +156,20 @@
     /* ---- damage ---- */
     /* direct: can be critical. by: what the report counts it under. exact: nothing changes the number */
     hurtFoe(e, dmg, direct, by, exact) {
-      if (e.dead) return false; if (!exact && (e.type === 'king' || e.type === 'giant')) dmg *= 1 + this.gift('king'); let big = false; if (direct && this.rng() < this.crit) { dmg *= D.CRIT.times + this.gift('heavy'); big = true; }
+      if (e.dead) return false; if (!exact && (e.type === 'king' || e.type === 'giant')) dmg *= 1 + this.gift('king'); if (!exact) dmg *= this.mods.power; let big = false; if (direct && this.rng() < this.crit) { dmg *= D.CRIT.times + this.gift('heavy'); big = true; }
       dmg = Math.max(1, Math.round(dmg)); this.dealt[by] = (this.dealt[by] || 0) + Math.min(dmg, e.hp); e.hp -= dmg; if (direct) e.hurt = this.t; this.ev('hit', { x: e.x, y: e.y - e.r, n: dmg, big, soft: !direct, by });
       if (e.hp > 0) return false; this.kill(e, by); if (big && this.perk('bloom')) this.bloom(e); return true;
     }
     kill(e, by) {
-      const T = D.FOES[e.type]; e.dead = true; if (e.type !== 'king') this.kills++; if (e.type === 'giant') { this.giant = null; this.giants++; this.prizes++; this.hazards = this.hazards.filter((h) => h.owner !== e); } this.score += T.score; this.streak++; this.streakT = D.STREAK; if (D.MILESTONES.includes(this.streak)) this.ev('streak', { n: this.streak }); this.bestStreak = Math.max(this.bestStreak, this.streak); if (e.type === 'elite') this.elites++;
-      this.gainEnergy(T.energy * e.part); this.xp += T.xp * e.part * D.GAIN; this.ev('kill', { x: e.x, y: e.y, r: e.r, type: e.type, kind: e.kind, id: e.id, by }); if (e === this.king) { this.fellKing(e); return; }
+      const T = D.FOES[e.type]; e.dead = true; this.felled[e.kind || e.type] = 1; if (e.type !== 'king') this.kills++; if (e.type === 'giant') { this.giant = null; this.giants++; this.prizes++; this.hazards = this.hazards.filter((h) => h.owner !== e); } this.score += T.score; this.streak++; this.streakT = D.STREAK; if (D.MILESTONES.includes(this.streak)) this.ev('streak', { n: this.streak }); this.bestStreak = Math.max(this.bestStreak, this.streak); if (e.type === 'elite') this.elites++;
+      this.gainEnergy(T.energy * e.part); this.xp += T.xp * e.part * D.GAIN * this.mods.xp; this.ev('kill', { x: e.x, y: e.y, r: e.r, type: e.type, kind: e.kind, id: e.id, by }); if (e === this.king) { this.fellKing(e); return; }
       const luck = this.pass('envelope'); if (luck && this.rng() < luck * e.part) this.heal(2);
-      if ((this.bagN += e.part) >= D.BAG.every - 1e-6 && (this.bagN -= D.BAG.every, true)) this.bags.push({ x: clamp(e.x, -D.YARD.w, D.YARD.w), y: clamp(e.y, -D.YARD.h, D.YARD.h), t: 0, n: D.BAG.coins * (1 + this.pass('wealth') + this.gift('root')) });
+      if ((this.bagN += e.part) >= D.BAG.every - 1e-6 && (this.bagN -= D.BAG.every, true)) this.bags.push({ x: clamp(e.x, -D.YARD.w, D.YARD.w), y: clamp(e.y, -D.YARD.h, D.YARD.h), t: 0, n: D.BAG.coins * (1 + this.pass('wealth') + this.gift('root')) * this.mods.coin });
     }
     heal(n) { const p = this.p, was = p.hp; p.hp = Math.min(p.max, p.hp + n); if (p.hp > was) this.ev('heal', { n: p.hp - was }); return n - (p.hp - was); }
-    hurt(n, by) {
-      const p = this.p; if (p.inv > 0 || this.phase !== 'play' || this.safe) return false; n = Math.max(1, Math.round(n * (1 - this.guard))); p.hp = Math.max(0, p.hp - n); p.inv = D.PLAYER.inv; this.took[by] = (this.took[by] || 0) + n; if (p.hp <= 0) this.killer = by; this.ev('hurt', { n, x: p.x, y: p.y, by }); if (p.hp <= 0) this.standUp(); return true;
+    /* how: which of a giant's or the king's moves it was, when it was one */
+    hurt(n, by, how) {
+      const p = this.p; if (p.inv > 0 || this.phase !== 'play' || this.safe) return false; n = Math.max(1, Math.round(n * (1 - this.guard) * this.mods.hurt * (this.novice && this.wave <= D.NOVICE.waves ? D.NOVICE.hurt : 1))); p.hp = Math.max(0, p.hp - n); p.inv = D.PLAYER.inv; this.took[by] = (this.took[by] || 0) + n; if (p.hp <= 0) { this.killer = by; this.fall = { by, how: how || 'touch', crowd: this.around(p.x, p.y, 48).length, still: this.pressed > 0.25, wave: this.wave }; } this.ev('hurt', { n, x: p.x, y: p.y, by }); if (p.hp <= 0) this.standUp(); return true;
     }
 
     /* ---- weapons ---- one timer each. With nobody in sight a weapon waits, loaded. */
@@ -324,12 +327,20 @@
       if (this.phase !== 'levelup') return false; const o = this.offer.cards, recipe = D.WEAPONS[this.main.id].recipe, rank = (c) => (c.kind === 'main' ? 0 : c.id === recipe && c.kind !== 'swap' ? 1 : c.kind === 'sub' && c.was ? 2 : c.kind === 'sub' ? 3 : c.kind === 'passive' ? 4 : c.kind === 'swap' ? 6 : 5); let b = 0; for (let i = 1; i < o.length; i++) if (rank(o[i]) < rank(o[b])) b = i; return this.choose(b, this.offer.id);
     }
 
+    /* How hard the crowd leans on her for staying in one place, 0 to 1. Stepping out of the small circle lifts it at once. */
+    get pressed() { return clamp((this.still.t - D.REST.grace) / D.REST.grow, 0, this.novice && this.wave <= D.NOVICE.waves ? D.NOVICE.rest : 1); }
+    stepStood(dt) {
+      const o = this.still, p = this.p; if (this.free || Math.hypot(p.x - o.x, p.y - o.y) > D.REST.r) { if (this.pressed > 0) this.ev('loose'); o.x = p.x; o.y = p.y; o.t = 0; return; }
+      const g = this.lampSet, q = g && g.status === 'open' && g.visited.length === 2 ? this.nextLamp : null; if (q && Math.hypot(q.x - p.x, q.y - p.y) < D.REST.lure) return;   // waiting by the third lamp for the crowd to walk in is the game itself
+      const was = this.pressed; o.t += dt; if (!was && this.pressed) this.ev('pressed');
+    }
+
     /* ---- one step ---- */
     step() {
       if (this.phase !== 'play') return; const dt = DT, p = this.p, i = this.input; this.tick++; this.t = this.tick * dt; const x0 = p.x, y0 = p.y;
       const l = Math.hypot(i.x, i.y), k = l > 1 ? 1 / l : 1; p.moving = l > 0.08; if (p.moving) { p.ax = i.x / l; p.ay = i.y / l; if (Math.abs(p.ax) > 0.2) p.face = p.ax < 0 ? -1 : 1; }
       if (this.dashing) { const d = this.dashing; d.t = Math.min(1, d.t + dt / D.DASH.time); p.x = PN.lerp(d.x0, d.x, d.t); p.y = PN.lerp(d.y0, d.y, d.t); if (d.t >= 1) this.dashing = null; } else if (p.moving) { p.x = clamp(p.x + i.x * k * this.speed * dt, -D.YARD.w, D.YARD.w); p.y = clamp(p.y + i.y * k * this.speed * dt, -D.YARD.h, D.YARD.h); this.street.keep(p, D.PLAYER.r); }
-      p.vx = (p.x - x0) / dt; p.vy = (p.y - y0) / dt;
+      p.vx = (p.x - x0) / dt; p.vy = (p.y - y0) / dt; this.stepStood(dt);
       [this.cx, this.cy] = PN.camera3(p.x, p.y, this.view); p.inv = Math.max(0, p.inv - dt); for (const c in this.cd) this.cd[c] = Math.max(0, this.cd[c] - dt); this.gainEnergy(D.ULT.idle * dt); if ((this.streakT -= dt) <= 0) this.streak = 0;
       this.sweep(); this.stepWaves(dt); this.rebuild(); this.stepLamps(x0, y0, p.x, p.y); if (this.later.length) { const now = this.later.filter((q) => q.at <= this.t); if (now.length) { this.later = this.later.filter((q) => q.at > this.t); for (const q of now) q.run(); } } this.stepWeapons(dt); if (this.whirl && (this.whirl.t += dt) >= D.VORTEX.time) this.whirl = null; this.stepFoes(dt); this.stepHazards(dt);
       for (const b of this.bags) { b.t += dt; if (b.t > D.BAG.life || (b.t > 0.35 && Math.hypot(b.x - p.x, b.y - p.y) < this.reach)) { b.out = true; this.coins += b.n; this.ev('coin', { x: b.x, y: b.y, n: Math.round(b.n) }); } } this.bags = this.bags.filter((b) => !b.out);
