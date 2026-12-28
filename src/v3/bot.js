@@ -21,7 +21,7 @@
     step() {
       const S = this.S, p = S.p; if (S.phase !== 'play') { if (S.offer) this.pick(); return; }
       if ((this.think -= PN.STEP3) <= 0) {
-        this.think = 0.12 + (1 - this.k) * 0.5; const range = { fire: 80, sword: 66, fan: 80, lantern: 60 }[S.main.id] || 95; let lamp = this.lamps && S.p.hp > S.p.max * (0.45 - this.k * 0.25) ? S.nextLamp : null; const g = S.lampSet; if (lamp && g.visited.length === 2) lamp = this.lure(g, lamp); const way = lamp ? S.street.toward2(p, lamp) : null; let best = -1e9, near = S.nearest(700), bx = 0, by = 0;
+        this.think = 0.12 + (1 - this.k) * 0.5; const range = { fire: 80, sword: 66, fan: 80, lantern: 60, hammer: 58 }[S.main.id] || 95; let lamp = this.lamps && S.p.hp > S.p.max * (0.45 - this.k * 0.25) ? S.nextLamp : null; const g = S.lampSet; if (lamp && g.visited.length === 2) lamp = this.lure(g, lamp); const way = lamp ? S.street.toward2(p, lamp) : null; let best = -1e9, near = S.nearest(700), bx = 0, by = 0;
         for (let i = -1; i < 16; i++) {
           const a = i / 16 * PN.TAU, x = i < 0 ? 0 : Math.cos(a), y = i < 0 ? 0 : Math.sin(a); let s = (x * this.dx + y * this.dy) * 0.6 + this.r() * (1 - this.k) * 6;
           for (const d of [25, 60, 105]) { const qx = p.x + x * d, qy = p.y + y * d; if (Math.abs(qx) > Y.w - 20 || Math.abs(qy) > Y.h - 20) s -= 6; if (!S.street.free(qx, qy, 10)) s -= 5; const n = S.around(qx, qy, 24).length; s -= n * (3.2 - d * 0.024); }

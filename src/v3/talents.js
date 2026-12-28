@@ -8,7 +8,7 @@
 
   D.LIMBS = {
     fire: { name: '火炮', color: '#ff6a4a' }, lamp: { name: '燈陣', color: '#ffc23d' }, calm: { name: '平安', color: '#5fce7c' },
-    girl: { name: '法寶', color: '#ff93b4', who: 'girl' }
+    girl: { name: '法寶', color: '#ff93b4', who: 'girl' }, smith: { name: '打鐵', color: '#7fb4ff', who: 'smith' }
   };
   /* limb, x (0 to 1 across the limb), row (0 is lowest), cost: one price a level, from: any one of these full opens it,
      not: the other big one. each, text, unit, minus: a number that grows. say: a rule that is there or not. */
@@ -46,9 +46,17 @@
     early: { limb: 'girl', x: L, row: 2, from: ['quick'], name: '早開竅', cost: HIGH, each: 1, text: '法寶進化等級', unit: ' 級', minus: true },
     redraw: { limb: 'girl', x: R, row: 2, from: ['helper'], name: '手氣好', cost: HIGH, each: 1, text: '升級重抽', unit: ' 次' },
     dawn: { limb: 'girl', x: L, row: 3, from: ['early'], not: 'bees', name: '天生神力', cost: BIG, say: '大招提早到 16 級覺醒' },
-    bees: { limb: 'girl', x: R, row: 3, from: ['redraw'], not: 'dawn', name: '帶蜂炮出門', cost: BIG, say: '每局開始就帶著副武器蜂炮，而且不佔欄位' }
+    bees: { limb: 'girl', x: R, row: 3, from: ['redraw'], not: 'dawn', name: '帶蜂炮出門', cost: BIG, say: '每局開始就帶著副武器蜂炮，而且不佔欄位' },
+
+    coal: { limb: 'smith', x: C, row: 0, name: '旺爐', cost: LOW, each: 0.8, text: '鐵水停留時間', unit: ' 秒' },
+    steel: { limb: 'smith', x: L, row: 1, from: ['coal'], name: '百鍊鋼', cost: MID, each: 0.05, text: '砸地範圍', unit: '%' },
+    spark: { limb: 'smith', x: R, row: 1, from: ['coal'], name: '火候', cost: MID, each: 0.08, text: '鐵花傷害', unit: '%' },
+    tempo: { limb: 'smith', x: L, row: 2, from: ['steel'], name: '趁熱打鐵', cost: HIGH, each: 0.03, text: '出招間隔', unit: '%', minus: true },
+    daze: { limb: 'smith', x: R, row: 2, from: ['spark'], name: '千斤砧', cost: HIGH, each: 0.3, text: '落鐵砧暈眩', unit: ' 秒' },
+    encore: { limb: 'smith', x: L, row: 3, from: ['tempo'], not: 'steps', name: '回馬錘', cost: BIG, say: '第三錘砸地後，同一塊地馬上再震一次，有 60% 傷害，剛留下的鐵水也會炸開' },
+    steps: { limb: 'smith', x: R, row: 3, from: ['daze'], not: 'encore', name: '步步生花', cost: BIG, say: '走動時，腳下每 1.2 秒滴下一灘鐵水' }
   };
-  D.PERK = { twin: { wait: 0.24, k: 0.6 }, bloom: { r: 36, dmg: 14 }, echo: { wait: 1, k: 0.6 }, again: { hp: 0.4, inv: 2, r: 150, dmg: 60, push: 70 }, trail: { n: 5, r: 24 }, dawn: 4 };
+  D.PERK = { twin: { wait: 0.24, k: 0.6 }, bloom: { r: 36, dmg: 14 }, echo: { wait: 1, k: 0.6 }, again: { hp: 0.4, inv: 2, r: 150, dmg: 60, push: 70 }, trail: { n: 5, r: 24 }, dawn: 4, encore: { wait: 0.32, k: 0.6 }, steps: { every: 1.2 } };
   const T = D.TALENTS;
 
   /* ---- the rules of buying ---- `have` is { id: level }; nothing here keeps anything */

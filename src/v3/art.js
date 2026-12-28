@@ -110,5 +110,5 @@
     bless: both(small('charm', 0, 0, 0.8), (c) => arc(c, 0, 0, 29, 0, TAU, 3, GOLD)), quick: DRAW.glass, helper: both(small('bee', -3, -2, 0.9), up), early: both(small('charm', -5, -2, 0.84), sign('早')), redraw: both(small('luck', -3, -3, 0.84), sign('抽')), dawn: both(small('ult', -2, -2, 0.94), sign('醒')), bees: both(small('bee', 0, 0, 0.8), (c) => { arc(c, 0, 0, 29, 0, TAU, 3, '#8bff9a'); }) });
   /* A picture's address. Weapons that are drawn in the yard keep the same colours here. */
   PN.icon3 = (id) => made[id] || (made[id] = PN.cutout([-34, -36, 68, 72], 2.6, 2.4, DRAW[id] || DRAW.lamp).toDataURL());
-  PN.icons3 = Object.keys(DRAW);
+  PN.icons3 = Object.keys(DRAW); PN.draw3 = DRAW;   // smithart.js adds his
 })();

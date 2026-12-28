@@ -117,7 +117,7 @@ test('the tree: a full talent opens the next, coins never run below nothing, eve
 test('the tree is well made: every name hangs from another, big ones come in pairs, a broken save is put right', () => {
   const T = D.TALENTS, X = PN.tree3; for (const k in T) { for (const f of X.parents(k)) { assert.ok(T[f], k); assert.ok(T[f].row < T[k].row); } if (T[k].not) { assert.equal(T[T[k].not].not, k); assert.deepEqual(T[T[k].not].cost, T[k].cost); assert.ok(T[k].say); } else assert.ok(T[k].each && T[k].text); assert.ok(k === 'root' || D.LIMBS[T[k].limb]); }
   assert.deepEqual(X.sound({ power: 3, ghost: 2, crit: 1 }), {}); assert.deepEqual(X.sound({ root: 9, power: 2.5, crit: 3 }), { root: 1, power: 2 }); const all = {}; for (const k in T) all[k] = 9; const o = X.sound(all); assert.ok(o.twin && !o.bloom);
-  const S = new PN.Sim3({ seed: 1, talents: all, who: 'boy' }); assert.equal(S.gift('bless'), 0); assert.ok(S.gift('power') > 0); assert.equal(S.weapons.length, 1);
+  const S = new PN.Sim3({ seed: 1, talents: all, who: 'smith' }); assert.equal(S.gift('bless'), 0); assert.ok(S.gift('power') > 0); assert.equal(S.weapons.length, 1);
 });
 test('talents of before the tree are paid back once', () => { const st = memory({ [PN.profile3.KEY]: JSON.stringify({ schemaVersion: 3, coins: 40, movedV2: true, talents: { power: 3, crit: 1, peach: 5 } }) }), P = PN.profile3; P.load(st); assert.equal(P.data.coins, 40 + 600 + 100 + 1900); assert.equal(P.data.refund, 2600); assert.deepEqual(P.data.talents, {}); P.write(); P.load(st); assert.equal(P.data.coins, 2640); });
 test('big talents: the second shot, the burst, the echo, a lamp lit beforehand, standing up again, the burning road', () => {
