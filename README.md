@@ -69,7 +69,13 @@ node tests/balance.js 5 s1 0.9 auto # 同上，但完全不選升級紙條
 FATE=bang node tests/balance.js 4 s2 # 抽了某支籤再試玩
 node tests/idle.js                 # 站著不動和機器人的對照
 node tests/career.js 0.2 1 phoenix # 機器人從頭打到元宵，邊打邊升級，可指定神獸
+node tests/v3idle.js 24 fire,charm temple both # V3：站著不動、機器人、新手保護的對照；TIER、FATE、BOON 可加條件
+node tests/v3career.js 6 4 7        # V3：新手連玩七天的銅錢、天賦與解鎖
+node tests/v3fps.mjs               # V3：最擠時的幀成本，各種更新率的規則步數
+node tests/v3load_time.mjs         # 不同網速下多久能開始玩
 ```
+
+送審檢查表在 docs/CRAZYGAMES_CHECKLIST.md。網址加 ?date=2027-02-06 可以看那一天的籤。
 
 字型：Chiron GoRound TC，SIL Open Font License。
 

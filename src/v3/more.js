@@ -15,7 +15,7 @@
     /* Shown once she has played a night: the very first page has enough on it */
     today(P, date) {
       const d = P.data, box = $('.today'); box.hidden = !d.counters.runs; if (box.hidden) return; const id = PN.fateOf(date), F = D.FATES[id], w = w3('fates')[id], done = d.fateDays.includes(date), next = D.DAYS.find((g) => g.day > d.days);
-      box.classList.toggle('came', done); box.innerHTML = `<div class="omen"><small>${tx('fateToday')}</small><b>${w.name}</b><q>${w.poem}</q><p>${factors(F.good)} ${factors(F.bad)}</p><p class="goal">${F.goal ? tx('goalWave', { n: F.goal }) : tx('goalClear')}${tx('then')}${done ? `<mark>${tx('fateDone')}</mark>` : tx('fatePay', { n: D.FATE.pay })}</p>${done ? '' : `<button class="flat" data-act="fate">${tx('fateGo')}</button>`}</div><p class="days">${tx('days', { n: d.days })}${next ? `<br>${tx('nextGift', { n: next.day, t: this.gift(next) })}` : ''}</p>`;
+      box.classList.toggle('came', done); box.innerHTML = `<div class="omen"><small>${tx('fateToday')}</small><b>${w.name}</b><q>${w.poem}</q><p>${factors(F.good)} ${factors(F.bad)}</p><p class="goal">${F.goal ? tx('goalWave', { n: F.goal }) : tx('goalClear')}${done ? ` <mark>${tx('fateDone')}</mark>` : tx('then') + tx('fatePay', { n: D.FATE.pay })}</p>${done ? '' : `<button class="flat" data-act="fate">${tx('fateGo')}</button>`}</div><p class="days">${tx('days', { n: d.days })}${next ? `<br>${tx('nextGift', { n: next.day, t: this.gift(next) })}` : ''}</p>`;
     },
     gift: (g) => (g.title ? tx('giftTitle', { n: w3('titles')[g.title] }) : tx('giftCoins', { n: g.coins })),
 
