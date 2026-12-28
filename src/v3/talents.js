@@ -7,54 +7,54 @@
   const PN = globalThis.PN, D = PN.D3;
 
   D.LIMBS = {
-    fire: { name: '火炮', color: '#ff6a4a' }, lamp: { name: '燈陣', color: '#ffc23d' }, calm: { name: '平安', color: '#5fce7c' },
-    girl: { name: '法寶', color: '#ff93b4', who: 'girl' }, smith: { name: '打鐵', color: '#7fb4ff', who: 'smith' }
+    fire: { color: '#ff6a4a' }, lamp: { color: '#ffc23d' }, calm: { color: '#5fce7c' },
+    girl: { color: '#ff93b4', who: 'girl' }, smith: { color: '#7fb4ff', who: 'smith' }
   };
   /* limb, x (0 to 1 across the limb), row (0 is lowest), cost: one price a level, from: any one of these full opens it,
      not: the other big one. each, text, unit, minus: a number that grows. say: a rule that is there or not. */
   const LOW = [60, 90, 120], MID = [120, 180, 240], HIGH = [250, 350], BIG = [600], L = 0.24, R = 0.76, C = 0.5;
   D.TALENTS = {
-    root: { row: -1, name: '新年紅包', cost: [50], each: 0.1, text: '銅錢', unit: '%' },
+    root: { row: -1, cost: [50], each: 0.1, unit: '%' },
 
-    power: { limb: 'fire', x: C, row: 0, name: '火力全開', cost: LOW, each: 0.04, text: '主武器傷害', unit: '%' },
-    gun: { limb: 'fire', x: L, row: 1, from: ['power'], name: '加料火藥', cost: MID, each: 0.12, text: '放炮傷害', unit: '%' },
-    crit: { limb: 'fire', x: R, row: 1, from: ['power'], name: '眼明手快', cost: MID, each: 0.02, text: '暴擊率', unit: '%' },
-    king: { limb: 'fire', x: L, row: 2, from: ['gun'], name: '鎮獸王', cost: HIGH, each: 0.08, text: '對巨獸與年獸王傷害', unit: '%' },
-    heavy: { limb: 'fire', x: R, row: 2, from: ['crit'], name: '重擊', cost: HIGH, each: 0.15, text: '暴擊傷害', unit: '%' },
-    twin: { limb: 'fire', x: L, row: 3, from: ['king'], not: 'bloom', name: '雙響炮', cost: BIG, say: '放炮後緊接著再放一炮，第二炮有 60% 傷害' },
-    bloom: { limb: 'fire', x: R, row: 3, from: ['heavy'], not: 'twin', name: '滿地紅', cost: BIG, say: '暴擊打倒的年獸會炸開，波及旁邊的同伴' },
+    power: { limb: 'fire', x: C, row: 0, cost: LOW, each: 0.04, unit: '%' },
+    gun: { limb: 'fire', x: L, row: 1, from: ['power'], cost: MID, each: 0.12, unit: '%' },
+    crit: { limb: 'fire', x: R, row: 1, from: ['power'], cost: MID, each: 0.02, unit: '%' },
+    king: { limb: 'fire', x: L, row: 2, from: ['gun'], cost: HIGH, each: 0.08, unit: '%' },
+    heavy: { limb: 'fire', x: R, row: 2, from: ['crit'], cost: HIGH, each: 0.15, unit: '%' },
+    twin: { limb: 'fire', x: L, row: 3, from: ['king'], not: 'bloom', cost: BIG, big: true },
+    bloom: { limb: 'fire', x: R, row: 3, from: ['heavy'], not: 'twin', cost: BIG, big: true },
 
-    wick: { limb: 'lamp', x: C, row: 0, name: '長明燈芯', cost: LOW, each: 1, text: '點燈倒數', unit: ' 秒' },
-    oil: { limb: 'lamp', x: L, row: 1, from: ['wick'], name: '添燈油', cost: MID, each: 4, text: '燈陣經驗', unit: '' },
-    heat: { limb: 'lamp', x: R, row: 1, from: ['wick'], name: '旺火', cost: MID, each: 5, text: '燈陣大招能量', unit: '' },
-    far: { limb: 'lamp', x: L, row: 2, from: ['oil'], name: '伸手點燈', cost: HIGH, each: 7, text: '點燈距離', unit: '' },
-    spin: { limb: 'lamp', x: R, row: 2, from: ['heat'], name: '轉走馬燈', cost: HIGH, each: 1, text: '漩渦冷卻', unit: ' 秒', minus: true },
-    kindle: { limb: 'lamp', x: L, row: 3, from: ['far'], not: 'echo', name: '先點一盞', cost: BIG, say: '每組燈一出現，最遠的那盞已經亮著，只要再碰兩盞' },
-    echo: { limb: 'lamp', x: R, row: 3, from: ['spin'], not: 'kindle', name: '回馬炮', cost: BIG, say: '燈陣炸完一秒後，同一塊地再炸一次' },
+    wick: { limb: 'lamp', x: C, row: 0, cost: LOW, each: 1 },
+    oil: { limb: 'lamp', x: L, row: 1, from: ['wick'], cost: MID, each: 4, unit: '' },
+    heat: { limb: 'lamp', x: R, row: 1, from: ['wick'], cost: MID, each: 5, unit: '' },
+    far: { limb: 'lamp', x: L, row: 2, from: ['oil'], cost: HIGH, each: 7, unit: '' },
+    spin: { limb: 'lamp', x: R, row: 2, from: ['heat'], cost: HIGH, each: 1, minus: true },
+    kindle: { limb: 'lamp', x: L, row: 3, from: ['far'], not: 'echo', cost: BIG, big: true },
+    echo: { limb: 'lamp', x: R, row: 3, from: ['spin'], not: 'kindle', cost: BIG, big: true },
 
-    peach: { limb: 'calm', x: C, row: 0, name: '長壽桃', cost: LOW, each: 8, text: '生命上限', unit: '' },
-    guard: { limb: 'calm', x: L, row: 1, from: ['peach'], name: '護身符', cost: MID, each: 0.03, text: '受到的傷害', unit: '%', minus: true },
-    pace: { limb: 'calm', x: R, row: 1, from: ['peach'], name: '身輕如燕', cost: MID, each: 0.03, text: '移動速度', unit: '%' },
-    mend: { limb: 'calm', x: L, row: 2, from: ['guard'], name: '年糕補氣', cost: HIGH, each: 4, text: '每波開始回復生命', unit: '' },
-    dash: { limb: 'calm', x: R, row: 2, from: ['pace'], name: '快步', cost: HIGH, each: 0.3, text: '衝刺冷卻', unit: ' 秒', minus: true },
-    again: { limb: 'calm', x: L, row: 3, from: ['mend'], not: 'trail', name: '歲歲平安', cost: BIG, say: '每局一次，倒下時立刻站起來，回復 40% 生命並震開四周' },
-    trail: { limb: 'calm', x: R, row: 3, from: ['dash'], not: 'again', name: '踏火而行', cost: BIG, say: '衝刺會在身後留下一條火路，持續燒二秒' },
+    peach: { limb: 'calm', x: C, row: 0, cost: LOW, each: 8, unit: '' },
+    guard: { limb: 'calm', x: L, row: 1, from: ['peach'], cost: MID, each: 0.03, unit: '%', minus: true },
+    pace: { limb: 'calm', x: R, row: 1, from: ['peach'], cost: MID, each: 0.03, unit: '%' },
+    mend: { limb: 'calm', x: L, row: 2, from: ['guard'], cost: HIGH, each: 4, unit: '' },
+    dash: { limb: 'calm', x: R, row: 2, from: ['pace'], cost: HIGH, each: 0.3, minus: true },
+    again: { limb: 'calm', x: L, row: 3, from: ['mend'], not: 'trail', cost: BIG, big: true },
+    trail: { limb: 'calm', x: R, row: 3, from: ['dash'], not: 'again', cost: BIG, big: true },
 
-    bless: { limb: 'girl', x: C, row: 0, name: '開光', cost: LOW, each: 0.03, text: '法寶範圍', unit: '%' },
-    quick: { limb: 'girl', x: L, row: 1, from: ['bless'], name: '勤練', cost: MID, each: 0.02, text: '法寶與放炮冷卻', unit: '%', minus: true },
-    helper: { limb: 'girl', x: R, row: 1, from: ['bless'], name: '好幫手', cost: MID, each: 0.06, text: '副武器傷害', unit: '%' },
-    early: { limb: 'girl', x: L, row: 2, from: ['quick'], name: '早開竅', cost: HIGH, each: 1, text: '法寶進化等級', unit: ' 級', minus: true },
-    redraw: { limb: 'girl', x: R, row: 2, from: ['helper'], name: '手氣好', cost: HIGH, each: 1, text: '升級重抽', unit: ' 次' },
-    dawn: { limb: 'girl', x: L, row: 3, from: ['early'], not: 'bees', name: '天生神力', cost: BIG, get say() { return `大招提早到 ${D.WAKE - D.PERK.dawn} 級覺醒`; } },
-    bees: { limb: 'girl', x: R, row: 3, from: ['redraw'], not: 'dawn', name: '帶蜂炮出門', cost: BIG, say: '每局開始就帶著副武器蜂炮，而且不佔欄位' },
+    bless: { limb: 'girl', x: C, row: 0, cost: LOW, each: 0.03, unit: '%' },
+    quick: { limb: 'girl', x: L, row: 1, from: ['bless'], cost: MID, each: 0.02, unit: '%', minus: true },
+    helper: { limb: 'girl', x: R, row: 1, from: ['bless'], cost: MID, each: 0.06, unit: '%' },
+    early: { limb: 'girl', x: L, row: 2, from: ['quick'], cost: HIGH, each: 1, minus: true },
+    redraw: { limb: 'girl', x: R, row: 2, from: ['helper'], cost: HIGH, each: 1 },
+    dawn: { limb: 'girl', x: L, row: 3, from: ['early'], not: 'bees', cost: BIG, big: true },
+    bees: { limb: 'girl', x: R, row: 3, from: ['redraw'], not: 'dawn', cost: BIG, big: true },
 
-    coal: { limb: 'smith', x: C, row: 0, name: '旺爐', cost: LOW, each: 0.8, text: '鐵水停留時間', unit: ' 秒' },
-    steel: { limb: 'smith', x: L, row: 1, from: ['coal'], name: '百鍊鋼', cost: MID, each: 0.05, text: '砸地範圍', unit: '%' },
-    spark: { limb: 'smith', x: R, row: 1, from: ['coal'], name: '火候', cost: MID, each: 0.08, text: '鐵花傷害', unit: '%' },
-    tempo: { limb: 'smith', x: L, row: 2, from: ['steel'], name: '趁熱打鐵', cost: HIGH, each: 0.03, text: '出招間隔', unit: '%', minus: true },
-    daze: { limb: 'smith', x: R, row: 2, from: ['spark'], name: '千斤砧', cost: HIGH, each: 0.3, text: '落鐵砧暈眩', unit: ' 秒' },
-    encore: { limb: 'smith', x: L, row: 3, from: ['tempo'], not: 'steps', name: '回馬錘', cost: BIG, say: '第三錘砸地後，同一塊地馬上再震一次，有 60% 傷害，剛留下的鐵水也會炸開' },
-    steps: { limb: 'smith', x: R, row: 3, from: ['daze'], not: 'encore', name: '步步生花', cost: BIG, say: '走動時，腳下每 1.2 秒滴下一灘鐵水' }
+    coal: { limb: 'smith', x: C, row: 0, cost: LOW, each: 0.8 },
+    steel: { limb: 'smith', x: L, row: 1, from: ['coal'], cost: MID, each: 0.05, unit: '%' },
+    spark: { limb: 'smith', x: R, row: 1, from: ['coal'], cost: MID, each: 0.08, unit: '%' },
+    tempo: { limb: 'smith', x: L, row: 2, from: ['steel'], cost: HIGH, each: 0.03, unit: '%', minus: true },
+    daze: { limb: 'smith', x: R, row: 2, from: ['spark'], cost: HIGH, each: 0.3 },
+    encore: { limb: 'smith', x: L, row: 3, from: ['tempo'], not: 'steps', cost: BIG, big: true },
+    steps: { limb: 'smith', x: R, row: 3, from: ['daze'], not: 'encore', cost: BIG, big: true }
   };
   D.PERK = { twin: { wait: 0.24, k: 0.6 }, bloom: { r: 36, dmg: 14 }, echo: { wait: 1, k: 0.6 }, again: { hp: 0.4, inv: 2, r: 150, dmg: 60, push: 70 }, trail: { n: 5, r: 24 }, dawn: 2, encore: { wait: 0.32, k: 0.6 }, steps: { every: 1.2 } };
   const T = D.TALENTS;

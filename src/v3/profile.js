@@ -54,7 +54,7 @@
        receipt: what it came to, for the result page. */
     settle(S) {
       const d = this.data; if (d.settledRunIds.includes(S.runId)) return false; d.settledRunIds.push(S.runId); d.settledRunIds = d.settledRunIds.slice(-KEEP); const names = () => ({ w: Object.keys(D.WEAPONS).filter((k) => this.open(k)), m: Object.keys(D.MAPS).filter((k) => this.mapOpen(k)), k: Object.keys(D.MASKS).filter((k) => this.maskOpen(k)), e: this.endlessOpen }), was = names(), c = d.counters;
-      const won = S.phase === 'won', first = S.kings > (S.king ? 1 : 0) && !c.king, r = this.receipt = { coins: Math.floor(S.coins), clear: won ? D.REWARD.clear : 0, king: first ? D.REWARD.king : 0 }; r.sum = r.coins + r.clear + r.king;
+      const won = S.phase === 'won', first = S.kings > (S.king ? 1 : 0) && !c.king, r = this.receipt = { coins: Math.floor(S.coins), clear: won ? D.REWARD.clear : 0, king: first ? D.REWARD.king : 0 }; r.sum = r.coins + r.clear + r.king; r.had = d.coins;
       d.coins += r.sum; c.runs++; c.kills += S.kills; c.elites += S.elites; c.dashes += S.dashes; c.rings += S.rings; c.king += S.kings - (S.king ? 1 : 0); c.wave = Math.max(c.wave, S.waves); if (won) d.cleared[S.map] = (d.cleared[S.map] || 0) + 1; r.record = S.score > d.best && d.best > 0; d.best = Math.max(d.best, S.score); d.bestCatch = Math.max(d.bestCatch, S.bestCatch); if (S.mode === 'endless') d.endless = Math.max(d.endless, S.wave);
       d.unlocks = Object.keys(D.WEAPONS).filter((k) => D.WEAPONS[k].need && this.open(k)); const now = names(); r.opened = now.w.filter((k) => !was.w.includes(k)); r.maps = now.m.filter((k) => !was.m.includes(k)); r.masks = now.k.filter((k) => !was.k.includes(k)); r.endless = now.e && !was.e; this.write(); return true;
     }

@@ -338,6 +338,8 @@
     }
     /* The endless run is over when she says so */
     settle() { if (this.mode !== 'endless' || !this.kings || this.phase === 'lost') return false; this.offer = null; this.end('settled'); return true; }
+    /* What walking out now would pay: the purse, and the bags still lying about */
+    get purse() { return Math.floor(this.coins + this.bags.reduce((a, b) => a + b.n, 0)); }
     end(how) { this.phase = how; if (how === 'won') this.waves = Math.max(7, this.wave); for (const b of this.bags) this.coins += b.n; this.bags.length = 0; this.coins = Math.floor(this.coins); this.ev(how); }
     /* The few numbers that must match when two nights were the same */
     digest() { let h = 17; const mix = (v) => { h = (Math.imul(h, 31) + Math.round(v * 100)) | 0; }; for (const e of this.foes) if (!e.dead) { mix(e.x); mix(e.y); mix(e.hp); } mix(this.p.x); mix(this.p.y); for (const c in this.cd) mix(this.cd[c]); return { t: +this.t.toFixed(3), hp: this.p.hp, kills: this.kills, energy: +this.energy.toFixed(3), score: this.score, level: this.level, foes: this.alive, hash: h }; }

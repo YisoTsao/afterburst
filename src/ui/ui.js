@@ -15,7 +15,7 @@
       this.calm(); if (!this.dressed) { this.dressed = true; document.documentElement.style.setProperty('--grain', `url(${PN.grain()})`); document.querySelectorAll('[data-pic]').forEach((n) => { n.innerHTML = pic(n.dataset.pic); }); }
       document.documentElement.lang = PN.lang === 'zh' ? 'zh-Hant' : 'en'; document.body.dataset.lang = PN.lang; document.title = PN.lang === 'zh' ? '劈哩啪年' : 'Pili Pa Nian';
       document.querySelectorAll('[data-t]').forEach((n) => { n.textContent = t(n.dataset.t); });
-      $('sub').textContent = PN.lang === 'zh' ? 'PILI PA NIAN' : 'The firecracker horde game';
+      $('sub').textContent = PN.lang === 'zh' ? 'PILI PA NIAN' : 'PILI PA NIAN: the firecracker horde game';
       $('startBtn').lastElementChild.textContent = t(PN.save.cleared('s1') ? 'go' : 'start'); $('game').setAttribute('aria-label', t('aria')); $('midIco').innerHTML = pic('string'); $('ultIco').innerHTML = pic('ult'); $('dashIco').innerHTML = pic('dash'); $('whirlIco').innerHTML = pic('vortex'); $('pauseBtn').setAttribute('aria-label', t('pause')); shown = {}; this.dot();
     },
     draw_calendar() {

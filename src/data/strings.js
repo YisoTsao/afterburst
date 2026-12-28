@@ -87,8 +87,13 @@
   };
   PN.STR = T; PN.lang = 'zh';
   PN.t = (k, p) => PN.fmt(T[PN.lang][k] !== undefined ? T[PN.lang][k] : k, p);
+  /* One language for both games. What was chosen in the settings wins, then ?lang= in the address, then the browser's own.
+     Only a choice is kept; an address or a browser is asked again each time.
+     TODO: with the CrazyGames SDK, read the player's locale from its system info here, before the browser's. */
+  const KEPT = 'pilipanian.lang', known = (l) => l === 'zh' || l === 'en';
+  PN.setLang = (l) => { PN.lang = l; try { localStorage.setItem(KEPT, l); } catch (e) { /* for this visit only */ } };
   PN.pickLang = () => {
-    const q = globalThis.location && /[?&]lang=(zh|en)/.exec(location.search);
-    return q ? q[1] : (PN.save.data.settings.lang || (globalThis.navigator && !/^zh/i.test(navigator.language || 'zh') ? 'en' : 'zh'));
+    let kept = null; try { kept = localStorage.getItem(KEPT); } catch (e) { /* not kept */ } if (known(kept)) return kept; const old = PN.save && PN.save.data && PN.save.data.settings.lang; if (known(old)) return old;
+    const q = globalThis.location && /[?&]lang=(zh|en)/.exec(location.search); return q ? q[1] : globalThis.navigator && !/^zh/i.test(navigator.language || 'zh') ? 'en' : 'zh';
   };
 })();

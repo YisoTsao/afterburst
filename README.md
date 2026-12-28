@@ -12,7 +12,7 @@ V3 opens by default: light three lamps, close the rope around the beasts, and th
 
 ## 開始玩 / Play
 
-用瀏覽器打開 `index.html`。不用安裝、不用建置，需要 WebGL2。`?lang=zh` 或 `?lang=en` 可指定語言。
+用瀏覽器打開 `index.html`。不用安裝、不用建置，需要 WebGL2。設定裡可切換中文與英文，兩種玩法共用同一個選擇；還沒選過時看網址的 `?lang=zh` 或 `?lang=en`，再看瀏覽器語言。
 
 Open `index.html` in a browser with WebGL2. No install, no build step.
 

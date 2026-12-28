@@ -26,7 +26,8 @@ h1, h2 { font-weight: 900; line-height: 1.1; }
 .brand h1 i { font-style: normal; font-size: calc(var(--d) * .74); line-height: 1; color: var(--ink); transform: rotate(-45deg); text-shadow: 0 calc(var(--d) * .012) 0 rgba(255, 170, 90, .55); }
 .brand h1 { filter: drop-shadow(0 0 26px rgba(24, 6, 26, .55)); }
 @keyframes hang { from { transform: rotate(80deg) scale(0); } }
-#sub { margin-top: 18px; font-weight: 900; font-size: clamp(16px, 2vw, 24px); color: var(--gold); text-shadow: 0 2px 0 var(--ink), 0 0 12px var(--ink); }
+/* On a dark strip of its own: the demo behind the title is full of beasts */
+#sub { width: max-content; max-width: 100%; margin: 18px auto 0; padding: 3px 18px; border-radius: 8px; background: rgba(12, 22, 40, .9); box-shadow: 0 0 0 2px var(--gold); font-weight: 900; font-size: clamp(16px, 2vw, 24px); color: var(--gold); text-shadow: 0 2px 0 var(--ink), 0 0 12px var(--ink); }
 .tag { display: inline-block; margin-top: 6px; padding: 7px 30px; background: var(--grain), var(--cream); color: var(--ink); font-size: clamp(16px, 1.7vw, 21px); clip-path: polygon(0 0, 100% 0, calc(100% - 13px) 50%, 100% 100%, 0 100%, 13px 50%); }
 #title nav { display: flex; justify-content: center; align-items: flex-start; gap: clamp(10px, 1.4vw, 20px); }
 .lian { width: clamp(58px, 6.4vw, 88px); height: clamp(190px, 44vh, 330px); background: var(--grain), linear-gradient(#e23a30, var(--red) 40%, #bd2029); border: 4px solid var(--gold); outline: 4px solid var(--deep); box-shadow: inset 0 0 0 3px var(--red), inset 0 0 0 4.5px rgba(255, 194, 61, .6), 0 9px 0 rgba(20, 5, 25, .45); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; transition: transform .15s; transform-origin: top; animation: unroll .5s calc(.15s + var(--i, 0) * .07s) cubic-bezier(.2, 1.2, .4, 1) backwards; }
