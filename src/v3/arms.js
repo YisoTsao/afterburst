@@ -91,7 +91,7 @@
     stepArms(dt) {
       if (this.discs.length) this.stepDiscs(dt); if (this.sweeps.length) this.stepSweeps(dt);
       if (this.gusts.length) { for (const g of this.gusts) { g.t += dt; if ((g.tk -= dt) <= 0) { g.tk += 0.5; for (const e of this.around(g.x, g.y, g.r).slice()) this.hurtFoe(e, g.dps * 0.5, false, 'fan'); } } this.gusts = this.gusts.filter((g) => g.t < g.life); }
-      if (this.patches.length) { const T = D.FIRE.patch; for (const q of this.patches) { q.t += dt; for (const e of this.around(q.x, q.y, q.r).slice()) if (this.t - e.patched >= 0.5) { e.patched = this.t; this.hurtFoe(e, T.dps * 0.5, false, 'fire'); } } this.patches = this.patches.filter((q) => q.t < T.life); }
+      if (this.patches.length) { const T = D.FIRE.patch; for (const q of this.patches) { q.t += dt; for (const e of this.around(q.x, q.y, q.r).slice()) if (this.t - e.patched >= 0.5) { e.patched = this.t; this.hurtFoe(e, T.dps * 0.5, false, q.by || 'fire'); } } this.patches = this.patches.filter((q) => q.t < T.life); }
     },
 
     /* ---- the wakened ultimates ---- with nobody to hit, none of them goes off or costs anything */
