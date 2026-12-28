@@ -1,6 +1,6 @@
 const test = require('node:test'), assert = require('node:assert/strict'), PN = require('./v3load.js'), D = PN.D3, L = D.LAMP;
 // The rules below were written for the spec's own clock, a minute a wave; the last tests look at shorter nights
-D.pace(7.5);
+D.pace(7.5); D.climb(1);
 const near = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) <= e, a + ' is not about ' + b);
 const yard = (o) => { const S = new PN.Sim3(Object.assign({ seed: 5, empty: true }, o)); S.calm = true; S.main.off = true; S.stepWeapons = () => {}; return S; };
 const armed = (id, lv, o) => { const S = new PN.Sim3(Object.assign({ seed: 5, empty: true, main: id }, o)); S.calm = true; S.main.lv = lv; return S; };
@@ -135,3 +135,10 @@ test('a profile that cannot be read is set aside', () => { const st = memory({ '
 test('masks: the blue lion is quicker and frailer, the gold one learns more from lamps', () => { const S = yard({ mask: 'blue' }); assert.equal(S.p.max, 65); near(S.speed, 159.5); const G = yard({ mask: 'gold' }); G.p.y = -400; lamps(G, TRI); for (const [x, y] of TRI) goto(G, x, y); assert.equal(G.xp, 30); });
 test('streets: harder beasts, and they find their way round stalls and over bridges', () => { for (const [map, hp] of [['market', 1.15], ['river', 1.3]]) { const S = yard({ map }); assert.equal(still(S, 'elite', 0, 300).max, Math.round(12 * 6 * hp)); const [x, y] = map === 'river' ? [260, -300] : [0, -108]; S.safe = true; S.p.x = map === 'river' ? 260 : 0; S.p.y = map === 'river' ? 150 : 108; const e = S.spawn('quick', x, y); let near = 1e9; for (let i = 0; i < 60 * 25; i++) { S.step(); near = Math.min(near, Math.hypot(e.x - S.p.x, e.y - S.p.y)); assert.ok(S.street.free(e.x, e.y, 5), map); } assert.ok(near < 22, map + ' came no nearer than ' + near); } });
 test('three runs in a row leave no more behind than one', () => { for (let k = 0; k < 3; k++) { const S = new PN.Sim3({ seed: 3 + k }), B = new PN.Bot3(S, 0.5, k); for (let i = 0; i < 60 * 45 && S.phase !== 'lost'; i++) { B.step(); S.step(); S.events.length = 0; } assert.ok(S.foes.length + S.spare.foes.length < 900 && S.shots.length < 100 && S.bags.length < 20 && S.later.length < 5); } });
+test('cards worth two levels, and at least eight seconds of play between two stops', () => {
+  try {
+    D.pace(5); D.climb(2); const S = new PN.Sim3({ seed: 9, main: 'charm' }), B = new PN.Bot3(S, 0.7, 4); S.safe = true; let last = -99, stops = 0, first = 0; while (S.t < 240) { const was = S.phase; B.step(); S.step(); S.events.length = 0; if (was === 'play' && S.offer) { assert.ok(S.t - last >= D.BREATH - 0.02, 'only ' + (S.t - last)); last = S.t; stops++; first = first || S.t; } }
+    assert.ok(stops > 8 && stops < 20, 'stops ' + stops); assert.ok(first < 20); const Y = armed('fire', 1); Y.calm = false; Y.xp = D.need(1); Y.step(); assert.equal(Y.phase, 'levelup'); const i = Y.offer.cards.findIndex((c) => c.kind === 'main'); assert.deepEqual([Y.offer.cards[i].was, Y.offer.cards[i].lv], [1, 3]); Y.choose(i, Y.offer.id); assert.equal(Y.main.lv, 3);
+    const Q = armed('fire', 1); Q.level = 2; Q.phase = 'levelup'; Q.offer = { id: 1, cards: [{ kind: 'passive', id: 'peach', was: 2, lv: 3 }] }; Q.choose(0, 1); assert.equal(Q.p.max, 90); assert.equal(Q.passives.peach, 3);
+  } finally { D.pace(7.5); D.climb(1); }
+});

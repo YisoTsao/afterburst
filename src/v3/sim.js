@@ -19,7 +19,7 @@
       const hp = D.PLAYER.hp + (this.kin.hp || 0) + this.gift('peach') + (D.MASKS[this.mask].hp || 0), [sx, sy] = this.street.map.start; this.phase = 'play'; this.t = 0; this.tick = 0; this.events = []; this.later = [];
       this.p = { x: sx, y: sy, vx: 0, vy: 0, hp, max: hp, inv: 0, face: 1, ax: 0, ay: -1, moving: false };
       this.input = { x: 0, y: 0 }; this.aim = { x: 0, y: -1 }; this.active = { dash: 1, cannon: 1, vortex: 1, ult: 1 }; this.prizes = 0;
-      this.weapons = []; this.passives = {}; this.level = 1; this.xp = 0; this.offer = null; this.offers = 0; this.again = D.DRAW.again + this.gift('redraw'); this.bans = D.DRAW.bans; this.banned = {};
+      this.weapons = []; this.passives = {}; this.level = 1; this.xp = 0; this.restUntil = 0; this.offer = null; this.offers = 0; this.again = D.DRAW.again + this.gift('redraw'); this.bans = D.DRAW.bans; this.banned = {};
       this.foes = []; this.ids = 0; this.head = new Int32Array(COLS * COLS); this.next = new Int32Array(4096); this.found = [];
       this.sweeps = []; this.discs = []; this.lamps = []; this.links = []; this.gusts = []; this.patches = [];   // see arms.js
       this.pools = []; this.rains = []; this.anvils = []; this.trees = []; this.scoops = []; this.blow = this.charging = null; this.blooms = this.run = this.runT = this.bestRun = 0;   // see smith.js
@@ -258,7 +258,7 @@
     /* ---- levels ---- the night stands still while a card is chosen */
     /* What comes next, in the order that never changes: a giant's prize, levels, evolve, fuse, wake */
     advance() {
-      const m = this.main; this.offer = null; this.phase = 'play'; if (this.calm) return;
+      const m = this.main; this.offer = null; this.phase = 'play'; this.restUntil = this.t + D.BREATH; if (this.calm) return;
       if (this.prizes > 0) { const keys = Object.keys(this.active).filter((k) => this.active[k] < D.ACTIVE.max); this.prizes--; if (keys.length) { this.phase = 'prize'; this.offer = { id: ++this.offers, keys }; this.ev('prize'); return; } this.coins += D.FILL.cash.n; this.advance(); return; }
       if (this.xp >= D.need(this.level) - 1e-6) { this.levelUp(); return; }
       if (m.lv >= 5 && this.level >= this.evolveAt && !m.branch) { this.phase = 'branch'; this.offer = { id: ++this.offers }; this.ev('evolve'); return; }
@@ -276,31 +276,31 @@
     /* All five passives held and none of them the recipe: one is given up for it */
     swap(out, token) {
       if (this.phase !== 'swap' || token !== this.offer.id || !this.passives[out]) return false; const p = this.p; if (out === 'peach') { p.max -= D.PASSIVES.peach.each * this.passives.peach; p.hp = Math.min(p.hp, p.max); }
-      delete this.passives[out]; const id = D.WEAPONS[this.main.id].recipe; this.passives[id] = 1; if (id === 'peach') { p.max += D.PASSIVES.peach.each; p.hp += D.PASSIVES.peach.each; } this.ev('picked', { id, kind: 'passive', lv: 1 }); this.advance(); return true;
+      delete this.passives[out]; const id = D.WEAPONS[this.main.id].recipe; this.passives[id] = D.STEP; if (id === 'peach') { const n = D.PASSIVES.peach.each * D.STEP; p.max += n; p.hp += n; } this.ev('picked', { id, kind: 'passive', lv: D.STEP }); this.advance(); return true;
     }
     unswap(token) { if (this.phase !== 'swap' || token !== this.offer.id) return false; this.phase = 'levelup'; return true; }
-    get slots() { return D.SUB.slots.filter((l) => this.level >= l).length + (this.perk('bees') ? 1 : 0); }
+    get slots() { return D.SLOTS.filter((l) => this.level >= l).length + (this.perk('bees') ? 1 : 0); }
     get subs() { return this.weapons.length - 1; }
     levelUp() { this.xp -= D.need(this.level); this.level++; if (!this.firstUp) this.firstUp = this.t; this.phase = 'levelup'; this.deal(); this.ev('levelup', { n: this.level }); }
     deal() { this.offer = { id: ++this.offers, level: this.level, cards: this.draw([], 3) }; }
     fits(id) { const f = D.PASSIVES[id].fits; return !f || f.some((w) => this.has(w)) || id === D.WEAPONS[this.main.id].recipe; }
     /* Everything that could be on a card now, by kind */
     pool(skip) {
-      const no = (k) => this.banned[k] || skip.includes(k), m = this.main, o = { main: [], sub: [], passive: [] }, kinds = Object.keys(this.passives).length;
-      if (m.lv < 5 && !no(m.id)) o.main.push({ kind: 'main', id: m.id, lv: m.lv + 1 });
-      if (this.level >= D.SUB.slots[0]) { for (let i = 1; i < this.weapons.length; i++) { const w = this.weapons[i]; if (w.lv < 5 && !no(w.id)) o.sub.push({ kind: 'sub', id: w.id, lv: w.lv + 1 }); } if (this.subs < this.slots) for (const id in D.WEAPONS) if ((D.WEAPONS[id].hero || 'girl') === this.who && (!this.owned || this.owned.includes(id) || D.WEAPONS[id].sub) && !this.has(id) && !no(id)) o.sub.push({ kind: 'sub', id, lv: 1 }); }
-      for (const id in D.PASSIVES) { const lv = this.passives[id] || 0; if (lv < D.PASSIVE_MAX && (lv || kinds < D.PASSIVE_SLOTS) && this.fits(id) && !no(id)) o.passive.push({ kind: 'passive', id, lv: lv + 1 }); }
+      const no = (k) => this.banned[k] || skip.includes(k), m = this.main, o = { main: [], sub: [], passive: [] }, kinds = Object.keys(this.passives).length, card = (kind, id, was, top) => ({ kind, id, was, lv: Math.min(top, was + D.STEP) });
+      if (m.lv < 5 && !no(m.id)) o.main.push(card('main', m.id, m.lv, 5));
+      if (this.level >= D.SLOTS[0]) { for (let i = 1; i < this.weapons.length; i++) { const w = this.weapons[i]; if (w.lv < 5 && !no(w.id)) o.sub.push(card('sub', w.id, w.lv, 5)); } if (this.subs < this.slots) for (const id in D.WEAPONS) if ((D.WEAPONS[id].hero || 'girl') === this.who && (!this.owned || this.owned.includes(id) || D.WEAPONS[id].sub) && !this.has(id) && !no(id)) o.sub.push(card('sub', id, 0, 5)); }
+      for (const id in D.PASSIVES) { const lv = this.passives[id] || 0; if (lv < D.PASSIVE_MAX && (lv || kinds < D.PASSIVE_SLOTS) && this.fits(id) && !no(id)) o.passive.push(card('passive', id, lv, D.PASSIVE_MAX)); }
       return o;
     }
     draw(kept, n) {
       const cards = kept.slice(), skip = cards.map((c) => c.id), add = (c) => { cards.push(c); skip.push(c.id); }, room = () => cards.length < n, any = (a) => a[this.rngDraw.int(a.length)];
       // Promises first: her own weapon early on, a helper for an empty slot, the last empty slot for the missing half of her pair
-      let P = this.pool(skip); if (room() && this.level <= 4 && P.main.length) add(P.main[0]);
-      if (room() && this.level >= D.SUB.slots[0] && this.subs < this.slots && !cards.some((c) => c.kind === 'sub' && c.lv === 1)) { const f = this.pool(skip).sub.filter((c) => c.lv === 1); if (f.length) add(any(f)); }
-      const recipe = D.WEAPONS[this.main.id].recipe; if (room() && Object.keys(this.passives).length === D.PASSIVE_SLOTS - 1 && !this.passives[recipe] && !skip.includes(recipe)) add({ kind: 'passive', id: recipe, lv: 1 });
-      if (room() && Object.keys(this.passives).length >= D.PASSIVE_SLOTS && !this.passives[recipe] && !skip.includes(recipe)) add({ kind: 'swap', id: recipe, lv: 1 });
+      let P = this.pool(skip); if (room() && this.level <= D.EARLY && P.main.length) add(P.main[0]);
+      if (room() && this.level >= D.SLOTS[0] && this.subs < this.slots && !cards.some((c) => c.kind === 'sub' && !c.was)) { const f = this.pool(skip).sub.filter((c) => !c.was); if (f.length) add(any(f)); }
+      const recipe = D.WEAPONS[this.main.id].recipe; if (room() && Object.keys(this.passives).length === D.PASSIVE_SLOTS - 1 && !this.passives[recipe] && !skip.includes(recipe)) add({ kind: 'passive', id: recipe, was: 0, lv: D.STEP });
+      if (room() && Object.keys(this.passives).length >= D.PASSIVE_SLOTS && !this.passives[recipe] && !skip.includes(recipe)) add({ kind: 'swap', id: recipe, was: 0, lv: D.STEP });
       while (room()) {
-        P = this.pool(skip); const kinds = (this.level <= 4 ? ['passive'] : ['main', 'sub', 'passive']).filter((k) => P[k].length); if (!kinds.length) break;
+        P = this.pool(skip); const kinds = (this.level <= D.EARLY ? ['passive'] : ['main', 'sub', 'passive']).filter((k) => P[k].length); if (!kinds.length) break;
         let r = this.rngDraw() * kinds.reduce((s, k) => s + D.DRAW[k], 0), kind = kinds[kinds.length - 1]; for (const k of kinds) { r -= D.DRAW[k]; if (r < 0) { kind = k; break; } } add(any(P[kind]));
       }
       for (const id in D.FILL) if (room() && !skip.includes(id)) add({ kind: 'fill', id, lv: 0 });
@@ -309,7 +309,7 @@
     /* token: the offer the player was looking at. A second tap on a spent offer does nothing. */
     choose(i, token) {
       const o = this.offer, p = this.p; if (this.phase !== 'levelup' || !o || (token !== undefined && token !== o.id) || !o.cards[i]) return false; const c = o.cards[i]; if (c.kind === 'swap') { this.phase = 'swap'; return true; } this.offer = null;
-      if (c.kind === 'main') this.main.lv = c.lv; else if (c.kind === 'sub') { const w = this.has(c.id); if (w) w.lv = c.lv; else this.gain(c.id); } else if (c.kind === 'passive') { this.passives[c.id] = c.lv; if (c.id === 'peach') { p.max += D.PASSIVES.peach.each; p.hp += D.PASSIVES.peach.each; } } else if (c.id === 'heal') this.coins += this.heal(D.FILL.heal.n); else if (c.id === 'cash') this.coins += D.FILL.cash.n; else { const over = Math.max(0, this.energy + D.FILL.energy.n - this.ultCost); this.gainEnergy(D.FILL.energy.n); this.coins += over; }
+      if (c.kind === 'main') this.main.lv = c.lv; else if (c.kind === 'sub') { const w = this.has(c.id); (w || this.gain(c.id)).lv = c.lv; } else if (c.kind === 'passive') { this.passives[c.id] = c.lv; if (c.id === 'peach') { const n = D.PASSIVES.peach.each * (c.lv - c.was); p.max += n; p.hp += n; } } else if (c.id === 'heal') this.coins += this.heal(D.FILL.heal.n); else if (c.id === 'cash') this.coins += D.FILL.cash.n; else { const over = Math.max(0, this.energy + D.FILL.energy.n - this.ultCost); this.gainEnergy(D.FILL.energy.n); this.coins += over; }
       this.ev('picked', { id: c.id, kind: c.kind, lv: c.lv }); this.advance(); return true;
     }
     redraw(token) { if (this.phase !== 'levelup' || this.again <= 0 || (token !== undefined && token !== this.offer.id)) return false; this.again--; this.deal(); return true; }
@@ -321,7 +321,7 @@
 
     /* 自動升級: her own weapon, the recipe, weapons she holds, passives, then whatever is there. Branches are never picked for her. */
     autoPick() {
-      if (this.phase !== 'levelup') return false; const o = this.offer.cards, recipe = D.WEAPONS[this.main.id].recipe, rank = (c) => (c.kind === 'main' ? 0 : c.id === recipe && c.kind !== 'swap' ? 1 : c.kind === 'sub' && c.lv > 1 ? 2 : c.kind === 'sub' ? 3 : c.kind === 'passive' ? 4 : c.kind === 'swap' ? 6 : 5); let b = 0; for (let i = 1; i < o.length; i++) if (rank(o[i]) < rank(o[b])) b = i; return this.choose(b, this.offer.id);
+      if (this.phase !== 'levelup') return false; const o = this.offer.cards, recipe = D.WEAPONS[this.main.id].recipe, rank = (c) => (c.kind === 'main' ? 0 : c.id === recipe && c.kind !== 'swap' ? 1 : c.kind === 'sub' && c.was ? 2 : c.kind === 'sub' ? 3 : c.kind === 'passive' ? 4 : c.kind === 'swap' ? 6 : 5); let b = 0; for (let i = 1; i < o.length; i++) if (rank(o[i]) < rank(o[b])) b = i; return this.choose(b, this.offer.id);
     }
 
     /* ---- one step ---- */
@@ -334,7 +334,7 @@
       this.sweep(); this.stepWaves(dt); this.rebuild(); this.stepLamps(x0, y0, p.x, p.y); if (this.later.length) { const now = this.later.filter((q) => q.at <= this.t); if (now.length) { this.later = this.later.filter((q) => q.at > this.t); for (const q of now) q.run(); } } this.stepWeapons(dt); if (this.whirl && (this.whirl.t += dt) >= D.VORTEX.time) this.whirl = null; this.stepFoes(dt); this.stepHazards(dt);
       for (const b of this.bags) { b.t += dt; if (b.t > D.BAG.life || (b.t > 0.35 && Math.hypot(b.x - p.x, b.y - p.y) < this.reach)) { b.out = true; this.coins += b.n; this.ev('coin', { x: b.x, y: b.y, n: Math.round(b.n) }); } } this.bags = this.bags.filter((b) => !b.out);
       // Losing comes before winning, and both before a level
-      if (p.hp <= 0) this.end('lost'); else if (!this.free && this.kingDown && this.mode !== 'endless') this.end('won'); else if (!this.calm && this.waiting) this.advance();
+      if (p.hp <= 0) this.end('lost'); else if (!this.free && this.kingDown && this.mode !== 'endless') this.end('won'); else if (!this.calm && this.t >= this.restUntil && this.waiting) this.advance();
     }
     /* The endless run is over when she says so */
     settle() { if (this.mode !== 'endless' || !this.kings || this.phase === 'lost') return false; this.offer = null; this.end('settled'); return true; }

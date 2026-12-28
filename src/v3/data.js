@@ -78,8 +78,16 @@
     gold: { name: '金獅', text: '燈陣經驗 +10，倒數少 3 秒', need: 'market', xp: 10, time: -3, color: 'gold' }
   };
 
-  /* What a level costs. Pure small ones up to level 25: 2,616 points. */
-  D.need = (lv) => 40 + 6 * (lv - 1);
+  /* How often a night stops for a card. step: how many levels of a thing one card gives. With the spec's step of 1 a
+     five-minute night stopped every eight seconds; with 2 there are about half as many levels, each worth two of the old ones, so
+     what she has by the time the king comes is the same. The first still comes about fifteen seconds in.
+     BREATH: the least time to play between two stops; whatever comes due sooner waits and is asked together. */
+  D.climb = (step) => {
+    const two = step > 1; D.STEP = step; D.BREATH = two ? 8 : 0; D.need = two ? (lv) => (lv < 2 ? 40 : 48 + 20 * lv) : (lv) => 40 + 6 * (lv - 1);
+    D.EVOLVE = two ? 6 : 10; D.WAKE = two ? 11 : 20;     // her level for a branch, and for the ultimate to wake
+    D.SLOTS = two ? [3, 8] : [5, 15]; D.EARLY = two ? 3 : 4;     // one more helper weapon at each; up to which level her own weapon is always offered
+  };
+  D.climb(2);
 
   /* The eight talismans she can be born with. lines[i] is what level i + 1 brings.
      branch: chosen once, at level 10 with a full weapon. fuse: once branched and holding its recipe. wake: from level 20 once fused. */
@@ -102,7 +110,6 @@
     fan: { name: '芭蕉扇', tag: '芭蕉扇', recipe: 'glass', need: ['elites', 30, '累計擊倒 30 隻精英'], lines: ['朝最擠的方向颳出強風', '扇形 90° → 120°', '風距 125 → 155', '追加一道風刃', '每三次颳出一個小旋風'],
       branch: { A: ['破陣', '擊退距離加倍'], B: ['逆風', '擊退改為聚攏'] }, fuse: ['無盡狂風', '小旋風停留更久'], wake: ['風神令', '大招：前方半圓全部吹飛'] }
   };
-  D.EVOLVE = 10; D.WAKE = 20;             // her level for a branch, and for the ultimate to wake
   D.FIRE = { n: [2, 3, 3, 3, 3], turn: [1.8, 1.8, 1.8, 1.2, 1.2], R: [74, 82, 82, 82, 82], far: 110, swing: 3, r: 12, dmg: [12, 16, 16, 16, 16], again: 0.4, burn: 5, burnT: 2, shove: 12, patch: { every: 0.4, life: 2, r: 22, dps: 12 }, pull: 20, pullR: 80 };
   D.CHARM = { n: [1, 3, 3, 5, 5], every: 0.55, dmg: 18, fan: 12 * Math.PI / 180, pierce: [0, 0, 2, 2, 2], speed: 300, life: 1.4, split: 8, r: 5, rain: 8, gain: 0.08, most: 0.4 };
   D.CRACKER = { n: [1, 2, 2, 2, 2], every: 1.3, range: 200, delay: [0.55, 0.55, 0.55, 0.3, 0.3], r: 48, dmg: 32, frags: 4, frag: 8, chance: 0.2, r2: 32, dmg2: 18, chanceA: 0.4, big: { r: 88, dmg: 100 }, mini: { n: 3, dmg: 16 } };
@@ -113,7 +120,7 @@
   D.BEE = { n: [3, 5, 5, 7, 7], dmg: [10, 10, 14, 14, 18], every: 1.4, arc: 45 * Math.PI / 180, pierce: [0, 0, 0, 0, 1], speed: 300, life: 1.4, r: 6, range: 420 };   // its damage is final: it is only ever a helper
   D.FAN = { every: 1, arc: [90, 120, 120, 120, 120].map((a) => a * Math.PI / 180), reach: [125, 125, 155, 155, 155], dmg: 20, push: 24, blade: 16, gust: { r: 40, life: 2, long: 3, dps: 20 } };
   D.AWAKE = { fire: { w: 160, len: 760, dmg: 220, time: 0.7 }, charm: { r: 150, dmg: 260, wait: 0.35 }, cracker: { n: 5, r: 70, dmg: 80, gap: 0.3 }, coin: { n: 8, len: 250, w: 36, dmg: 80, time: 0.9 }, sword: { n: 8, r: 42, dmg: 50, gap: 0.1, spread: 60 }, lantern: { dmg: 150, slow: 0.5, time: 2 }, dragon: { w: 120, len: 760, dmg: 170, time: 1.3 }, fan: { reach: 280, dmg: 240, push: 60 } };
-  D.SUB = { power: 0.7, slots: [5, 15] };  // helper weapons: weaker, one more slot at each of these levels
+  D.SUB = { power: 0.7 };  // helper weapons are weaker; D.SLOTS says when there is room for one
 
   /* each: what one level gives. fits: main or helper weapons it works with; without it, any. */
   D.PASSIVES = {
