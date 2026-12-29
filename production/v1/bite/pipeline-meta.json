@@ -1,0 +1,2724 @@
+{
+  "schema": "generate2dsprite.pipeline_meta.v2",
+  "target": "asset",
+  "mode": "sheet",
+  "prompt": "",
+  "role": "",
+  "input": "bite.png",
+  "threshold": 100,
+  "edge_threshold": 150,
+  "duration": 200,
+  "background_mode": "native_alpha",
+  "resampler": "lanczos",
+  "key_quality": "auto",
+  "key": "magenta",
+  "despill_radius": 0,
+  "alpha_geometry_threshold": 16,
+  "connectivity": 8,
+  "anchor_mode": "center",
+  "alpha_hygiene": "both",
+  "alpha_floor": 4,
+  "pixel_scale": null,
+  "logical_pixel": 1,
+  "rows": 5,
+  "cols": 5,
+  "cell_size": 256,
+  "fit_scale": 0.85,
+  "trim_border": 0,
+  "edge_clean_depth": 0,
+  "align": "center",
+  "shared_scale": false,
+  "scale_strategy": "fit",
+  "component_mode": "largest",
+  "component_padding": 0,
+  "min_component_area": 1,
+  "edge_touch_margin": 0,
+  "provenance": {
+    "input_sha256": "2be1db0f0c31d57f3942b03adbf30699bb23ca1aa97b166d7ea94b672a90be4c",
+    "source_mode": "RGBA",
+    "bit_depth": 8,
+    "conversion": "none",
+    "raw_copy": "raw-sheet.png",
+    "bytes": 2568236,
+    "format": "PNG",
+    "size": [
+      1254,
+      1254
+    ]
+  },
+  "intentional_low_frame_count": false,
+  "planning_warnings": [],
+  "geometry": {
+    "alpha_geometry_threshold": 16,
+    "connectivity": 8,
+    "anchor_mode": "center",
+    "scale_strategy": "fit",
+    "pixel_scale": null,
+    "logical_pixel": 1,
+    "grid_rounding": "nearest",
+    "pad_offset": [
+      0,
+      0
+    ],
+    "anchor_px": null,
+    "anchor_band_fraction": 0.12,
+    "scale": null,
+    "scale_ratio": null,
+    "registration_anchor": null,
+    "injected_shift_px": null,
+    "legacy_fractional_nearest": false
+  },
+  "hygiene": {
+    "mode": "both",
+    "floor": 4,
+    "solid_min": 32,
+    "attach_radius": 2,
+    "connectivity": 8,
+    "floor_px": 192656,
+    "detached_px": 125,
+    "detached_components": 87,
+    "max_removed_alpha": 7
+  },
+  "frame_labels": [
+    "sheet-1",
+    "sheet-2",
+    "sheet-3",
+    "sheet-4",
+    "sheet-5",
+    "sheet-6",
+    "sheet-7",
+    "sheet-8",
+    "sheet-9",
+    "sheet-10",
+    "sheet-11",
+    "sheet-12",
+    "sheet-13",
+    "sheet-14",
+    "sheet-15",
+    "sheet-16",
+    "sheet-17",
+    "sheet-18",
+    "sheet-19",
+    "sheet-20",
+    "sheet-21",
+    "sheet-22",
+    "sheet-23",
+    "sheet-24",
+    "sheet-25"
+  ],
+  "frames": [
+    {
+      "grid": [
+        0,
+        0
+      ],
+      "source_box": [
+        0,
+        0,
+        251,
+        251
+      ],
+      "trim_offset": [
+        0,
+        0
+      ],
+      "source_rect": [
+        22,
+        22,
+        241,
+        237
+      ],
+      "component_mode": "largest",
+      "component_count": 4,
+      "selected_component_area": 31294,
+      "selected_component_bbox": [
+        22,
+        22,
+        241,
+        237
+      ],
+      "crop_bbox": [
+        22,
+        22,
+        241,
+        237
+      ],
+      "subject_bbox": [
+        22,
+        22,
+        241,
+        237
+      ],
+      "source_frame_size": [
+        251,
+        251
+      ],
+      "is_empty": false,
+      "subject_area": 31294,
+      "body_core_area": 22085,
+      "body_area_fraction": 0.3505499912699798,
+      "anchor_source": [
+        131.5,
+        129.5
+      ],
+      "anchor_cell": [
+        131.5,
+        129.5
+      ],
+      "source_edge_touch": false,
+      "output_edge_touch": false,
+      "edge_touch": false,
+      "paste_clamped": false,
+      "scale_strategy": "fit",
+      "output_size": [
+        217,
+        213
+      ],
+      "paste_position": [
+        19,
+        21
+      ],
+      "source_to_output_scale": 0.9936073059360729,
+      "output_anchor": [
+        127.5,
+        127.5
+      ],
+      "aligned_bbox": [
+        19,
+        21,
+        236,
+        234
+      ],
+      "output_subject_height_px": 213.0,
+      "body_scale": 0.83203125
+    },
+    {
+      "grid": [
+        0,
+        1
+      ],
+      "source_box": [
+        251,
+        0,
+        502,
+        251
+      ],
+      "trim_offset": [
+        0,
+        0
+      ],
+      "source_rect": [
+        268,
+        31,
+        484,
+        230
+      ],
+      "component_mode": "largest",
+      "component_count": 6,
+      "selected_component_area": 28720,
+      "selected_component_bbox": [
+        17,
+        31,
+        233,
+        230
+      ],
+      "crop_bbox": [
+        17,
+        31,
+        233,
+        230
+      ],
+      "subject_bbox": [
+        17,
+        31,
+        233,
+        230
+      ],
+      "source_frame_size": [
+        251,
+        251
+      ],
+      "is_empty": false,
+      "subject_area": 28720,
+      "body_core_area": 21791,
+      "body_area_fraction": 0.3458833986762115,
+      "anchor_source": [
+        125.0,
+        130.5
+      ],
+      "anchor_cell": [
+        125.0,
+        130.5
+      ],
+      "source_edge_touch": false,
+      "output_edge_touch": false,
+      "edge_touch": false,
+      "paste_clamped": false,
+      "scale_strategy": "fit",
+      "output_size": [
+        217,
+        200
+      ],
+      "paste_position": [
+        19,
+        28
+      ],
+      "source_to_output_scale": 1.0074074074074073,
+      "output_anchor": [
+        127.5,
+        128.0
+      ],
+      "aligned_bbox": [
+        19,
+        28,
+        236,
+        228
+      ],
+      "output_subject_height_px": 200.0,
+      "body_scale": 0.78125
+    },
+    {
+      "grid": [
+        0,
+        2
+      ],
+      "source_box": [
+        502,
+        0,
+        752,
+        251
+      ],
+      "trim_offset": [
+        0,
+        0
+      ],
+      "source_rect": [
+        512,
+        15,
+        735,
+        222
+      ],
+      "component_mode": "largest",
+      "component_count": 8,
+      "selected_component_area": 33545,
+      "selected_component_bbox": [
+        10,
+        15,
+        233,
+        222
+      ],
+      "crop_bbox": [
+        10,
+        15,
+        233,
+        222
+      ],
+      "subject_bbox": [
+        10,
+        15,
+        233,
+        222
+      ],
+      "source_frame_size": [
+        250,
+        251
+      ],
+      "is_empty": false,
+      "subject_area": 33545,
+      "body_core_area": 22906,
+      "body_area_fraction": 0.3650358565737052,
+      "anchor_source": [
+        121.5,
+        118.5
+      ],
+      "anchor_cell": [
+        121.5,
+        118.5
+      ],
+      "source_edge_touch": false,
+      "output_edge_touch": false,
+      "edge_touch": false,
+      "paste_clamped": false,
+      "scale_strategy": "fit",
+      "output_size": [
+        217,
+        201
+      ],
+      "paste_position": [
+        19,
+        27
+      ],
+      "source_to_output_scale": 0.9757847533632287,
+      "output_anchor": [
+        127.5,
+        127.5
+      ],
+      "aligned_bbox": [
+        19,
+        27,
+        236,
+        228
+      ],
+      "output_subject_height_px": 201.0,
+      "body_scale": 0.78515625
+    },
+    {
+      "grid": [
+        0,
+        3
+      ],
+      "source_box": [
+        752,
+        0,
+        1003,
+        251
+      ],
+      "trim_offset": [
+        0,
+        0
+      ],
+      "source_rect": [
+        772,
+        26,
+        977,
+        241
+      ],
+      "component_mode": "largest",
+      "component_count": 7,
+      "selected_component_area": 29833,
+      "selected_component_bbox": [
+        20,
+        26,
+        225,
+        241
+      ],
+      "crop_bbox": [
+        20,
+        26,
+        225,
+        241
+      ],
+      "subject_bbox": [
+        20,
+        26,
+        225,
+        241
+      ],
+      "source_frame_size": [
+        251,
+        251
+      ],
+      "is_empty": false,
+      "subject_area": 29833,
+      "body_core_area": 23747,
+      "body_area_fraction": 0.376930524912303,
+      "anchor_source": [
+        122.5,
+        133.5
+      ],
+      "anchor_cell": [
+        122.5,
+        133.5
+      ],
+      "source_edge_touch": false,
+      "output_edge_touch": false,
+      "edge_touch": false,
+      "paste_clamped": false,
+      "scale_strategy": "fit",
+      "output_size": [
+        207,
+        217
+      ],
+      "paste_position": [
+        24,
+        19
+      ],
+      "source_to_output_scale": 1.0120930232558139,
+      "output_anchor": [
+        127.5,
+        127.5
+      ],
+      "aligned_bbox": [
+        24,
+        19,
+        231,
+        236
+      ],
+      "output_subject_height_px": 217.0,
+      "body_scale": 0.84765625
+    },
+    {
+      "grid": [
+        0,
+        4
+      ],
+      "source_box": [
+        1003,
+        0,
+        1254,
+        251
+      ],
+      "trim_offset": [
+        0,
+        0
+      ],
+      "source_rect": [
+        1005,
+        17,
+        1239,
+        234
+      ],
+      "component_mode": "largest",
+      "component_count": 2,
+      "selected_component_area": 29611,
+      "selected_component_bbox": [
+        2,
+        17,
+        236,
+        234
+      ],
+      "crop_bbox": [
+        2,
+        17,
+        236,
+        234
+      ],
+      "subject_bbox": [
+        2,
+        17,
+        236,
+        234
+      ],
+      "source_frame_size": [
+        251,
+        251
+      ],
+      "is_empty": false,
+      "subject_area": 29611,
+      "body_core_area": 19902,
+      "body_area_fraction": 0.3158997476230536,
+      "anchor_source": [
+        119.0,
+        125.5
+      ],
+      "anchor_cell": [
+        119.0,
+        125.5
+      ],
+      "source_edge_touch": false,
+      "output_edge_touch": false,
+      "edge_touch": false,
+      "paste_clamped": false,
+      "scale_strategy": "fit",
+      "output_size": [
+        217,
+        201
+      ],
+      "paste_position": [
+        19,
+        27
+      ],
+      "source_to_output_scale": 0.9299145299145299,
+      "output_anchor": [
+        127.5,
+        127.5
+      ],
+      "aligned_bbox": [
+        19,
+        27,
+        237,
+        228
+      ],
+      "output_subject_height_px": 201.0,
+      "body_scale": 0.78515625
+    },
+    {
+      "grid": [
+        1,
+        0
+      ],
+      "source_box": [
+        0,
+        251,
+        251,
+        502
+      ],
+      "trim_offset": [
+        0,
+        0
+      ],
+      "source_rect": [
+        16,
+        268,
+        234,
+        478
+      ],
+      "component_mode": "largest",
+      "component_count": 4,
+      "selected_component_area": 29617,
+      "selected_component_bbox": [
+        16,
+        17,
+        234,
+        227
+      ],
+      "crop_bbox": [
+        16,
+        17,
+        234,
+        227
+      ],
+      "subject_bbox": [
+        16,
+        17,
+        234,
+        227
+      ],
+      "source_frame_size": [
+        251,
+        251
+      ],
+      "is_empty": false,
+      "subject_area": 29617,
+      "body_core_area": 20114,
+      "body_area_fraction": 0.31926477357502264,
+      "anchor_source": [
+        125.0,
+        122.0
+      ],
+      "anchor_cell": [
+        125.0,
+        122.0
+      ],
+      "source_edge_touch": false,
+      "output_edge_touch": false,
+      "edge_touch": false,
+      "paste_clamped": false,
+      "scale_strategy": "fit",
+      "output_size": [
+        217,
+        209
+      ],
+      "paste_position": [
+        19,
+        23
+      ],
+      "source_to_output_scale": 0.998165137614679,
+      "output_anchor": [
+        127.5,
+        127.5
+      ],
+      "aligned_bbox": [
+        19,
+        23,
+        236,
+        232
+      ],
+      "output_subject_height_px": 209.0,
+      "body_scale": 0.81640625
+    },
+    {
+      "grid": [
+        1,
+        1
+      ],
+      "source_box": [
+        251,
+        251,
+        502,
+        502
+      ],
+      "trim_offset": [
+        0,
+        0
+      ],
+      "source_rect": [
+        260,
+        267,
+        478,
+        483
+      ],
+      "component_mode": "largest",
+      "component_count": 4,
+      "selected_component_area": 27349,
+      "selected_component_bbox": [
+        9,
+        16,
+        227,
+        232
+      ],
+      "crop_bbox": [
+        9,
+        16,
+        227,
+        232
+      ],
+      "subject_bbox": [
+        9,
+        16,
+        227,
+        232
+      ],
+      "source_frame_size": [
+        251,
+        251
+      ],
+      "is_empty": false,
+      "subject_area": 27349,
+      "body_core_area": 21606,
+      "body_area_fraction": 0.34294693735020076,
+      "anchor_source": [
+        118.0,
+        124.0
+      ],
+      "anchor_cell": [
+        118.0,
+        124.0
+      ],
+      "source_edge_touch": false,
+      "output_edge_touch": false,
+      "edge_touch": false,
+      "paste_clamped": false,
+      "scale_strategy": "fit",
+      "output_size": [
+        217,
+        215
+      ],
+      "paste_position": [
+        19,
+        20
+      ],
+      "source_to_output_scale": 0.998165137614679,
+      "output_anchor": [
+        127.5,
+        127.5
+      ],
+      "aligned_bbox": [
+        19,
+        20,
+        236,
+        235
+      ],
+      "output_subject_height_px": 215.0,
+      "body_scale": 0.83984375
+    },
+    {
+      "grid": [
+        1,
+        2
+      ],
+      "source_box": [
+        502,
+        251,
+        752,
+        502
+      ],
+      "trim_offset": [
+        0,
+        0
+      ],
+      "source_rect": [
+        515,
+        259,
+        695,
+        469
+      ],
+      "component_mode": "largest",
+      "component_count": 6,
+      "selected_component_area": 21330,
+      "selected_component_bbox": [
+        13,
+        8,
+        193,
+        218
+      ],
+      "crop_bbox": [
+        13,
+        8,
+        193,
+        218
+      ],
+      "subject_bbox": [
+        13,
+        8,
+        193,
+        218
+      ],
+      "source_frame_size": [
+        250,
+        251
+      ],
+      "is_empty": false,
+      "subject_area": 21330,
+      "body_core_area": 17708,
+      "body_area_fraction": 0.282199203187251,
+      "anchor_source": [
+        103.0,
+        113.0
+      ],
+      "anchor_cell": [
+        103.0,
+        113.0
+      ],
+      "source_edge_touch": false,
+      "output_edge_touch": false,
+      "edge_touch": false,
+      "paste_clamped": false,
+      "scale_strategy": "fit",
+      "output_size": [
+        186,
+        217
+      ],
+      "paste_position": [
+        35,
+        19
+      ],
+      "source_to_output_scale": 1.0361904761904763,
+      "output_anchor": [
+        128.0,
+        127.5
+      ],
+      "aligned_bbox": [
+        35,
+        19,
+        221,
+        236
+      ],
+      "output_subject_height_px": 217.0,
+      "body_scale": 0.84765625
+    },
+    {
+      "grid": [
+        1,
+        3
+      ],
+      "source_box": [
+        752,
+        251,
+        1003,
+        502
+      ],
+      "trim_offset": [
+        0,
+        0
+      ],
+      "source_rect": [
+        752,
+        291,
+        986,
+        484
+      ],
+      "component_mode": "largest",
+      "component_count": 5,
+      "selected_component_area": 28591,
+      "selected_component_bbox": [
+        0,
+        40,
+        234,
+        233
+      ],
+      "crop_bbox": [
+        0,
+        40,
+        234,
+        233
+      ],
+      "subject_bbox": [
+        0,
+        40,
+        234,
+        233
+      ],
+      "source_frame_size": [
+        251,
+        251
+      ],
+      "is_empty": false,
+      "subject_area": 28591,
+      "body_core_area": 18598,
+      "body_area_fraction": 0.2952016634656593,
+      "anchor_source": [
+        117.0,
+        136.5
+      ],
+      "anchor_cell": [
+        117.0,
+        136.5
+      ],
+      "source_edge_touch": true,
+      "output_edge_touch": false,
+      "edge_touch": true,
+      "paste_clamped": false,
+      "scale_strategy": "fit",
+      "output_size": [
+        217,
+        179
+      ],
+      "paste_position": [
+        19,
+        38
+      ],
+      "source_to_output_scale": 0.9299145299145299,
+      "output_anchor": [
+        127.5,
+        127.5
+      ],
+      "aligned_bbox": [
+        19,
+        38,
+        236,
+        217
+      ],
+      "output_subject_height_px": 179.0,
+      "body_scale": 0.69921875
+    },
+    {
+      "grid": [
+        1,
+        4
+      ],
+      "source_box": [
+        1003,
+        251,
+        1254,
+        502
+      ],
+      "trim_offset": [
+        0,
+        0
+      ],
+      "source_rect": [
+        1009,
+        288,
+        1241,
+        482
+      ],
+      "component_mode": "largest",
+      "component_count": 7,
+      "selected_component_area": 28620,
+      "selected_component_bbox": [
+        6,
+        37,
+        238,
+        231
+      ],
+      "crop_bbox": [
+        6,
+        37,
+        238,
+        231
+      ],
+      "subject_bbox": [
+        6,
+        37,
+        238,
+        231
+      ],
+      "source_frame_size": [
+        251,
+        251
+      ],
+      "is_empty": false,
+      "subject_area": 28620,
+      "body_core_area": 16920,
+      "body_area_fraction": 0.268567165600546,
+      "anchor_source": [
+        122.0,
+        134.0
+      ],
+      "anchor_cell": [
+        122.0,
+        134.0
+      ],
+      "source_edge_touch": false,
+      "output_edge_touch": false,
+      "edge_touch": false,
+      "paste_clamped": false,
+      "scale_strategy": "fit",
+      "output_size": [
+        217,
+        181
+      ],
+      "paste_position": [
+        19,
+        37
+      ],
+      "source_to_output_scale": 0.9379310344827586,
+      "output_anchor": [
+        127.5,
+        127.5
+      ],
+      "aligned_bbox": [
+        19,
+        37,
+        236,
+        218
+      ],
+      "output_subject_height_px": 181.0,
+      "body_scale": 0.70703125
+    },
+    {
+      "grid": [
+        2,
+        0
+      ],
+      "source_box": [
+        0,
+        502,
+        251,
+        752
+      ],
+      "trim_offset": [
+        0,
+        0
+      ],
+      "source_rect": [
+        11,
+        528,
+        240,
+        717
+      ],
+      "component_mode": "largest",
+      "component_count": 5,
+      "selected_component_area": 27372,
+      "selected_component_bbox": [
+        11,
+        26,
+        240,
+        215
+      ],
+      "crop_bbox": [
+        11,
+        26,
+        240,
+        215
+      ],
+      "subject_bbox": [
+        11,
+        26,
+        240,
+        215
+      ],
+      "source_frame_size": [
+        251,
+        250
+      ],
+      "is_empty": false,
+      "subject_area": 27372,
+      "body_core_area": 19561,
+      "body_area_fraction": 0.31172908366533864,
+      "anchor_source": [
+        125.5,
+        120.5
+      ],
+      "anchor_cell": [
+        125.5,
+        120.5
+      ],
+      "source_edge_touch": false,
+      "output_edge_touch": false,
+      "edge_touch": false,
+      "paste_clamped": false,
+      "scale_strategy": "fit",
+      "output_size": [
+        217,
+        179
+      ],
+      "paste_position": [
+        19,
+        38
+      ],
+      "source_to_output_scale": 0.9502183406113537,
+      "output_anchor": [
+        127.5,
+        127.5
+      ],
+      "aligned_bbox": [
+        19,
+        38,
+        236,
+        217
+      ],
+      "output_subject_height_px": 179.0,
+      "body_scale": 0.69921875
+    },
+    {
+      "grid": [
+        2,
+        1
+      ],
+      "source_box": [
+        251,
+        502,
+        502,
+        752
+      ],
+      "trim_offset": [
+        0,
+        0
+      ],
+      "source_rect": [
+        273,
+        523,
+        475,
+        713
+      ],
+      "component_mode": "largest",
+      "component_count": 8,
+      "selected_component_area": 27744,
+      "selected_component_bbox": [
+        22,
+        21,
+        224,
+        211
+      ],
+      "crop_bbox": [
+        22,
+        21,
+        224,
+        211
+      ],
+      "subject_bbox": [
+        22,
+        21,
+        224,
+        211
+      ],
+      "source_frame_size": [
+        251,
+        250
+      ],
+      "is_empty": false,
+      "subject_area": 27744,
+      "body_core_area": 20483,
+      "body_area_fraction": 0.3264223107569721,
+      "anchor_source": [
+        123.0,
+        116.0
+      ],
+      "anchor_cell": [
+        123.0,
+        116.0
+      ],
+      "source_edge_touch": false,
+      "output_edge_touch": false,
+      "edge_touch": false,
+      "paste_clamped": false,
+      "scale_strategy": "fit",
+      "output_size": [
+        217,
+        204
+      ],
+      "paste_position": [
+        19,
+        26
+      ],
+      "source_to_output_scale": 1.0772277227722773,
+      "output_anchor": [
+        127.5,
+        128.0
+      ],
+      "aligned_bbox": [
+        19,
+        26,
+        236,
+        230
+      ],
+      "output_subject_height_px": 204.0,
+      "body_scale": 0.796875
+    },
+    {
+      "grid": [
+        2,
+        2
+      ],
+      "source_box": [
+        502,
+        502,
+        752,
+        752
+      ],
+      "trim_offset": [
+        0,
+        0
+      ],
+      "source_rect": [
+        506,
+        519,
+        720,
+        685
+      ],
+      "component_mode": "largest",
+      "component_count": 17,
+      "selected_component_area": 22020,
+      "selected_component_bbox": [
+        4,
+        17,
+        218,
+        183
+      ],
+      "crop_bbox": [
+        4,
+        17,
+        218,
+        183
+      ],
+      "subject_bbox": [
+        4,
+        17,
+        218,
+        183
+      ],
+      "source_frame_size": [
+        250,
+        250
+      ],
+      "is_empty": false,
+      "subject_area": 22020,
+      "body_core_area": 17152,
+      "body_area_fraction": 0.274432,
+      "anchor_source": [
+        111.0,
+        100.0
+      ],
+      "anchor_cell": [
+        111.0,
+        100.0
+      ],
+      "source_edge_touch": false,
+      "output_edge_touch": false,
+      "edge_touch": false,
+      "paste_clamped": false,
+      "scale_strategy": "fit",
+      "output_size": [
+        217,
+        168
+      ],
+      "paste_position": [
+        19,
+        44
+      ],
+      "source_to_output_scale": 1.016822429906542,
+      "output_anchor": [
+        127.5,
+        128.0
+      ],
+      "aligned_bbox": [
+        19,
+        44,
+        236,
+        212
+      ],
+      "output_subject_height_px": 168.0,
+      "body_scale": 0.65625
+    },
+    {
+      "grid": [
+        2,
+        3
+      ],
+      "source_box": [
+        752,
+        502,
+        1003,
+        752
+      ],
+      "trim_offset": [
+        0,
+        0
+      ],
+      "source_rect": [
+        752,
+        524,
+        970,
+        715
+      ],
+      "component_mode": "largest",
+      "component_count": 4,
+      "selected_component_area": 26701,
+      "selected_component_bbox": [
+        0,
+        22,
+        218,
+        213
+      ],
+      "crop_bbox": [
+        0,
+        22,
+        218,
+        213
+      ],
+      "subject_bbox": [
+        0,
+        22,
+        218,
+        213
+      ],
+      "source_frame_size": [
+        251,
+        250
+      ],
+      "is_empty": false,
+      "subject_area": 26701,
+      "body_core_area": 19331,
+      "body_area_fraction": 0.30806374501992034,
+      "anchor_source": [
+        109.0,
+        117.5
+      ],
+      "anchor_cell": [
+        109.0,
+        117.5
+      ],
+      "source_edge_touch": true,
+      "output_edge_touch": false,
+      "edge_touch": true,
+      "paste_clamped": false,
+      "scale_strategy": "fit",
+      "output_size": [
+        217,
+        190
+      ],
+      "paste_position": [
+        19,
+        33
+      ],
+      "source_to_output_scale": 0.998165137614679,
+      "output_anchor": [
+        127.5,
+        128.0
+      ],
+      "aligned_bbox": [
+        19,
+        33,
+        236,
+        223
+      ],
+      "output_subject_height_px": 190.0,
+      "body_scale": 0.7421875
+    },
+    {
+      "grid": [
+        2,
+        4
+      ],
+      "source_box": [
+        1003,
+        502,
+        1254,
+        752
+      ],
+      "trim_offset": [
+        0,
+        0
+      ],
+      "source_rect": [
+        1006,
+        519,
+        1244,
+        724
+      ],
+      "component_mode": "largest",
+      "component_count": 3,
+      "selected_component_area": 33107,
+      "selected_component_bbox": [
+        3,
+        17,
+        241,
+        222
+      ],
+      "crop_bbox": [
+        3,
+        17,
+        241,
+        222
+      ],
+      "subject_bbox": [
+        3,
+        17,
+        241,
+        222
+      ],
+      "source_frame_size": [
+        251,
+        250
+      ],
+      "is_empty": false,
+      "subject_area": 33107,
+      "body_core_area": 22752,
+      "body_area_fraction": 0.36258167330677293,
+      "anchor_source": [
+        122.0,
+        119.5
+      ],
+      "anchor_cell": [
+        122.0,
+        119.5
+      ],
+      "source_edge_touch": false,
+      "output_edge_touch": false,
+      "edge_touch": false,
+      "paste_clamped": false,
+      "scale_strategy": "fit",
+      "output_size": [
+        217,
+        187
+      ],
+      "paste_position": [
+        19,
+        34
+      ],
+      "source_to_output_scale": 0.9142857142857143,
+      "output_anchor": [
+        127.5,
+        127.5
+      ],
+      "aligned_bbox": [
+        19,
+        34,
+        236,
+        222
+      ],
+      "output_subject_height_px": 188.0,
+      "body_scale": 0.734375
+    },
+    {
+      "grid": [
+        3,
+        0
+      ],
+      "source_box": [
+        0,
+        752,
+        251,
+        1003
+      ],
+      "trim_offset": [
+        0,
+        0
+      ],
+      "source_rect": [
+        12,
+        753,
+        241,
+        954
+      ],
+      "component_mode": "largest",
+      "component_count": 6,
+      "selected_component_area": 28184,
+      "selected_component_bbox": [
+        12,
+        1,
+        241,
+        202
+      ],
+      "crop_bbox": [
+        12,
+        1,
+        241,
+        202
+      ],
+      "subject_bbox": [
+        12,
+        1,
+        241,
+        202
+      ],
+      "source_frame_size": [
+        251,
+        251
+      ],
+      "is_empty": false,
+      "subject_area": 28184,
+      "body_core_area": 21306,
+      "body_area_fraction": 0.33818510817288616,
+      "anchor_source": [
+        126.5,
+        101.5
+      ],
+      "anchor_cell": [
+        126.5,
+        101.5
+      ],
+      "source_edge_touch": false,
+      "output_edge_touch": false,
+      "edge_touch": false,
+      "paste_clamped": false,
+      "scale_strategy": "fit",
+      "output_size": [
+        217,
+        190
+      ],
+      "paste_position": [
+        19,
+        33
+      ],
+      "source_to_output_scale": 0.9502183406113537,
+      "output_anchor": [
+        127.5,
+        128.0
+      ],
+      "aligned_bbox": [
+        19,
+        33,
+        236,
+        223
+      ],
+      "output_subject_height_px": 190.0,
+      "body_scale": 0.7421875
+    },
+    {
+      "grid": [
+        3,
+        1
+      ],
+      "source_box": [
+        251,
+        752,
+        502,
+        1003
+      ],
+      "trim_offset": [
+        0,
+        0
+      ],
+      "source_rect": [
+        265,
+        752,
+        458,
+        952
+      ],
+      "component_mode": "largest",
+      "component_count": 10,
+      "selected_component_area": 22878,
+      "selected_component_bbox": [
+        14,
+        0,
+        207,
+        200
+      ],
+      "crop_bbox": [
+        14,
+        0,
+        207,
+        200
+      ],
+      "subject_bbox": [
+        14,
+        0,
+        207,
+        200
+      ],
+      "source_frame_size": [
+        251,
+        251
+      ],
+      "is_empty": false,
+      "subject_area": 22878,
+      "body_core_area": 18209,
+      "body_area_fraction": 0.2890271582990746,
+      "anchor_source": [
+        110.5,
+        100.0
+      ],
+      "anchor_cell": [
+        110.5,
+        100.0
+      ],
+      "source_edge_touch": true,
+      "output_edge_touch": false,
+      "edge_touch": true,
+      "paste_clamped": false,
+      "scale_strategy": "fit",
+      "output_size": [
+        209,
+        217
+      ],
+      "paste_position": [
+        23,
+        19
+      ],
+      "source_to_output_scale": 1.088,
+      "output_anchor": [
+        127.5,
+        127.5
+      ],
+      "aligned_bbox": [
+        23,
+        19,
+        232,
+        236
+      ],
+      "output_subject_height_px": 217.0,
+      "body_scale": 0.84765625
+    },
+    {
+      "grid": [
+        3,
+        2
+      ],
+      "source_box": [
+        502,
+        752,
+        752,
+        1003
+      ],
+      "trim_offset": [
+        0,
+        0
+      ],
+      "source_rect": [
+        506,
+        752,
+        719,
+        958
+      ],
+      "component_mode": "largest",
+      "component_count": 4,
+      "selected_component_area": 28061,
+      "selected_component_bbox": [
+        4,
+        0,
+        217,
+        206
+      ],
+      "crop_bbox": [
+        4,
+        0,
+        217,
+        206
+      ],
+      "subject_bbox": [
+        4,
+        0,
+        217,
+        206
+      ],
+      "source_frame_size": [
+        250,
+        251
+      ],
+      "is_empty": false,
+      "subject_area": 28061,
+      "body_core_area": 20560,
+      "body_area_fraction": 0.32764940239043827,
+      "anchor_source": [
+        110.5,
+        103.0
+      ],
+      "anchor_cell": [
+        110.5,
+        103.0
+      ],
+      "source_edge_touch": true,
+      "output_edge_touch": false,
+      "edge_touch": true,
+      "paste_clamped": false,
+      "scale_strategy": "fit",
+      "output_size": [
+        217,
+        210
+      ],
+      "paste_position": [
+        19,
+        23
+      ],
+      "source_to_output_scale": 1.0215962441314554,
+      "output_anchor": [
+        127.5,
+        128.0
+      ],
+      "aligned_bbox": [
+        19,
+        23,
+        236,
+        233
+      ],
+      "output_subject_height_px": 210.0,
+      "body_scale": 0.8203125
+    },
+    {
+      "grid": [
+        3,
+        3
+      ],
+      "source_box": [
+        752,
+        752,
+        1003,
+        1003
+      ],
+      "trim_offset": [
+        0,
+        0
+      ],
+      "source_rect": [
+        752,
+        759,
+        984,
+        957
+      ],
+      "component_mode": "largest",
+      "component_count": 2,
+      "selected_component_area": 33142,
+      "selected_component_bbox": [
+        0,
+        7,
+        232,
+        205
+      ],
+      "crop_bbox": [
+        0,
+        7,
+        232,
+        205
+      ],
+      "subject_bbox": [
+        0,
+        7,
+        232,
+        205
+      ],
+      "source_frame_size": [
+        251,
+        251
+      ],
+      "is_empty": false,
+      "subject_area": 33142,
+      "body_core_area": 22175,
+      "body_area_fraction": 0.35197854002317425,
+      "anchor_source": [
+        116.0,
+        106.0
+      ],
+      "anchor_cell": [
+        116.0,
+        106.0
+      ],
+      "source_edge_touch": true,
+      "output_edge_touch": false,
+      "edge_touch": true,
+      "paste_clamped": false,
+      "scale_strategy": "fit",
+      "output_size": [
+        217,
+        185
+      ],
+      "paste_position": [
+        19,
+        35
+      ],
+      "source_to_output_scale": 0.9379310344827586,
+      "output_anchor": [
+        127.5,
+        127.5
+      ],
+      "aligned_bbox": [
+        19,
+        35,
+        236,
+        220
+      ],
+      "output_subject_height_px": 185.0,
+      "body_scale": 0.72265625
+    },
+    {
+      "grid": [
+        3,
+        4
+      ],
+      "source_box": [
+        1003,
+        752,
+        1254,
+        1003
+      ],
+      "trim_offset": [
+        0,
+        0
+      ],
+      "source_rect": [
+        1006,
+        752,
+        1245,
+        956
+      ],
+      "component_mode": "largest",
+      "component_count": 3,
+      "selected_component_area": 27391,
+      "selected_component_bbox": [
+        3,
+        0,
+        242,
+        204
+      ],
+      "crop_bbox": [
+        3,
+        0,
+        242,
+        204
+      ],
+      "subject_bbox": [
+        3,
+        0,
+        242,
+        204
+      ],
+      "source_frame_size": [
+        251,
+        251
+      ],
+      "is_empty": false,
+      "subject_area": 27391,
+      "body_core_area": 19728,
+      "body_area_fraction": 0.3131378867002111,
+      "anchor_source": [
+        122.5,
+        102.0
+      ],
+      "anchor_cell": [
+        122.5,
+        102.0
+      ],
+      "source_edge_touch": true,
+      "output_edge_touch": false,
+      "edge_touch": true,
+      "paste_clamped": false,
+      "scale_strategy": "fit",
+      "output_size": [
+        217,
+        185
+      ],
+      "paste_position": [
+        19,
+        35
+      ],
+      "source_to_output_scale": 0.910460251046025,
+      "output_anchor": [
+        127.5,
+        127.5
+      ],
+      "aligned_bbox": [
+        18,
+        35,
+        236,
+        220
+      ],
+      "output_subject_height_px": 185.0,
+      "body_scale": 0.72265625
+    },
+    {
+      "grid": [
+        4,
+        0
+      ],
+      "source_box": [
+        0,
+        1003,
+        251,
+        1254
+      ],
+      "trim_offset": [
+        0,
+        0
+      ],
+      "source_rect": [
+        14,
+        1003,
+        239,
+        1225
+      ],
+      "component_mode": "largest",
+      "component_count": 6,
+      "selected_component_area": 28266,
+      "selected_component_bbox": [
+        14,
+        0,
+        239,
+        222
+      ],
+      "crop_bbox": [
+        14,
+        0,
+        239,
+        222
+      ],
+      "subject_bbox": [
+        14,
+        0,
+        239,
+        222
+      ],
+      "source_frame_size": [
+        251,
+        251
+      ],
+      "is_empty": false,
+      "subject_area": 28266,
+      "body_core_area": 21519,
+      "body_area_fraction": 0.3415660068887795,
+      "anchor_source": [
+        126.5,
+        111.0
+      ],
+      "anchor_cell": [
+        126.5,
+        111.0
+      ],
+      "source_edge_touch": true,
+      "output_edge_touch": false,
+      "edge_touch": true,
+      "paste_clamped": false,
+      "scale_strategy": "fit",
+      "output_size": [
+        217,
+        214
+      ],
+      "paste_position": [
+        19,
+        21
+      ],
+      "source_to_output_scale": 0.967111111111111,
+      "output_anchor": [
+        127.5,
+        128.0
+      ],
+      "aligned_bbox": [
+        19,
+        21,
+        236,
+        235
+      ],
+      "output_subject_height_px": 214.0,
+      "body_scale": 0.8359375
+    },
+    {
+      "grid": [
+        4,
+        1
+      ],
+      "source_box": [
+        251,
+        1003,
+        502,
+        1254
+      ],
+      "trim_offset": [
+        0,
+        0
+      ],
+      "source_rect": [
+        257,
+        1003,
+        488,
+        1201
+      ],
+      "component_mode": "largest",
+      "component_count": 13,
+      "selected_component_area": 28777,
+      "selected_component_bbox": [
+        6,
+        0,
+        237,
+        198
+      ],
+      "crop_bbox": [
+        6,
+        0,
+        237,
+        198
+      ],
+      "subject_bbox": [
+        6,
+        0,
+        237,
+        198
+      ],
+      "source_frame_size": [
+        251,
+        251
+      ],
+      "is_empty": false,
+      "subject_area": 28777,
+      "body_core_area": 18477,
+      "body_area_fraction": 0.29328105903080903,
+      "anchor_source": [
+        121.5,
+        99.0
+      ],
+      "anchor_cell": [
+        121.5,
+        99.0
+      ],
+      "source_edge_touch": true,
+      "output_edge_touch": false,
+      "edge_touch": true,
+      "paste_clamped": false,
+      "scale_strategy": "fit",
+      "output_size": [
+        217,
+        186
+      ],
+      "paste_position": [
+        19,
+        35
+      ],
+      "source_to_output_scale": 0.9419913419913419,
+      "output_anchor": [
+        127.5,
+        128.0
+      ],
+      "aligned_bbox": [
+        19,
+        35,
+        236,
+        222
+      ],
+      "output_subject_height_px": 187.0,
+      "body_scale": 0.73046875
+    },
+    {
+      "grid": [
+        4,
+        2
+      ],
+      "source_box": [
+        502,
+        1003,
+        752,
+        1254
+      ],
+      "trim_offset": [
+        0,
+        0
+      ],
+      "source_rect": [
+        502,
+        1003,
+        734,
+        1214
+      ],
+      "component_mode": "largest",
+      "component_count": 8,
+      "selected_component_area": 30100,
+      "selected_component_bbox": [
+        0,
+        0,
+        232,
+        211
+      ],
+      "crop_bbox": [
+        0,
+        0,
+        232,
+        211
+      ],
+      "subject_bbox": [
+        0,
+        0,
+        232,
+        211
+      ],
+      "source_frame_size": [
+        250,
+        251
+      ],
+      "is_empty": false,
+      "subject_area": 30100,
+      "body_core_area": 18207,
+      "body_area_fraction": 0.29015139442231075,
+      "anchor_source": [
+        116.0,
+        105.5
+      ],
+      "anchor_cell": [
+        116.0,
+        105.5
+      ],
+      "source_edge_touch": true,
+      "output_edge_touch": false,
+      "edge_touch": true,
+      "paste_clamped": false,
+      "scale_strategy": "fit",
+      "output_size": [
+        217,
+        197
+      ],
+      "paste_position": [
+        19,
+        29
+      ],
+      "source_to_output_scale": 0.9379310344827586,
+      "output_anchor": [
+        127.5,
+        127.5
+      ],
+      "aligned_bbox": [
+        19,
+        29,
+        236,
+        226
+      ],
+      "output_subject_height_px": 197.0,
+      "body_scale": 0.76953125
+    },
+    {
+      "grid": [
+        4,
+        3
+      ],
+      "source_box": [
+        752,
+        1003,
+        1003,
+        1254
+      ],
+      "trim_offset": [
+        0,
+        0
+      ],
+      "source_rect": [
+        752,
+        1003,
+        972,
+        1223
+      ],
+      "component_mode": "largest",
+      "component_count": 7,
+      "selected_component_area": 31009,
+      "selected_component_bbox": [
+        0,
+        0,
+        220,
+        220
+      ],
+      "crop_bbox": [
+        0,
+        0,
+        220,
+        220
+      ],
+      "subject_bbox": [
+        0,
+        0,
+        220,
+        220
+      ],
+      "source_frame_size": [
+        251,
+        251
+      ],
+      "is_empty": false,
+      "subject_area": 31009,
+      "body_core_area": 19738,
+      "body_area_fraction": 0.31329661433945494,
+      "anchor_source": [
+        110.0,
+        110.0
+      ],
+      "anchor_cell": [
+        110.0,
+        110.0
+      ],
+      "source_edge_touch": true,
+      "output_edge_touch": false,
+      "edge_touch": true,
+      "paste_clamped": false,
+      "scale_strategy": "fit",
+      "output_size": [
+        217,
+        217
+      ],
+      "paste_position": [
+        19,
+        19
+      ],
+      "source_to_output_scale": 0.989090909090909,
+      "output_anchor": [
+        127.5,
+        127.5
+      ],
+      "aligned_bbox": [
+        19,
+        19,
+        236,
+        236
+      ],
+      "output_subject_height_px": 217.0,
+      "body_scale": 0.84765625
+    },
+    {
+      "grid": [
+        4,
+        4
+      ],
+      "source_box": [
+        1003,
+        1003,
+        1254,
+        1254
+      ],
+      "trim_offset": [
+        0,
+        0
+      ],
+      "source_rect": [
+        1006,
+        1003,
+        1237,
+        1183
+      ],
+      "component_mode": "largest",
+      "component_count": 9,
+      "selected_component_area": 25095,
+      "selected_component_bbox": [
+        3,
+        0,
+        234,
+        180
+      ],
+      "crop_bbox": [
+        3,
+        0,
+        234,
+        180
+      ],
+      "subject_bbox": [
+        3,
+        0,
+        234,
+        180
+      ],
+      "source_frame_size": [
+        251,
+        251
+      ],
+      "is_empty": false,
+      "subject_area": 25095,
+      "body_core_area": 16645,
+      "body_area_fraction": 0.2642021555213409,
+      "anchor_source": [
+        118.5,
+        90.0
+      ],
+      "anchor_cell": [
+        118.5,
+        90.0
+      ],
+      "source_edge_touch": true,
+      "output_edge_touch": false,
+      "edge_touch": true,
+      "paste_clamped": false,
+      "scale_strategy": "fit",
+      "output_size": [
+        217,
+        169
+      ],
+      "paste_position": [
+        19,
+        43
+      ],
+      "source_to_output_scale": 0.9419913419913419,
+      "output_anchor": [
+        127.5,
+        127.5
+      ],
+      "aligned_bbox": [
+        19,
+        43,
+        236,
+        212
+      ],
+      "output_subject_height_px": 169.0,
+      "body_scale": 0.66015625
+    }
+  ],
+  "edge_touch_frames": [
+    [
+      1,
+      3
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      3,
+      3
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      4,
+      2
+    ],
+    [
+      4,
+      3
+    ],
+    [
+      4,
+      4
+    ]
+  ],
+  "source_edge_touch_frames": [
+    [
+      1,
+      3
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      3,
+      3
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      4,
+      2
+    ],
+    [
+      4,
+      3
+    ],
+    [
+      4,
+      4
+    ]
+  ],
+  "output_edge_touch_frames": [],
+  "empty_frames": [],
+  "paste_clamped_frames": [],
+  "qc_summary": {
+    "frame_count": 25,
+    "valid_frame_count": 25,
+    "empty_count": 0,
+    "edge_touch_count": 11,
+    "paste_clamped_count": 0,
+    "body_scale_mean": 0.77078125,
+    "body_scale_cv": 0.07828528371595248,
+    "legacy_body_scale_mean": 0.5638925845995774,
+    "legacy_body_scale_cv": 0.04864673676235108,
+    "output_subject_height_mean": 197.32,
+    "output_subject_height_median": 200.0,
+    "scale_reference_height_px": 200.0,
+    "scale_reference_frames": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        4,
+        4
+      ]
+    ],
+    "anchor_x_std": 0.02637420536225388,
+    "anchor_y_std": 0.050205409004631434,
+    "anchor_y_mean": 0.4574970517928286,
+    "pixel_grid_off_edges": null
+  },
+  "qc_config": {
+    "strict_qc": false,
+    "reject_edge_touch": false,
+    "allow_source_edge_touch": true,
+    "max_body_scale_cv": null,
+    "max_anchor_y_std": null,
+    "max_profile_scale_drift": null
+  },
+  "gif_decoded_duration_ms": {
+    "animation.gif": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ]
+  },
+  "qa": {
+    "status": "warn",
+    "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+    "notProven": [
+      "pose quality, anatomy, identity and facing",
+      "loop seam, phase order and timing at game size",
+      "colour fidelity of keyed edges beyond the matte_qa residue counts",
+      "that the subject is complete where it does not touch a cell edge"
+    ],
+    "checks": [
+      {
+        "id": "empty_frames",
+        "status": "pass",
+        "value": [],
+        "threshold": []
+      },
+      {
+        "id": "paste_clamped_frames",
+        "status": "pass",
+        "value": [],
+        "threshold": []
+      },
+      {
+        "id": "output_edge_touch_frames",
+        "status": "pass",
+        "value": [],
+        "threshold": []
+      },
+      {
+        "id": "source_edge_touch_frames",
+        "status": "warn",
+        "value": [
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            4,
+            4
+          ]
+        ],
+        "threshold": []
+      },
+      {
+        "id": "body_scale_cv",
+        "status": "skipped",
+        "value": 0.07828528371595248,
+        "threshold": null
+      },
+      {
+        "id": "anchor_y_std",
+        "status": "skipped",
+        "value": 0.050205409004631434,
+        "threshold": null
+      }
+    ],
+    "inputs": [
+      {
+        "path": "raw-sheet.png",
+        "sha256": "2be1db0f0c31d57f3942b03adbf30699bb23ca1aa97b166d7ea94b672a90be4c",
+        "bytes": 2568236
+      }
+    ],
+    "outputs": [
+      {
+        "path": "sheet-1.png",
+        "sha256": "c0a5131bfa9e3d70937e927b7ace5f56fcc4f2c5fdaf4fa8ab7892b33bf37f6a",
+        "bytes": 94866
+      },
+      {
+        "path": "sheet-2.png",
+        "sha256": "9fb9bf09ece08de36844c6f16805b2e5b56bff5d0c1a9505782d113397a60b4e",
+        "bytes": 92134
+      },
+      {
+        "path": "sheet-3.png",
+        "sha256": "61210b8b9cab9e2c1d63ecbd52817c87b23e29e56544ce2873907b3e36002d26",
+        "bytes": 93685
+      },
+      {
+        "path": "sheet-4.png",
+        "sha256": "16839e0cf5c7dbefac322450998fb03144e27f428bbebb4c00302f72160550f1",
+        "bytes": 84981
+      },
+      {
+        "path": "sheet-5.png",
+        "sha256": "b78770a10fa3cf480fb64777a0257628cad0c56412479910fb2f2ccab4f118df",
+        "bytes": 80442
+      },
+      {
+        "path": "sheet-6.png",
+        "sha256": "5315b2bc3a3505b0691c613896512bd5644ca3e3295ae47dbf2f765820d99314",
+        "bytes": 79704
+      },
+      {
+        "path": "sheet-7.png",
+        "sha256": "66a5033f7443ef29cd5c1a61c1eb91a0b68d3a9efec8114844b36050045da8f1",
+        "bytes": 83302
+      },
+      {
+        "path": "sheet-8.png",
+        "sha256": "c470f120238741d0aa99855ec1b10826f829d9c35dbf6e6be0b56f2cb5a15670",
+        "bytes": 65066
+      },
+      {
+        "path": "sheet-9.png",
+        "sha256": "bd3935b1ad3423308c90de1bfed5ce5780da182f26cceecc5b7ad7dac3865b7e",
+        "bytes": 75854
+      },
+      {
+        "path": "sheet-10.png",
+        "sha256": "4cc64e42a21880443f5410d933f3bdba04e0e1e04d23facfb35ae607545d942a",
+        "bytes": 78203
+      },
+      {
+        "path": "sheet-11.png",
+        "sha256": "e32d32ff0728bf2f0e1f97cd1e8b5f5d0d477d17d822feda68932536e9d262ba",
+        "bytes": 74907
+      },
+      {
+        "path": "sheet-12.png",
+        "sha256": "c13982c7ed12e369debf5638785c9804ed0137f2a7e3ff6d6c3a7dcf6579a973",
+        "bytes": 100607
+      },
+      {
+        "path": "sheet-13.png",
+        "sha256": "ea2dadc65f403fa4eddb706ff36b42a4e1eb7b9b1894d20110759876f2f673d2",
+        "bytes": 65170
+      },
+      {
+        "path": "sheet-14.png",
+        "sha256": "0ed21c55cc9c3a33868af7e6e94ddfdb0d206f1dd69bb37ca337f5d727825a84",
+        "bytes": 72152
+      },
+      {
+        "path": "sheet-15.png",
+        "sha256": "286461b0ee51586a102a9ae7762c80d40c5d1d975cf413585c3268021b7cd0c9",
+        "bytes": 88989
+      },
+      {
+        "path": "sheet-16.png",
+        "sha256": "f22b5f30c956cd649bb27fbc656ad04f45189a00836f0e2ef7266d4f944565cd",
+        "bytes": 69767
+      },
+      {
+        "path": "sheet-17.png",
+        "sha256": "a5b469f863abbde8b72a02c919fba5abd4341b9c4924d7396715f29d2ca3aa94",
+        "bytes": 83041
+      },
+      {
+        "path": "sheet-18.png",
+        "sha256": "1cfc51bd7490a497228ea16fcae6cd93611875a18b5a2ad42ca82e659da3548f",
+        "bytes": 87815
+      },
+      {
+        "path": "sheet-19.png",
+        "sha256": "9edda8b5a17b74170213ff3b8812ba4d5cf0825c2d62ac68960358d2d7b43204",
+        "bytes": 90992
+      },
+      {
+        "path": "sheet-20.png",
+        "sha256": "33b2fd3c17ea8b697e332154c95a26301099f2e7658bcf52dd1f58063cd93612",
+        "bytes": 74335
+      },
+      {
+        "path": "sheet-21.png",
+        "sha256": "3a6476cb1ab37a361479e41f3c66ce617290d7f124c57bccb1647164507e72a5",
+        "bytes": 73618
+      },
+      {
+        "path": "sheet-22.png",
+        "sha256": "c25b1f366184085d4755ceb5d8dfd8953275a4ee171c23f4a7d6fca01f4bcadf",
+        "bytes": 76308
+      },
+      {
+        "path": "sheet-23.png",
+        "sha256": "7dc9601ea91f0d2d751e2f0d91cc82eac6cc2d800e60ff62a6a65f07447122bf",
+        "bytes": 77015
+      },
+      {
+        "path": "sheet-24.png",
+        "sha256": "833bd6027fc7bde1fcd8c2e9d0a9e05a2e0c9f0ee2670d5dc96a82132287abbf",
+        "bytes": 85332
+      },
+      {
+        "path": "sheet-25.png",
+        "sha256": "c6569bfb0dabb0dfdefa926593a871c26ca1dfb0c2c1f85c9b7541e377d29c6a",
+        "bytes": 70946
+      },
+      {
+        "path": "sheet-transparent.png",
+        "sha256": "93073d1519cd93ef9fb013cab8229d5f6ef888826bd2e746889c3c4567a99584",
+        "bytes": 2033356
+      }
+    ],
+    "tool": {
+      "name": "generate2dsprite.py process",
+      "version": "1.1.3"
+    }
+  }
+}

@@ -1,0 +1,383 @@
+{
+  "schema": "generate2dmap.nav_report.v1",
+  "status": "pass",
+  "method": "plan Appendix C validity (centre + 8 footprint samples against walk regions, solids, object footprints scaled once, tile collision and material classes) on a grid of cell max(1, round(r/2)) px; 4-neighbour moves open when segmentClear holds between node centres (samples every cell/2, plus the exact thin-gap centre path and one_way direction); BFS from every spawn and portal arrival to every interaction, exit, anchor slot and approach point",
+  "notProven": [
+    "that the collision data matches the painted art",
+    "positions closer than one grid cell to a blocker (the grid samples cell centres)",
+    "runtime movement code: map-runtime.mjs parity is tested during integration",
+    "links to maps not passed with --link"
+  ],
+  "checks": [
+    {
+      "id": "starts_valid",
+      "status": "pass",
+      "value": {
+        "starts": 1,
+        "blocked": []
+      },
+      "threshold": {
+        "blocked": 0
+      }
+    },
+    {
+      "id": "targets_reachable",
+      "status": "pass",
+      "value": {
+        "reachable": 15,
+        "total": 15,
+        "unreachable": []
+      },
+      "threshold": {
+        "unreachable": 0
+      }
+    },
+    {
+      "id": "portals_inside_world",
+      "status": "pass",
+      "value": {
+        "outside": []
+      },
+      "threshold": {
+        "outside": 0
+      }
+    },
+    {
+      "id": "arrivals_outside_triggers",
+      "status": "pass",
+      "value": {
+        "problems": 0
+      },
+      "threshold": {
+        "problems": 0
+      }
+    },
+    {
+      "id": "reciprocal_links",
+      "status": "pass",
+      "value": {
+        "links": [],
+        "notChecked": []
+      },
+      "threshold": {
+        "errors": 0
+      }
+    },
+    {
+      "id": "thin_gaps",
+      "status": "pass",
+      "value": 0,
+      "threshold": "reported: moves the thin-gap rule closed although every footprint sample was valid"
+    },
+    {
+      "id": "unreachable_walkable_area",
+      "status": "pass",
+      "value": {
+        "pockets": 0,
+        "cells": 0
+      },
+      "threshold": "reported"
+    },
+    {
+      "id": "blocked_rects_union",
+      "status": "pass",
+      "value": {
+        "rects": 4,
+        "blockedCells": 2384
+      },
+      "threshold": "union == blocked cells"
+    },
+    {
+      "id": "footprints_scaled_once",
+      "status": "pass",
+      "value": {
+        "objectSolids": 0
+      },
+      "threshold": "object footprint x scale, never inflated by the actor radius"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "../bundle.json",
+      "sha256": "aa812228ad62f82197bc8684cd6976700928cf3293dafa8f07aa60e542a83108",
+      "bytes": 1801
+    }
+  ],
+  "outputs": [
+    {
+      "path": "nav-grid.json",
+      "sha256": "0215c25b6ec7f0c4272cefef728eb921e9d8886d062eb1048a7dd0206abd4d95",
+      "bytes": 178029
+    },
+    {
+      "path": "nav-debug.png",
+      "sha256": "2b2960335395ca34bdf1baa2e72a955ba1196b838be68cfdf79254c4c9d789ff",
+      "bytes": 11919
+    }
+  ],
+  "tool": {
+    "name": "map_nav.py",
+    "version": "1.1.3"
+  },
+  "map": "temple",
+  "cell": 5,
+  "starts": [
+    {
+      "kind": "spawn",
+      "id": "keeper",
+      "point": [
+        900.0,
+        660.0
+      ],
+      "reachable": true,
+      "steps": 0,
+      "node": [
+        897.5,
+        657.5
+      ],
+      "reason": null
+    }
+  ],
+  "targets": [
+    {
+      "kind": "interaction",
+      "id": "lamp-0-0",
+      "point": [
+        760.0,
+        520.0
+      ],
+      "reachable": true,
+      "steps": 48,
+      "node": [
+        772.5,
+        532.5
+      ],
+      "reason": null
+    },
+    {
+      "kind": "interaction",
+      "id": "lamp-0-1",
+      "point": [
+        1040.0,
+        520.0
+      ],
+      "reachable": true,
+      "steps": 48,
+      "node": [
+        1032.5,
+        532.5
+      ],
+      "reason": null
+    },
+    {
+      "kind": "interaction",
+      "id": "lamp-0-2",
+      "point": [
+        900.0,
+        750.0
+      ],
+      "reachable": true,
+      "steps": 14,
+      "node": [
+        892.5,
+        742.5
+      ],
+      "reason": null
+    },
+    {
+      "kind": "interaction",
+      "id": "lamp-1-0",
+      "point": [
+        340.0,
+        540.0
+      ],
+      "reachable": true,
+      "steps": 128,
+      "node": [
+        352.5,
+        552.5
+      ],
+      "reason": null
+    },
+    {
+      "kind": "interaction",
+      "id": "lamp-1-1",
+      "point": [
+        600.0,
+        500.0
+      ],
+      "reachable": true,
+      "steps": 84,
+      "node": [
+        612.5,
+        512.5
+      ],
+      "reason": null
+    },
+    {
+      "kind": "interaction",
+      "id": "lamp-1-2",
+      "point": [
+        480.0,
+        730.0
+      ],
+      "reachable": true,
+      "steps": 90,
+      "node": [
+        492.5,
+        722.5
+      ],
+      "reason": null
+    },
+    {
+      "kind": "interaction",
+      "id": "lamp-2-0",
+      "point": [
+        1200.0,
+        500.0
+      ],
+      "reachable": true,
+      "steps": 84,
+      "node": [
+        1192.5,
+        512.5
+      ],
+      "reason": null
+    },
+    {
+      "kind": "interaction",
+      "id": "lamp-2-1",
+      "point": [
+        1460.0,
+        540.0
+      ],
+      "reachable": true,
+      "steps": 128,
+      "node": [
+        1452.5,
+        552.5
+      ],
+      "reason": null
+    },
+    {
+      "kind": "interaction",
+      "id": "lamp-2-2",
+      "point": [
+        1320.0,
+        730.0
+      ],
+      "reachable": true,
+      "steps": 90,
+      "node": [
+        1312.5,
+        722.5
+      ],
+      "reason": null
+    },
+    {
+      "kind": "interaction",
+      "id": "lamp-3-0",
+      "point": [
+        770.0,
+        860.0
+      ],
+      "reachable": true,
+      "steps": 58,
+      "node": [
+        782.5,
+        852.5
+      ],
+      "reason": null
+    },
+    {
+      "kind": "interaction",
+      "id": "lamp-3-1",
+      "point": [
+        1030.0,
+        860.0
+      ],
+      "reachable": true,
+      "steps": 58,
+      "node": [
+        1022.5,
+        852.5
+      ],
+      "reason": null
+    },
+    {
+      "kind": "interaction",
+      "id": "lamp-3-2",
+      "point": [
+        900.0,
+        1060.0
+      ],
+      "reachable": true,
+      "steps": 76,
+      "node": [
+        892.5,
+        1052.5
+      ],
+      "reason": null
+    },
+    {
+      "kind": "interaction",
+      "id": "lamp-4-0",
+      "point": [
+        770.0,
+        300.0
+      ],
+      "reachable": true,
+      "steps": 90,
+      "node": [
+        782.5,
+        312.5
+      ],
+      "reason": null
+    },
+    {
+      "kind": "interaction",
+      "id": "lamp-4-1",
+      "point": [
+        1030.0,
+        300.0
+      ],
+      "reachable": true,
+      "steps": 90,
+      "node": [
+        1022.5,
+        312.5
+      ],
+      "reason": null
+    },
+    {
+      "kind": "interaction",
+      "id": "lamp-4-2",
+      "point": [
+        900.0,
+        120.0
+      ],
+      "reachable": true,
+      "steps": 104,
+      "node": [
+        892.5,
+        132.5
+      ],
+      "reason": null
+    }
+  ],
+  "links": [],
+  "thinGaps": [],
+  "unreachablePockets": [],
+  "bundleNav": {
+    "cell": 5,
+    "grid": "nav-grid.json"
+  },
+  "problems": [
+    {
+      "severity": "warning",
+      "path": "$.nav.cell",
+      "message": "nav.cell 10 differs from max(1, round(actorRadius/2)) = 5, which map_nav uses",
+      "code": "rule"
+    }
+  ]
+}

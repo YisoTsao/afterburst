@@ -1,0 +1,639 @@
+{
+  "schema": "generate2dsprite.animation_clips.v2",
+  "frames": [
+    {
+      "name": "cracker-00",
+      "file": "frames/cracker-00.png"
+    },
+    {
+      "name": "cracker-01",
+      "file": "frames/cracker-01.png"
+    },
+    {
+      "name": "cracker-02",
+      "file": "frames/cracker-02.png"
+    },
+    {
+      "name": "cracker-03",
+      "file": "frames/cracker-03.png"
+    },
+    {
+      "name": "cracker-04",
+      "file": "frames/cracker-04.png"
+    },
+    {
+      "name": "cracker-05",
+      "file": "frames/cracker-05.png"
+    },
+    {
+      "name": "hammer-00",
+      "file": "frames/hammer-00.png"
+    },
+    {
+      "name": "hammer-01",
+      "file": "frames/hammer-01.png"
+    },
+    {
+      "name": "hammer-02",
+      "file": "frames/hammer-02.png"
+    },
+    {
+      "name": "hammer-03",
+      "file": "frames/hammer-03.png"
+    },
+    {
+      "name": "hammer-04",
+      "file": "frames/hammer-04.png"
+    },
+    {
+      "name": "hammer-05",
+      "file": "frames/hammer-05.png"
+    },
+    {
+      "name": "fox-00",
+      "file": "frames/fox-00.png"
+    },
+    {
+      "name": "fox-01",
+      "file": "frames/fox-01.png"
+    },
+    {
+      "name": "fox-02",
+      "file": "frames/fox-02.png"
+    },
+    {
+      "name": "fox-03",
+      "file": "frames/fox-03.png"
+    },
+    {
+      "name": "fox-04",
+      "file": "frames/fox-04.png"
+    },
+    {
+      "name": "fox-05",
+      "file": "frames/fox-05.png"
+    },
+    {
+      "name": "venom-00",
+      "file": "frames/venom-00.png"
+    },
+    {
+      "name": "venom-01",
+      "file": "frames/venom-01.png"
+    },
+    {
+      "name": "venom-02",
+      "file": "frames/venom-02.png"
+    },
+    {
+      "name": "venom-03",
+      "file": "frames/venom-03.png"
+    },
+    {
+      "name": "venom-04",
+      "file": "frames/venom-04.png"
+    },
+    {
+      "name": "venom-05",
+      "file": "frames/venom-05.png"
+    },
+    {
+      "name": "arrow-00",
+      "file": "frames/arrow-00.png"
+    },
+    {
+      "name": "arrow-01",
+      "file": "frames/arrow-01.png"
+    },
+    {
+      "name": "arrow-02",
+      "file": "frames/arrow-02.png"
+    },
+    {
+      "name": "arrow-03",
+      "file": "frames/arrow-03.png"
+    },
+    {
+      "name": "arrow-04",
+      "file": "frames/arrow-04.png"
+    },
+    {
+      "name": "arrow-05",
+      "file": "frames/arrow-05.png"
+    },
+    {
+      "name": "tide-00",
+      "file": "frames/tide-00.png"
+    },
+    {
+      "name": "tide-01",
+      "file": "frames/tide-01.png"
+    },
+    {
+      "name": "tide-02",
+      "file": "frames/tide-02.png"
+    },
+    {
+      "name": "tide-03",
+      "file": "frames/tide-03.png"
+    },
+    {
+      "name": "tide-04",
+      "file": "frames/tide-04.png"
+    },
+    {
+      "name": "tide-05",
+      "file": "frames/tide-05.png"
+    },
+    {
+      "name": "flame-00",
+      "file": "frames/flame-00.png"
+    },
+    {
+      "name": "flame-01",
+      "file": "frames/flame-01.png"
+    },
+    {
+      "name": "flame-02",
+      "file": "frames/flame-02.png"
+    },
+    {
+      "name": "flame-03",
+      "file": "frames/flame-03.png"
+    },
+    {
+      "name": "flame-04",
+      "file": "frames/flame-04.png"
+    },
+    {
+      "name": "flame-05",
+      "file": "frames/flame-05.png"
+    },
+    {
+      "name": "thunder-00",
+      "file": "frames/thunder-00.png"
+    },
+    {
+      "name": "thunder-01",
+      "file": "frames/thunder-01.png"
+    },
+    {
+      "name": "thunder-02",
+      "file": "frames/thunder-02.png"
+    },
+    {
+      "name": "thunder-03",
+      "file": "frames/thunder-03.png"
+    },
+    {
+      "name": "thunder-04",
+      "file": "frames/thunder-04.png"
+    },
+    {
+      "name": "thunder-05",
+      "file": "frames/thunder-05.png"
+    },
+    {
+      "name": "rope-02",
+      "file": "frames/rope-02.png"
+    },
+    {
+      "name": "rope-03",
+      "file": "frames/rope-03.png"
+    },
+    {
+      "name": "rope-04",
+      "file": "frames/rope-04.png"
+    },
+    {
+      "name": "rope-05",
+      "file": "frames/rope-05.png"
+    },
+    {
+      "name": "warning-02",
+      "file": "frames/warning-02.png"
+    },
+    {
+      "name": "warning-03",
+      "file": "frames/warning-03.png"
+    },
+    {
+      "name": "warning-04",
+      "file": "frames/warning-04.png"
+    },
+    {
+      "name": "warning-05",
+      "file": "frames/warning-05.png"
+    },
+    {
+      "name": "break-00",
+      "file": "frames/break-00.png"
+    },
+    {
+      "name": "break-01",
+      "file": "frames/break-01.png"
+    },
+    {
+      "name": "break-02",
+      "file": "frames/break-02.png"
+    },
+    {
+      "name": "break-03",
+      "file": "frames/break-03.png"
+    },
+    {
+      "name": "break-04",
+      "file": "frames/break-04.png"
+    },
+    {
+      "name": "break-05",
+      "file": "frames/break-05.png"
+    },
+    {
+      "name": "cleanse-02",
+      "file": "frames/cleanse-02.png"
+    },
+    {
+      "name": "cleanse-03",
+      "file": "frames/cleanse-03.png"
+    },
+    {
+      "name": "cleanse-04",
+      "file": "frames/cleanse-04.png"
+    },
+    {
+      "name": "cleanse-05",
+      "file": "frames/cleanse-05.png"
+    }
+  ],
+  "anchor_px": [
+    32.0,
+    32.0
+  ],
+  "clips": {
+    "cracker": {
+      "frames": [
+        "cracker-00",
+        "cracker-01",
+        "cracker-02",
+        "cracker-03",
+        "cracker-04",
+        "cracker-05"
+      ],
+      "duration_ms": [
+        45,
+        45,
+        53,
+        52,
+        53,
+        52
+      ],
+      "loop": false,
+      "loop_policy": "oneshot",
+      "role": "fx",
+      "events": [
+        {
+          "at": 2,
+          "name": "hit",
+          "data": {
+            "impactMs": 90
+          }
+        }
+      ]
+    },
+    "hammer": {
+      "frames": [
+        "hammer-00",
+        "hammer-01",
+        "hammer-02",
+        "hammer-03",
+        "hammer-04",
+        "hammer-05"
+      ],
+      "duration_ms": [
+        45,
+        45,
+        53,
+        52,
+        53,
+        52
+      ],
+      "loop": false,
+      "loop_policy": "oneshot",
+      "role": "fx",
+      "events": [
+        {
+          "at": 2,
+          "name": "hit",
+          "data": {
+            "impactMs": 90
+          }
+        }
+      ]
+    },
+    "fox": {
+      "frames": [
+        "fox-00",
+        "fox-01",
+        "fox-02",
+        "fox-03",
+        "fox-04",
+        "fox-05"
+      ],
+      "duration_ms": [
+        45,
+        45,
+        53,
+        52,
+        53,
+        52
+      ],
+      "loop": false,
+      "loop_policy": "oneshot",
+      "role": "fx",
+      "events": [
+        {
+          "at": 2,
+          "name": "hit",
+          "data": {
+            "impactMs": 90
+          }
+        }
+      ]
+    },
+    "venom": {
+      "frames": [
+        "venom-00",
+        "venom-01",
+        "venom-02",
+        "venom-03",
+        "venom-04",
+        "venom-05"
+      ],
+      "duration_ms": [
+        45,
+        45,
+        53,
+        52,
+        53,
+        52
+      ],
+      "loop": false,
+      "loop_policy": "oneshot",
+      "role": "fx",
+      "events": [
+        {
+          "at": 2,
+          "name": "hit",
+          "data": {
+            "impactMs": 90
+          }
+        }
+      ]
+    },
+    "arrow": {
+      "frames": [
+        "arrow-00",
+        "arrow-01",
+        "arrow-02",
+        "arrow-03",
+        "arrow-04",
+        "arrow-05"
+      ],
+      "duration_ms": [
+        45,
+        45,
+        53,
+        52,
+        53,
+        52
+      ],
+      "loop": false,
+      "loop_policy": "oneshot",
+      "role": "fx",
+      "events": [
+        {
+          "at": 2,
+          "name": "hit",
+          "data": {
+            "impactMs": 90
+          }
+        }
+      ]
+    },
+    "tide": {
+      "frames": [
+        "tide-00",
+        "tide-01",
+        "tide-02",
+        "tide-03",
+        "tide-04",
+        "tide-05"
+      ],
+      "duration_ms": [
+        45,
+        45,
+        53,
+        52,
+        53,
+        52
+      ],
+      "loop": false,
+      "loop_policy": "oneshot",
+      "role": "fx",
+      "events": [
+        {
+          "at": 2,
+          "name": "hit",
+          "data": {
+            "impactMs": 90
+          }
+        }
+      ]
+    },
+    "flame": {
+      "frames": [
+        "flame-00",
+        "flame-01",
+        "flame-02",
+        "flame-03",
+        "flame-04",
+        "flame-05"
+      ],
+      "duration_ms": [
+        45,
+        45,
+        53,
+        52,
+        53,
+        52
+      ],
+      "loop": false,
+      "loop_policy": "oneshot",
+      "role": "fx",
+      "events": [
+        {
+          "at": 2,
+          "name": "hit",
+          "data": {
+            "impactMs": 90
+          }
+        }
+      ]
+    },
+    "thunder": {
+      "frames": [
+        "thunder-00",
+        "thunder-01",
+        "thunder-02",
+        "thunder-03",
+        "thunder-04",
+        "thunder-05"
+      ],
+      "duration_ms": [
+        45,
+        45,
+        53,
+        52,
+        53,
+        52
+      ],
+      "loop": false,
+      "loop_policy": "oneshot",
+      "role": "fx",
+      "events": [
+        {
+          "at": 2,
+          "name": "hit",
+          "data": {
+            "impactMs": 90
+          }
+        }
+      ]
+    },
+    "rope": {
+      "frames": [
+        "cracker-00",
+        "cracker-01",
+        "rope-02",
+        "rope-03",
+        "rope-04",
+        "rope-05"
+      ],
+      "duration_ms": [
+        45,
+        45,
+        53,
+        52,
+        53,
+        52
+      ],
+      "loop": false,
+      "loop_policy": "oneshot",
+      "role": "fx",
+      "events": [
+        {
+          "at": 2,
+          "name": "hit",
+          "data": {
+            "impactMs": 90
+          }
+        }
+      ]
+    },
+    "warning": {
+      "frames": [
+        "hammer-00",
+        "hammer-01",
+        "warning-02",
+        "warning-03",
+        "warning-04",
+        "warning-05"
+      ],
+      "duration_ms": [
+        45,
+        45,
+        53,
+        52,
+        53,
+        52
+      ],
+      "loop": false,
+      "loop_policy": "oneshot",
+      "role": "fx",
+      "events": [
+        {
+          "at": 2,
+          "name": "hit",
+          "data": {
+            "impactMs": 90
+          }
+        }
+      ]
+    },
+    "break": {
+      "frames": [
+        "break-00",
+        "break-01",
+        "break-02",
+        "break-03",
+        "break-04",
+        "break-05"
+      ],
+      "duration_ms": [
+        45,
+        45,
+        53,
+        52,
+        53,
+        52
+      ],
+      "loop": false,
+      "loop_policy": "oneshot",
+      "role": "fx",
+      "events": [
+        {
+          "at": 2,
+          "name": "hit",
+          "data": {
+            "impactMs": 90
+          }
+        }
+      ]
+    },
+    "cleanse": {
+      "frames": [
+        "thunder-00",
+        "thunder-01",
+        "cleanse-02",
+        "cleanse-03",
+        "cleanse-04",
+        "cleanse-05"
+      ],
+      "duration_ms": [
+        45,
+        45,
+        53,
+        52,
+        53,
+        52
+      ],
+      "loop": false,
+      "loop_policy": "oneshot",
+      "role": "fx",
+      "events": [
+        {
+          "at": 2,
+          "name": "hit",
+          "data": {
+            "impactMs": 90
+          }
+        }
+      ]
+    }
+  },
+  "sampling": "nearest",
+  "pixel_art": true,
+  "art_source": "code",
+  "placeholder": false
+}

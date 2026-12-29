@@ -1,0 +1,382 @@
+{
+  "schema": "generate2dmap.terrain_tile_bundle.v2",
+  "source": {
+    "path": "../tiles.png",
+    "sha256": "3d87fa5b98088226b308bd9a40b13f0ed560e3fb12f62d5d1d5148869836158f",
+    "bytes": 3237374,
+    "size": [
+      1774,
+      887
+    ],
+    "mode": "RGB",
+    "bit_depth": 8,
+    "conversion": "RGB -> RGBA"
+  },
+  "grid": {
+    "rows": 2,
+    "cols": 4,
+    "rounding": "nearest",
+    "source_cell_size": [
+      443,
+      443
+    ],
+    "output_tile_size": [
+      256,
+      256
+    ],
+    "source_cell_size_max": [
+      444,
+      444
+    ]
+  },
+  "tile": {
+    "shape": "square",
+    "layer": "base",
+    "footprint": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        256.0,
+        0.0
+      ],
+      [
+        256.0,
+        256.0
+      ],
+      [
+        0.0,
+        256.0
+      ]
+    ]
+  },
+  "terrains": {
+    "north": {
+      "display_name": "north",
+      "row": 0,
+      "kind": "fill",
+      "variants": [
+        {
+          "path": "north-1.png",
+          "source_cell": [
+            0,
+            0
+          ],
+          "source_box": [
+            0,
+            0,
+            444,
+            444
+          ],
+          "resized": true,
+          "mean_luminance": 0.269922,
+          "contrast": 0.092723,
+          "border": {
+            "checked": true,
+            "frame": false,
+            "frames": [],
+            "max_delta": 0.0
+          },
+          "sha256": "1444ba84ababe1662d891835a917dd4f91c302f16b36043b8bdc2d054fbed42c"
+        },
+        {
+          "path": "north-2.png",
+          "source_cell": [
+            0,
+            1
+          ],
+          "source_box": [
+            444,
+            0,
+            887,
+            444
+          ],
+          "resized": true,
+          "mean_luminance": 0.275777,
+          "contrast": 0.09659,
+          "border": {
+            "checked": true,
+            "frame": false,
+            "frames": [],
+            "max_delta": 0.0
+          },
+          "sha256": "c535c6036bc404a900d2db5bfe97c37cd9741c21c28f5db2bf394637ba2ecc81"
+        },
+        {
+          "path": "north-3.png",
+          "source_cell": [
+            0,
+            2
+          ],
+          "source_box": [
+            887,
+            0,
+            1331,
+            444
+          ],
+          "resized": true,
+          "mean_luminance": 0.220294,
+          "contrast": 0.097292,
+          "border": {
+            "checked": true,
+            "frame": false,
+            "frames": [],
+            "max_delta": 0.0
+          },
+          "sha256": "6a744cdef54e27773b0bb42673186ede4c9154c1bdd2e37204a405a38e0ee3cc"
+        },
+        {
+          "path": "north-4.png",
+          "source_cell": [
+            0,
+            3
+          ],
+          "source_box": [
+            1331,
+            0,
+            1774,
+            444
+          ],
+          "resized": true,
+          "mean_luminance": 0.280549,
+          "contrast": 0.089152,
+          "border": {
+            "checked": true,
+            "frame": false,
+            "frames": [],
+            "max_delta": 0.0
+          },
+          "sha256": "099c14a0e3c89ada9ce414e3b1a3afd0a23921784a80dd9d67c0a7ee4ff00071"
+        }
+      ],
+      "variant_difference_min": 0.06565
+    },
+    "south": {
+      "display_name": "south",
+      "row": 1,
+      "kind": "fill",
+      "variants": [
+        {
+          "path": "south-1.png",
+          "source_cell": [
+            1,
+            0
+          ],
+          "source_box": [
+            0,
+            444,
+            444,
+            887
+          ],
+          "resized": true,
+          "mean_luminance": 0.233776,
+          "contrast": 0.09393,
+          "border": {
+            "checked": true,
+            "frame": false,
+            "frames": [],
+            "max_delta": 0.0
+          },
+          "sha256": "97a24dd105b665526fb49a3bc52ebf5f73a1dc5e612de6c6255090864a9cae3e"
+        },
+        {
+          "path": "south-2.png",
+          "source_cell": [
+            1,
+            1
+          ],
+          "source_box": [
+            444,
+            444,
+            887,
+            887
+          ],
+          "resized": true,
+          "mean_luminance": 0.232077,
+          "contrast": 0.092708,
+          "border": {
+            "checked": true,
+            "frame": false,
+            "frames": [],
+            "max_delta": 0.0
+          },
+          "sha256": "b4199fc1812af6ad5f50df9190118032e8740df1b3dd62d32cd8ec0f6b721283"
+        },
+        {
+          "path": "south-3.png",
+          "source_cell": [
+            1,
+            2
+          ],
+          "source_box": [
+            887,
+            444,
+            1331,
+            887
+          ],
+          "resized": true,
+          "mean_luminance": 0.248579,
+          "contrast": 0.104078,
+          "border": {
+            "checked": true,
+            "frame": false,
+            "frames": [],
+            "max_delta": 0.0
+          },
+          "sha256": "18fec6244ee30300856a17b9a8782abe28a3cd6ef57e29b4cbde3c2bccfc3f9b"
+        },
+        {
+          "path": "south-4.png",
+          "source_cell": [
+            1,
+            3
+          ],
+          "source_box": [
+            1331,
+            444,
+            1774,
+            887
+          ],
+          "resized": true,
+          "mean_luminance": 0.248368,
+          "contrast": 0.08527,
+          "border": {
+            "checked": true,
+            "frame": false,
+            "frames": [],
+            "max_delta": 0.0
+          },
+          "sha256": "f55036dc2b5fb20252c7b97d90d12e82a22be60ee71c43e1ea84e5d3aadddbb8"
+        }
+      ],
+      "variant_difference_min": 0.068401
+    }
+  },
+  "processing": {
+    "background_mode": "opaque",
+    "background_mode_requested": "opaque",
+    "cell_shape": "square",
+    "resampler": "lanczos",
+    "grid_rounding": "nearest",
+    "edge_policy": "isolated",
+    "wrap_aware_resize": false
+  },
+  "qc": {
+    "min_contrast": 0.035,
+    "min_variant_difference": 0.025,
+    "max_border_delta": 0.1,
+    "min_shape_coverage": 0.97,
+    "max_shape_spill": 0.03,
+    "max_seam_ratio": null,
+    "warnings": [],
+    "passed": true,
+    "seamless_verified": false
+  },
+  "qa": {
+    "status": "pass",
+    "method": "Grid slices of the atlas, background handled per --background-mode, resized to the tile size (Lanczos or nearest; wrap-aware for the seamless policy). Luminance contrast and mean thumbnail differences; drawn frames along opposite edges; footprint coverage and spill for iso/hex base tiles; for the seamless policy, premultiplied wrap and Wang-join steps normalised by the art's own steps near each edge.",
+    "notProven": [
+      "visual quality, style match and readability at game zoom",
+      "that each variant reads as the named terrain",
+      "seamlessness: no exact seam proof exists for image tiles (seamless_verified stays false)"
+    ],
+    "checks": [
+      {
+        "id": "contrast",
+        "status": "pass",
+        "value": 0.08527,
+        "threshold": 0.035
+      },
+      {
+        "id": "variant_difference",
+        "status": "pass",
+        "value": 0.06565,
+        "threshold": 0.025
+      },
+      {
+        "id": "border_frame",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0.1
+      },
+      {
+        "id": "shape_coverage",
+        "status": "skipped",
+        "value": null,
+        "threshold": 0.97
+      },
+      {
+        "id": "shape_spill",
+        "status": "skipped",
+        "value": null,
+        "threshold": 0.03
+      },
+      {
+        "id": "wrap_seams",
+        "status": "skipped",
+        "value": null,
+        "threshold": null
+      },
+      {
+        "id": "wang_seams",
+        "status": "skipped",
+        "value": null,
+        "threshold": null
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../tiles.png",
+        "sha256": "3d87fa5b98088226b308bd9a40b13f0ed560e3fb12f62d5d1d5148869836158f",
+        "bytes": 3237374
+      }
+    ],
+    "outputs": [
+      {
+        "path": "north-1.png",
+        "sha256": "1444ba84ababe1662d891835a917dd4f91c302f16b36043b8bdc2d054fbed42c",
+        "bytes": 143897
+      },
+      {
+        "path": "north-2.png",
+        "sha256": "c535c6036bc404a900d2db5bfe97c37cd9741c21c28f5db2bf394637ba2ecc81",
+        "bytes": 147657
+      },
+      {
+        "path": "north-3.png",
+        "sha256": "6a744cdef54e27773b0bb42673186ede4c9154c1bdd2e37204a405a38e0ee3cc",
+        "bytes": 136587
+      },
+      {
+        "path": "north-4.png",
+        "sha256": "099c14a0e3c89ada9ce414e3b1a3afd0a23921784a80dd9d67c0a7ee4ff00071",
+        "bytes": 142865
+      },
+      {
+        "path": "south-1.png",
+        "sha256": "97a24dd105b665526fb49a3bc52ebf5f73a1dc5e612de6c6255090864a9cae3e",
+        "bytes": 140143
+      },
+      {
+        "path": "south-2.png",
+        "sha256": "b4199fc1812af6ad5f50df9190118032e8740df1b3dd62d32cd8ec0f6b721283",
+        "bytes": 143994
+      },
+      {
+        "path": "south-3.png",
+        "sha256": "18fec6244ee30300856a17b9a8782abe28a3cd6ef57e29b4cbde3c2bccfc3f9b",
+        "bytes": 149146
+      },
+      {
+        "path": "south-4.png",
+        "sha256": "f55036dc2b5fb20252c7b97d90d12e82a22be60ee71c43e1ea84e5d3aadddbb8",
+        "bytes": 140659
+      }
+    ],
+    "tool": {
+      "name": "extract_terrain_tiles.py",
+      "version": "1.1.3"
+    }
+  }
+}

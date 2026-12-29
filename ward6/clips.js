@@ -1,0 +1,1 @@
+PN.clips={"cracker":[0,6],"hammer":[6,6],"fox":[12,6],"venom":[18,6],"arrow":[24,6],"tide":[30,6],"flame":[36,6],"thunder":[42,6],"rope":[48,4],"warning":[52,4],"break":[56,6],"cleanse":[62,4]}

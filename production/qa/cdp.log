@@ -1,0 +1,77 @@
+
+DevTools listening on ws://127.0.0.1:19387/devtools/browser/05e6f4db-8728-434f-a8bc-f21e8054b2f8
+[1229/144921.805263:ERROR:gpu/command_buffer/service/gl_utils.cc:488] [.WebGL-0x10c00832000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[1229/144923.057554:ERROR:gpu/command_buffer/service/gl_utils.cc:488] [.WebGL-0x10c00832000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[1229/144925.439686:ERROR:gpu/command_buffer/service/gl_utils.cc:488] [.WebGL-0x10c00832000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[1229/144925.596097:INFO:CONSOLE:0] "[.WebGL-0x10c00832000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels", source: http://127.0.0.1:52051/index.html#v3 (0)
+[1229/144925.596165:INFO:CONSOLE:0] "[.WebGL-0x10c00832000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels", source: http://127.0.0.1:52051/index.html#v3 (0)
+[1229/144925.596185:INFO:CONSOLE:0] "[.WebGL-0x10c00832000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels", source: http://127.0.0.1:52051/index.html#v3 (0)
+[1229/144925.851491:ERROR:gpu/command_buffer/service/gl_utils.cc:488] [.WebGL-0x10c00832000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+[1229/144925.851700:INFO:CONSOLE:0] "[.WebGL-0x10c00832000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)", source: http://127.0.0.1:52051/index.html#v3 (0)
+1280 Lantern Ward
+Lure the horde. Light the fuse.
+0
+Talents
+Book
+Challenge
+Settings
+Classic
+Lion Dancer
+Roar repels foes · 0/7
+›
+1 · Temple Yard
+
+{
+  x: 103.91666666666671,
+  hero: 2,
+  fps: 9.515125084428385,
+  time: 3.55,
+  state: "play",
+  build: "1",
+}
+390 Lantern Ward
+Lure the horde. Light the fuse.
+0
+Talents
+Book
+Challenge
+Settings
+Classic
+Lion Dancer
+›
+1 · Temple Yard
+›
+Red Lion
+Blue Lion
+Go
+{
+  x: 108.75000000000006,
+  hero: 2,
+  fps: 45.47993297650829,
+  time: 4.766666666666667,
+  state: "play",
+  build: "1",
+}
+844 Lantern Ward
+Lure the horde. Light the fuse.
+0
+Talents
+Book
+Challenge
+Settings
+Classic
+Lion Dancer
+›
+1 · Temple Yard
+›
+Red Lion
+Blue Lion
+Go
+{
+  x: 118.41666666666674,
+  hero: 2,
+  fps: 33.70608295645896,
+  time: 5,
+  state: "play",
+  build: "1",
+}

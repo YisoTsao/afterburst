@@ -1,0 +1,614 @@
+{
+  "schema": "codeart2d.fx.v1",
+  "canvas": [
+    64,
+    64
+  ],
+  "origin": [
+    32,
+    32
+  ],
+  "routes": [
+    "pixel"
+  ],
+  "palette": {
+    "light": "#fff8dc",
+    "gold": "#ffd375",
+    "ink": "#462146",
+    "c0": "#fc4321",
+    "c1": "#da6b25",
+    "c2": "#f579c6",
+    "c3": "#4bd082",
+    "c4": "#f9ae2b",
+    "c5": "#4acaff",
+    "c6": "#ff7428",
+    "c7": "#b89aff",
+    "c8": "#ffae34",
+    "c9": "#ea3857",
+    "c10": "#a8d9e2",
+    "c11": "#4ceabf"
+  },
+  "effects": [
+    {
+      "id": "cracker",
+      "durationMs": 300,
+      "impactMs": 90,
+      "seed": 30,
+      "ramps": {
+        "hit": [
+          "light",
+          "gold",
+          "c0",
+          "ink"
+        ]
+      },
+      "primitives": [
+        {
+          "type": "ring",
+          "atMs": 0,
+          "ramp": "hit",
+          "radius": [
+            3,
+            18
+          ],
+          "width": [
+            3,
+            1
+          ],
+          "lifeMs": 300
+        },
+        {
+          "type": "sparks",
+          "ramp": "hit",
+          "count": 5,
+          "angle": 0,
+          "spread": 350,
+          "speed": 48,
+          "lifeMs": 270,
+          "length": 4,
+          "gravity": 25
+        }
+      ]
+    },
+    {
+      "id": "hammer",
+      "durationMs": 300,
+      "impactMs": 90,
+      "seed": 31,
+      "ramps": {
+        "hit": [
+          "light",
+          "gold",
+          "c1",
+          "ink"
+        ]
+      },
+      "primitives": [
+        {
+          "type": "ring",
+          "atMs": 0,
+          "ramp": "hit",
+          "radius": [
+            3,
+            19
+          ],
+          "width": [
+            3,
+            1
+          ],
+          "lifeMs": 300
+        },
+        {
+          "type": "sparks",
+          "ramp": "hit",
+          "count": 6,
+          "angle": 0,
+          "spread": 350,
+          "speed": 48,
+          "lifeMs": 270,
+          "length": 4,
+          "gravity": 25
+        },
+        {
+          "type": "flash",
+          "ramp": "hit",
+          "radius": 4,
+          "rays": 6,
+          "rayLength": 12,
+          "lifeMs": 120
+        }
+      ]
+    },
+    {
+      "id": "fox",
+      "durationMs": 300,
+      "impactMs": 90,
+      "seed": 32,
+      "ramps": {
+        "hit": [
+          "light",
+          "gold",
+          "c2",
+          "ink"
+        ]
+      },
+      "primitives": [
+        {
+          "type": "ring",
+          "atMs": 0,
+          "ramp": "hit",
+          "radius": [
+            3,
+            20
+          ],
+          "width": [
+            3,
+            1
+          ],
+          "lifeMs": 300
+        },
+        {
+          "type": "sparks",
+          "ramp": "hit",
+          "count": 7,
+          "angle": 0,
+          "spread": 350,
+          "speed": 48,
+          "lifeMs": 270,
+          "length": 4,
+          "gravity": 25
+        },
+        {
+          "type": "slash",
+          "ramp": "hit",
+          "center": [
+            32,
+            32
+          ],
+          "radius": 16,
+          "from": -160,
+          "to": 35,
+          "width": 5,
+          "trail": 0.85
+        }
+      ]
+    },
+    {
+      "id": "venom",
+      "durationMs": 300,
+      "impactMs": 90,
+      "seed": 33,
+      "ramps": {
+        "hit": [
+          "light",
+          "gold",
+          "c3",
+          "ink"
+        ]
+      },
+      "primitives": [
+        {
+          "type": "ring",
+          "atMs": 0,
+          "ramp": "hit",
+          "radius": [
+            3,
+            21
+          ],
+          "width": [
+            3,
+            1
+          ],
+          "lifeMs": 300
+        },
+        {
+          "type": "sparks",
+          "ramp": "hit",
+          "count": 8,
+          "angle": 0,
+          "spread": 350,
+          "speed": 48,
+          "lifeMs": 270,
+          "length": 4,
+          "gravity": -40
+        },
+        {
+          "type": "slash",
+          "ramp": "hit",
+          "center": [
+            32,
+            32
+          ],
+          "radius": 16,
+          "from": -160,
+          "to": 35,
+          "width": 5,
+          "trail": 0.85
+        }
+      ]
+    },
+    {
+      "id": "arrow",
+      "durationMs": 300,
+      "impactMs": 90,
+      "seed": 34,
+      "ramps": {
+        "hit": [
+          "light",
+          "gold",
+          "c4",
+          "ink"
+        ]
+      },
+      "primitives": [
+        {
+          "type": "ring",
+          "atMs": 0,
+          "ramp": "hit",
+          "radius": [
+            3,
+            18
+          ],
+          "width": [
+            3,
+            1
+          ],
+          "lifeMs": 300
+        },
+        {
+          "type": "sparks",
+          "ramp": "hit",
+          "count": 9,
+          "angle": 0,
+          "spread": 350,
+          "speed": 48,
+          "lifeMs": 270,
+          "length": 4,
+          "gravity": 25
+        },
+        {
+          "type": "slash",
+          "ramp": "hit",
+          "center": [
+            32,
+            32
+          ],
+          "radius": 16,
+          "from": -160,
+          "to": 35,
+          "width": 5,
+          "trail": 0.85
+        }
+      ]
+    },
+    {
+      "id": "tide",
+      "durationMs": 300,
+      "impactMs": 90,
+      "seed": 35,
+      "ramps": {
+        "hit": [
+          "light",
+          "gold",
+          "c5",
+          "ink"
+        ]
+      },
+      "primitives": [
+        {
+          "type": "ring",
+          "atMs": 0,
+          "ramp": "hit",
+          "radius": [
+            3,
+            19
+          ],
+          "width": [
+            3,
+            1
+          ],
+          "lifeMs": 300
+        },
+        {
+          "type": "sparks",
+          "ramp": "hit",
+          "count": 10,
+          "angle": 0,
+          "spread": 350,
+          "speed": 48,
+          "lifeMs": 270,
+          "length": 4,
+          "gravity": 25
+        },
+        {
+          "type": "slash",
+          "ramp": "hit",
+          "center": [
+            32,
+            32
+          ],
+          "radius": 16,
+          "from": -160,
+          "to": 35,
+          "width": 5,
+          "trail": 0.85
+        }
+      ]
+    },
+    {
+      "id": "flame",
+      "durationMs": 300,
+      "impactMs": 90,
+      "seed": 36,
+      "ramps": {
+        "hit": [
+          "light",
+          "gold",
+          "c6",
+          "ink"
+        ]
+      },
+      "primitives": [
+        {
+          "type": "ring",
+          "atMs": 0,
+          "ramp": "hit",
+          "radius": [
+            3,
+            20
+          ],
+          "width": [
+            3,
+            1
+          ],
+          "lifeMs": 300
+        },
+        {
+          "type": "sparks",
+          "ramp": "hit",
+          "count": 5,
+          "angle": 0,
+          "spread": 350,
+          "speed": 48,
+          "lifeMs": 270,
+          "length": 4,
+          "gravity": 25
+        },
+        {
+          "type": "slash",
+          "ramp": "hit",
+          "center": [
+            32,
+            32
+          ],
+          "radius": 16,
+          "from": -160,
+          "to": 35,
+          "width": 5,
+          "trail": 0.85
+        }
+      ]
+    },
+    {
+      "id": "thunder",
+      "durationMs": 300,
+      "impactMs": 90,
+      "seed": 37,
+      "ramps": {
+        "hit": [
+          "light",
+          "gold",
+          "c7",
+          "ink"
+        ]
+      },
+      "primitives": [
+        {
+          "type": "ring",
+          "atMs": 0,
+          "ramp": "hit",
+          "radius": [
+            3,
+            21
+          ],
+          "width": [
+            3,
+            1
+          ],
+          "lifeMs": 300
+        },
+        {
+          "type": "sparks",
+          "ramp": "hit",
+          "count": 6,
+          "angle": 0,
+          "spread": 350,
+          "speed": 48,
+          "lifeMs": 270,
+          "length": 4,
+          "gravity": 25
+        },
+        {
+          "type": "flash",
+          "ramp": "hit",
+          "radius": 4,
+          "rays": 6,
+          "rayLength": 12,
+          "lifeMs": 120
+        }
+      ]
+    },
+    {
+      "id": "rope",
+      "durationMs": 300,
+      "impactMs": 90,
+      "seed": 38,
+      "ramps": {
+        "hit": [
+          "light",
+          "gold",
+          "c8",
+          "ink"
+        ]
+      },
+      "primitives": [
+        {
+          "type": "ring",
+          "atMs": 0,
+          "ramp": "hit",
+          "radius": [
+            3,
+            18
+          ],
+          "width": [
+            3,
+            1
+          ],
+          "lifeMs": 300
+        },
+        {
+          "type": "sparks",
+          "ramp": "hit",
+          "count": 7,
+          "angle": 0,
+          "spread": 350,
+          "speed": 48,
+          "lifeMs": 270,
+          "length": 4,
+          "gravity": 25
+        }
+      ]
+    },
+    {
+      "id": "warning",
+      "durationMs": 300,
+      "impactMs": 90,
+      "seed": 39,
+      "ramps": {
+        "hit": [
+          "light",
+          "gold",
+          "c9",
+          "ink"
+        ]
+      },
+      "primitives": [
+        {
+          "type": "ring",
+          "atMs": 0,
+          "ramp": "hit",
+          "radius": [
+            3,
+            19
+          ],
+          "width": [
+            3,
+            1
+          ],
+          "lifeMs": 300
+        },
+        {
+          "type": "sparks",
+          "ramp": "hit",
+          "count": 8,
+          "angle": 0,
+          "spread": 350,
+          "speed": 48,
+          "lifeMs": 270,
+          "length": 4,
+          "gravity": 25
+        }
+      ]
+    },
+    {
+      "id": "break",
+      "durationMs": 300,
+      "impactMs": 90,
+      "seed": 40,
+      "ramps": {
+        "hit": [
+          "light",
+          "gold",
+          "c10",
+          "ink"
+        ]
+      },
+      "primitives": [
+        {
+          "type": "ring",
+          "atMs": 0,
+          "ramp": "hit",
+          "radius": [
+            3,
+            20
+          ],
+          "width": [
+            3,
+            1
+          ],
+          "lifeMs": 300
+        },
+        {
+          "type": "sparks",
+          "ramp": "hit",
+          "count": 9,
+          "angle": 0,
+          "spread": 350,
+          "speed": 48,
+          "lifeMs": 270,
+          "length": 4,
+          "gravity": 25
+        },
+        {
+          "type": "flash",
+          "ramp": "hit",
+          "radius": 4,
+          "rays": 6,
+          "rayLength": 12,
+          "lifeMs": 120
+        }
+      ]
+    },
+    {
+      "id": "cleanse",
+      "durationMs": 300,
+      "impactMs": 90,
+      "seed": 41,
+      "ramps": {
+        "hit": [
+          "light",
+          "gold",
+          "c11",
+          "ink"
+        ]
+      },
+      "primitives": [
+        {
+          "type": "ring",
+          "atMs": 0,
+          "ramp": "hit",
+          "radius": [
+            3,
+            21
+          ],
+          "width": [
+            3,
+            1
+          ],
+          "lifeMs": 300
+        },
+        {
+          "type": "sparks",
+          "ramp": "hit",
+          "count": 10,
+          "angle": 0,
+          "spread": 350,
+          "speed": 48,
+          "lifeMs": 270,
+          "length": 4,
+          "gravity": 25
+        }
+      ]
+    }
+  ]
+}

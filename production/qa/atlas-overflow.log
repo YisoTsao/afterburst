@@ -1,0 +1,34 @@
+
+DevTools listening on ws://127.0.0.1:19389/devtools/browser/9895f6e3-506f-4967-b48d-edf290a81d27
+[1229/145550.183803:INFO:CONSOLE:226] "Error: atlas full at ward8", source: http://127.0.0.1:53718/src/v3/app.js (226)
+1280 劈
+哩
+啪
+年
+
+PILI PA NIAN
+
+一個小女孩，對上一萬隻年獸
+
+開打
+養成
+選日子
+怎麼玩
+設定
+燈陣局
+19 | await p.goto(server.url+'embed')
+20 | const f=p.frames()[1]
+21 | await p.waitForTimeout(1300)
+22 | await p.screenshot({path:'qa/home'+width+'.png'})
+23 | console.log(width,(await f.locator('body').innerText()).slice(0,140))
+24 | const hit=async sel=>width<1000?f.locator(sel).tap():f.locator(sel).click()
+                                                                         ^
+TimeoutError: click: Timeout 12000ms exceeded.
+Call log:
+[2m  - waiting for locator('.heroes .wardpick')[22m
+
+  log: [ "  - waiting for locator('.heroes .wardpick')" ],
+
+      at hit (/Users/tsaoyiso/Desktop/game/afterburst/production/qa/browser.js:24:69)
+
+Bun v1.4.3 (macOS arm64)

@@ -1,0 +1,12 @@
+temple won 265.31666666666666 [ "lion", "drum", "wind" ] true 10894 8 0
+market won 301.43333333333334 [ "lion", "drum", "wind" ] true 12124 10 1
+river won 299.2 [ "lion", "drum", "wind" ] true 11868 10 2
+gold_market won 349.73333333333335 [ "lion", "drum", "wind" ] true 12740 12 3
+bamboo won 286.3333333333333 [ "lion", "drum", "wind" ] true 11579 10 4
+fire_altar won 341.95 [ "lion", "drum", "wind" ] true 13275 12 5
+basalt won 333.6166666666667 [ "lion", "drum", "wind" ] true 11773 8 6
+shanhai_gate won 270.35 [ "lion", "drum", "wind" ] true 10656 9 7
+species 27 [
+  0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
+  23, 24, 25, 26
+]

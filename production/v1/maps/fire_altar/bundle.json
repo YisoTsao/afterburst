@@ -1,0 +1,81 @@
+{
+  "schema": "generate2dmap.map_bundle.v2",
+  "id": "fire_altar",
+  "tile_size": 20,
+  "world": {
+    "width": 1800,
+    "height": 1200,
+    "unit": "px"
+  },
+  "layers": [
+    {
+      "name": "collision",
+      "kind": "objects"
+    }
+  ],
+  "objects": [],
+  "collision": {
+    "actorRadius": 10,
+    "ySquash": 1,
+    "solids": [
+      {
+        "shape": "rect",
+        "x": 441,
+        "y": 291,
+        "w": 118,
+        "h": 118
+      },
+      {
+        "shape": "rect",
+        "x": 441,
+        "y": 791,
+        "w": 118,
+        "h": 118
+      },
+      {
+        "shape": "rect",
+        "x": 1241,
+        "y": 291,
+        "w": 118,
+        "h": 118
+      },
+      {
+        "shape": "rect",
+        "x": 1241,
+        "y": 791,
+        "w": 118,
+        "h": 118
+      }
+    ]
+  },
+  "nav": {
+    "cell": 10
+  },
+  "spawns": [
+    {
+      "id": "keeper",
+      "x": 900,
+      "y": 655
+    }
+  ],
+  "interactions": [
+    {
+      "id": "lamp-0-0",
+      "x": 770,
+      "y": 520,
+      "radius": 14
+    },
+    {
+      "id": "lamp-0-1",
+      "x": 1030,
+      "y": 520,
+      "radius": 14
+    },
+    {
+      "id": "lamp-0-2",
+      "x": 900,
+      "y": 735,
+      "radius": 14
+    }
+  ]
+}

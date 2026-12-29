@@ -1,0 +1,39 @@
+Save roundtrip, repeat and skipped chapters OK
+84 branch increments OK
+temple 10 5400 5400 triangles 5 / 5
+temple 26 5104 5104 triangles 5 / 5
+temple 60 4536 4536 triangles 5 / 5
+market 10 4800 4800 triangles 8 / 8
+market 26 4024 4024 triangles 6 / 8
+market 60 2296 2296 triangles 6 / 8
+river 10 4824 4824 triangles 6 / 6
+river 26 4344 4344 triangles 6 / 6
+river 60 3444 3444 triangles 6 / 6
+gold_market 10 4992 4992 triangles 1 / 1
+gold_market 26 4408 4408 triangles 1 / 1
+gold_market 60 3424 3424 triangles 1 / 1
+bamboo 10 4936 4936 triangles 1 / 1
+bamboo 26 4312 4312 triangles 1 / 1
+bamboo 60 3232 3232 triangles 1 / 1
+fire_altar 10 5232 5232 triangles 1 / 1
+fire_altar 26 4816 4816 triangles 1 / 1
+fire_altar 60 4008 4008 triangles 1 / 1
+basalt 10 4872 4872 triangles 1 / 1
+basalt 26 4304 4304 triangles 1 / 1
+basalt 60 3104 3104 triangles 1 / 1
+shanhai_gate 10 5300 5300 triangles 1 / 1
+shanhai_gate 26 4908 4908 triangles 1 / 1
+shanhai_gate 60 4052 4052 triangles 1 / 1
+7th gate after reload OK
+cast 0 0 2914
+cast 1 0 2919
+cast 2 0 2628
+cast 3 0 2908
+cast 4 0 2694
+cast 5 0 2938
+cast 0 1 2938
+cast 1 1 2898
+cast 2 1 2733
+cast 3 1 2873
+cast 4 1 2411
+cast 5 1 2938

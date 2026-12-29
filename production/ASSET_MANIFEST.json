@@ -1,0 +1,1646 @@
+{
+  "version": "v1",
+  "sourceRoot": "production/v1",
+  "forge": "76e432ef1901038731ef4404508fe63ab9468342",
+  "inventory": [
+    {
+      "id": "LW6/art/0.webp",
+      "file": "art/0.webp",
+      "source": "terrain",
+      "bytes": 22728,
+      "sha256": "54772b08aeaebe8fade3b6841f739ca02eee7d5090b061a35b9c2ea7c00a759f"
+    },
+    {
+      "id": "LW6/art/1.webp",
+      "file": "art/1.webp",
+      "source": "terrain",
+      "bytes": 22668,
+      "sha256": "0e66bcf53847f1047a811337e1bcdb959ce11e636b37ba42c4098d45aba709b0"
+    },
+    {
+      "id": "LW6/art/2.webp",
+      "file": "art/2.webp",
+      "source": "terrain",
+      "bytes": 19410,
+      "sha256": "b1e46dab32ed19dcb6e064ca5f71424d001004f427b66a90888f341166b8901b"
+    },
+    {
+      "id": "LW6/art/3.webp",
+      "file": "art/3.webp",
+      "source": "terrain",
+      "bytes": 23150,
+      "sha256": "dbb3c0eb4f883de3a2a309e7ed4d0af7d0d8f94805d5dc8ddae6eb5fb9286841"
+    },
+    {
+      "id": "LW6/art/4.webp",
+      "file": "art/4.webp",
+      "source": "terrain",
+      "bytes": 20918,
+      "sha256": "a5d4bd60b99ba23c5277b8fce9b626caae1a7cf5c21ed88ec912cbdbb761b50e"
+    },
+    {
+      "id": "LW6/art/5.webp",
+      "file": "art/5.webp",
+      "source": "terrain",
+      "bytes": 21840,
+      "sha256": "3b259d3a4350d653a00b38ed4455ad584aa5d9394ab63cf0e113101d8da974ea"
+    },
+    {
+      "id": "LW6/art/6.webp",
+      "file": "art/6.webp",
+      "source": "terrain",
+      "bytes": 22694,
+      "sha256": "b988027eeb4ebc2319a3e74176d17159aa24df1e5da109dfd723e765ffe32216"
+    },
+    {
+      "id": "LW6/art/7.webp",
+      "file": "art/7.webp",
+      "source": "terrain",
+      "bytes": 20396,
+      "sha256": "c0591972986bf1223096fe6bad3114ecc8cb72fcc017f5162bac98b7f846f535"
+    },
+    {
+      "id": "LW6/art/bite.webp",
+      "file": "art/bite.webp",
+      "source": "bite",
+      "bytes": 109344,
+      "sha256": "e76a98b8b0a57993dd5588677954ef8ea2e7fbc274122dde396e682c8c1f8956"
+    },
+    {
+      "id": "LW6/art/cast.webp",
+      "file": "art/cast.webp",
+      "source": "masters",
+      "bytes": 321018,
+      "sha256": "5ab54fdfa759752d108fcddc146e2a55ae83ad6ea6070a8126882a51e1f93430"
+    },
+    {
+      "id": "LW6/art/fox.png",
+      "file": "art/fox.png",
+      "source": "fox-final",
+      "bytes": 172922,
+      "sha256": "db9eb1665fb36d8dc3e9aa28ad7758fce390999546f5dbd23e686facd6dcaee4"
+    },
+    {
+      "id": "LW6/art/fx.png",
+      "file": "art/fx.png",
+      "source": "fx",
+      "bytes": 8902,
+      "sha256": "a19c52edebf61e7b449f08d5d7ac1faf8ac9f39b03f593de51fc888811dc08cd"
+    },
+    {
+      "id": "LW6/art/giants.webp",
+      "file": "art/giants.webp",
+      "source": "giant",
+      "bytes": 296358,
+      "sha256": "b0b579d8348163805b4bc28b1484c46b5d230e02985d325e9f4fc9c0e6a6151d"
+    },
+    {
+      "id": "LW6/art/mobs.webp",
+      "file": "art/mobs.webp",
+      "source": "V5 minions.png",
+      "bytes": 367318,
+      "sha256": "dbdd9f83bcafb393451bb50adccf4ccd83820848b51ed51e7838c47ec141e37a"
+    },
+    {
+      "id": "LW6/art/shrines.webp",
+      "file": "art/shrines.webp",
+      "source": "props",
+      "bytes": 206772,
+      "sha256": "4f94132ddbb5ea0d600cf3485564dedcbe216c4c0d69c7ee3282e6f7732bc9d5"
+    },
+    {
+      "id": "LW6/art/stride.webp",
+      "file": "art/stride.webp",
+      "source": "stride",
+      "bytes": 200790,
+      "sha256": "5fe7dba2aa1b6694685938f2c9f62d168df8839f94fd0857b110dacec9e81fcc"
+    },
+    {
+      "id": "LW6/art/strike.webp",
+      "file": "art/strike.webp",
+      "source": "clean",
+      "bytes": 300832,
+      "sha256": "9046186e699ebba07072f3e9226be5bca1b78b518f62e9468cb29abc61ef677b"
+    },
+    {
+      "id": "LW6/clips.js",
+      "file": "clips.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 193,
+      "sha256": "9a321a4f57fa4c34b3fe8ce066d1246c9309dcfbd046f4384952e6d310c6c73f"
+    },
+    {
+      "id": "LW6/css/style.css",
+      "file": "css/style.css",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 49092,
+      "sha256": "f877bef13427005521017fdd7c912512719a34d0757c6a491868778471f586c1"
+    },
+    {
+      "id": "LW6/css/v3.css",
+      "file": "css/v3.css",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 55588,
+      "sha256": "a7a4520bf3f9a41848cbaf4aef2942c48cc5b050c25ef23869f935f39db8ac54"
+    },
+    {
+      "id": "LW6/fonts/goround-700.woff2",
+      "file": "fonts/goround-700.woff2",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 171680,
+      "sha256": "b9df41f811bb4c5989e855059189444807e17d7d6e530a59892fe134fd928666"
+    },
+    {
+      "id": "LW6/fonts/goround-900.woff2",
+      "file": "fonts/goround-900.woff2",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 159396,
+      "sha256": "3c07547d545f5c949102498fd075093a03addb5fca7a75cea84f0be5b7d4f619"
+    },
+    {
+      "id": "LW6/fonts/goround-v3-700.woff2",
+      "file": "fonts/goround-v3-700.woff2",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 95480,
+      "sha256": "79a06aa5836439e5b7d089cfc6e64aa42aefb1220b6f9eb6a06238da1b0910a7"
+    },
+    {
+      "id": "LW6/fonts/goround-v3-900.woff2",
+      "file": "fonts/goround-v3-900.woff2",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 88856,
+      "sha256": "7cb0caf58dc4b58eeb9946b8d16a376a46c06920c86bcbe127fde3bcf640c54e"
+    },
+    {
+      "id": "LW6/index.html",
+      "file": "index.html",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 8871,
+      "sha256": "3e6cdfa48898fbbcd5c1d8f15180dd60afabb33145f09f92da5f34c3a7f432b0"
+    },
+    {
+      "id": "LW6/motion.js",
+      "file": "motion.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 2543,
+      "sha256": "ec3f0330f94a01e16208c322bb5bc5ea9003d52ded362503c9310f4eb085ffd4"
+    },
+    {
+      "id": "LW6/music.js",
+      "file": "music.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 1197,
+      "sha256": "23a5a9e77e42779eed87ea8e3dea7ec869f926f1600deff9c32a8521ab80c886"
+    },
+    {
+      "id": "LW6/paths.js",
+      "file": "paths.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 3863,
+      "sha256": "724d93dbc673a32a56dc667d46f7f643f2e70e6e8523e380827382541c486739"
+    },
+    {
+      "id": "LW6/score.js",
+      "file": "score.js",
+      "source": "V5 user temple demo",
+      "bytes": 675413,
+      "sha256": "6b7220c356662eafa851201352d75c56e79fade1099a3b3a4daccb1a32aad39b"
+    },
+    {
+      "id": "LW6/sprites.js",
+      "file": "sprites.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 76,
+      "sha256": "c272469550cfe3babba1d8d32383b8d0c864ca6bd458bcf513c35da7068ae3e6"
+    },
+    {
+      "id": "LW6/src/core/audio.js",
+      "file": "src/core/audio.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 15300,
+      "sha256": "0e2985e73b435cb5bfc69bb8fc90efa995a68c9c41aacf5463729fde0a659a2c"
+    },
+    {
+      "id": "LW6/src/core/save.js",
+      "file": "src/core/save.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 2278,
+      "sha256": "8a6c5de484ac69e162218afbf9813334a75b132804a612833e7e1f061da8897b"
+    },
+    {
+      "id": "LW6/src/core/util.js",
+      "file": "src/core/util.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 1884,
+      "sha256": "4420c1e3d67d4fcdf05d7f253bd033239c0648b02e25a2f2f818b7fd6af5cc15"
+    },
+    {
+      "id": "LW6/src/data/bosses.js",
+      "file": "src/data/bosses.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 1862,
+      "sha256": "e357a721917ae1ae7f9f117b569b5ff78d16de6a03e87eb0aa8f7fbbe42ec88a"
+    },
+    {
+      "id": "LW6/src/data/foes.js",
+      "file": "src/data/foes.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 1262,
+      "sha256": "67d81b9f11dccc12b3852db6017b511974e2e8ddd542c5d7e8637e09e4645913"
+    },
+    {
+      "id": "LW6/src/data/growth.js",
+      "file": "src/data/growth.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 3667,
+      "sha256": "4ae69e28eb10121500637119452432946bf3be5391459ca0f74ac944ca66e746"
+    },
+    {
+      "id": "LW6/src/data/nights.js",
+      "file": "src/data/nights.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 2953,
+      "sha256": "541cbd8d65c89fffe6b76234b0f47021c534e109ad40ab7c056aaa24e07074d7"
+    },
+    {
+      "id": "LW6/src/data/stages.js",
+      "file": "src/data/stages.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 3263,
+      "sha256": "08db489be9d149c95163b2545ee965ceed7de3b3cbd5f411c9e70fdd0ffdd6d1"
+    },
+    {
+      "id": "LW6/src/data/strings.js",
+      "file": "src/data/strings.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 26431,
+      "sha256": "c9ed6ab10296f239740793e29d6bf621205da05bcf27dfcccdc763886d571b73"
+    },
+    {
+      "id": "LW6/src/data/upgrades.js",
+      "file": "src/data/upgrades.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 1484,
+      "sha256": "ade3e26fd91104e0aadbd1c76371eab9f38438c3941eee11bd0b7841917b98dc"
+    },
+    {
+      "id": "LW6/src/game/boss.js",
+      "file": "src/game/boss.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 13661,
+      "sha256": "c866e38336437828c566953bf3391cb8e7d87eb67b9a812c762aae79c43b6f18"
+    },
+    {
+      "id": "LW6/src/game/bot.js",
+      "file": "src/game/bot.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 3397,
+      "sha256": "b1a563af200876241333a9e89e3bb174860e0789140771c5bd85164332da30c4"
+    },
+    {
+      "id": "LW6/src/game/nights.js",
+      "file": "src/game/nights.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 15420,
+      "sha256": "27fb9402196d07f00a057f457526c44f49d11b8070eb2c248f3743d78fb18944"
+    },
+    {
+      "id": "LW6/src/game/sim.js",
+      "file": "src/game/sim.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 52943,
+      "sha256": "36311d6b22190af6cf4e9614c8c50cafdcedf181b5f09f818b82974e8854676f"
+    },
+    {
+      "id": "LW6/src/game/string.js",
+      "file": "src/game/string.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 2056,
+      "sha256": "1bf2343399c353e4cff723134fdb567e425f555d14c3543249da6ff37e061162"
+    },
+    {
+      "id": "LW6/src/main.js",
+      "file": "src/main.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 23127,
+      "sha256": "74f4f82397627a0b1cb83f1b5b101632bd8d66fcf9b8892b9acf323efde71e7e"
+    },
+    {
+      "id": "LW6/src/render/atlas.js",
+      "file": "src/render/atlas.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 19576,
+      "sha256": "e89c6ec748f8cd54a0157be62151a15e38418fc27a249d6259dbbe9f7e321f50"
+    },
+    {
+      "id": "LW6/src/render/blasts.js",
+      "file": "src/render/blasts.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 7382,
+      "sha256": "94bac53f1c1a91f6fcc317fb87486cdf9f88359aa78b07b288a3ca85feb217be"
+    },
+    {
+      "id": "LW6/src/render/boss.js",
+      "file": "src/render/boss.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 7677,
+      "sha256": "bfbc8f46777b1325f27ac7f9951f511e2d2426ea3bbfd5d406fca7a10155fc3b"
+    },
+    {
+      "id": "LW6/src/render/figures.js",
+      "file": "src/render/figures.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 30737,
+      "sha256": "cc20c4cc737011d92ae65a837bb0ef6805b0d42b313fca79998deee05df81e49"
+    },
+    {
+      "id": "LW6/src/render/fx.js",
+      "file": "src/render/fx.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 34006,
+      "sha256": "13d55c19c01b2979b55e2d165eadaa0e3aa8c0c0626a1676d528058143aa72f9"
+    },
+    {
+      "id": "LW6/src/render/gl.js",
+      "file": "src/render/gl.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 19745,
+      "sha256": "0d17ba3260a225b97b6ff208cbdd154b4813446427b8a05a050b8bc7af016d21"
+    },
+    {
+      "id": "LW6/src/render/ground.js",
+      "file": "src/render/ground.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 11160,
+      "sha256": "50ed2e1b8b994ee5182661dd054e6f1efc44666df9f227122508f6c507441bf3"
+    },
+    {
+      "id": "LW6/src/render/icons.js",
+      "file": "src/render/icons.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 11361,
+      "sha256": "1672434f08b9f3f0efa4d68b27730231ecb20be589b4b3dcd62eb1d299419b1b"
+    },
+    {
+      "id": "LW6/src/render/nights.js",
+      "file": "src/render/nights.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 19063,
+      "sha256": "4c70496422e20c570346bc08a3d919100ff9cb75c82777ba86422de26809dfff"
+    },
+    {
+      "id": "LW6/src/render/renderer.js",
+      "file": "src/render/renderer.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 44246,
+      "sha256": "b15e7295808efa0172248d568d40b7b781727ab80ffff5df889dffe06122e078"
+    },
+    {
+      "id": "LW6/src/render/signs.js",
+      "file": "src/render/signs.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 9759,
+      "sha256": "cf65a4c912708d9eaa42c7f79b8d39b51c415789a61d55bbb3a87cac6b81613c"
+    },
+    {
+      "id": "LW6/src/render/vfxsheet.js",
+      "file": "src/render/vfxsheet.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 10004,
+      "sha256": "9a36c1a1e4c4d3c5eb742662a4ef0b6052af70336e55e599614c19f217dfe9da"
+    },
+    {
+      "id": "LW6/src/ui/ui.js",
+      "file": "src/ui/ui.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 25334,
+      "sha256": "4d2949944d262ea8984834db7b80f4281c628d6debf2e1d2dc24df5c632e19af"
+    },
+    {
+      "id": "LW6/src/v3/app.js",
+      "file": "src/v3/app.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 39121,
+      "sha256": "c69c612f1da1f612dbcdceae8dac7a16addcb0bc346cdb37e8a9de8063d2d07b"
+    },
+    {
+      "id": "LW6/src/v3/arms.js",
+      "file": "src/v3/arms.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 15195,
+      "sha256": "1ff654beb249d0311e71d9c8239f4d7465d77c3281ea3b13c9340feb9c26ada5"
+    },
+    {
+      "id": "LW6/src/v3/art.js",
+      "file": "src/v3/art.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 28291,
+      "sha256": "913f85afe3a2cfd458b445220814724a28869b4d724054cfafd19ade34e439ec"
+    },
+    {
+      "id": "LW6/src/v3/beasts.js",
+      "file": "src/v3/beasts.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 9227,
+      "sha256": "13a5043389e45de6b6fbd40fe7054cd4f710db0798488b54ad461f7c505ea8f2"
+    },
+    {
+      "id": "LW6/src/v3/bot.js",
+      "file": "src/v3/bot.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 4756,
+      "sha256": "49334bc5750f60ba54eb095aef5ad68dc22aa7df2a8579d6f1444ee09662c89a"
+    },
+    {
+      "id": "LW6/src/v3/data.js",
+      "file": "src/v3/data.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 11914,
+      "sha256": "41b85bcff2fee6650d0c6fcb9bc15f1bc9894afd0f58200ac6783047791664b7"
+    },
+    {
+      "id": "LW6/src/v3/fx.js",
+      "file": "src/v3/fx.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 22720,
+      "sha256": "960ea033a1319b181cf36d64af916f54ee6e25a59b352d85f879962f6ab28126"
+    },
+    {
+      "id": "LW6/src/v3/keep.js",
+      "file": "src/v3/keep.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 6721,
+      "sha256": "c7599ee014b1684b96fd77e79a2923d7f0a55ababc8511a423af805b2ce4ed8c"
+    },
+    {
+      "id": "LW6/src/v3/lamps.js",
+      "file": "src/v3/lamps.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 9041,
+      "sha256": "3609349d4efa2506f3c4817616258378ede35d6a46546aa5527cde0484a8182f"
+    },
+    {
+      "id": "LW6/src/v3/more.js",
+      "file": "src/v3/more.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 8833,
+      "sha256": "1f201699a6c599d41e56689329990acdd644997c7517690182bfa1f7dd06cd73"
+    },
+    {
+      "id": "LW6/src/v3/profile.js",
+      "file": "src/v3/profile.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 16961,
+      "sha256": "60fbebc509672f9f529497f41127ce055c54e6cc5de351d7349047677eb95259"
+    },
+    {
+      "id": "LW6/src/v3/sim.js",
+      "file": "src/v3/sim.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 45009,
+      "sha256": "2c7d59596a19804c96367a6f2a47f87d1bbd4d8dfcdf32e61f3134db7707619f"
+    },
+    {
+      "id": "LW6/src/v3/smith.js",
+      "file": "src/v3/smith.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 13397,
+      "sha256": "8d88df6d63c4b481e13c9457a564be0fcd748d197c8f754d1729a71ea4224194"
+    },
+    {
+      "id": "LW6/src/v3/smithart.js",
+      "file": "src/v3/smithart.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 10103,
+      "sha256": "6c739806374e11262f9364f7e1b72383b745f4905e0b7c4b13a9587cf1bd72ea"
+    },
+    {
+      "id": "LW6/src/v3/smithfx.js",
+      "file": "src/v3/smithfx.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 21978,
+      "sha256": "6a8fc07858dbc1845bebb5be626cfb1af69362a49eaa409243c1ac0cbbe1bb4d"
+    },
+    {
+      "id": "LW6/src/v3/street.js",
+      "file": "src/v3/street.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 5571,
+      "sha256": "950e7e7715449705115809ba3e18d60d8cb675ab8863ddda76dedc705405057b"
+    },
+    {
+      "id": "LW6/src/v3/strings.js",
+      "file": "src/v3/strings.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 59033,
+      "sha256": "4002c590625034f11506ceb46428b2084aa9e5f146ec85d906c3fdeba5cc8792"
+    },
+    {
+      "id": "LW6/src/v3/talents.js",
+      "file": "src/v3/talents.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 8402,
+      "sha256": "d8571a3d8e4389e258741357fc35a21759d1c3bc0a37a052bb324f985becb73f"
+    },
+    {
+      "id": "LW6/src/v3/ui.js",
+      "file": "src/v3/ui.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 35417,
+      "sha256": "fa6eab093fdb709180e247e9bf9b10690333ae17750c27e76dd73cbbfa9499fb"
+    },
+    {
+      "id": "LW6/src/v3/view.js",
+      "file": "src/v3/view.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 30945,
+      "sha256": "ce6a25da2c86ec6d802be881c5687a2f6bb62035b908ec14b978b80417250f8f"
+    },
+    {
+      "id": "LW6/ward.css",
+      "file": "ward.css",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 2023,
+      "sha256": "18dc4b278308b37de48bf35241efbde307bbda7387157ca7380dce49c30fb52d"
+    },
+    {
+      "id": "LW6/ward.js",
+      "file": "ward.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 18124,
+      "sha256": "275137efb1b1cd8525ccecaa0537402f1fafe9c39e5f2c943ad62d3ce12c031e"
+    }
+  ],
+  "cells": [
+    {
+      "id": "HERO_001",
+      "file": "art/cast.webp",
+      "cell": 0
+    },
+    {
+      "id": "HERO_002",
+      "file": "art/cast.webp",
+      "cell": 1
+    },
+    {
+      "id": "HERO_003",
+      "file": "art/cast.webp",
+      "cell": 2
+    },
+    {
+      "id": "HERO_004",
+      "file": "art/cast.webp",
+      "cell": 3
+    },
+    {
+      "id": "HERO_005",
+      "file": "art/cast.webp",
+      "cell": 4
+    },
+    {
+      "id": "HERO_006",
+      "file": "art/cast.webp",
+      "cell": 5
+    },
+    {
+      "id": "BOSS_001",
+      "file": "art/cast.webp",
+      "cell": 8
+    },
+    {
+      "id": "BOSS_002",
+      "file": "art/cast.webp",
+      "cell": 9
+    },
+    {
+      "id": "BOSS_003",
+      "file": "art/cast.webp",
+      "cell": 10
+    },
+    {
+      "id": "BOSS_004",
+      "file": "art/cast.webp",
+      "cell": 11
+    },
+    {
+      "id": "BOSS_005",
+      "file": "art/cast.webp",
+      "cell": 12
+    },
+    {
+      "id": "BOSS_006",
+      "file": "art/cast.webp",
+      "cell": 13
+    },
+    {
+      "id": "BOSS_007",
+      "file": "art/cast.webp",
+      "cell": 14
+    },
+    {
+      "id": "BOSS_008",
+      "file": "art/cast.webp",
+      "cell": 15
+    },
+    {
+      "id": "GIANT_001",
+      "file": "art/giants.webp",
+      "cell": 0
+    },
+    {
+      "id": "GIANT_002",
+      "file": "art/giants.webp",
+      "cell": 1
+    },
+    {
+      "id": "GIANT_003",
+      "file": "art/giants.webp",
+      "cell": 2
+    },
+    {
+      "id": "GIANT_004",
+      "file": "art/giants.webp",
+      "cell": 3
+    },
+    {
+      "id": "GIANT_005",
+      "file": "art/giants.webp",
+      "cell": 4
+    },
+    {
+      "id": "GIANT_006",
+      "file": "art/giants.webp",
+      "cell": 5
+    },
+    {
+      "id": "GIANT_007",
+      "file": "art/giants.webp",
+      "cell": 6
+    },
+    {
+      "id": "GIANT_008",
+      "file": "art/giants.webp",
+      "cell": 7
+    },
+    {
+      "id": "GIANT_009",
+      "file": "art/giants.webp",
+      "cell": 8
+    },
+    {
+      "id": "GIANT_010",
+      "file": "art/giants.webp",
+      "cell": 9
+    },
+    {
+      "id": "GIANT_011",
+      "file": "art/giants.webp",
+      "cell": 10
+    },
+    {
+      "id": "GIANT_012",
+      "file": "art/giants.webp",
+      "cell": 11
+    },
+    {
+      "id": "GIANT_013",
+      "file": "art/giants.webp",
+      "cell": 12
+    },
+    {
+      "id": "GIANT_014",
+      "file": "art/giants.webp",
+      "cell": 13
+    },
+    {
+      "id": "GIANT_015",
+      "file": "art/giants.webp",
+      "cell": 14
+    },
+    {
+      "id": "GIANT_016",
+      "file": "art/giants.webp",
+      "cell": 15
+    },
+    {
+      "id": "GIANT_017",
+      "file": "art/giants.webp",
+      "cell": 16
+    },
+    {
+      "id": "GIANT_018",
+      "file": "art/giants.webp",
+      "cell": 17
+    },
+    {
+      "id": "GIANT_019",
+      "file": "art/giants.webp",
+      "cell": 18
+    },
+    {
+      "id": "GIANT_020",
+      "file": "art/giants.webp",
+      "cell": 19
+    },
+    {
+      "id": "GIANT_021",
+      "file": "art/giants.webp",
+      "cell": 20
+    },
+    {
+      "id": "GIANT_022",
+      "file": "art/giants.webp",
+      "cell": 21
+    },
+    {
+      "id": "GIANT_023",
+      "file": "art/giants.webp",
+      "cell": 22
+    },
+    {
+      "id": "GIANT_024",
+      "file": "art/giants.webp",
+      "cell": 23
+    },
+    {
+      "id": "MOB_001",
+      "file": "art/mobs.webp",
+      "cell": 0
+    },
+    {
+      "id": "MOB_002",
+      "file": "art/mobs.webp",
+      "cell": 1
+    },
+    {
+      "id": "MOB_003",
+      "file": "art/mobs.webp",
+      "cell": 2
+    },
+    {
+      "id": "MOB_004",
+      "file": "art/mobs.webp",
+      "cell": 3
+    },
+    {
+      "id": "MOB_005",
+      "file": "art/mobs.webp",
+      "cell": 4
+    },
+    {
+      "id": "MOB_006",
+      "file": "art/mobs.webp",
+      "cell": 5
+    },
+    {
+      "id": "MOB_007",
+      "file": "art/mobs.webp",
+      "cell": 6
+    },
+    {
+      "id": "MOB_008",
+      "file": "art/mobs.webp",
+      "cell": 7
+    },
+    {
+      "id": "MOB_009",
+      "file": "art/mobs.webp",
+      "cell": 8
+    },
+    {
+      "id": "MOB_010",
+      "file": "art/mobs.webp",
+      "cell": 9
+    },
+    {
+      "id": "MOB_011",
+      "file": "art/mobs.webp",
+      "cell": 10
+    },
+    {
+      "id": "MOB_012",
+      "file": "art/mobs.webp",
+      "cell": 11
+    },
+    {
+      "id": "MOB_013",
+      "file": "art/mobs.webp",
+      "cell": 12
+    },
+    {
+      "id": "MOB_014",
+      "file": "art/mobs.webp",
+      "cell": 13
+    },
+    {
+      "id": "MOB_015",
+      "file": "art/mobs.webp",
+      "cell": 14
+    },
+    {
+      "id": "MOB_016",
+      "file": "art/mobs.webp",
+      "cell": 15
+    },
+    {
+      "id": "MOB_017",
+      "file": "art/mobs.webp",
+      "cell": 16
+    },
+    {
+      "id": "MOB_018",
+      "file": "art/mobs.webp",
+      "cell": 17
+    },
+    {
+      "id": "MOB_019",
+      "file": "art/mobs.webp",
+      "cell": 18
+    },
+    {
+      "id": "MOB_020",
+      "file": "art/mobs.webp",
+      "cell": 19
+    },
+    {
+      "id": "MOB_021",
+      "file": "art/mobs.webp",
+      "cell": 20
+    },
+    {
+      "id": "MOB_022",
+      "file": "art/mobs.webp",
+      "cell": 21
+    },
+    {
+      "id": "MOB_023",
+      "file": "art/mobs.webp",
+      "cell": 22
+    },
+    {
+      "id": "MOB_024",
+      "file": "art/mobs.webp",
+      "cell": 23
+    },
+    {
+      "id": "MOB_025",
+      "file": "art/mobs.webp",
+      "cell": 24
+    },
+    {
+      "id": "BUILDING_001",
+      "file": "art/shrines.webp",
+      "cell": 0
+    },
+    {
+      "id": "BUILDING_002",
+      "file": "art/shrines.webp",
+      "cell": 1
+    },
+    {
+      "id": "BUILDING_003",
+      "file": "art/shrines.webp",
+      "cell": 2
+    },
+    {
+      "id": "BUILDING_004",
+      "file": "art/shrines.webp",
+      "cell": 3
+    },
+    {
+      "id": "BUILDING_005",
+      "file": "art/shrines.webp",
+      "cell": 4
+    },
+    {
+      "id": "BUILDING_006",
+      "file": "art/shrines.webp",
+      "cell": 5
+    },
+    {
+      "id": "BUILDING_007",
+      "file": "art/shrines.webp",
+      "cell": 6
+    },
+    {
+      "id": "BUILDING_008",
+      "file": "art/shrines.webp",
+      "cell": 7
+    },
+    {
+      "id": "ALTAR_001",
+      "file": "art/shrines.webp",
+      "cell": 8
+    },
+    {
+      "id": "ALTAR_002",
+      "file": "art/shrines.webp",
+      "cell": 9
+    },
+    {
+      "id": "ALTAR_003",
+      "file": "art/shrines.webp",
+      "cell": 10
+    },
+    {
+      "id": "ALTAR_004",
+      "file": "art/shrines.webp",
+      "cell": 11
+    },
+    {
+      "id": "ALTAR_005",
+      "file": "art/shrines.webp",
+      "cell": 12
+    },
+    {
+      "id": "ALTAR_006",
+      "file": "art/shrines.webp",
+      "cell": 13
+    },
+    {
+      "id": "ALTAR_007",
+      "file": "art/shrines.webp",
+      "cell": 14
+    },
+    {
+      "id": "ALTAR_008",
+      "file": "art/shrines.webp",
+      "cell": 15
+    },
+    {
+      "id": "BITE_001",
+      "file": "art/bite.webp",
+      "cell": 0
+    },
+    {
+      "id": "BITE_002",
+      "file": "art/bite.webp",
+      "cell": 1
+    },
+    {
+      "id": "BITE_003",
+      "file": "art/bite.webp",
+      "cell": 2
+    },
+    {
+      "id": "BITE_004",
+      "file": "art/bite.webp",
+      "cell": 3
+    },
+    {
+      "id": "BITE_005",
+      "file": "art/bite.webp",
+      "cell": 4
+    },
+    {
+      "id": "BITE_006",
+      "file": "art/bite.webp",
+      "cell": 5
+    },
+    {
+      "id": "BITE_007",
+      "file": "art/bite.webp",
+      "cell": 6
+    },
+    {
+      "id": "BITE_008",
+      "file": "art/bite.webp",
+      "cell": 7
+    },
+    {
+      "id": "BITE_009",
+      "file": "art/bite.webp",
+      "cell": 8
+    },
+    {
+      "id": "BITE_010",
+      "file": "art/bite.webp",
+      "cell": 9
+    },
+    {
+      "id": "BITE_011",
+      "file": "art/bite.webp",
+      "cell": 10
+    },
+    {
+      "id": "BITE_012",
+      "file": "art/bite.webp",
+      "cell": 11
+    },
+    {
+      "id": "BITE_013",
+      "file": "art/bite.webp",
+      "cell": 12
+    },
+    {
+      "id": "BITE_014",
+      "file": "art/bite.webp",
+      "cell": 13
+    },
+    {
+      "id": "BITE_015",
+      "file": "art/bite.webp",
+      "cell": 14
+    },
+    {
+      "id": "BITE_016",
+      "file": "art/bite.webp",
+      "cell": 15
+    },
+    {
+      "id": "BITE_017",
+      "file": "art/bite.webp",
+      "cell": 16
+    },
+    {
+      "id": "BITE_018",
+      "file": "art/bite.webp",
+      "cell": 17
+    },
+    {
+      "id": "BITE_019",
+      "file": "art/bite.webp",
+      "cell": 18
+    },
+    {
+      "id": "BITE_020",
+      "file": "art/bite.webp",
+      "cell": 19
+    },
+    {
+      "id": "BITE_021",
+      "file": "art/bite.webp",
+      "cell": 20
+    },
+    {
+      "id": "BITE_022",
+      "file": "art/bite.webp",
+      "cell": 21
+    },
+    {
+      "id": "BITE_023",
+      "file": "art/bite.webp",
+      "cell": 22
+    },
+    {
+      "id": "BITE_024",
+      "file": "art/bite.webp",
+      "cell": 23
+    },
+    {
+      "id": "BITE_025",
+      "file": "art/bite.webp",
+      "cell": 24
+    },
+    {
+      "id": "STEP_001",
+      "file": "art/stride.webp",
+      "cell": 0
+    },
+    {
+      "id": "STEP_002",
+      "file": "art/stride.webp",
+      "cell": 1
+    },
+    {
+      "id": "STEP_003",
+      "file": "art/stride.webp",
+      "cell": 2
+    },
+    {
+      "id": "STEP_004",
+      "file": "art/stride.webp",
+      "cell": 3
+    },
+    {
+      "id": "STEP_005",
+      "file": "art/stride.webp",
+      "cell": 4
+    },
+    {
+      "id": "STEP_006",
+      "file": "art/stride.webp",
+      "cell": 5
+    },
+    {
+      "id": "STEP_007",
+      "file": "art/stride.webp",
+      "cell": 6
+    },
+    {
+      "id": "STEP_008",
+      "file": "art/stride.webp",
+      "cell": 7
+    },
+    {
+      "id": "STEP_009",
+      "file": "art/stride.webp",
+      "cell": 8
+    },
+    {
+      "id": "STEP_010",
+      "file": "art/stride.webp",
+      "cell": 9
+    },
+    {
+      "id": "STEP_011",
+      "file": "art/stride.webp",
+      "cell": 10
+    },
+    {
+      "id": "STEP_012",
+      "file": "art/stride.webp",
+      "cell": 11
+    },
+    {
+      "id": "STEP_013",
+      "file": "art/stride.webp",
+      "cell": 12
+    },
+    {
+      "id": "STEP_014",
+      "file": "art/stride.webp",
+      "cell": 13
+    },
+    {
+      "id": "STEP_015",
+      "file": "art/stride.webp",
+      "cell": 14
+    },
+    {
+      "id": "STEP_016",
+      "file": "art/stride.webp",
+      "cell": 15
+    },
+    {
+      "id": "STEP_017",
+      "file": "art/stride.webp",
+      "cell": 16
+    },
+    {
+      "id": "STEP_018",
+      "file": "art/stride.webp",
+      "cell": 17
+    },
+    {
+      "id": "STEP_019",
+      "file": "art/stride.webp",
+      "cell": 18
+    },
+    {
+      "id": "STEP_020",
+      "file": "art/stride.webp",
+      "cell": 19
+    },
+    {
+      "id": "STEP_021",
+      "file": "art/stride.webp",
+      "cell": 20
+    },
+    {
+      "id": "STEP_022",
+      "file": "art/stride.webp",
+      "cell": 21
+    },
+    {
+      "id": "STEP_023",
+      "file": "art/stride.webp",
+      "cell": 22
+    },
+    {
+      "id": "STEP_024",
+      "file": "art/stride.webp",
+      "cell": 23
+    },
+    {
+      "id": "ATTACK_001",
+      "file": "art/strike.webp",
+      "cell": 0
+    },
+    {
+      "id": "ATTACK_002",
+      "file": "art/strike.webp",
+      "cell": 1
+    },
+    {
+      "id": "ATTACK_003",
+      "file": "art/strike.webp",
+      "cell": 2
+    },
+    {
+      "id": "ATTACK_004",
+      "file": "art/strike.webp",
+      "cell": 3
+    },
+    {
+      "id": "ATTACK_005",
+      "file": "art/strike.webp",
+      "cell": 4
+    },
+    {
+      "id": "ATTACK_006",
+      "file": "art/strike.webp",
+      "cell": 5
+    },
+    {
+      "id": "ATTACK_007",
+      "file": "art/strike.webp",
+      "cell": 6
+    },
+    {
+      "id": "ATTACK_008",
+      "file": "art/strike.webp",
+      "cell": 7
+    },
+    {
+      "id": "ATTACK_009",
+      "file": "art/strike.webp",
+      "cell": 8
+    },
+    {
+      "id": "ATTACK_010",
+      "file": "art/strike.webp",
+      "cell": 9
+    },
+    {
+      "id": "ATTACK_011",
+      "file": "art/strike.webp",
+      "cell": 10
+    },
+    {
+      "id": "ATTACK_012",
+      "file": "art/strike.webp",
+      "cell": 11
+    },
+    {
+      "id": "ATTACK_013",
+      "file": "art/strike.webp",
+      "cell": 12
+    },
+    {
+      "id": "ATTACK_014",
+      "file": "art/strike.webp",
+      "cell": 13
+    },
+    {
+      "id": "ATTACK_015",
+      "file": "art/strike.webp",
+      "cell": 14
+    },
+    {
+      "id": "ATTACK_016",
+      "file": "art/strike.webp",
+      "cell": 15
+    },
+    {
+      "id": "FOX_001",
+      "file": "art/fox.png",
+      "cell": 0
+    },
+    {
+      "id": "FOX_002",
+      "file": "art/fox.png",
+      "cell": 1
+    },
+    {
+      "id": "FX_001",
+      "file": "art/fx.png",
+      "cell": 0
+    },
+    {
+      "id": "FX_002",
+      "file": "art/fx.png",
+      "cell": 1
+    },
+    {
+      "id": "FX_003",
+      "file": "art/fx.png",
+      "cell": 2
+    },
+    {
+      "id": "FX_004",
+      "file": "art/fx.png",
+      "cell": 3
+    },
+    {
+      "id": "FX_005",
+      "file": "art/fx.png",
+      "cell": 4
+    },
+    {
+      "id": "FX_006",
+      "file": "art/fx.png",
+      "cell": 5
+    },
+    {
+      "id": "FX_007",
+      "file": "art/fx.png",
+      "cell": 6
+    },
+    {
+      "id": "FX_008",
+      "file": "art/fx.png",
+      "cell": 7
+    },
+    {
+      "id": "FX_009",
+      "file": "art/fx.png",
+      "cell": 8
+    },
+    {
+      "id": "FX_010",
+      "file": "art/fx.png",
+      "cell": 9
+    },
+    {
+      "id": "FX_011",
+      "file": "art/fx.png",
+      "cell": 10
+    },
+    {
+      "id": "FX_012",
+      "file": "art/fx.png",
+      "cell": 11
+    },
+    {
+      "id": "FX_013",
+      "file": "art/fx.png",
+      "cell": 12
+    },
+    {
+      "id": "FX_014",
+      "file": "art/fx.png",
+      "cell": 13
+    },
+    {
+      "id": "FX_015",
+      "file": "art/fx.png",
+      "cell": 14
+    },
+    {
+      "id": "FX_016",
+      "file": "art/fx.png",
+      "cell": 15
+    },
+    {
+      "id": "FX_017",
+      "file": "art/fx.png",
+      "cell": 16
+    },
+    {
+      "id": "FX_018",
+      "file": "art/fx.png",
+      "cell": 17
+    },
+    {
+      "id": "FX_019",
+      "file": "art/fx.png",
+      "cell": 18
+    },
+    {
+      "id": "FX_020",
+      "file": "art/fx.png",
+      "cell": 19
+    },
+    {
+      "id": "FX_021",
+      "file": "art/fx.png",
+      "cell": 20
+    },
+    {
+      "id": "FX_022",
+      "file": "art/fx.png",
+      "cell": 21
+    },
+    {
+      "id": "FX_023",
+      "file": "art/fx.png",
+      "cell": 22
+    },
+    {
+      "id": "FX_024",
+      "file": "art/fx.png",
+      "cell": 23
+    },
+    {
+      "id": "FX_025",
+      "file": "art/fx.png",
+      "cell": 24
+    },
+    {
+      "id": "FX_026",
+      "file": "art/fx.png",
+      "cell": 25
+    },
+    {
+      "id": "FX_027",
+      "file": "art/fx.png",
+      "cell": 26
+    },
+    {
+      "id": "FX_028",
+      "file": "art/fx.png",
+      "cell": 27
+    },
+    {
+      "id": "FX_029",
+      "file": "art/fx.png",
+      "cell": 28
+    },
+    {
+      "id": "FX_030",
+      "file": "art/fx.png",
+      "cell": 29
+    },
+    {
+      "id": "FX_031",
+      "file": "art/fx.png",
+      "cell": 30
+    },
+    {
+      "id": "FX_032",
+      "file": "art/fx.png",
+      "cell": 31
+    },
+    {
+      "id": "FX_033",
+      "file": "art/fx.png",
+      "cell": 32
+    },
+    {
+      "id": "FX_034",
+      "file": "art/fx.png",
+      "cell": 33
+    },
+    {
+      "id": "FX_035",
+      "file": "art/fx.png",
+      "cell": 34
+    },
+    {
+      "id": "FX_036",
+      "file": "art/fx.png",
+      "cell": 35
+    },
+    {
+      "id": "FX_037",
+      "file": "art/fx.png",
+      "cell": 36
+    },
+    {
+      "id": "FX_038",
+      "file": "art/fx.png",
+      "cell": 37
+    },
+    {
+      "id": "FX_039",
+      "file": "art/fx.png",
+      "cell": 38
+    },
+    {
+      "id": "FX_040",
+      "file": "art/fx.png",
+      "cell": 39
+    },
+    {
+      "id": "FX_041",
+      "file": "art/fx.png",
+      "cell": 40
+    },
+    {
+      "id": "FX_042",
+      "file": "art/fx.png",
+      "cell": 41
+    },
+    {
+      "id": "FX_043",
+      "file": "art/fx.png",
+      "cell": 42
+    },
+    {
+      "id": "FX_044",
+      "file": "art/fx.png",
+      "cell": 43
+    },
+    {
+      "id": "FX_045",
+      "file": "art/fx.png",
+      "cell": 44
+    },
+    {
+      "id": "FX_046",
+      "file": "art/fx.png",
+      "cell": 45
+    },
+    {
+      "id": "FX_047",
+      "file": "art/fx.png",
+      "cell": 46
+    },
+    {
+      "id": "FX_048",
+      "file": "art/fx.png",
+      "cell": 47
+    },
+    {
+      "id": "FX_049",
+      "file": "art/fx.png",
+      "cell": 48
+    },
+    {
+      "id": "FX_050",
+      "file": "art/fx.png",
+      "cell": 49
+    },
+    {
+      "id": "FX_051",
+      "file": "art/fx.png",
+      "cell": 50
+    },
+    {
+      "id": "FX_052",
+      "file": "art/fx.png",
+      "cell": 51
+    },
+    {
+      "id": "FX_053",
+      "file": "art/fx.png",
+      "cell": 52
+    },
+    {
+      "id": "FX_054",
+      "file": "art/fx.png",
+      "cell": 53
+    },
+    {
+      "id": "FX_055",
+      "file": "art/fx.png",
+      "cell": 54
+    },
+    {
+      "id": "FX_056",
+      "file": "art/fx.png",
+      "cell": 55
+    },
+    {
+      "id": "FX_057",
+      "file": "art/fx.png",
+      "cell": 56
+    },
+    {
+      "id": "FX_058",
+      "file": "art/fx.png",
+      "cell": 57
+    },
+    {
+      "id": "FX_059",
+      "file": "art/fx.png",
+      "cell": 58
+    },
+    {
+      "id": "FX_060",
+      "file": "art/fx.png",
+      "cell": 59
+    },
+    {
+      "id": "FX_061",
+      "file": "art/fx.png",
+      "cell": 60
+    },
+    {
+      "id": "FX_062",
+      "file": "art/fx.png",
+      "cell": 61
+    },
+    {
+      "id": "FX_063",
+      "file": "art/fx.png",
+      "cell": 62
+    },
+    {
+      "id": "FX_064",
+      "file": "art/fx.png",
+      "cell": 63
+    },
+    {
+      "id": "FX_065",
+      "file": "art/fx.png",
+      "cell": 64
+    },
+    {
+      "id": "FX_066",
+      "file": "art/fx.png",
+      "cell": 65
+    },
+    {
+      "id": "MOB_026",
+      "file": "art/strike.webp",
+      "cell": 6
+    },
+    {
+      "id": "MOB_027",
+      "file": "art/strike.webp",
+      "cell": 7
+    }
+  ]
+}

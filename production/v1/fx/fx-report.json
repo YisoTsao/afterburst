@@ -1,0 +1,2547 @@
+{
+  "schema": "codeart2d.fx_report.v1",
+  "route": "pixel",
+  "canvas": [
+    64,
+    64
+  ],
+  "origin": [
+    32.0,
+    32.0
+  ],
+  "zoom": 1,
+  "palette": [
+    "#462146",
+    "#4acaff",
+    "#4bd082",
+    "#4ceabf",
+    "#a8d9e2",
+    "#b89aff",
+    "#da6b25",
+    "#ea3857",
+    "#f579c6",
+    "#f9ae2b",
+    "#fc4321",
+    "#ff7428",
+    "#ffae34",
+    "#ffd375",
+    "#fff8dc"
+  ],
+  "effects": {
+    "cracker": {
+      "durationMs": 300,
+      "impactMs": 90,
+      "loop": false,
+      "frames": [
+        {
+          "id": "cracker-00",
+          "start_ms": 0,
+          "duration_ms": 45,
+          "sample_ms": 22.5,
+          "qa": {
+            "visible": 112,
+            "partial_alpha": 0,
+            "colors": 1,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              24,
+              24,
+              40,
+              40
+            ]
+          },
+          "margin_px": 24,
+          "file": "frames/cracker-00.png"
+        },
+        {
+          "id": "cracker-01",
+          "start_ms": 45,
+          "duration_ms": 45,
+          "sample_ms": 67.5,
+          "qa": {
+            "visible": 168,
+            "partial_alpha": 0,
+            "colors": 1,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              20,
+              20,
+              44,
+              44
+            ]
+          },
+          "margin_px": 20,
+          "file": "frames/cracker-01.png"
+        },
+        {
+          "id": "cracker-02",
+          "start_ms": 90,
+          "duration_ms": 53,
+          "sample_ms": 116.5,
+          "qa": {
+            "visible": 230,
+            "partial_alpha": 0,
+            "colors": 2,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              16,
+              16,
+              48,
+              48
+            ]
+          },
+          "margin_px": 16,
+          "file": "frames/cracker-02.png"
+        },
+        {
+          "id": "cracker-03",
+          "start_ms": 143,
+          "duration_ms": 52,
+          "sample_ms": 169.0,
+          "qa": {
+            "visible": 224,
+            "partial_alpha": 0,
+            "colors": 2,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              14,
+              14,
+              50,
+              50
+            ]
+          },
+          "margin_px": 14,
+          "file": "frames/cracker-03.png"
+        },
+        {
+          "id": "cracker-04",
+          "start_ms": 195,
+          "duration_ms": 53,
+          "sample_ms": 221.5,
+          "qa": {
+            "visible": 174,
+            "partial_alpha": 0,
+            "colors": 3,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              14,
+              14,
+              50,
+              50
+            ]
+          },
+          "margin_px": 14,
+          "file": "frames/cracker-04.png"
+        },
+        {
+          "id": "cracker-05",
+          "start_ms": 248,
+          "duration_ms": 52,
+          "sample_ms": 274.0,
+          "qa": {
+            "visible": 149,
+            "partial_alpha": 0,
+            "colors": 2,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              13,
+              13,
+              51,
+              51
+            ]
+          },
+          "margin_px": 13,
+          "file": "frames/cracker-05.png"
+        }
+      ],
+      "duration_ms": [
+        45,
+        45,
+        53,
+        52,
+        53,
+        52
+      ],
+      "hit_frame": 2,
+      "dropped_tail_frames": 0,
+      "events": [
+        {
+          "at": 2,
+          "name": "hit",
+          "data": {
+            "impactMs": 90
+          }
+        }
+      ],
+      "seam": null,
+      "hit_on_60hz_tick": false
+    },
+    "hammer": {
+      "durationMs": 300,
+      "impactMs": 90,
+      "loop": false,
+      "frames": [
+        {
+          "id": "hammer-00",
+          "start_ms": 0,
+          "duration_ms": 45,
+          "sample_ms": 22.5,
+          "qa": {
+            "visible": 112,
+            "partial_alpha": 0,
+            "colors": 1,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              24,
+              24,
+              40,
+              40
+            ]
+          },
+          "margin_px": 24,
+          "file": "frames/hammer-00.png"
+        },
+        {
+          "id": "hammer-01",
+          "start_ms": 45,
+          "duration_ms": 45,
+          "sample_ms": 67.5,
+          "qa": {
+            "visible": 192,
+            "partial_alpha": 0,
+            "colors": 1,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              19,
+              19,
+              45,
+              45
+            ]
+          },
+          "margin_px": 19,
+          "file": "frames/hammer-01.png"
+        },
+        {
+          "id": "hammer-02",
+          "start_ms": 90,
+          "duration_ms": 53,
+          "sample_ms": 116.5,
+          "qa": {
+            "visible": 276,
+            "partial_alpha": 0,
+            "colors": 2,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              16,
+              16,
+              48,
+              48
+            ]
+          },
+          "margin_px": 16,
+          "file": "frames/hammer-02.png"
+        },
+        {
+          "id": "hammer-03",
+          "start_ms": 143,
+          "duration_ms": 52,
+          "sample_ms": 169.0,
+          "qa": {
+            "visible": 254,
+            "partial_alpha": 0,
+            "colors": 2,
+            "off_palette": 0,
+            "orphans": 5,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              13,
+              13,
+              51,
+              51
+            ]
+          },
+          "margin_px": 13,
+          "file": "frames/hammer-03.png"
+        },
+        {
+          "id": "hammer-04",
+          "start_ms": 195,
+          "duration_ms": 53,
+          "sample_ms": 221.5,
+          "qa": {
+            "visible": 187,
+            "partial_alpha": 0,
+            "colors": 2,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              13,
+              13,
+              51,
+              51
+            ]
+          },
+          "margin_px": 13,
+          "file": "frames/hammer-04.png"
+        },
+        {
+          "id": "hammer-05",
+          "start_ms": 248,
+          "duration_ms": 52,
+          "sample_ms": 274.0,
+          "qa": {
+            "visible": 174,
+            "partial_alpha": 0,
+            "colors": 2,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              12,
+              12,
+              52,
+              52
+            ]
+          },
+          "margin_px": 12,
+          "file": "frames/hammer-05.png"
+        }
+      ],
+      "duration_ms": [
+        45,
+        45,
+        53,
+        52,
+        53,
+        52
+      ],
+      "hit_frame": 2,
+      "dropped_tail_frames": 0,
+      "events": [
+        {
+          "at": 2,
+          "name": "hit",
+          "data": {
+            "impactMs": 90
+          }
+        }
+      ],
+      "seam": null,
+      "hit_on_60hz_tick": false
+    },
+    "fox": {
+      "durationMs": 300,
+      "impactMs": 90,
+      "loop": false,
+      "frames": [
+        {
+          "id": "fox-00",
+          "start_ms": 0,
+          "duration_ms": 45,
+          "sample_ms": 22.5,
+          "qa": {
+            "visible": 201,
+            "partial_alpha": 0,
+            "colors": 3,
+            "off_palette": 0,
+            "orphans": 4,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              20,
+              14,
+              42,
+              40
+            ]
+          },
+          "margin_px": 14,
+          "file": "frames/fox-00.png"
+        },
+        {
+          "id": "fox-01",
+          "start_ms": 45,
+          "duration_ms": 45,
+          "sample_ms": 67.5,
+          "qa": {
+            "visible": 294,
+            "partial_alpha": 0,
+            "colors": 3,
+            "off_palette": 0,
+            "orphans": 17,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              19,
+              15,
+              50,
+              45
+            ]
+          },
+          "margin_px": 14,
+          "file": "frames/fox-01.png"
+        },
+        {
+          "id": "fox-02",
+          "start_ms": 90,
+          "duration_ms": 53,
+          "sample_ms": 116.5,
+          "qa": {
+            "visible": 269,
+            "partial_alpha": 0,
+            "colors": 3,
+            "off_palette": 0,
+            "orphans": 18,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              15,
+              15,
+              50,
+              49
+            ]
+          },
+          "margin_px": 14,
+          "file": "frames/fox-02.png"
+        },
+        {
+          "id": "fox-03",
+          "start_ms": 143,
+          "duration_ms": 52,
+          "sample_ms": 169.0,
+          "qa": {
+            "visible": 349,
+            "partial_alpha": 0,
+            "colors": 3,
+            "off_palette": 0,
+            "orphans": 9,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              12,
+              12,
+              52,
+              52
+            ]
+          },
+          "margin_px": 12,
+          "file": "frames/fox-03.png"
+        },
+        {
+          "id": "fox-04",
+          "start_ms": 195,
+          "duration_ms": 53,
+          "sample_ms": 221.5,
+          "qa": {
+            "visible": 271,
+            "partial_alpha": 0,
+            "colors": 4,
+            "off_palette": 0,
+            "orphans": 4,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              12,
+              12,
+              52,
+              52
+            ]
+          },
+          "margin_px": 12,
+          "file": "frames/fox-04.png"
+        },
+        {
+          "id": "fox-05",
+          "start_ms": 248,
+          "duration_ms": 52,
+          "sample_ms": 274.0,
+          "qa": {
+            "visible": 195,
+            "partial_alpha": 0,
+            "colors": 3,
+            "off_palette": 0,
+            "orphans": 1,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              11,
+              11,
+              53,
+              53
+            ]
+          },
+          "margin_px": 11,
+          "file": "frames/fox-05.png"
+        }
+      ],
+      "duration_ms": [
+        45,
+        45,
+        53,
+        52,
+        53,
+        52
+      ],
+      "hit_frame": 2,
+      "dropped_tail_frames": 0,
+      "events": [
+        {
+          "at": 2,
+          "name": "hit",
+          "data": {
+            "impactMs": 90
+          }
+        }
+      ],
+      "seam": null,
+      "hit_on_60hz_tick": false
+    },
+    "venom": {
+      "durationMs": 300,
+      "impactMs": 90,
+      "loop": false,
+      "frames": [
+        {
+          "id": "venom-00",
+          "start_ms": 0,
+          "duration_ms": 45,
+          "sample_ms": 22.5,
+          "qa": {
+            "visible": 193,
+            "partial_alpha": 0,
+            "colors": 3,
+            "off_palette": 0,
+            "orphans": 4,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              20,
+              14,
+              42,
+              40
+            ]
+          },
+          "margin_px": 14,
+          "file": "frames/venom-00.png"
+        },
+        {
+          "id": "venom-01",
+          "start_ms": 45,
+          "duration_ms": 45,
+          "sample_ms": 67.5,
+          "qa": {
+            "visible": 319,
+            "partial_alpha": 0,
+            "colors": 3,
+            "off_palette": 0,
+            "orphans": 15,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              18,
+              15,
+              50,
+              46
+            ]
+          },
+          "margin_px": 14,
+          "file": "frames/venom-01.png"
+        },
+        {
+          "id": "venom-02",
+          "start_ms": 90,
+          "duration_ms": 53,
+          "sample_ms": 116.5,
+          "qa": {
+            "visible": 304,
+            "partial_alpha": 0,
+            "colors": 3,
+            "off_palette": 0,
+            "orphans": 17,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              14,
+              14,
+              50,
+              50
+            ]
+          },
+          "margin_px": 14,
+          "file": "frames/venom-02.png"
+        },
+        {
+          "id": "venom-03",
+          "start_ms": 143,
+          "duration_ms": 52,
+          "sample_ms": 169.0,
+          "qa": {
+            "visible": 367,
+            "partial_alpha": 0,
+            "colors": 3,
+            "off_palette": 0,
+            "orphans": 10,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              12,
+              12,
+              52,
+              52
+            ]
+          },
+          "margin_px": 12,
+          "file": "frames/venom-03.png"
+        },
+        {
+          "id": "venom-04",
+          "start_ms": 195,
+          "duration_ms": 53,
+          "sample_ms": 221.5,
+          "qa": {
+            "visible": 282,
+            "partial_alpha": 0,
+            "colors": 4,
+            "off_palette": 0,
+            "orphans": 4,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              11,
+              11,
+              53,
+              53
+            ]
+          },
+          "margin_px": 11,
+          "file": "frames/venom-04.png"
+        },
+        {
+          "id": "venom-05",
+          "start_ms": 248,
+          "duration_ms": 52,
+          "sample_ms": 274.0,
+          "qa": {
+            "visible": 202,
+            "partial_alpha": 0,
+            "colors": 3,
+            "off_palette": 0,
+            "orphans": 1,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              10,
+              10,
+              54,
+              54
+            ]
+          },
+          "margin_px": 10,
+          "file": "frames/venom-05.png"
+        }
+      ],
+      "duration_ms": [
+        45,
+        45,
+        53,
+        52,
+        53,
+        52
+      ],
+      "hit_frame": 2,
+      "dropped_tail_frames": 0,
+      "events": [
+        {
+          "at": 2,
+          "name": "hit",
+          "data": {
+            "impactMs": 90
+          }
+        }
+      ],
+      "seam": null,
+      "hit_on_60hz_tick": false
+    },
+    "arrow": {
+      "durationMs": 300,
+      "impactMs": 90,
+      "loop": false,
+      "frames": [
+        {
+          "id": "arrow-00",
+          "start_ms": 0,
+          "duration_ms": 45,
+          "sample_ms": 22.5,
+          "qa": {
+            "visible": 185,
+            "partial_alpha": 0,
+            "colors": 3,
+            "off_palette": 0,
+            "orphans": 4,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              20,
+              14,
+              42,
+              40
+            ]
+          },
+          "margin_px": 14,
+          "file": "frames/arrow-00.png"
+        },
+        {
+          "id": "arrow-01",
+          "start_ms": 45,
+          "duration_ms": 45,
+          "sample_ms": 67.5,
+          "qa": {
+            "visible": 280,
+            "partial_alpha": 0,
+            "colors": 3,
+            "off_palette": 0,
+            "orphans": 19,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              20,
+              15,
+              50,
+              44
+            ]
+          },
+          "margin_px": 14,
+          "file": "frames/arrow-01.png"
+        },
+        {
+          "id": "arrow-02",
+          "start_ms": 90,
+          "duration_ms": 53,
+          "sample_ms": 116.5,
+          "qa": {
+            "visible": 297,
+            "partial_alpha": 0,
+            "colors": 3,
+            "off_palette": 0,
+            "orphans": 15,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              16,
+              15,
+              50,
+              48
+            ]
+          },
+          "margin_px": 14,
+          "file": "frames/arrow-02.png"
+        },
+        {
+          "id": "arrow-03",
+          "start_ms": 143,
+          "duration_ms": 52,
+          "sample_ms": 169.0,
+          "qa": {
+            "visible": 285,
+            "partial_alpha": 0,
+            "colors": 3,
+            "off_palette": 0,
+            "orphans": 11,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              14,
+              14,
+              50,
+              50
+            ]
+          },
+          "margin_px": 14,
+          "file": "frames/arrow-03.png"
+        },
+        {
+          "id": "arrow-04",
+          "start_ms": 195,
+          "duration_ms": 53,
+          "sample_ms": 221.5,
+          "qa": {
+            "visible": 249,
+            "partial_alpha": 0,
+            "colors": 3,
+            "off_palette": 0,
+            "orphans": 4,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              14,
+              14,
+              50,
+              50
+            ]
+          },
+          "margin_px": 14,
+          "file": "frames/arrow-04.png"
+        },
+        {
+          "id": "arrow-05",
+          "start_ms": 248,
+          "duration_ms": 52,
+          "sample_ms": 274.0,
+          "qa": {
+            "visible": 180,
+            "partial_alpha": 0,
+            "colors": 3,
+            "off_palette": 0,
+            "orphans": 1,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              13,
+              13,
+              51,
+              51
+            ]
+          },
+          "margin_px": 13,
+          "file": "frames/arrow-05.png"
+        }
+      ],
+      "duration_ms": [
+        45,
+        45,
+        53,
+        52,
+        53,
+        52
+      ],
+      "hit_frame": 2,
+      "dropped_tail_frames": 0,
+      "events": [
+        {
+          "at": 2,
+          "name": "hit",
+          "data": {
+            "impactMs": 90
+          }
+        }
+      ],
+      "seam": null,
+      "hit_on_60hz_tick": false
+    },
+    "tide": {
+      "durationMs": 300,
+      "impactMs": 90,
+      "loop": false,
+      "frames": [
+        {
+          "id": "tide-00",
+          "start_ms": 0,
+          "duration_ms": 45,
+          "sample_ms": 22.5,
+          "qa": {
+            "visible": 185,
+            "partial_alpha": 0,
+            "colors": 3,
+            "off_palette": 0,
+            "orphans": 4,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              20,
+              14,
+              42,
+              40
+            ]
+          },
+          "margin_px": 14,
+          "file": "frames/tide-00.png"
+        },
+        {
+          "id": "tide-01",
+          "start_ms": 45,
+          "duration_ms": 45,
+          "sample_ms": 67.5,
+          "qa": {
+            "visible": 306,
+            "partial_alpha": 0,
+            "colors": 3,
+            "off_palette": 0,
+            "orphans": 17,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              19,
+              15,
+              50,
+              45
+            ]
+          },
+          "margin_px": 14,
+          "file": "frames/tide-01.png"
+        },
+        {
+          "id": "tide-02",
+          "start_ms": 90,
+          "duration_ms": 53,
+          "sample_ms": 116.5,
+          "qa": {
+            "visible": 283,
+            "partial_alpha": 0,
+            "colors": 3,
+            "off_palette": 0,
+            "orphans": 15,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              16,
+              15,
+              50,
+              48
+            ]
+          },
+          "margin_px": 14,
+          "file": "frames/tide-02.png"
+        },
+        {
+          "id": "tide-03",
+          "start_ms": 143,
+          "duration_ms": 52,
+          "sample_ms": 169.0,
+          "qa": {
+            "visible": 326,
+            "partial_alpha": 0,
+            "colors": 3,
+            "off_palette": 0,
+            "orphans": 9,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              13,
+              13,
+              51,
+              51
+            ]
+          },
+          "margin_px": 13,
+          "file": "frames/tide-03.png"
+        },
+        {
+          "id": "tide-04",
+          "start_ms": 195,
+          "duration_ms": 53,
+          "sample_ms": 221.5,
+          "qa": {
+            "visible": 268,
+            "partial_alpha": 0,
+            "colors": 4,
+            "off_palette": 0,
+            "orphans": 4,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              13,
+              13,
+              51,
+              51
+            ]
+          },
+          "margin_px": 13,
+          "file": "frames/tide-04.png"
+        },
+        {
+          "id": "tide-05",
+          "start_ms": 248,
+          "duration_ms": 52,
+          "sample_ms": 274.0,
+          "qa": {
+            "visible": 189,
+            "partial_alpha": 0,
+            "colors": 3,
+            "off_palette": 0,
+            "orphans": 1,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              12,
+              12,
+              52,
+              52
+            ]
+          },
+          "margin_px": 12,
+          "file": "frames/tide-05.png"
+        }
+      ],
+      "duration_ms": [
+        45,
+        45,
+        53,
+        52,
+        53,
+        52
+      ],
+      "hit_frame": 2,
+      "dropped_tail_frames": 0,
+      "events": [
+        {
+          "at": 2,
+          "name": "hit",
+          "data": {
+            "impactMs": 90
+          }
+        }
+      ],
+      "seam": null,
+      "hit_on_60hz_tick": false
+    },
+    "flame": {
+      "durationMs": 300,
+      "impactMs": 90,
+      "loop": false,
+      "frames": [
+        {
+          "id": "flame-00",
+          "start_ms": 0,
+          "duration_ms": 45,
+          "sample_ms": 22.5,
+          "qa": {
+            "visible": 201,
+            "partial_alpha": 0,
+            "colors": 3,
+            "off_palette": 0,
+            "orphans": 4,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              20,
+              14,
+              42,
+              40
+            ]
+          },
+          "margin_px": 14,
+          "file": "frames/flame-00.png"
+        },
+        {
+          "id": "flame-01",
+          "start_ms": 45,
+          "duration_ms": 45,
+          "sample_ms": 67.5,
+          "qa": {
+            "visible": 294,
+            "partial_alpha": 0,
+            "colors": 3,
+            "off_palette": 0,
+            "orphans": 17,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              19,
+              15,
+              50,
+              45
+            ]
+          },
+          "margin_px": 14,
+          "file": "frames/flame-01.png"
+        },
+        {
+          "id": "flame-02",
+          "start_ms": 90,
+          "duration_ms": 53,
+          "sample_ms": 116.5,
+          "qa": {
+            "visible": 267,
+            "partial_alpha": 0,
+            "colors": 3,
+            "off_palette": 0,
+            "orphans": 18,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              15,
+              15,
+              50,
+              49
+            ]
+          },
+          "margin_px": 14,
+          "file": "frames/flame-02.png"
+        },
+        {
+          "id": "flame-03",
+          "start_ms": 143,
+          "duration_ms": 52,
+          "sample_ms": 169.0,
+          "qa": {
+            "visible": 341,
+            "partial_alpha": 0,
+            "colors": 3,
+            "off_palette": 0,
+            "orphans": 9,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              12,
+              12,
+              52,
+              52
+            ]
+          },
+          "margin_px": 12,
+          "file": "frames/flame-03.png"
+        },
+        {
+          "id": "flame-04",
+          "start_ms": 195,
+          "duration_ms": 53,
+          "sample_ms": 221.5,
+          "qa": {
+            "visible": 262,
+            "partial_alpha": 0,
+            "colors": 3,
+            "off_palette": 0,
+            "orphans": 4,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              12,
+              12,
+              52,
+              52
+            ]
+          },
+          "margin_px": 12,
+          "file": "frames/flame-04.png"
+        },
+        {
+          "id": "flame-05",
+          "start_ms": 248,
+          "duration_ms": 52,
+          "sample_ms": 274.0,
+          "qa": {
+            "visible": 189,
+            "partial_alpha": 0,
+            "colors": 3,
+            "off_palette": 0,
+            "orphans": 1,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              11,
+              11,
+              53,
+              53
+            ]
+          },
+          "margin_px": 11,
+          "file": "frames/flame-05.png"
+        }
+      ],
+      "duration_ms": [
+        45,
+        45,
+        53,
+        52,
+        53,
+        52
+      ],
+      "hit_frame": 2,
+      "dropped_tail_frames": 0,
+      "events": [
+        {
+          "at": 2,
+          "name": "hit",
+          "data": {
+            "impactMs": 90
+          }
+        }
+      ],
+      "seam": null,
+      "hit_on_60hz_tick": false
+    },
+    "thunder": {
+      "durationMs": 300,
+      "impactMs": 90,
+      "loop": false,
+      "frames": [
+        {
+          "id": "thunder-00",
+          "start_ms": 0,
+          "duration_ms": 45,
+          "sample_ms": 22.5,
+          "qa": {
+            "visible": 120,
+            "partial_alpha": 0,
+            "colors": 1,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              24,
+              24,
+              40,
+              40
+            ]
+          },
+          "margin_px": 24,
+          "file": "frames/thunder-00.png"
+        },
+        {
+          "id": "thunder-01",
+          "start_ms": 45,
+          "duration_ms": 45,
+          "sample_ms": 67.5,
+          "qa": {
+            "visible": 208,
+            "partial_alpha": 0,
+            "colors": 1,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              18,
+              18,
+              46,
+              46
+            ]
+          },
+          "margin_px": 18,
+          "file": "frames/thunder-01.png"
+        },
+        {
+          "id": "thunder-02",
+          "start_ms": 90,
+          "duration_ms": 53,
+          "sample_ms": 116.5,
+          "qa": {
+            "visible": 293,
+            "partial_alpha": 0,
+            "colors": 2,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              14,
+              14,
+              50,
+              50
+            ]
+          },
+          "margin_px": 14,
+          "file": "frames/thunder-02.png"
+        },
+        {
+          "id": "thunder-03",
+          "start_ms": 143,
+          "duration_ms": 52,
+          "sample_ms": 169.0,
+          "qa": {
+            "visible": 267,
+            "partial_alpha": 0,
+            "colors": 2,
+            "off_palette": 0,
+            "orphans": 4,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              12,
+              12,
+              52,
+              52
+            ]
+          },
+          "margin_px": 12,
+          "file": "frames/thunder-03.png"
+        },
+        {
+          "id": "thunder-04",
+          "start_ms": 195,
+          "duration_ms": 53,
+          "sample_ms": 221.5,
+          "qa": {
+            "visible": 213,
+            "partial_alpha": 0,
+            "colors": 2,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              11,
+              11,
+              53,
+              53
+            ]
+          },
+          "margin_px": 11,
+          "file": "frames/thunder-04.png"
+        },
+        {
+          "id": "thunder-05",
+          "start_ms": 248,
+          "duration_ms": 52,
+          "sample_ms": 274.0,
+          "qa": {
+            "visible": 189,
+            "partial_alpha": 0,
+            "colors": 2,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              10,
+              10,
+              54,
+              54
+            ]
+          },
+          "margin_px": 10,
+          "file": "frames/thunder-05.png"
+        }
+      ],
+      "duration_ms": [
+        45,
+        45,
+        53,
+        52,
+        53,
+        52
+      ],
+      "hit_frame": 2,
+      "dropped_tail_frames": 0,
+      "events": [
+        {
+          "at": 2,
+          "name": "hit",
+          "data": {
+            "impactMs": 90
+          }
+        }
+      ],
+      "seam": null,
+      "hit_on_60hz_tick": false
+    },
+    "rope": {
+      "durationMs": 300,
+      "impactMs": 90,
+      "loop": false,
+      "frames": [
+        {
+          "id": "rope-00",
+          "start_ms": 0,
+          "duration_ms": 45,
+          "sample_ms": 22.5,
+          "qa": {
+            "visible": 112,
+            "partial_alpha": 0,
+            "colors": 1,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              24,
+              24,
+              40,
+              40
+            ]
+          },
+          "margin_px": 24,
+          "file": "frames/cracker-00.png"
+        },
+        {
+          "id": "rope-01",
+          "start_ms": 45,
+          "duration_ms": 45,
+          "sample_ms": 67.5,
+          "qa": {
+            "visible": 168,
+            "partial_alpha": 0,
+            "colors": 1,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              20,
+              20,
+              44,
+              44
+            ]
+          },
+          "margin_px": 20,
+          "file": "frames/cracker-01.png"
+        },
+        {
+          "id": "rope-02",
+          "start_ms": 90,
+          "duration_ms": 53,
+          "sample_ms": 116.5,
+          "qa": {
+            "visible": 231,
+            "partial_alpha": 0,
+            "colors": 2,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              16,
+              16,
+              48,
+              48
+            ]
+          },
+          "margin_px": 16,
+          "file": "frames/rope-02.png"
+        },
+        {
+          "id": "rope-03",
+          "start_ms": 143,
+          "duration_ms": 52,
+          "sample_ms": 169.0,
+          "qa": {
+            "visible": 239,
+            "partial_alpha": 0,
+            "colors": 2,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              14,
+              14,
+              50,
+              50
+            ]
+          },
+          "margin_px": 14,
+          "file": "frames/rope-03.png"
+        },
+        {
+          "id": "rope-04",
+          "start_ms": 195,
+          "duration_ms": 53,
+          "sample_ms": 221.5,
+          "qa": {
+            "visible": 181,
+            "partial_alpha": 0,
+            "colors": 1,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              14,
+              14,
+              50,
+              50
+            ]
+          },
+          "margin_px": 14,
+          "file": "frames/rope-04.png"
+        },
+        {
+          "id": "rope-05",
+          "start_ms": 248,
+          "duration_ms": 52,
+          "sample_ms": 274.0,
+          "qa": {
+            "visible": 151,
+            "partial_alpha": 0,
+            "colors": 2,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              13,
+              13,
+              51,
+              51
+            ]
+          },
+          "margin_px": 13,
+          "file": "frames/rope-05.png"
+        }
+      ],
+      "duration_ms": [
+        45,
+        45,
+        53,
+        52,
+        53,
+        52
+      ],
+      "hit_frame": 2,
+      "dropped_tail_frames": 0,
+      "events": [
+        {
+          "at": 2,
+          "name": "hit",
+          "data": {
+            "impactMs": 90
+          }
+        }
+      ],
+      "seam": null,
+      "hit_on_60hz_tick": false
+    },
+    "warning": {
+      "durationMs": 300,
+      "impactMs": 90,
+      "loop": false,
+      "frames": [
+        {
+          "id": "warning-00",
+          "start_ms": 0,
+          "duration_ms": 45,
+          "sample_ms": 22.5,
+          "qa": {
+            "visible": 112,
+            "partial_alpha": 0,
+            "colors": 1,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              24,
+              24,
+              40,
+              40
+            ]
+          },
+          "margin_px": 24,
+          "file": "frames/hammer-00.png"
+        },
+        {
+          "id": "warning-01",
+          "start_ms": 45,
+          "duration_ms": 45,
+          "sample_ms": 67.5,
+          "qa": {
+            "visible": 192,
+            "partial_alpha": 0,
+            "colors": 1,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              19,
+              19,
+              45,
+              45
+            ]
+          },
+          "margin_px": 19,
+          "file": "frames/hammer-01.png"
+        },
+        {
+          "id": "warning-02",
+          "start_ms": 90,
+          "duration_ms": 53,
+          "sample_ms": 116.5,
+          "qa": {
+            "visible": 235,
+            "partial_alpha": 0,
+            "colors": 2,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              16,
+              16,
+              48,
+              48
+            ]
+          },
+          "margin_px": 16,
+          "file": "frames/warning-02.png"
+        },
+        {
+          "id": "warning-03",
+          "start_ms": 143,
+          "duration_ms": 52,
+          "sample_ms": 169.0,
+          "qa": {
+            "visible": 245,
+            "partial_alpha": 0,
+            "colors": 2,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              13,
+              13,
+              51,
+              51
+            ]
+          },
+          "margin_px": 13,
+          "file": "frames/warning-03.png"
+        },
+        {
+          "id": "warning-04",
+          "start_ms": 195,
+          "duration_ms": 53,
+          "sample_ms": 221.5,
+          "qa": {
+            "visible": 187,
+            "partial_alpha": 0,
+            "colors": 2,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              13,
+              13,
+              51,
+              51
+            ]
+          },
+          "margin_px": 13,
+          "file": "frames/warning-04.png"
+        },
+        {
+          "id": "warning-05",
+          "start_ms": 248,
+          "duration_ms": 52,
+          "sample_ms": 274.0,
+          "qa": {
+            "visible": 169,
+            "partial_alpha": 0,
+            "colors": 1,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              12,
+              12,
+              52,
+              52
+            ]
+          },
+          "margin_px": 12,
+          "file": "frames/warning-05.png"
+        }
+      ],
+      "duration_ms": [
+        45,
+        45,
+        53,
+        52,
+        53,
+        52
+      ],
+      "hit_frame": 2,
+      "dropped_tail_frames": 0,
+      "events": [
+        {
+          "at": 2,
+          "name": "hit",
+          "data": {
+            "impactMs": 90
+          }
+        }
+      ],
+      "seam": null,
+      "hit_on_60hz_tick": false
+    },
+    "break": {
+      "durationMs": 300,
+      "impactMs": 90,
+      "loop": false,
+      "frames": [
+        {
+          "id": "break-00",
+          "start_ms": 0,
+          "duration_ms": 45,
+          "sample_ms": 22.5,
+          "qa": {
+            "visible": 128,
+            "partial_alpha": 0,
+            "colors": 1,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              24,
+              24,
+              40,
+              40
+            ]
+          },
+          "margin_px": 24,
+          "file": "frames/break-00.png"
+        },
+        {
+          "id": "break-01",
+          "start_ms": 45,
+          "duration_ms": 45,
+          "sample_ms": 67.5,
+          "qa": {
+            "visible": 180,
+            "partial_alpha": 0,
+            "colors": 1,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              19,
+              19,
+              45,
+              45
+            ]
+          },
+          "margin_px": 19,
+          "file": "frames/break-01.png"
+        },
+        {
+          "id": "break-02",
+          "start_ms": 90,
+          "duration_ms": 53,
+          "sample_ms": 116.5,
+          "qa": {
+            "visible": 272,
+            "partial_alpha": 0,
+            "colors": 2,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              15,
+              15,
+              49,
+              49
+            ]
+          },
+          "margin_px": 15,
+          "file": "frames/break-02.png"
+        },
+        {
+          "id": "break-03",
+          "start_ms": 143,
+          "duration_ms": 52,
+          "sample_ms": 169.0,
+          "qa": {
+            "visible": 275,
+            "partial_alpha": 0,
+            "colors": 2,
+            "off_palette": 0,
+            "orphans": 3,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              12,
+              12,
+              52,
+              52
+            ]
+          },
+          "margin_px": 12,
+          "file": "frames/break-03.png"
+        },
+        {
+          "id": "break-04",
+          "start_ms": 195,
+          "duration_ms": 53,
+          "sample_ms": 221.5,
+          "qa": {
+            "visible": 215,
+            "partial_alpha": 0,
+            "colors": 2,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              12,
+              12,
+              52,
+              52
+            ]
+          },
+          "margin_px": 12,
+          "file": "frames/break-04.png"
+        },
+        {
+          "id": "break-05",
+          "start_ms": 248,
+          "duration_ms": 52,
+          "sample_ms": 274.0,
+          "qa": {
+            "visible": 184,
+            "partial_alpha": 0,
+            "colors": 2,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              11,
+              11,
+              53,
+              53
+            ]
+          },
+          "margin_px": 11,
+          "file": "frames/break-05.png"
+        }
+      ],
+      "duration_ms": [
+        45,
+        45,
+        53,
+        52,
+        53,
+        52
+      ],
+      "hit_frame": 2,
+      "dropped_tail_frames": 0,
+      "events": [
+        {
+          "at": 2,
+          "name": "hit",
+          "data": {
+            "impactMs": 90
+          }
+        }
+      ],
+      "seam": null,
+      "hit_on_60hz_tick": false
+    },
+    "cleanse": {
+      "durationMs": 300,
+      "impactMs": 90,
+      "loop": false,
+      "frames": [
+        {
+          "id": "cleanse-00",
+          "start_ms": 0,
+          "duration_ms": 45,
+          "sample_ms": 22.5,
+          "qa": {
+            "visible": 120,
+            "partial_alpha": 0,
+            "colors": 1,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              24,
+              24,
+              40,
+              40
+            ]
+          },
+          "margin_px": 24,
+          "file": "frames/thunder-00.png"
+        },
+        {
+          "id": "cleanse-01",
+          "start_ms": 45,
+          "duration_ms": 45,
+          "sample_ms": 67.5,
+          "qa": {
+            "visible": 208,
+            "partial_alpha": 0,
+            "colors": 1,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              18,
+              18,
+              46,
+              46
+            ]
+          },
+          "margin_px": 18,
+          "file": "frames/thunder-01.png"
+        },
+        {
+          "id": "cleanse-02",
+          "start_ms": 90,
+          "duration_ms": 53,
+          "sample_ms": 116.5,
+          "qa": {
+            "visible": 255,
+            "partial_alpha": 0,
+            "colors": 2,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              14,
+              14,
+              50,
+              50
+            ]
+          },
+          "margin_px": 14,
+          "file": "frames/cleanse-02.png"
+        },
+        {
+          "id": "cleanse-03",
+          "start_ms": 143,
+          "duration_ms": 52,
+          "sample_ms": 169.0,
+          "qa": {
+            "visible": 274,
+            "partial_alpha": 0,
+            "colors": 2,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              12,
+              12,
+              52,
+              52
+            ]
+          },
+          "margin_px": 12,
+          "file": "frames/cleanse-03.png"
+        },
+        {
+          "id": "cleanse-04",
+          "start_ms": 195,
+          "duration_ms": 53,
+          "sample_ms": 221.5,
+          "qa": {
+            "visible": 226,
+            "partial_alpha": 0,
+            "colors": 2,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              11,
+              11,
+              53,
+              53
+            ]
+          },
+          "margin_px": 11,
+          "file": "frames/cleanse-04.png"
+        },
+        {
+          "id": "cleanse-05",
+          "start_ms": 248,
+          "duration_ms": 52,
+          "sample_ms": 274.0,
+          "qa": {
+            "visible": 184,
+            "partial_alpha": 0,
+            "colors": 2,
+            "off_palette": 0,
+            "orphans": 0,
+            "l_corners": null,
+            "outline_gaps": null,
+            "bbox": [
+              10,
+              10,
+              54,
+              54
+            ]
+          },
+          "margin_px": 10,
+          "file": "frames/cleanse-05.png"
+        }
+      ],
+      "duration_ms": [
+        45,
+        45,
+        53,
+        52,
+        53,
+        52
+      ],
+      "hit_frame": 2,
+      "dropped_tail_frames": 0,
+      "events": [
+        {
+          "at": 2,
+          "name": "hit",
+          "data": {
+            "impactMs": 90
+          }
+        }
+      ],
+      "seam": null,
+      "hit_on_60hz_tick": false
+    }
+  },
+  "arcs": [
+    {
+      "effect": "fox",
+      "hit_frame": 2,
+      "arc_complete_frame": 2,
+      "progress": [
+        0.578125,
+        0.984375,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "effect": "venom",
+      "hit_frame": 2,
+      "arc_complete_frame": 2,
+      "progress": [
+        0.578125,
+        0.984375,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "effect": "arrow",
+      "hit_frame": 2,
+      "arc_complete_frame": 2,
+      "progress": [
+        0.578125,
+        0.984375,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "effect": "tide",
+      "hit_frame": 2,
+      "arc_complete_frame": 2,
+      "progress": [
+        0.578125,
+        0.984375,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "effect": "flame",
+      "hit_frame": 2,
+      "arc_complete_frame": 2,
+      "progress": [
+        0.578125,
+        0.984375,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  ],
+  "margin_failures": [],
+  "build_clips": null,
+  "runtime": null,
+  "review": {
+    "cracker": "review/cracker.png",
+    "hammer": "review/hammer.png",
+    "fox": "review/fox.png",
+    "venom": "review/venom.png",
+    "arrow": "review/arrow.png",
+    "tide": "review/tide.png",
+    "flame": "review/flame.png",
+    "thunder": "review/thunder.png",
+    "rope": "review/rope.png",
+    "warning": "review/warning.png",
+    "break": "review/break.png",
+    "cleanse": "review/cleanse.png"
+  },
+  "qa": {
+    "status": "pass",
+    "method": "fx_build: frames cut at impactMs and sampled mid-frame; codeart_core.qa_pixels per frame against the spec palette (pixel route); slash head progress at each frame; forge_core.seam_report on loops; transparent margin; optional build_animation_clips and fx_verify.mjs runs",
+    "notProven": [
+      "Readability and impact at game scale and in motion: look at review/*.png and play the clips.",
+      "That the effect suits the move it accompanies; the checks prove timing and palette only.",
+      "build_animation_clips was not run (--build-clips not given)."
+    ],
+    "checks": [
+      {
+        "id": "partial_alpha",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "off_palette",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "outline_gaps",
+        "status": "skipped",
+        "value": null,
+        "threshold": 0
+      },
+      {
+        "id": "l_corners",
+        "status": "skipped",
+        "value": null,
+        "threshold": 10
+      },
+      {
+        "id": "arc_on_hit",
+        "status": "pass",
+        "value": [],
+        "threshold": "slash head completes on the hit frame"
+      },
+      {
+        "id": "margins",
+        "status": "pass",
+        "value": 0,
+        "threshold": 1
+      },
+      {
+        "id": "timing",
+        "status": "pass",
+        "value": {
+          "cracker": 300,
+          "hammer": 300,
+          "fox": 300,
+          "venom": 300,
+          "arrow": 300,
+          "tide": 300,
+          "flame": 300,
+          "thunder": 300,
+          "rope": 300,
+          "warning": 300,
+          "break": 300,
+          "cleanse": 300
+        },
+        "threshold": {
+          "cracker": 300,
+          "hammer": 300,
+          "fox": 300,
+          "venom": 300,
+          "arrow": 300,
+          "tide": 300,
+          "flame": 300,
+          "thunder": 300,
+          "rope": 300,
+          "warning": 300,
+          "break": 300,
+          "cleanse": 300
+        }
+      },
+      {
+        "id": "build_clips",
+        "status": "skipped",
+        "value": null,
+        "threshold": 0
+      },
+      {
+        "id": "runtime_verify",
+        "status": "skipped",
+        "value": null,
+        "threshold": "pass"
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../effects.json",
+        "sha256": "9e3eecdd3d14f8cd2cc264854c76e5d2865f477aa2e34629b180ec157ad4101e",
+        "bytes": 11068
+      }
+    ],
+    "outputs": [
+      {
+        "path": "frames/cracker-00.png",
+        "sha256": "40eef45b403cef07bb32988cb9053350250c997d5457bc5697ad63c7beb29fd9",
+        "bytes": 217
+      },
+      {
+        "path": "frames/cracker-01.png",
+        "sha256": "8729daebf40324fd3534a64fee250fa3913619b0ce8b4ab28c069ba5b5c494e6",
+        "bytes": 253
+      },
+      {
+        "path": "frames/cracker-02.png",
+        "sha256": "01caa46ac2acdad289983aa8b9c45b15c65887b28a3715edd3675a92c500263d",
+        "bytes": 322
+      },
+      {
+        "path": "frames/cracker-03.png",
+        "sha256": "303acb573898ab9dbe288dd9c22ff7262a13d1c9467412044ec2bddf98a720c8",
+        "bytes": 346
+      },
+      {
+        "path": "frames/cracker-04.png",
+        "sha256": "b82d4ac6c82e371598f178daf3e1000902b23811adfefb2f263716a4877e9445",
+        "bytes": 328
+      },
+      {
+        "path": "frames/cracker-05.png",
+        "sha256": "74a9833186c88a1e8c5a89b395a754c685d8208a601d1904ad6122379c4ee322",
+        "bytes": 285
+      },
+      {
+        "path": "frames/hammer-00.png",
+        "sha256": "58d6a4d53548edef4c1b3a49637ad351fe0e1d330da5e77e5dccfdb4d000d560",
+        "bytes": 214
+      },
+      {
+        "path": "frames/hammer-01.png",
+        "sha256": "2821b62a994d97b2242c52871f78c98202b5b22d7efc2d8d1d48b11e987f80a4",
+        "bytes": 251
+      },
+      {
+        "path": "frames/hammer-02.png",
+        "sha256": "cb65f16abe8a14a0e5b3f70aa79c5e272c8b2b49c4bb958aba551c523fd3e95f",
+        "bytes": 389
+      },
+      {
+        "path": "frames/hammer-03.png",
+        "sha256": "095a93885e03a455691329d14cb7db26814763576b766571c3e291d42c59792a",
+        "bytes": 375
+      },
+      {
+        "path": "frames/hammer-04.png",
+        "sha256": "254b8f451867e06feaf935d1c709cfbad70d7b939fbb21b3a2a8cf36d039468d",
+        "bytes": 317
+      },
+      {
+        "path": "frames/hammer-05.png",
+        "sha256": "347978177ac9fccd1f9a10471115a87ad53c54aabaabf7785cdace2ed1ab1aa3",
+        "bytes": 321
+      },
+      {
+        "path": "frames/fox-00.png",
+        "sha256": "9f0ca021fab72bc86949a0f57c90b2c94ea6404c401e620205ef097a3521b2f0",
+        "bytes": 341
+      },
+      {
+        "path": "frames/fox-01.png",
+        "sha256": "3d182f18942f6c0eaa0db668a37d44520bdf70dc3cb7bc765f2326f5a20306ef",
+        "bytes": 430
+      },
+      {
+        "path": "frames/fox-02.png",
+        "sha256": "fc9c4931f9478e29f646ba100ad9090ad4d6cb209564c45c32511cab2c7be863",
+        "bytes": 448
+      },
+      {
+        "path": "frames/fox-03.png",
+        "sha256": "39914f62edd15d52e8cb39c15a4289b45f50dd73fbab2f36e25b8a42f04cc3d8",
+        "bytes": 522
+      },
+      {
+        "path": "frames/fox-04.png",
+        "sha256": "28d7d5efe9c2ffb7c21288f4caf87263308c9da22e6a3f9e12c238b80d3d749c",
+        "bytes": 469
+      },
+      {
+        "path": "frames/fox-05.png",
+        "sha256": "a5f0eaaa6b3f059d19870a49b710a1dacb3aff85adc80c2182610c10959b4613",
+        "bytes": 348
+      },
+      {
+        "path": "frames/venom-00.png",
+        "sha256": "45bed5316069ce9061712ace400e1bcf8ea7d331d55b83ac4811c2989823905f",
+        "bytes": 343
+      },
+      {
+        "path": "frames/venom-01.png",
+        "sha256": "b965944e11b7dd984ef65f6e30e67daa360bbd60986b74dc2435bbb3305b514c",
+        "bytes": 428
+      },
+      {
+        "path": "frames/venom-02.png",
+        "sha256": "60c5f67f6d508d0e1ff319e7d6d19cde48b5848957ee6748f00d24ca75c8155f",
+        "bytes": 462
+      },
+      {
+        "path": "frames/venom-03.png",
+        "sha256": "e0e64ef362ef9233946da477b8d688daf3de98e9804fc573532b8f3665375e01",
+        "bytes": 528
+      },
+      {
+        "path": "frames/venom-04.png",
+        "sha256": "4ac40e55bbe753311833437a2ff6828190d78f77c1cfd21b5dd03838c3a1ce19",
+        "bytes": 469
+      },
+      {
+        "path": "frames/venom-05.png",
+        "sha256": "84c19c7c3a538f22a368bcf84f42fde816545946eeb92eb51c3125d2bee002e1",
+        "bytes": 355
+      },
+      {
+        "path": "frames/arrow-00.png",
+        "sha256": "ed6879c93f71797b70f296cf6a24c8af47352c44c5a6eb74e2991bc2c6faf1a7",
+        "bytes": 355
+      },
+      {
+        "path": "frames/arrow-01.png",
+        "sha256": "ff120ad8a9f0e32f8d2b45651ed3107b7ba6677048e76d892f9fc91ae1d117cd",
+        "bytes": 445
+      },
+      {
+        "path": "frames/arrow-02.png",
+        "sha256": "93b40a32f3117ab8dcae7df7f10305a25a32c6fc090d10e1fbe8d811478c6904",
+        "bytes": 461
+      },
+      {
+        "path": "frames/arrow-03.png",
+        "sha256": "d1f61e36610c43e0c6ddb2c093a841d30aacb7daeceaac8e01e7835371d5b614",
+        "bytes": 504
+      },
+      {
+        "path": "frames/arrow-04.png",
+        "sha256": "343ab2c08f82b51d781c4e9c46767b3a2f3eb9fff0214ba5cf42f1a67af3a33c",
+        "bytes": 459
+      },
+      {
+        "path": "frames/arrow-05.png",
+        "sha256": "932d38647eda69141f0d6e927df88a054f61fbe46a3a9825e1d34fd7bff3fc65",
+        "bytes": 361
+      },
+      {
+        "path": "frames/tide-00.png",
+        "sha256": "48c691103138d5abaef487896cfd2b0c65fdf0d5f88f4315113ff65235f25ec0",
+        "bytes": 336
+      },
+      {
+        "path": "frames/tide-01.png",
+        "sha256": "e20677616a1ddc1fcc0760f7bc699221be698f29c6f82ba94cecbb0831fa177e",
+        "bytes": 434
+      },
+      {
+        "path": "frames/tide-02.png",
+        "sha256": "74cbc9f8f0dd9ff723a4ffeddcc7cf0abdb256c77ff95b4d4c6545a7aa7bd61d",
+        "bytes": 460
+      },
+      {
+        "path": "frames/tide-03.png",
+        "sha256": "24ad87b924a6ac2b2651c1fa39d21e580a4115fb146d626fe5754a2c69a26235",
+        "bytes": 510
+      },
+      {
+        "path": "frames/tide-04.png",
+        "sha256": "0b725d2b9d26d5605d0f0dbb85287d326fe359b91eb657261d4a51f48e7e8bd2",
+        "bytes": 460
+      },
+      {
+        "path": "frames/tide-05.png",
+        "sha256": "78649def337415aa061ccd7393779a1d2b4cd77570f4886d45d0795ba6fc1878",
+        "bytes": 352
+      },
+      {
+        "path": "frames/flame-00.png",
+        "sha256": "99a26796c3af8f5ec5430e1a57f49338f4aecb66234a63d65173c5c11f10c644",
+        "bytes": 337
+      },
+      {
+        "path": "frames/flame-01.png",
+        "sha256": "9c2f5c4bf171d25f2bfeb54fd10a0b6e1d42f000c0c6ebe4038f4776766d0dbd",
+        "bytes": 440
+      },
+      {
+        "path": "frames/flame-02.png",
+        "sha256": "f2952b75089182e9666328b7e6ab6528ee3451cbbdd1060953a42c2a7b79bef4",
+        "bytes": 460
+      },
+      {
+        "path": "frames/flame-03.png",
+        "sha256": "73537897443765362733f6a93c4d513e284ffcacd5e1817aed389b041889c186",
+        "bytes": 507
+      },
+      {
+        "path": "frames/flame-04.png",
+        "sha256": "f6f527bf3c8df6c937a0148f1c7d1caaf0938e12ac52e12289d51e73a619730c",
+        "bytes": 417
+      },
+      {
+        "path": "frames/flame-05.png",
+        "sha256": "de44c62872f382dc94ec02d11ce80d28d5f1ab7ec836d8bd04b5bc166126a297",
+        "bytes": 340
+      },
+      {
+        "path": "frames/thunder-00.png",
+        "sha256": "c9527b61830307722bfe38315f79782bdf1b04222f4f03bd4752c0936a347b25",
+        "bytes": 205
+      },
+      {
+        "path": "frames/thunder-01.png",
+        "sha256": "641e2227074bbb0c51d4170c92cb8fc0aeb6ac0166c4f31f84a96b738e32a390",
+        "bytes": 251
+      },
+      {
+        "path": "frames/thunder-02.png",
+        "sha256": "226a431e0ce5432f1858277e803ccd460da2aaa7b323ae2814028d96dcaf462a",
+        "bytes": 388
+      },
+      {
+        "path": "frames/thunder-03.png",
+        "sha256": "8b8a7bb38579a77f21e18d45b8c19ff76350ca0401f63d21073af4088e2c0c42",
+        "bytes": 404
+      },
+      {
+        "path": "frames/thunder-04.png",
+        "sha256": "51ea6700e2170cffe0b07a444289d42966dfcaba53c9dd65e7518d84fd1c9032",
+        "bytes": 354
+      },
+      {
+        "path": "frames/thunder-05.png",
+        "sha256": "0487ed34e90cda453708b8869fb8ca451927cfe0543e8b00e2a4c6301ce474b0",
+        "bytes": 335
+      },
+      {
+        "path": "frames/rope-02.png",
+        "sha256": "00204ac3ba1f56df43018da54d00976c7099ba1787431d7ca7f8fcb36e830948",
+        "bytes": 315
+      },
+      {
+        "path": "frames/rope-03.png",
+        "sha256": "73d6cf44519a004c223fd098ab8976296c378a5d299645f55e16e43b52bcd093",
+        "bytes": 359
+      },
+      {
+        "path": "frames/rope-04.png",
+        "sha256": "583f31ed506395959bc30ea6e201fb8836822b77bddc825f34b9b93c88451f12",
+        "bytes": 330
+      },
+      {
+        "path": "frames/rope-05.png",
+        "sha256": "1c823cfde98b195e627e94f2ea433524885007ae8c77fd6ee60d342c23877476",
+        "bytes": 291
+      },
+      {
+        "path": "frames/warning-02.png",
+        "sha256": "3f25c55c2ae95559c5585a83949af0ac6c4d3525422c5fa412fbd141983fe981",
+        "bytes": 316
+      },
+      {
+        "path": "frames/warning-03.png",
+        "sha256": "b044a60a9d10d2c3c36f81911bb50eb2f33f3395f33fe5b089d36b1c7c41c290",
+        "bytes": 361
+      },
+      {
+        "path": "frames/warning-04.png",
+        "sha256": "8abb57db18344a8e9b0e9385c059e8004351dd944a2e6e0735884e08dfb0c191",
+        "bytes": 328
+      },
+      {
+        "path": "frames/warning-05.png",
+        "sha256": "8b006640a8be2144381194594252456695a38df1bda94cb0a762a2d8e83a0879",
+        "bytes": 291
+      },
+      {
+        "path": "frames/break-00.png",
+        "sha256": "f2b0c9138b922bf13a0318ddff8ee562e6ced9b9e07ec7a960ea2e6208484d15",
+        "bytes": 212
+      },
+      {
+        "path": "frames/break-01.png",
+        "sha256": "da5a2d181f1314226da9a76997fe35c9c92cf470fe269c1b95370452c89b4ba1",
+        "bytes": 245
+      },
+      {
+        "path": "frames/break-02.png",
+        "sha256": "de8ad02ebb17508e10265ec67b9c5c68a4b38017492af7693bcf5a741ab1f4ad",
+        "bytes": 383
+      },
+      {
+        "path": "frames/break-03.png",
+        "sha256": "f261b6c27b23446f6e348fa62b62cfe3e59743c4897f0c6eb44eb961fcbda890",
+        "bytes": 414
+      },
+      {
+        "path": "frames/break-04.png",
+        "sha256": "83e8d0ee5e8be1bfaaba9d5fda9d8da52e309b9b1a8e30cd91fede09b429ea39",
+        "bytes": 336
+      },
+      {
+        "path": "frames/break-05.png",
+        "sha256": "fccfef6e78809795d3d19db3f2ba2894b4edef0d812de068839e685d1bf6c1ae",
+        "bytes": 331
+      },
+      {
+        "path": "frames/cleanse-02.png",
+        "sha256": "3cf46583a57c70777085cd867cb647029ff30c90f57dc8836ba09e3c48dee6c9",
+        "bytes": 335
+      },
+      {
+        "path": "frames/cleanse-03.png",
+        "sha256": "0b722995d6483650e5405e97cc9c63b1fae836c18f6409a469254ed34ae4ae5b",
+        "bytes": 379
+      },
+      {
+        "path": "frames/cleanse-04.png",
+        "sha256": "19729d6b1d0aba708189fa90c60f4f6cbdc9df75a760ce31bf68d54d2cdcdc65",
+        "bytes": 381
+      },
+      {
+        "path": "frames/cleanse-05.png",
+        "sha256": "29b2b1c0aa4da59360a9fe5725da3a7becac0b74092d5a765855eeb8848415fd",
+        "bytes": 328
+      },
+      {
+        "path": "clips.json",
+        "sha256": "47cf8e2fb8135b4d7dc60d219d33aecf9a8d6e86f01855f313538eb5c9789ffe",
+        "bytes": 11177
+      }
+    ],
+    "tool": {
+      "name": "codeart2d/fx_build.py",
+      "version": "1.1.3"
+    }
+  }
+}

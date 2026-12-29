@@ -1,0 +1,14 @@
+temple won 35.03333333333333 [ 'lion', 'drum', 'wind' ] true 999 1 0
+market won 35.03333333333333 [ 'lion', 'drum', 'wind' ] true 679 2 1
+river won 35.03333333333333 [ 'lion', 'drum', 'wind' ] true 894 1 2
+gold_market won 35.03333333333333 [ 'lion', 'drum', 'wind' ] true 758 1 3
+bamboo won 35.03333333333333 [ 'lion', 'drum', 'wind' ] true 926 1 4
+fire_altar won 35.03333333333333 [ 'lion', 'drum', 'wind' ] true 1092 1 5
+basalt won 35.03333333333333 [ 'lion', 'drum', 'wind' ] true 560 1 6
+shanhai_gate won 35.03333333333333 [ 'lion', 'drum', 'wind' ] true 891 1 7
+species 27 [
+   0,  1,  2,  3,  4,  5,  6,  7,
+   8,  9, 10, 11, 12, 13, 14, 15,
+  16, 17, 18, 19, 20, 21, 22, 23,
+  24, 25, 26
+]

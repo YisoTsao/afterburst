@@ -1,0 +1,196 @@
+{
+  "schema": "generate2dmap.nav_report.v1",
+  "status": "pass",
+  "method": "plan Appendix C validity (centre + 8 footprint samples against walk regions, solids, object footprints scaled once, tile collision and material classes) on a grid of cell max(1, round(r/2)) px; 4-neighbour moves open when segmentClear holds between node centres (samples every cell/2, plus the exact thin-gap centre path and one_way direction); BFS from every spawn and portal arrival to every interaction, exit, anchor slot and approach point",
+  "notProven": [
+    "that the collision data matches the painted art",
+    "positions closer than one grid cell to a blocker (the grid samples cell centres)",
+    "runtime movement code: map-runtime.mjs parity is tested during integration",
+    "links to maps not passed with --link"
+  ],
+  "checks": [
+    {
+      "id": "starts_valid",
+      "status": "pass",
+      "value": {
+        "starts": 1,
+        "blocked": []
+      },
+      "threshold": {
+        "blocked": 0
+      }
+    },
+    {
+      "id": "targets_reachable",
+      "status": "pass",
+      "value": {
+        "reachable": 3,
+        "total": 3,
+        "unreachable": []
+      },
+      "threshold": {
+        "unreachable": 0
+      }
+    },
+    {
+      "id": "portals_inside_world",
+      "status": "pass",
+      "value": {
+        "outside": []
+      },
+      "threshold": {
+        "outside": 0
+      }
+    },
+    {
+      "id": "arrivals_outside_triggers",
+      "status": "pass",
+      "value": {
+        "problems": 0
+      },
+      "threshold": {
+        "problems": 0
+      }
+    },
+    {
+      "id": "reciprocal_links",
+      "status": "pass",
+      "value": {
+        "links": [],
+        "notChecked": []
+      },
+      "threshold": {
+        "errors": 0
+      }
+    },
+    {
+      "id": "thin_gaps",
+      "status": "pass",
+      "value": 0,
+      "threshold": "reported: moves the thin-gap rule closed although every footprint sample was valid"
+    },
+    {
+      "id": "unreachable_walkable_area",
+      "status": "pass",
+      "value": {
+        "pockets": 0,
+        "cells": 0
+      },
+      "threshold": "reported"
+    },
+    {
+      "id": "blocked_rects_union",
+      "status": "pass",
+      "value": {
+        "rects": 44,
+        "blockedCells": 10064
+      },
+      "threshold": "union == blocked cells"
+    },
+    {
+      "id": "footprints_scaled_once",
+      "status": "pass",
+      "value": {
+        "objectSolids": 0
+      },
+      "threshold": "object footprint x scale, never inflated by the actor radius"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "../bundle.json",
+      "sha256": "5916715d27bd3ebca20135e7a0aece407bd22b284e82cd7fd1d72076bef07bfe",
+      "bytes": 1642
+    }
+  ],
+  "outputs": [
+    {
+      "path": "nav-grid.json",
+      "sha256": "92a22d184d199bfe438f4b4be1b0efa3d61c5cfe2ee57dd149aef1a2ac760c8f",
+      "bytes": 180217
+    },
+    {
+      "path": "nav-debug.png",
+      "sha256": "80c7810c21680710fe06baea2623f54bc67daa79115d9c1f519a481d2fd57ec1",
+      "bytes": 12105
+    }
+  ],
+  "tool": {
+    "name": "map_nav.py",
+    "version": "1.1.3"
+  },
+  "map": "bamboo",
+  "cell": 5,
+  "starts": [
+    {
+      "kind": "spawn",
+      "id": "keeper",
+      "point": [
+        900.0,
+        655.0
+      ],
+      "reachable": true,
+      "steps": 0,
+      "node": [
+        897.5,
+        652.5
+      ],
+      "reason": null
+    }
+  ],
+  "targets": [
+    {
+      "kind": "interaction",
+      "id": "lamp-0-0",
+      "point": [
+        770.0,
+        520.0
+      ],
+      "reachable": true,
+      "steps": 45,
+      "node": [
+        782.5,
+        532.5
+      ],
+      "reason": null
+    },
+    {
+      "kind": "interaction",
+      "id": "lamp-0-1",
+      "point": [
+        1030.0,
+        520.0
+      ],
+      "reachable": true,
+      "steps": 45,
+      "node": [
+        1022.5,
+        532.5
+      ],
+      "reason": null
+    },
+    {
+      "kind": "interaction",
+      "id": "lamp-0-2",
+      "point": [
+        900.0,
+        735.0
+      ],
+      "reachable": true,
+      "steps": 12,
+      "node": [
+        892.5,
+        727.5
+      ],
+      "reason": null
+    }
+  ],
+  "links": [],
+  "thinGaps": [],
+  "unreachablePockets": [],
+  "bundleNav": {
+    "cell": 5,
+    "grid": "nav-grid.json"
+  },
+  "problems": []
+}

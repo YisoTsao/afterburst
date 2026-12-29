@@ -1,0 +1,289 @@
+{
+  "schema": "video2dsprite.finish.v1",
+  "tool": {
+    "name": "finish_frames",
+    "version": "1.1.3"
+  },
+  "mode": "hd",
+  "clip": "fox-final",
+  "character": null,
+  "role": null,
+  "source": {
+    "frames": "../fox-clean",
+    "count": 2,
+    "size": [
+      256,
+      256
+    ],
+    "pattern": "*.png",
+    "registration": null
+  },
+  "rest": {
+    "frame": 0,
+    "topPx": 24,
+    "feetPx": 233,
+    "heightPx": 209,
+    "areaPx": 31994,
+    "stanceX": 127.5,
+    "centroid": [
+      126.6971307120085,
+      139.42226667500157
+    ],
+    "minRun": 6
+  },
+  "anchorMode": "feet",
+  "anchorSource": [
+    127.5,
+    233.0
+  ],
+  "scale": 0.5550239234449761,
+  "scaleSource": "target-height",
+  "targetHeight": 116.0,
+  "scaleRef": null,
+  "size": [
+    123,
+    120
+  ],
+  "anchor": [
+    62,
+    118
+  ],
+  "canvas": null,
+  "engine": {
+    "sourceSize": [
+      123,
+      120
+    ],
+    "sourceAnchor": [
+      62,
+      118
+    ],
+    "sampling": "linear",
+    "pixelArt": false,
+    "note": "engine_export.py package --clean-dir <out>/frames --source-size W,H --source-anchor X,Y (no --registration; add --pixel-art --sampling nearest for pixel and hibit)"
+  },
+  "resampler": "box",
+  "restOutput": {
+    "heightPx": 116.0,
+    "areaPx": 9855.801,
+    "bodyHeightPx": 116.0,
+    "outlinePx": 0,
+    "measuredHeightPx": 116,
+    "measuredAreaPx": 9852
+  },
+  "displaySizes": [
+    {
+      "label": "1x",
+      "dir": "frames",
+      "scale": 0.5550239234449761,
+      "size": [
+        123,
+        120
+      ],
+      "anchor": [
+        62,
+        118
+      ],
+      "targetHeight": 116.0,
+      "flicker": {
+        "pairs": 1,
+        "alphaFlipsPerPair": 4236.0,
+        "indexFlipsPerPair": null,
+        "noiseFlipsPerPair": 0.0,
+        "edgeFlipsPerPair": 0.0
+      },
+      "alphaBinary": false
+    }
+  ],
+  "palette": null,
+  "pixel": null,
+  "hibit": null,
+  "colourLock": {
+    "strength": 1.0,
+    "method": "colour_lock v2: master colours = OKLab k-means, 12 per height band (5 overlapping bands from the feet to the top of the master's solid interior); a frame pixel matches the nearest colour of its band and the neighbouring bands (OKLab distance), locked fully within 0.072 and not beyond 0.12; its chroma offset is averaged over the pixels matched to the same colour within 3% of the body height and removed; pixels within 0.06 of their colour are pulled up to 35% of the way in chroma; chroma grows by at most max(0.02, half the pixel's chroma); lightness never changes; still pixels (source dE < 0.04, alpha within 5%) keep 50% of the previous output's chroma; cycles warm up from the last frame",
+    "sizes": {
+      "1x": {
+        "stats": {
+          "frames": 2,
+          "masterColours": 60,
+          "strength": 1.0,
+          "meanShift": 0.01365,
+          "maxShift": 0.06631,
+          "temporalHeldPx": 481,
+          "temporal": true
+        },
+        "before": {
+          "hueFlipsPerPair": 522.0,
+          "regionSpreadMean": 0.00523,
+          "regionSpreadMax": 0.02321,
+          "foreignShare": 0.0
+        },
+        "after": {
+          "hueFlipsPerPair": 347.0,
+          "regionSpreadMean": 0.00303,
+          "regionSpreadMax": 0.01724,
+          "foreignShare": 0.0
+        }
+      }
+    },
+    "master": {
+      "path": "../fox-clean/01.png",
+      "sha256": "3128753a674fc7fcd81531003dcd1c9ca8e2763e82a90158bf8139f1fe72ae73",
+      "bytes": 104051
+    }
+  },
+  "indexedSheet": null,
+  "loopPolicy": "oneshot",
+  "frames": [
+    {
+      "file": "frames/01.png",
+      "sha256": "6b470eed6172ee499a3e23c58ec138307be9e6bb831c3e394627f61d6123ab76",
+      "sourceFile": "01.png",
+      "sourceSha256": "3128753a674fc7fcd81531003dcd1c9ca8e2763e82a90158bf8139f1fe72ae73",
+      "opaquePx": 9852
+    },
+    {
+      "file": "frames/02.png",
+      "sha256": "958ef9aae52e1f613e99ca447f5994185377db44b4b52d106336e0da479cbbc0",
+      "sourceFile": "02.png",
+      "sourceSha256": "861ae3111273968debef6b4a3f45106f74bd313399dc1e266d68825b37dbb03f",
+      "opaquePx": 7170
+    }
+  ],
+  "flicker": {
+    "pairs": 1,
+    "alphaFlipsPerPair": 4236.0,
+    "indexFlipsPerPair": null,
+    "noiseFlipsPerPair": 0.0,
+    "edgeFlipsPerPair": 0.0
+  },
+  "specksRemoved": 0,
+  "alphaBinary": false,
+  "review": {
+    "path": "review-contact.png",
+    "frames": [
+      0,
+      1
+    ]
+  },
+  "qa": {
+    "status": "needs-visual-review",
+    "method": "finish_frames hd v1: one scale per clip from the rest pose (target height / rest height at the 50% alpha contour, rows with >= 6 px; or scale-ref x sqrt(rest-area ratio) clamped to +-3%), forge_core.resample_rgba box (area) on premultiplied float channels with the output grid pinned to the anchor (stance midpoint on the feet line, or the alpha centroid), forge_core.alpha_hygiene(both, floor 4), canvas = union of alpha > 4 plus 1 px; never nearest, never an upscale; display sizes re-derived from the source frames; then colour_lock v2: master colours = OKLab k-means, 12 per height band (5 overlapping bands from the feet to the top of the master's solid interior); a frame pixel matches the nearest colour of its band and the neighbouring bands (OKLab distance), locked fully within 0.072 and not beyond 0.12; its chroma offset is averaged over the pixels matched to the same colour within 3% of the body height and removed; pixels within 0.06 of their colour are pulled up to 35% of the way in chroma; chroma grows by at most max(0.02, half the pixel's chroma); lightness never changes; still pixels (source dE < 0.04, alpha within 5%) keep 50% of the previous output's chroma; cycles warm up from the last frame",
+    "notProven": [
+      "identity, pose and readability at the finished size (look at review-contact.png and the frames)",
+      "that the target height suits the game camera and the rest of the cast (run lineup)",
+      "loop seams and timing (gait_loop, retime); finished frames keep the source names",
+      "engine blending: draw with premultiplied alpha (RGB under alpha 0 is zeroed)",
+      "that every locked colour belongs to the master's design part it matched (look at the frames: the lock only moves chroma toward colours found at the same body height)"
+    ],
+    "checks": [
+      {
+        "id": "no-upscale",
+        "status": "pass",
+        "value": 0.555024,
+        "threshold": 1.0
+      },
+      {
+        "id": "rest-height",
+        "status": "pass",
+        "value": 0.0,
+        "threshold": 1.5,
+        "note": "|measured - nominal| rest-pose body height at 1x (outline included), output px"
+      },
+      {
+        "id": "empty-frames",
+        "status": "pass",
+        "value": [],
+        "threshold": 0
+      },
+      {
+        "id": "flicker",
+        "status": "skipped",
+        "value": {
+          "pairs": 1,
+          "alphaFlipsPerPair": 4236.0,
+          "indexFlipsPerPair": null,
+          "noiseFlipsPerPair": 0.0,
+          "edgeFlipsPerPair": 0.0
+        },
+        "threshold": null
+      },
+      {
+        "id": "colour-lock",
+        "status": "skipped",
+        "value": {
+          "stats": {
+            "frames": 2,
+            "masterColours": 60,
+            "strength": 1.0,
+            "meanShift": 0.01365,
+            "maxShift": 0.06631,
+            "temporalHeldPx": 481,
+            "temporal": true
+          },
+          "before": {
+            "hueFlipsPerPair": 522.0,
+            "regionSpreadMean": 0.00523,
+            "regionSpreadMax": 0.02321,
+            "foreignShare": 0.0
+          },
+          "after": {
+            "hueFlipsPerPair": 347.0,
+            "regionSpreadMean": 0.00303,
+            "regionSpreadMax": 0.01724,
+            "foreignShare": 0.0
+          }
+        },
+        "threshold": null
+      },
+      {
+        "id": "alpha-hygiene",
+        "status": "skipped",
+        "value": {
+          "floor_px": 855,
+          "detached_px": 0,
+          "detached_components": 0,
+          "mode": "both",
+          "floor": 4
+        },
+        "threshold": null
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../fox-clean/01.png",
+        "sha256": "3128753a674fc7fcd81531003dcd1c9ca8e2763e82a90158bf8139f1fe72ae73"
+      },
+      {
+        "path": "../fox-clean/02.png",
+        "sha256": "861ae3111273968debef6b4a3f45106f74bd313399dc1e266d68825b37dbb03f"
+      },
+      {
+        "path": "../fox-clean/01.png",
+        "sha256": "3128753a674fc7fcd81531003dcd1c9ca8e2763e82a90158bf8139f1fe72ae73",
+        "bytes": 104051
+      }
+    ],
+    "outputs": [
+      {
+        "path": "frames/01.png",
+        "sha256": "6b470eed6172ee499a3e23c58ec138307be9e6bb831c3e394627f61d6123ab76",
+        "bytes": 33619
+      },
+      {
+        "path": "frames/02.png",
+        "sha256": "958ef9aae52e1f613e99ca447f5994185377db44b4b52d106336e0da479cbbc0",
+        "bytes": 27964
+      },
+      {
+        "path": "review-contact.png",
+        "sha256": "d92fc4a6ffc7331bb096d6908a72c5a969901690d49b232882ad6bed603093ae",
+        "bytes": 124236
+      }
+    ],
+    "tool": {
+      "name": "finish_frames",
+      "version": "1.1.3"
+    }
+  }
+}

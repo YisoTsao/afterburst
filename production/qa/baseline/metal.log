@@ -1,0 +1,103 @@
+
+DevTools listening on ws://127.0.0.1:19389/devtools/browser/e785623d-4b1d-4fa4-9760-d029cca6fb8d
+1280 千燈鎮獸
+牽燈引獸，圍陣放炮
+0
+天賦
+圖鑑
+挑戰碼
+設定
+經典局
+醒獅少女
+獅吼震退近敵 · 0/7
+›
+1 · 廟埕守夜
+鎮門石獅
+›
+赤獅
+平衡，沒有加成
+青獅
+通過廟埕守夜後開放
+金獅
+通過狐影夜市後開放
+選擇本命法寶
+仙女棒
+驅邪符
+大龍炮
+
+新手保護：前 2 波傷害減
+{
+  renderer: "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+  x: 108.75000000000006,
+  hero: 2,
+  fps: 60.080372418447375,
+  time: 4.7,
+  state: "play",
+  build: "1",
+}
+390 千燈鎮獸
+牽燈引獸，圍陣放炮
+0
+天賦
+圖鑑
+挑戰碼
+設定
+經典局
+醒獅少女
+›
+1 · 廟埕守夜
+›
+赤獅
+青獅
+金獅
+仙女棒
+驅邪符
+大龍炮
+
+新手保護：前 2 波傷害減半，通過廟埕後恢復
+
+仙女棒二朵火靈繞身，碰到就燒。融合配方：風火輪
+
+出發
+{
+  renderer: "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+  x: 108.75000000000006,
+  hero: 2,
+  fps: 60.176144742704906,
+  time: 4.933333333333334,
+  state: "play",
+  build: "1",
+}
+844 千燈鎮獸
+牽燈引獸，圍陣放炮
+0
+天賦
+圖鑑
+挑戰碼
+設定
+經典局
+醒獅少女
+›
+1 · 廟埕守夜
+›
+赤獅
+青獅
+金獅
+仙女棒
+驅邪符
+大龍炮
+
+新手保護：前 2 波傷害減半，通過廟埕後恢復
+
+仙女棒二朵火靈繞身，碰到就燒。融合配方：風火輪
+
+出發
+{
+  renderer: "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+  x: 108.75000000000006,
+  hero: 2,
+  fps: 60.09232728401928,
+  time: 5.033333333333333,
+  state: "play",
+  build: "1",
+}
