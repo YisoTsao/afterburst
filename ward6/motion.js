@@ -1,12 +1,12 @@
 (()=>{
 const fxNames=Object.keys(PN.clips)
-const actions={cannon:'basic',slam:'basic',splash:'basic',slash:'basic',toss:'basic',wardPulse:'skill1',vortex:'skill2',anvil:'skill2',ult:'ultimate',hurt:'hurt',won:'victory',lost:'defeat'}
+const actions={swing:"basic",loose:"basic",gust:"basic",dragon:"basic",bees:"basic",charm:"basic",whip:"basic",cannon:'basic',slam:'basic',splash:'basic',slash:'basic',toss:'basic',wardPulse:'skill1',vortex:'skill2',anvil:'skill2',ult:'ultimate',hurt:'hurt',won:'victory',lost:'defeat'}
 const timings={basic:.28,skill1:.46,skill2:.55,ultimate:.9,hurt:.18,victory:2,defeat:2}
 const pool=[]
 function event(e,s,h){
  const state=actions[e.t], a=PN.audio
  if(state&&(!s.action||s.t>=s.action.end||state!=='basic')){
- s.action={state,end:s.t+timings[state],a:e.a??Math.atan2(s.p.ay,s.p.ax)}
+ s.action={state,duration:timings[state],end:s.t+timings[state],a:e.a??Math.atan2(s.p.ay,s.p.ax)}
  a.tone([410,156,700,480,560,620][h]*(state==='hurt'?.5:1),.12,'triangle',.05,state==='hurt'?83:330)
  }
  if(e.t==='beastArt')a.tone(96+e.i*31,.57,'triangle',.13,60+e.phase*30)
@@ -16,7 +16,7 @@ function event(e,s,h){
  const list=s.bursts??=[]
  if(list.length>=12)return
  const x=e.x??e.h?.x??s.p.x,y=e.y??e.h?.y??s.p.y
- list.push(Object.assign(pool.pop()||{},{id,x:x*PN.K3,y:y*PN.K3,t:s.t,a:e.a||0}))
+ list.push(Object.assign(pool.pop()||{},{id,x:x*PN.K3,y:y*PN.K3,t:s.t,a:e.a??s.action?.a??0}))
 }
 function sample(s,k,q,t){
  let state='idle'

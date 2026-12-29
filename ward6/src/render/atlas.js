@@ -1,7 +1,7 @@
 /* Paints every sprite once, as paper cut-outs with a cream edge, into one texture. Sizes are world units. */
 (function () {
   'use strict';
-  const PN = globalThis.PN, TAU = Math.PI * 2, SIZE = 2048;
+  const PN = globalThis.PN, TAU = Math.PI * 2, SIZE = 3072;
   const CREAM = '#fff3d9', INK = '#2a1420', RED = '#e2322d', DEEP = '#a81c25', GOLD = '#ffc23d', AMBER = '#f08a1d';
   PN.INK = { CREAM, INK, RED, DEEP, GOLD, AMBER };
   /* Firework colours by monster: little, fat, thief, bull, water, boss */

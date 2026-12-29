@@ -197,9 +197,11 @@ function floor(c,map,K){
  c.restore()
 }
 const tiles=[], bites=new Image,shrines=new Image, foxArt=new Image, giantArt=new Image,stride=new Image,strike=new Image, fx=new Image
+ const cast=i=>[0,1,2,3,4,5,33+i,41+i*3,42+i*3,43+i*3,...pools[i].map(n=>6+n),...(i===3?[19]:[])]
  function load(view,map){
  activeView=view
  const i=ids.indexOf(map)
+ if(i>=0)PN.ways.load(view,i,cast(i))
  if(i>=0&&i!==chapter){chapter=i;view.rebuild()} if(i<0||tiles[i])return
  const tile=tiles[i]=new Image
  tile.onload=()=>{if(view.map===map){view.look=-1;view.setLook(D.MAPS[map].look)}}
@@ -208,6 +210,7 @@ const tiles=[], bites=new Image,shrines=new Image, foxArt=new Image, giantArt=ne
  for(const img of [bites,shrines,foxArt,giantArt,stride,strike,fx])img.onload=()=>activeView?.rebuild()
  bites.src='art/bite.webp';shrines.src='art/shrines.webp';foxArt.src='art/fox.png';giantArt.src='art/giants.webp';stride.src='art/stride.webp';strike.src='art/strike.webp';fx.src='art/fx.png'
  function atlas(cut){
+ PN.ways.atlas(cut,cast(chapter))
  if(bites.naturalWidth)for(let j=0;j<25;j++)cut("bite"+j,[-24,-44,48,48],1,0,c=>c.drawImage(bites,j%5*80,Math.floor(j/5)*80,80,80,-24,-44,48,48))
  if(shrines.naturalWidth)for(const j of [chapter,chapter+8])cut("shrine"+j,[-64,-116,128,128],1,0,c=>c.drawImage(shrines,j%4*160,(j>>2)*160,160,160,-64,-116,128,128))
  if(foxArt.naturalWidth)for(let j=0;j<2;j++)cut("fox"+j,[-64,-123,128,128],1,0,c=>c.drawImage(foxArt,j*128,0,128,128,-64,-123,128,128))
@@ -239,6 +242,10 @@ function draw(R,s,k,q,t){
  if(k===2&&R.S['ward'+(8+i)])return true
  if(j<0||j<41&&!R.S["ward"+j]||j>=41&&!R.S["strike"+(j-35)])return false
  const size=k===7?90:k===1?216:q.r*2.85, pose=PN.motion.sample(s,k,q,t),a=PN.rgba
+ if(PN.ways.draw(R,s,q,k===7?j:k===1?33+i:6+q.skin,size,t,pose)){
+  if(k===7)PN.motion.paint(R,s,q,t)
+  return true
+ }
  let sprite=R.S['ward'+j]
  if(j>=41)sprite=R.S['strike'+(j-35)]||sprite
  else if(pose.step!=null)sprite=R.S['step'+(4*j+pose.step)]||sprite

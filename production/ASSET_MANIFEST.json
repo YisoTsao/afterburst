@@ -123,6 +123,461 @@
       "sha256": "9046186e699ebba07072f3e9226be5bca1b78b518f62e9468cb29abc61ef677b"
     },
     {
+      "id": "LW6/art/ways/0.webp",
+      "file": "art/ways/0.webp",
+      "source": "terrain",
+      "bytes": 19032,
+      "sha256": "1a80a32646fa1152a5fdd1dfd85b5e580bddbbf79c63a1d65a040cd10dbe05ca"
+    },
+    {
+      "id": "LW6/art/ways/1.webp",
+      "file": "art/ways/1.webp",
+      "source": "terrain",
+      "bytes": 18922,
+      "sha256": "a91342fd3794e6f6f24dbbe4ce012ef1f6866a00c0d1c9952d8207e22113f066"
+    },
+    {
+      "id": "LW6/art/ways/10.webp",
+      "file": "art/ways/10.webp",
+      "source": "terrain",
+      "bytes": 18686,
+      "sha256": "eed03697a8d5685887cfea13ff220479d158a58af24eb46882e5c9417abd62b4"
+    },
+    {
+      "id": "LW6/art/ways/11.webp",
+      "file": "art/ways/11.webp",
+      "source": "terrain",
+      "bytes": 19126,
+      "sha256": "9fdf87b0dc8436202a89648c4c9b4097dd1f6096787dea1dccd0f55055fa4bdb"
+    },
+    {
+      "id": "LW6/art/ways/12.webp",
+      "file": "art/ways/12.webp",
+      "source": "terrain",
+      "bytes": 18228,
+      "sha256": "a7888b59619169c5aeee73b56b4310aa856ebdc0bd9132b52edb676489de0f18"
+    },
+    {
+      "id": "LW6/art/ways/13.webp",
+      "file": "art/ways/13.webp",
+      "source": "terrain",
+      "bytes": 18836,
+      "sha256": "ad44a0ef292bdfcaccc68042addfb82147ace85d18667d9a32e7f0c6b7f2389b"
+    },
+    {
+      "id": "LW6/art/ways/14.webp",
+      "file": "art/ways/14.webp",
+      "source": "terrain",
+      "bytes": 18638,
+      "sha256": "f9a2da7c317aea2de810a9206ea302d32d14122f78d736511847783253e5723f"
+    },
+    {
+      "id": "LW6/art/ways/15.webp",
+      "file": "art/ways/15.webp",
+      "source": "terrain",
+      "bytes": 19002,
+      "sha256": "5598eea500f5d9ad4f87f80fbc63ef6d2c635eb954ac4b59b5423f2d9e4ec3d9"
+    },
+    {
+      "id": "LW6/art/ways/16.webp",
+      "file": "art/ways/16.webp",
+      "source": "terrain",
+      "bytes": 18332,
+      "sha256": "bd8e4c93c7cb05a032824bb5c00dc866665ceb3efacec1409315437136f00a94"
+    },
+    {
+      "id": "LW6/art/ways/17.webp",
+      "file": "art/ways/17.webp",
+      "source": "terrain",
+      "bytes": 18834,
+      "sha256": "01ac0f0b3875b2b1e2c43211469662b57f071398a6c0dd99c9552aa8e9d9ee93"
+    },
+    {
+      "id": "LW6/art/ways/18.webp",
+      "file": "art/ways/18.webp",
+      "source": "terrain",
+      "bytes": 18478,
+      "sha256": "511d8f5c59912bf8755d6f57f71d1a9bacc1ba0bd592b82a04c8b767d83c4599"
+    },
+    {
+      "id": "LW6/art/ways/19.webp",
+      "file": "art/ways/19.webp",
+      "source": "terrain",
+      "bytes": 19200,
+      "sha256": "1e894ea7c3082c88dae93240651e2553f147668a8de34df164010c5e66f64883"
+    },
+    {
+      "id": "LW6/art/ways/2.webp",
+      "file": "art/ways/2.webp",
+      "source": "terrain",
+      "bytes": 24348,
+      "sha256": "d63cde1a1910a13ab8e767e6ab424df97d2150dc454141e7691ed4b68a5f188b"
+    },
+    {
+      "id": "LW6/art/ways/20.webp",
+      "file": "art/ways/20.webp",
+      "source": "terrain",
+      "bytes": 18384,
+      "sha256": "8cb718ff49b6ebb2a178d72dc38fdf278155e6edf329db91233e43f9747450ea"
+    },
+    {
+      "id": "LW6/art/ways/21.webp",
+      "file": "art/ways/21.webp",
+      "source": "terrain",
+      "bytes": 18640,
+      "sha256": "412cb68ba49a924001beabaf15ea23d8baa51d056e0185fd242b1693482d89ef"
+    },
+    {
+      "id": "LW6/art/ways/22.webp",
+      "file": "art/ways/22.webp",
+      "source": "terrain",
+      "bytes": 18592,
+      "sha256": "1dcfb76e00186da75f09cfd4770cea5b551daee7d97be3dba8cc80fd04b634fe"
+    },
+    {
+      "id": "LW6/art/ways/23.webp",
+      "file": "art/ways/23.webp",
+      "source": "terrain",
+      "bytes": 19076,
+      "sha256": "ba227f12169d8444ab295679d9d3a41561716a9221516d69cfb0fbc2c981d72c"
+    },
+    {
+      "id": "LW6/art/ways/24.webp",
+      "file": "art/ways/24.webp",
+      "source": "terrain",
+      "bytes": 18184,
+      "sha256": "4cb3865b1d4c7860faf49f1c3b1a2bfe11f172712c54241bbc3339ed0ee1842e"
+    },
+    {
+      "id": "LW6/art/ways/25.webp",
+      "file": "art/ways/25.webp",
+      "source": "terrain",
+      "bytes": 18874,
+      "sha256": "70218e8218e719a026f60c037d909a5722de2ce1e8be3a035a6e5a30a6f47b6a"
+    },
+    {
+      "id": "LW6/art/ways/26.webp",
+      "file": "art/ways/26.webp",
+      "source": "terrain",
+      "bytes": 18624,
+      "sha256": "18a599ec7cfcb8227ef3ca6de5b6b081b6135caecd02687941c98c677f502ce5"
+    },
+    {
+      "id": "LW6/art/ways/27.webp",
+      "file": "art/ways/27.webp",
+      "source": "terrain",
+      "bytes": 18922,
+      "sha256": "43ef9b799bcc4b099e8c84e0dd0fd3fa7ec3f65e4380c21c4292440496f2d453"
+    },
+    {
+      "id": "LW6/art/ways/28.webp",
+      "file": "art/ways/28.webp",
+      "source": "terrain",
+      "bytes": 18374,
+      "sha256": "833e7a9322f5ce42f673b66339ed8d7e01ea0b529b5a9d9645f0a55874e7b86a"
+    },
+    {
+      "id": "LW6/art/ways/29.webp",
+      "file": "art/ways/29.webp",
+      "source": "terrain",
+      "bytes": 18740,
+      "sha256": "5f298beb6962968639e0b6962ddab8deb686535e6ad70481745fbbd6d7fef9ba"
+    },
+    {
+      "id": "LW6/art/ways/3.webp",
+      "file": "art/ways/3.webp",
+      "source": "terrain",
+      "bytes": 19784,
+      "sha256": "9f62a5f4c9050d10cefcd23759570ff7b5e770b9c0214b51357fc7e7684a467d"
+    },
+    {
+      "id": "LW6/art/ways/30.webp",
+      "file": "art/ways/30.webp",
+      "source": "terrain",
+      "bytes": 18566,
+      "sha256": "fe4c7e0e718d4c790940482ee0fa7e36ab958c5ac03f5e22237fb40b26f5e551"
+    },
+    {
+      "id": "LW6/art/ways/31.webp",
+      "file": "art/ways/31.webp",
+      "source": "terrain",
+      "bytes": 19130,
+      "sha256": "bbc0ef2d1ace355034ecedf06d5a5855c23682bb2b8d3a198f842147fe24875f"
+    },
+    {
+      "id": "LW6/art/ways/32.webp",
+      "file": "art/ways/32.webp",
+      "source": "terrain",
+      "bytes": 18354,
+      "sha256": "e64dbe68d7b4b656ef08a43a6b755e27734c669076f4ccdea1ba7fd981a4b62b"
+    },
+    {
+      "id": "LW6/art/ways/33.webp",
+      "file": "art/ways/33.webp",
+      "source": "terrain",
+      "bytes": 18676,
+      "sha256": "56feae75bfebbc2213dbe02cb8400da907ee2b07efcd765c12ce11c20eb2d907"
+    },
+    {
+      "id": "LW6/art/ways/34.webp",
+      "file": "art/ways/34.webp",
+      "source": "terrain",
+      "bytes": 18584,
+      "sha256": "e9275176f1dfd3effdab47dab58a7309ab9d2dea2b21863ec71f1e5cc02c4833"
+    },
+    {
+      "id": "LW6/art/ways/35.webp",
+      "file": "art/ways/35.webp",
+      "source": "terrain",
+      "bytes": 19026,
+      "sha256": "cf04b25b893dc24f3129a86d21de07f7e08b770bdcc415ca10fdcb6d1d6ab8ad"
+    },
+    {
+      "id": "LW6/art/ways/36.webp",
+      "file": "art/ways/36.webp",
+      "source": "terrain",
+      "bytes": 18278,
+      "sha256": "d542521678e5dc4697b594a1b0fd3966fc457563e95b2c131fafed695507ce38"
+    },
+    {
+      "id": "LW6/art/ways/37.webp",
+      "file": "art/ways/37.webp",
+      "source": "terrain",
+      "bytes": 18956,
+      "sha256": "9e2005a48005b96de30bedbf2077c31143c56ee9f4bbd4740e75c0fbbf771a86"
+    },
+    {
+      "id": "LW6/art/ways/38.webp",
+      "file": "art/ways/38.webp",
+      "source": "terrain",
+      "bytes": 18588,
+      "sha256": "6dd0e072c8b536c2e4f5384f8c0db2dbb320cd25cd351ca18493920cb79a3aa2"
+    },
+    {
+      "id": "LW6/art/ways/39.webp",
+      "file": "art/ways/39.webp",
+      "source": "terrain",
+      "bytes": 18934,
+      "sha256": "ab2089e412043e66433a0a297bd27db1034021579fc3c23d42fc6871318437b3"
+    },
+    {
+      "id": "LW6/art/ways/4.webp",
+      "file": "art/ways/4.webp",
+      "source": "terrain",
+      "bytes": 18882,
+      "sha256": "5b1a11d46b6d0dbaf5f33c42649a59f46d3d2fb91b56c6a2cfd2c8165cb9369f"
+    },
+    {
+      "id": "LW6/art/ways/40.webp",
+      "file": "art/ways/40.webp",
+      "source": "terrain",
+      "bytes": 18336,
+      "sha256": "a09cf23e05ce667ff672c0b60a54bb20c060c9ec9181c06adc850eb00d0a38a0"
+    },
+    {
+      "id": "LW6/art/ways/41.webp",
+      "file": "art/ways/41.webp",
+      "source": "terrain",
+      "bytes": 18806,
+      "sha256": "c9a3d1fb9c632a2907d9c7ef758f12690f5a1443621786afdd0cb60f4542e3b6"
+    },
+    {
+      "id": "LW6/art/ways/42.webp",
+      "file": "art/ways/42.webp",
+      "source": "terrain",
+      "bytes": 18496,
+      "sha256": "47b2cd0d557a7c4f692fb0902412c180f4efa89e24c86d4163ffcd7f2f188737"
+    },
+    {
+      "id": "LW6/art/ways/43.webp",
+      "file": "art/ways/43.webp",
+      "source": "terrain",
+      "bytes": 19164,
+      "sha256": "9f02fa20817f450bfb88b77bdc5e85a73db7229577927c802bf93dadcf92402d"
+    },
+    {
+      "id": "LW6/art/ways/44.webp",
+      "file": "art/ways/44.webp",
+      "source": "terrain",
+      "bytes": 18354,
+      "sha256": "56467258740488f5bc379144accd60c5369723fdecbb8454cfc95c8c820c2093"
+    },
+    {
+      "id": "LW6/art/ways/45.webp",
+      "file": "art/ways/45.webp",
+      "source": "terrain",
+      "bytes": 18682,
+      "sha256": "2d464367505172bd4d69c8bd8d62aa6a4a5e5342d1595801af0941dae973d65e"
+    },
+    {
+      "id": "LW6/art/ways/46.webp",
+      "file": "art/ways/46.webp",
+      "source": "terrain",
+      "bytes": 18584,
+      "sha256": "e9275176f1dfd3effdab47dab58a7309ab9d2dea2b21863ec71f1e5cc02c4833"
+    },
+    {
+      "id": "LW6/art/ways/47.webp",
+      "file": "art/ways/47.webp",
+      "source": "terrain",
+      "bytes": 19026,
+      "sha256": "cf04b25b893dc24f3129a86d21de07f7e08b770bdcc415ca10fdcb6d1d6ab8ad"
+    },
+    {
+      "id": "LW6/art/ways/48.webp",
+      "file": "art/ways/48.webp",
+      "source": "terrain",
+      "bytes": 18260,
+      "sha256": "e28b8ac150bac05b653266a2cd387b1bd44aa1730ce2858d1a34568f4a2b7eda"
+    },
+    {
+      "id": "LW6/art/ways/49.webp",
+      "file": "art/ways/49.webp",
+      "source": "terrain",
+      "bytes": 18874,
+      "sha256": "a554a65c5efe539da4fecd2d09f131843460dbf7d363ba3375c38ae3ed6e5d1f"
+    },
+    {
+      "id": "LW6/art/ways/5.webp",
+      "file": "art/ways/5.webp",
+      "source": "terrain",
+      "bytes": 18628,
+      "sha256": "2bee1d8a1c9af9c5a4dd5a804fc244c6f27b30237a76171a814b945c72888ca6"
+    },
+    {
+      "id": "LW6/art/ways/50.webp",
+      "file": "art/ways/50.webp",
+      "source": "terrain",
+      "bytes": 18698,
+      "sha256": "8a342c254d1fa5843db9b671ebd29fdec208dafce7693a26a9479513dd1f94b2"
+    },
+    {
+      "id": "LW6/art/ways/51.webp",
+      "file": "art/ways/51.webp",
+      "source": "terrain",
+      "bytes": 18992,
+      "sha256": "fc320ce63f289a02a7130f9ac39deca73c3950d72ea0a38f8d2850c9ca204ab8"
+    },
+    {
+      "id": "LW6/art/ways/52.webp",
+      "file": "art/ways/52.webp",
+      "source": "terrain",
+      "bytes": 18438,
+      "sha256": "8359bf1679e2059f63c9ecf32663d93323b37c9d915584b79b77f14377d34631"
+    },
+    {
+      "id": "LW6/art/ways/53.webp",
+      "file": "art/ways/53.webp",
+      "source": "terrain",
+      "bytes": 18832,
+      "sha256": "ea04184e30f2d0450d80ea318c3a650e59879d40ae0ae68efffe9db7ff4a7ef8"
+    },
+    {
+      "id": "LW6/art/ways/54.webp",
+      "file": "art/ways/54.webp",
+      "source": "terrain",
+      "bytes": 18490,
+      "sha256": "5297b410855ce35a46ea413b560a53e03964afe471fed5a980cb364c76be4638"
+    },
+    {
+      "id": "LW6/art/ways/55.webp",
+      "file": "art/ways/55.webp",
+      "source": "terrain",
+      "bytes": 19226,
+      "sha256": "93ba86c18eb0f9518e09fb3b20938859289549f1999064850b7c2e0079dcbe29"
+    },
+    {
+      "id": "LW6/art/ways/56.webp",
+      "file": "art/ways/56.webp",
+      "source": "terrain",
+      "bytes": 18348,
+      "sha256": "cdae925290825adc0a0d4a117ef19308322f2e3ea692e543c1fa49ef20db32c7"
+    },
+    {
+      "id": "LW6/art/ways/57.webp",
+      "file": "art/ways/57.webp",
+      "source": "terrain",
+      "bytes": 18666,
+      "sha256": "f6924a56fcec231214c6dd75520847469a0c17f9026f37415bca5eb456f5868c"
+    },
+    {
+      "id": "LW6/art/ways/58.webp",
+      "file": "art/ways/58.webp",
+      "source": "terrain",
+      "bytes": 18630,
+      "sha256": "9de3ac0336312a551244dad6b2b2436dd60cc5d66cb33d9c84aee279062f2910"
+    },
+    {
+      "id": "LW6/art/ways/59.webp",
+      "file": "art/ways/59.webp",
+      "source": "terrain",
+      "bytes": 19114,
+      "sha256": "4b6685ec7bef323fc7b14f4e87d1ce06a4897834e083232ab3276f1a887d3d07"
+    },
+    {
+      "id": "LW6/art/ways/6.webp",
+      "file": "art/ways/6.webp",
+      "source": "terrain",
+      "bytes": 18410,
+      "sha256": "5bc2024a12e51b2364e88159bbe8c4bfb6c6d97b95ca4ef09b8fab667fa6bcfa"
+    },
+    {
+      "id": "LW6/art/ways/60.webp",
+      "file": "art/ways/60.webp",
+      "source": "terrain",
+      "bytes": 18190,
+      "sha256": "4ecb3a52139ce07b09c9cb5b34962b0dafe5570e88b61410603dea72e4c10370"
+    },
+    {
+      "id": "LW6/art/ways/61.webp",
+      "file": "art/ways/61.webp",
+      "source": "terrain",
+      "bytes": 18802,
+      "sha256": "4e01597a19f8f0dcbddec412c355c8fb30377f9cbcd05463c3fb65677a2780ad"
+    },
+    {
+      "id": "LW6/art/ways/62.webp",
+      "file": "art/ways/62.webp",
+      "source": "terrain",
+      "bytes": 18572,
+      "sha256": "0f2be70cb0d83b68240968852b424d07e0924000a1d3c1657f4d169edc33c059"
+    },
+    {
+      "id": "LW6/art/ways/63.webp",
+      "file": "art/ways/63.webp",
+      "source": "terrain",
+      "bytes": 18926,
+      "sha256": "da892672df4b4d4728a619421bd9d6369f729058bf67b4a8935a016f232fb898"
+    },
+    {
+      "id": "LW6/art/ways/64.webp",
+      "file": "art/ways/64.webp",
+      "source": "terrain",
+      "bytes": 18336,
+      "sha256": "a09cf23e05ce667ff672c0b60a54bb20c060c9ec9181c06adc850eb00d0a38a0"
+    },
+    {
+      "id": "LW6/art/ways/7.webp",
+      "file": "art/ways/7.webp",
+      "source": "terrain",
+      "bytes": 19272,
+      "sha256": "c4dfe2f66bace9e4efaf707dcdd94d0daadf981d88c1cfc308a3956b03d80142"
+    },
+    {
+      "id": "LW6/art/ways/8.webp",
+      "file": "art/ways/8.webp",
+      "source": "terrain",
+      "bytes": 18304,
+      "sha256": "ecdce9eaf25fbd3a3b22d9944ff678dfd601056d1613f52f8913762453a0e96a"
+    },
+    {
+      "id": "LW6/art/ways/9.webp",
+      "file": "art/ways/9.webp",
+      "source": "terrain",
+      "bytes": 18662,
+      "sha256": "4b69406af229e5ebe7716e622f829c127fa4a70688db6abeb1a46a063fc0c8e7"
+    },
+    {
       "id": "LW6/clips.js",
       "file": "clips.js",
       "source": "V5 DevKit + ward6 source",
@@ -175,15 +630,15 @@
       "id": "LW6/index.html",
       "file": "index.html",
       "source": "V5 DevKit + ward6 source",
-      "bytes": 8871,
-      "sha256": "3e6cdfa48898fbbcd5c1d8f15180dd60afabb33145f09f92da5f34c3a7f432b0"
+      "bytes": 8902,
+      "sha256": "a14fe8195cf1725b0266e74d22f856fb1b3166e378eac9c764a9f601e77051ca"
     },
     {
       "id": "LW6/motion.js",
       "file": "motion.js",
       "source": "V5 DevKit + ward6 source",
-      "bytes": 2543,
-      "sha256": "ec3f0330f94a01e16208c322bb5bc5ea9003d52ded362503c9310f4eb085ffd4"
+      "bytes": 2676,
+      "sha256": "b4b0d8b691c46d17440618c5cce5f1c27ecef05d25a84fa0cc9be5fa4cad65b8"
     },
     {
       "id": "LW6/music.js",
@@ -330,7 +785,7 @@
       "file": "src/render/atlas.js",
       "source": "V5 DevKit + ward6 source",
       "bytes": 19576,
-      "sha256": "e89c6ec748f8cd54a0157be62151a15e38418fc27a249d6259dbbe9f7e321f50"
+      "sha256": "3e4b5fb61d50d0982cc182684cd4da392c36dbf3c8afcf74f12e2224ba3c04d8"
     },
     {
       "id": "LW6/src/render/blasts.js",
@@ -553,8 +1008,8 @@
       "id": "LW6/src/v3/view.js",
       "file": "src/v3/view.js",
       "source": "V5 DevKit + ward6 source",
-      "bytes": 30945,
-      "sha256": "ce6a25da2c86ec6d802be881c5687a2f6bb62035b908ec14b978b80417250f8f"
+      "bytes": 31045,
+      "sha256": "feea758a8a89384c3346fca3fc907b7ecd6b801ff88851ca5178223a7664a038"
     },
     {
       "id": "LW6/ward.css",
@@ -567,8 +1022,15 @@
       "id": "LW6/ward.js",
       "file": "ward.js",
       "source": "V5 DevKit + ward6 source",
-      "bytes": 18124,
-      "sha256": "275137efb1b1cd8525ccecaa0537402f1fafe9c39e5f2c943ad62d3ce12c031e"
+      "bytes": 18413,
+      "sha256": "2e935f9a306be39603b32d71494e8d31977cca2645c527cae0a176b56a068b66"
+    },
+    {
+      "id": "LW6/ways.js",
+      "file": "ways.js",
+      "source": "V5 DevKit + ward6 source",
+      "bytes": 2965,
+      "sha256": "14a9ced2ac17544af89b06b4dc0a36db14ab5a2691bdfcbe3b2705b4c1142341"
     }
   ],
   "cells": [
