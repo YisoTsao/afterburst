@@ -212,8 +212,10 @@
   function begin() {
     if (began) { if (R) { layout(); choosing(); last = performance.now(); if (!raf && !PN.still) raf = requestAnimationFrame(frame); } return; } began = true; P.load(); const d = P.data; audio.levels = d.settings; Object.assign(q, { who: d.who, pick: d.lastWeapon || 'fire', map: d.map, mask: d.masks.worn }); U.build(root); drawn = PN.lang; if (matchMedia('(pointer:coarse)').matches) root.classList.add('touch');
     const fonts = document.fonts ? Promise.race([Promise.all(['700 20px "GoRound TC"', '900 20px "GoRound TC"'].map((f) => document.fonts.load(f, '劈年1敕'))), new Promise((r) => setTimeout(r, 2500))]).catch(() => {}) : Promise.resolve();
-    fonts.then(() => {
+    // The painted sheets are large: wait a moment for them, else open with the art drawn by code and change clothes when they come
+    const art = PN.unbake(); let late = false; Promise.all([fonts, Promise.race([art, new Promise((r) => setTimeout(r, 1500))])]).then(() => { late = !PN.baked;
       R = new PN.View3($('#v3c')); layout(); bind(); tune(); if (DEV) workshop(); choosing(); PN.debug3 = { q, start, relang, tick, layout, stress, stats, choosing, pause, talents, jump, full, frames, P, ask, get S() { return S; }, get R() { return R; }, get mode() { return mode; }, get stage() { return stage; }, bot: (k) => { bot = k ? new PN.Bot3(S, k, 3) : null; } }; document.body.classList.add('ready3'); last = performance.now(); if (/[?&]still/.test(location.search)) PN.still = true; else raf = requestAnimationFrame(frame);
+      if (late) art.then((got) => { const dress = () => { if (mode === 'play') { setTimeout(dress, 400); return; } R.rebuild(); if (PN.live === 3) relang(); }; if (got) dress(); });
     }).catch((e) => { console.error(e); PN.goClassic(); });
   }
   let want = null; try { want = localStorage.getItem('pilipanian.edition'); } catch (e) { /* not kept */ } const where = location.search + location.hash; if (/[?&#](classic|v1|vfx)\b/.test(where)) want = '1'; else if (/[?&#]v3\b/.test(where) || DEV) want = '3';

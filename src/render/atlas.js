@@ -1,7 +1,7 @@
 /* Paints every sprite once, as paper cut-outs with a cream edge, into one texture. Sizes are world units. */
 (function () {
   'use strict';
-  const PN = globalThis.PN, TAU = Math.PI * 2, SIZE = 2048;
+  const PN = globalThis.PN, TAU = Math.PI * 2;
   const CREAM = '#fff3d9', INK = '#2a1420', RED = '#e2322d', DEEP = '#a81c25', GOLD = '#ffc23d', AMBER = '#f08a1d';
   PN.INK = { CREAM, INK, RED, DEEP, GOLD, AMBER };
   /* Firework colours by monster: little, fat, thief, bull, water, boss */
@@ -84,18 +84,22 @@
     const o = el(c.width, c.height), ox = o.getContext('2d'); for (let i = 0; i < 20; i++) ox.drawImage(t, Math.cos(i / 20 * TAU) * edge * k, Math.sin(i / 20 * TAU) * edge * k); ox.drawImage(c, 0, 0); return o;
   };
 
-  /* who: { outfit, pet, form }. Only what she wears tonight is painted. */
+  /* who: { outfit, pet, form }. Only what she wears tonight is painted.
+     baked: pictures made beforehand, see baked.js. Where it has one of a name, that one is used and nothing is painted;
+     their normals go into a second sheet, half as large, laid out in the same way. */
   PN.buildAtlas = function (who) {
-    who = who || {}; const TALL = who.tall || 2560;
-    const cv = el(SIZE, TALL), A = cv.getContext('2d'), S = {}; let px = 2, py = 2, row = 0;
-    const put = (name, c, w, h, ax, ay) => {
-      if (PN.pics && name in PN.pics) PN.pics[name] = c;   // the book shows a few of them as they are
+    who = who || {}; const TALL = who.tall || 2560, SIZE = who.wide || 2048, B = who.baked;
+    const cv = el(SIZE, TALL), A = cv.getContext('2d'), S = {}, bump = B && el(SIZE / 2, TALL / 2), N = B && bump.getContext('2d'); let px = 2, py = 2, row = 0; if (B) { N.fillStyle = '#808000'; N.fillRect(0, 0, bump.width, bump.height); }
+    const put = (name, c, w, h, ax, ay, q) => {
+      if (PN.pics && name in PN.pics && !q) PN.pics[name] = c;   // the book shows a few of them as they are
       if (px + c.width + 2 > SIZE) { px = 2; py += row + 3; row = 0; }
       if (py + c.height > TALL) throw new Error('atlas full at ' + name);
-      A.drawImage(c, px, py); S[name] = PN.spot(px / SIZE, py / TALL, (px + c.width) / SIZE, (py + c.height) / TALL, w, h, ax, ay);
+      if (q) { A.drawImage(q.sheet, q.x, q.y, q.width, q.height, px, py, q.width, q.height); N.drawImage(q.bump, q.x / 2, q.y / 2, q.width / 2, q.height / 2, px / 2, py / 2, q.width / 2, q.height / 2); } else A.drawImage(c, px, py); S[name] = PN.spot(px / SIZE, py / TALL, (px + c.width) / SIZE, (py + c.height) / TALL, w, h, ax, ay);
       px += c.width + 3; row = Math.max(row, c.height);
     };
-    const cut = (name, box, k, edge, fn, tint) => put(name, cutout(box, k, edge, fn, tint), box[2], box[3], -box[0] / box[2], -box[1] / box[3]);
+    const bake = (name, from) => { const q = B.spot(from || name), b = q.box; if (PN.pics && name in PN.pics) PN.pics[name] = B.picture(from || name); put(name, q, b[2], b[3], -b[0] / b[2], -b[1] / b[3], q); const m = B.words[name]; if (m) { const s = S[name], k = q.width / b[2]; A.font = `900 ${m[3] * k}px "GoRound TC",sans-serif`; A.textAlign = 'center'; A.textBaseline = 'middle'; A.fillStyle = m[4]; A.fillText(m[0], s.u0 * SIZE + (m[1] - b[0]) * k, s.v0 * TALL + (m[2] - b[1]) * k); } };
+    if (B) B.dress(who, bake, S);
+    const cut = (name, box, k, edge, fn, tint) => S[name] || put(name, cutout(box, k, edge, fn, tint), box[2], box[3], -box[0] / box[2], -box[1] / box[3]);
     // Little ones change colour and grow meaner every four levels
     const FO = {
       little0: { r: 12, mane: '#8c3fc2', mane2: '#b65be0', face: '#ffd0e6', horn: 'one' },
@@ -157,6 +161,6 @@
     // Her four moves are called by name, each in the colour of its own signs
     word('w_string', PN.t('mid'), 38, '#ffd9c2', '#c3161f'); word('w_dash', PN.t('dash'), 38, '#fff0b8', '#c4560a'); word('w_vortex', PN.t('whirl'), 38, '#f3e2ff', '#5a23a8'); word('w_ult', PN.t('big'), 50, '#fff3c4', '#b3541e');
     if (who.extra) who.extra({ cut, word, nian });   // V3 adds its own pictures
-    return { canvas: cv, S, used: py + row };
+    return { canvas: cv, bump, S, used: py + row };
   };
 })();
