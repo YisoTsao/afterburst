@@ -52,10 +52,12 @@ src/core          工具、存檔、音訊
 src/data          關卡、任務、籤、對聯、年獸、法術、養成、文字（調整內容只改這裡）
 src/game          規則，不碰 DOM，可在 Node 執行
 src/render        剪紙圖集、人物與場景物件、地面、WebGL2 批次繪圖、煙火
+src/art           V3 的角色、怪物、特效圖（tools/forge 產生，不要手改），開頁後才下載
 src/ui            選單與讀數
 src/dev           特效預覽，只有 ?vfx 才載入
 tests             單元測試與機器人平衡表
 tools/fonts.mjs   改過文字後，重新產生字型子集
+tools/forge       V3 的角色、怪物、特效怎麼畫出來；改完執行 `bun tools/forge/bake.mjs` 重新產生 src/art
 ```
 
 沒有任何相依套件，不用安裝。指令統一用 [Bun](https://bun.sh) 執行：

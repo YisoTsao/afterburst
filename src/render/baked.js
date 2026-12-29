@@ -1,0 +1,28 @@
+/* Pictures made beforehand by tools/forge: heroes, beasts and lamps as painted figures with their normals, and effects filmed
+   frame by frame. They travel inside scripts (src/art/*.js) because a page opened from disk may not hand image files to
+   WebGL. `PN.unbake()` turns them into sheets; until then, or if a browser cannot read them, everything is drawn by code.
+   The scripts are asked for only then, so the page opens before they have come and the classic game never fetches them. */
+(function () {
+  'use strict';
+  const PN = globalThis.PN, el = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+  const load = async (u) => { const i = new Image(); i.src = u; await i.decode(); return i; };
+  /* Grey sheets back into the channels of one picture */
+  const join = (greys, w, h) => { const [c, g] = el(w, h); g.fillStyle = '#000'; g.fillRect(0, 0, w, h); greys.forEach((im, i) => { const [t, x] = el(w, h); x.drawImage(im, 0, 0, w, h); x.globalCompositeOperation = 'multiply'; x.fillStyle = ['#f00', '#0f0', '#00f'][i]; x.fillRect(0, 0, w, h); g.globalCompositeOperation = 'lighter'; g.drawImage(t, 0, 0); }); return c; };
+  const fetchArt = (n) => (PN['ART_' + n.toUpperCase()] ? null : new Promise((ok, no) => { const t = document.createElement('script'); t.src = `src/art/${n}.js`; t.onload = ok; t.onerror = () => no(new Error(t.src)); document.head.append(t); }));
+  let started = null;
+  PN.unbake = () => started || (started = (async () => {
+    await Promise.all(['figures', 'effects'].map(fetchArt)); const F = PN.ART_FIGURES, E = PN.ART_EFFECTS; if (!F || !E) return null;
+    const [sheet, nx, ny, heat, light, cover] = await Promise.all([...F.planes, ...E.planes].map(load)), bump = join([nx, ny], F.w / 2, F.h / 2), film = join([heat, light, cover], E.w, E.h); F.planes = E.planes = null;
+    const has = (n) => n in F.spots, spot = (n) => { const [x, y, width, height, ...box] = F.spots[n]; return { x, y, width, height, box, sheet, bump }; };
+    const picture = (n) => { const q = spot(n), [c, g] = el(q.width, q.height); g.drawImage(sheet, q.x, q.y, q.width, q.height, 0, 0, q.width, q.height); return c; }, X = {};
+    for (const n in E.spots) { const [x, y, w, h] = E.spots[n], m = 0.5; X[n] = PN.spot((x + m) / E.w, (y + m) / E.h, (x + w - m) / E.w, (y + h - m) / E.h, 1, 1, 0.5, 0.5); }
+    // films: name, take (0, 1), frame
+    const films = {}; for (const n in E.frames) films[n] = ['a', 'b'].filter((t) => X[n + t + 0]).map((t) => Array.from({ length: E.frames[n] }, (_, i) => X[n + t + i]));
+    /* What goes into the game's own sheet tonight: one hero in one outfit, and every beast and thing */
+    const dress = (who, bake, S) => {
+      const worn = who.outfit + '~'; for (const n in F.spots) { if (/^(mask|smith)_/.test(n)) { if (n.startsWith(worn)) bake('hero~' + n.slice(worn.length), n); } else bake(n); }
+      const alias = (a, b) => { if (S[b]) S[a] = S[b]; }; ['r1', 's0', 'r5'].forEach((f, i) => { alias('kid' + i, 'hero~' + f); }); ['r1', 's0', 'r4'].forEach((f, i) => { alias('pet' + i, 'cub~' + f); }); for (const n in F.spots) if (n.endsWith('~0')) { alias(n.slice(0, -2), n); if (PN.pics && n.slice(0, -2) in PN.pics) PN.pics[n.slice(0, -2)] = picture(n); }
+    };
+    return (PN.baked = { has, spot, picture, dress, words: { barrel: ['春', 0, -28, 22, '#7a1420'], anvil: ['鐵', 7, -37, 12, '#ffd257'] }, film, films });
+  })().catch((e) => { console.warn('baked art not used', e); return null; }));
+})();

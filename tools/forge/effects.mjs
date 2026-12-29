@@ -1,0 +1,4 @@
+/* Which effects are filmed, how large, and in how many frames. name: [KIND, takes, frames, width, height] in dots */
+const FILMS = { boom: [0, 2, 14, 176, 176], puff: [1, 2, 10, 128, 128], lick: [2, 2, 8, 92, 132], flash: [3, 2, 6, 208, 208], volt: [4, 2, 5, 208, 208], bloom: [5, 2, 8, 200, 200], wave: [6, 1, 8, 240, 240], wind: [7, 1, 8, 232, 232], beads: [8, 1, 1, 288, 288], slash: [9, 1, 6, 224, 224], torch: [10, 1, 8, 108, 144] };
+export const EFFECTS = Object.entries(FILMS).flatMap(([name, [kind, takes, n, w, h]]) => Array.from({ length: takes * n }, (_, i) => ({ name: `${name}${'ab'[i / n | 0]}${i % n}`, fx: true, flat: true, src: 'effects', def: { KIND: kind }, box: [-1, -1, 2, 2], k: w / 2, dots: [w, h], ph: n > 1 ? (i % n) / (n - 1) : 0, pose: i / n | 0 })));
+export const FRAMES = Object.fromEntries(Object.entries(FILMS).map(([k, v]) => [k, v[2]]));

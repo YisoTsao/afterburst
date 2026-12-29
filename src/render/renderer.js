@@ -15,7 +15,7 @@
     /* Repaints the sheet when she has changed clothes or brings another beast */
     dress(who) { const key = JSON.stringify(who); if (key === this.worn) return; this.worn = key; this.who = who; this.rebuild(); }
     rebuild() {
-      const a = PN.buildAtlas(this.who), S = this.S = a.S; if (this.atlas) this.gl.g.deleteTexture(this.atlas); this.atlas = this.gl.texture(a.canvas, true, 1.3); this.gl.tex = null; this.used = a.used;
+      const a = PN.buildAtlas(this.who), S = this.S = a.S; if (this.atlas) this.gl.g.deleteTexture(this.atlas); this.atlas = this.gl.texture(a.canvas, true, a.bump ? 2 : 1.3); this.gl.tex = null; if (this.bump) this.gl.g.deleteTexture(this.bump); this.bump = a.bump ? this.gl.texture(a.bump, true, 1) : null; this.gl.bumps.clear(); if (a.bump) this.gl.bumps.set(this.atlas, this.bump); this.used = a.used;
       const kinds = ['quick', 'bull', 'water', 'fat', 'giant', 'bang', 'drum', 'thief'], g = (f) => { const o = { little: [0, 1, 2, 3].map((i) => f('little' + i)) }; for (const k of kinds) o[k] = f(k); return o; }; this.calm = g((k) => S[k]); this.scared = g((k) => S[k + '!']);
       // The two halves of a torn one
       const half = (side) => (k) => { const s = S[k + '!'], m = (s.u0 + s.u1) / 2; return PN.spot(side ? m : s.u0, s.v0, side ? s.u1 : m, s.v1, s.w / 2, s.h, side ? s.ax * 2 - 1 : s.ax * 2, s.ay * 0.8); }; this.torn = [g(half(0)), g(half(1))];
@@ -28,7 +28,7 @@
     resize() {
       const W = this.c.clientWidth || innerWidth, H = this.c.clientHeight || innerHeight, G = this.fx.G, d = Math.min(G.dpr, devicePixelRatio || 1) * (this.grade === 'low' ? 0.8 : 1);
       this.W = W; this.H = H; this.c.width = Math.round(W * d); this.c.height = Math.round(H * d); this.dpr = this.c.width / W; this.fine = this.gl.g.getParameter(this.gl.g.MAX_TEXTURE_SIZE) >= 4096 && W >= 1000;
-      this.k = this.scale(W, H); this.gl.glowScale = G.glow; this.gl.size(this.c.width, this.c.height); if (this.scar !== G.scar) { this.scar = G.scar; this.gl.scars(G.scar); }
+      this.k = this.scale(W, H); this.gl.glowScale = G.glow; this.gl.carved = !!this.bump && this.grade !== 'low'; this.gl.size(this.c.width, this.c.height); if (this.scar !== G.scar) { this.scar = G.scar; this.gl.scars(G.scar); }
     }
     view() { return { w: this.W / this.k / 2, h: this.H / this.k / 2 }; }
     toScreen(x, y) { const k = this.k * this.z; return [(x - this.cx) * k + this.W / 2, (y - this.cy) * k + this.H / 2]; }
