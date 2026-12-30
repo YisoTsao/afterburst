@@ -4,6 +4,7 @@
   'use strict';
   const PN = globalThis.PN = globalThis.PN || {};
   PN.TAU = Math.PI * 2;
+  PN.HALF = 740;   // half the side of the yard the ground and its lights are painted for
   PN.clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
   PN.lerp = (a, b, t) => a + (b - a) * t;
   PN.fmt = (str, p) => str.replace(/\{(\w+)\}/g, (m, k) => (p && p[k] !== undefined ? p[k] : m));

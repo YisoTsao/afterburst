@@ -60,10 +60,10 @@
   D.pace(5);
   D.ENDLESS = { hp: 1.12, speed: 1.05, top: 75, king: 3 };   // speed per wave: ours, the ceiling is the spec's
 
-  /* Three lamps, any order. side, area, walk: what a good triangle is. */
+  /* Three lamps, any order. side, area, walk: what a good triangle is. hold: how fast a small beast still walks inside the dashed ring. */
   D.LAMP = {
     r: 28, first: 5, time: 18, again: 16, retry: 6, side: [150, 330], area: 12000, walk: 1100, tries: 20, pick: 5, near: 60,
-    rope: 16, slow: 0.7, slowT: 1.5, slowEvery: 1, cut: { nian: 1, quick: 1, elite: 0.6, giant: 0.15, king: 0.08 },
+    rope: 16, hold: 0.3, slow: 0.7, slowT: 1.5, slowEvery: 1, cut: { nian: 1, quick: 1, elite: 0.6, giant: 0.15, king: 0.08 },
     xp: 20, energy: 15, many: 12, heal: 10, shield: 1.5, score: 20, late: 10, spark: 0.45, last: 5, anew: 1.5
   };
 

@@ -3,6 +3,8 @@
 (function () {
   'use strict';
   const PN = globalThis.PN, D = PN.D3, T = D.LAMP, { clamp } = PN;
+  /* What she sets off herself, by the names hurtFoe is told */
+  const CHOSEN = new Set(['lamp', 'cannon', 'vortex', 'ult', 'dash', 'splash', 'anvil', 'charge', 'again', 'bloom']);
   const TICKS = (s) => Math.round(s * 60);
   /* When a moving point first comes within r of (cx, cy), as a share of its road; 2 when it never does */
   const meets = PN.meets3 = (x0, y0, x1, y1, cx, cy, r) => {
@@ -53,6 +55,10 @@
     },
     ropeSlow(e) { if (this.tick < (e.roped || 0)) return; e.roped = this.tick + TICKS(T.slowEvery); this.slow(e, T.slow, T.slowT); if (this.tick % 3 === 0) this.ev('roped', { x: e.x, y: e.y }); },
     holdRope(g) { const a = g.pts[g.visited[0]], b = g.pts[g.visited[1]], h = T.rope / 2; for (const e of this.around((a.x + b.x) / 2, (a.y + b.y) / 2, far(a, b) / 2 + h)) { if (e.type === 'king' || e.type === 'giant') continue; if (segment(e.x, e.y, a, b) <= h) this.ropeSlow(e); } },
+    /* The set whose second lamp burns: the one that is only waiting for its third */
+    get tight() { const g = this.lampSet; return g && g.status === 'open' && g.visited.length === 2 ? g : null; },
+    /* Small beasts inside the dashed ring are kept for the ring: her own weapons, which fire by themselves, leave them standing. The moves she chooses do not. */
+    roped(e, by) { const g = this.tight; return !!g && T.cut[e.type] === 1 && !CHOSEN.has(by) && PN.within3(g.pts, e.x, e.y); },
     /* Who is inside is settled here and now, from where their feet are; what runs along the rope afterwards is only for show */
     inRing(P, e) { return !e.dead && within(P, e.x, e.y); },
     /* How many would go up if the third lamp were touched now: the very test closeLamps uses. -1 until two lamps burn. */

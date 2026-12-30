@@ -125,7 +125,7 @@
     }
 
     stepFoes(dt) {
-      const F = this.foes, p = this.p, N = this.next, H = this.head, W = this.whirl, K = this.king, S = this.street, pace = this.pace * this.mods.foeSpeed, rush = 1 + D.REST.speed * this.pressed, bite = 1 + D.REST.hit * this.pressed, wr = W ? W.r : 0; this.stepKing(dt);
+      const F = this.foes, p = this.p, N = this.next, H = this.head, W = this.whirl, K = this.king, S = this.street, pace = this.pace * this.mods.foeSpeed, rush = 1 + D.REST.speed * this.pressed, bite = 1 + D.REST.hit * this.pressed, wr = W ? W.r : 0, rope = this.tight; this.stepKing(dt);
       for (let i = 0; i < F.length; i++) {
         const e = F[i]; if (e.dead) continue; const T = D.FOES[e.type];
         if (e.burn > 0) { e.burn -= dt; if (this.t >= e.burnAt) { e.burnAt += 0.5; this.hurtFoe(e, e.burnD * 0.5, false, e.burnBy); if (e.dead) continue; } }
@@ -133,6 +133,7 @@
         let tx = p.x - e.x, ty = p.y - e.y; const near = tx * tx + ty * ty;
         if (e.march > 0) { e.march -= dt; if (e.mx || e.my) { tx = e.mx; ty = e.my; if (near < 8100) e.march = 0; } if (e.march <= 0) e.mx = e.my = 0; } else if (!S.open) { if (this.tick >= e.wayAt) { e.wayAt = this.tick + 10 + (e.id % 7); e.way = S.toward(e, p); } if (e.way) { tx = e.way[0] - e.x; ty = e.way[1] - e.y; if (tx * tx + ty * ty < 36) e.wayAt = 0; } }
         if (e.slow > 0) e.slow -= dt;
+        if (rope && PN.within3(rope.pts, e.x, e.y)) this.slow(e, D.LAMP.hold, 0.1);
         const d = Math.sqrt(tx * tx + ty * ty) || 1, v = e.still ? 0 : (e.slow > 0 ? e.slowBy : 1) * Math.min(D.ENDLESS.top, T.speed * pace) * (near > 6400 ? rush : 1); let mx = tx / d * v * dt, my = ty / d * v * dt;
         if (W) { const wx = W.x - e.x, wy = W.y - e.y, wd = Math.sqrt(wx * wx + wy * wy) || 1; if (wd < wr + e.r && wd > 6) { const s = Math.min(wd, D.VORTEX.pull * dt); mx = wx / wd * s; my = wy / wd * s; } }
         if (e.kx || e.ky) { const k = Math.min(1, dt * 12); mx += e.kx * k; my += e.ky * k; e.kx -= e.kx * k; e.ky -= e.ky * k; if (Math.abs(e.kx) + Math.abs(e.ky) < 0.05) e.kx = e.ky = 0; }
@@ -157,7 +158,7 @@
     /* direct: can be critical. by: what the report counts it under. exact: nothing changes the number */
     hurtFoe(e, dmg, direct, by, exact) {
       if (e.dead) return false; if (!exact && (e.type === 'king' || e.type === 'giant')) dmg *= 1 + this.gift('king'); if (!exact) dmg *= this.mods.power; let big = false; if (direct && this.rng() < this.crit) { dmg *= D.CRIT.times + this.gift('heavy'); big = true; }
-      dmg = Math.max(1, Math.round(dmg)); this.dealt[by] = (this.dealt[by] || 0) + Math.min(dmg, e.hp); e.hp -= dmg; if (direct) e.hurt = this.t; this.ev('hit', { x: e.x, y: e.y - e.r, n: dmg, big, soft: !direct, by });
+      dmg = Math.max(1, Math.round(dmg)); if (this.roped(e, by) && dmg >= e.hp) { dmg = e.hp - 1; if (dmg <= 0) return false; } this.dealt[by] = (this.dealt[by] || 0) + Math.min(dmg, e.hp); e.hp -= dmg; if (direct) e.hurt = this.t; this.ev('hit', { x: e.x, y: e.y - e.r, n: dmg, big, soft: !direct, by });
       if (e.hp > 0) return false; this.kill(e, by); if (big && this.perk('bloom')) this.bloom(e); return true;
     }
     kill(e, by) {
