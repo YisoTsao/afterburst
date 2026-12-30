@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const PN = globalThis.PN, { clamp, TAU } = PN, FOES = PN.FOES;
-  const HALF = PN.HALF = 740, CELL = 40, COLS = 40, ORG = -800;
+  const HALF = PN.HALF, CELL = 40, COLS = 40, ORG = -800;
   const STRING_CD = 6.5, DASH_CD = 4.5, DASH_TIME = 0.26, VORTEX_CD = 13, VORTEX_TIME = 2.3, MIN_STRING = 12, ULT_TIME = 3.6;
   /* Standing still in a packed crowd stops being free: no regeneration, a shorter breath after each hit, a
      smaller shove, and her wheel slowly burns down. It punishes staying, not being new: running for half a
