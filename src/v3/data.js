@@ -64,7 +64,7 @@
   D.LAMP = {
     r: 28, first: 5, time: 18, again: 16, retry: 6, side: [150, 330], area: 12000, walk: 1100, tries: 20, pick: 5, near: 60,
     rope: 16, slow: 0.7, slowT: 1.5, slowEvery: 1, cut: { nian: 1, quick: 1, elite: 0.6, giant: 0.15, king: 0.08 },
-    xp: 20, energy: 15, many: 12, heal: 10, shield: 1.5, score: 20, late: 10, spark: 0.45, last: 5
+    xp: 20, energy: 15, many: 12, heal: 10, shield: 1.5, score: 20, late: 10, spark: 0.45, last: 5, anew: 1.5
   };
 
   /* Three streets. solids: boxes nobody walks through (x, y: the middle; w, h: whole sizes). safe: open triangles checked beforehand. */

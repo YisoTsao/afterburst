@@ -1,6 +1,6 @@
 # CrazyGames Basic Launch 送審檢查表
 
-檢查日期 2026-12-28。官方規定讀的是當天的 [Technical](https://docs.crazygames.com/requirements/technical/)、[Gameplay](https://docs.crazygames.com/requirements/gameplay/)、[Intro](https://docs.crazygames.com/requirements/intro/)、[Quality](https://docs.crazygames.com/requirements/quality/) 與 [Game covers](https://docs.crazygames.com/requirements/game-covers/) 頁。沒有接 SDK，沒有廣告，也沒有送審。
+檢查日期 2026-12-28，2026-12-30 補上 iframe、打包與素材。官方規定讀的是當天的 [Technical](https://docs.crazygames.com/requirements/technical/)、[Gameplay](https://docs.crazygames.com/requirements/gameplay/)、[Intro](https://docs.crazygames.com/requirements/intro/)、[Quality](https://docs.crazygames.com/requirements/quality/) 與 [Game covers](https://docs.crazygames.com/requirements/game-covers/) 頁。沒有接 SDK，沒有廣告，也沒有送審。
 
 「機器量」是這裡的自動測試，「讀碼」是看程式確認，「未驗證」表示這裡做不到，**不能當作通過**。
 
@@ -8,7 +8,8 @@
 
 | 要求 | 現況 | 怎麼確認 |
 |---|---|---|
-| 沒接 SDK 時總大小 50 MB 以下（要上手機首頁是 20 MB 以下） | 通過，遊戲本身約 5 MB（`index.html`、`css`、`src`、`fonts`）。儲存庫裡另有約 110 MB 的 `production`、`Lantern_Ward_V5_DevKit` 和 `ward6`，送審的包裡要拿掉 | 機器量：檔案大小加總 |
+| 沒接 SDK 時總大小 50 MB 以下（要上手機首頁是 20 MB 以下） | 通過，63 個檔案共 5.16 MB，壓縮後 3.6 MB。只含 `index.html`、`css`、`src`、`fonts`，不含 `production`、`Lantern_Ward_V5_DevKit`、`ward6` 和測試 | 機器量：`bun run release`，每檔的大小與 sha256 在 `assets.csv` |
+| 在別的網站的 iframe 裡能玩 | 通過（Chromium 模擬，1 倍像素）：800×450、821×462、907×510，英文新存檔，滑鼠鍵盤與觸控模擬各一次。一次 Play 進遊戲，開始、三張卡、重抽、結算、再玩一次都不用捲動也沒被遮住，重新載入後進度還在。**不是 CrazyGames 的 Preview，那裡還沒跑** | 機器量：`bun run test:iframe`，用解壓後的 zip 跑 |
 | 1,500 個檔案以下 | 通過，遊戲本體約 60 個，整個 repo 約 80 個 | 機器量 |
 | 只用相對路徑 | 通過，放在子資料夾裡能完整開啟，沒有 404，沒有向外部網站要任何東西 | 機器量：`node tests/v3load_time.mjs` |
 | 20 秒內能開始玩 | 通過。一般寬頻 4.6 秒；4G 加慢四倍的處理器 8.9 秒；慢速 4G 加慢四倍的處理器 16.4 秒（2026-12-29 量；同一台機器上舊版是 3.0、10.1、15.7 秒） | 機器量：同上，Chromium 模擬 |
@@ -41,7 +42,7 @@
 
 ## 封面與預覽影片要準備的東西
 
-只列清單，還沒有製作。
+三張封面與兩支影片已做好（`bun run covers`、`bun run preview`，產物不放進 repo）。封面用 `tools/forge` 的同一批模型放大重拍；影片是機器人照正常規則打的整局裡擷取的片段，原速，第一格是封面。
 
 | 項目 | 官方規格 |
 |---|---|
@@ -59,6 +60,7 @@
 ## 送審前還缺
 
 1. Yiso 或真人玩過完整一局（中、英文各一）。
-2. 實體手機、低階電腦、Edge 與 Safari。
-3. 上面的封面與影片。
-4. 決定要不要接 SDK。Basic Launch 可以不接，但沒有廣告收入，語系也只能看瀏覽器。
+2. 實體手機、低階電腦、Edge 與 Safari，步驟和記錄表在 [ACCEPTANCE.md](ACCEPTANCE.md)。
+3. 五位初次遊玩者，同上。
+4. 在 CrazyGames 的 Preview 與 QA Tool 用同一個 zip 跑一次。
+5. 決定要不要接 SDK。Basic Launch 可以不接，但沒有廣告收入，語系也只能看瀏覽器。

@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- Measures the real game on the device it is opened on: how soon it can be played, and how even the frames are in the first wave,
+     the sixth with the street full, and before the king. It cannot be hurt and jumps to the waves, so this measures drawing, not difficulty.
+     It never writes the save. Serve the repository (or use the public site) and open tests/device.html . -->
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>實機量測</title><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0;background:#10313b;color:#fff3d6;font:17px/1.5 system-ui,sans-serif}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}#p{position:fixed;inset:0;z-index:2;overflow:auto;padding:20px;background:#10313bf2}#p[hidden]{display:none}button{min-height:48px;padding:0 24px;margin:8px 8px 8px 0;border:0;border-radius:12px;background:#c8321f;color:#fff;font:700 18px system-ui}button:disabled{opacity:.5}pre{white-space:pre-wrap;user-select:text;-webkit-user-select:text;background:#0b1526;padding:12px;border-radius:8px;font-size:13px}#s{position:fixed;z-index:1;left:0;bottom:0;padding:2px 8px;background:#0b1526;font-size:12px}</style></head>
+<body><div id="p"><h2>《劈哩啪年》實機量測</h2><p>先關掉其他分頁、拔掉或插上電源都可以，但要記下來。按開始後約一分半鐘，不要碰畫面、不要切出去。不會動到你的進度。</p><button id="go" disabled>載入中…</button><button id="copy" hidden>複製結果</button><pre id="out"></pre></div><div id="s"></div>
+<script>
+const $ = (i) => document.getElementById(i), f = document.createElement('iframe'), t0 = performance.now(), R = { page: location.href.split('?')[0], at: new Date().toISOString(), ua: navigator.userAgent, screen: `${innerWidth}x${innerHeight} @${devicePixelRatio}`, cores: navigator.hardwareConcurrency, memoryGB: navigator.deviceMemory || 'unknown', parts: [] }; let G, W;
+const wait = (ms) => new Promise((r) => setTimeout(r, ms)), show = () => { $('out').textContent = JSON.stringify(R, null, 1); };
+f.src = '../index.html?v3'; document.body.append(f);
+(async () => { for (;;) { try { W = f.contentWindow; if (W.document.body.classList.contains('ready3') && W.PN.debug3) break; } catch (e) { /* not there yet */ } if (performance.now() - t0 > 60000) { $('go').textContent = '一分鐘內沒有載入成功'; R.failed = 'not ready in 60 s'; show(); return; } await wait(30); }
+  R.readyMs = Math.round(performance.now() - t0); G = W.PN.debug3; const gl = W.document.getElementById('v3c').getContext('webgl2'), i = gl && gl.getExtension('WEBGL_debug_renderer_info'); R.gpu = gl ? gl.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : gl.RENDERER) : 'no WebGL2'; $('go').disabled = false; $('go').textContent = '開始量測'; show(); })();
+/* Every frame the browser really gave, for so many seconds; the first two are left for things to settle */
+const measure = (name, secs) => new Promise((ok) => { const d = []; let last = 0, from = 0, off = 0; const tick = (now) => { if (!from) from = now; if (last && now - from > 2000) { if (G.mode === 'play' && !document.hidden) d.push(now - last); else off++; } last = now; if (now - from < (secs + 2) * 1000) W.requestAnimationFrame(tick); else { d.sort((a, b) => a - b); const at = (q) => +(d[Math.floor(d.length * q)] || 0).toFixed(1), sum = d.reduce((a, b) => a + b, 0); const r = { name, frames: d.length, fps: +(d.length / sum * 1000).toFixed(1), p50: at(0.5), p95: at(0.95), worst: +(d.at(-1) || 0).toFixed(1), over50ms: d.filter((v) => v > 50).length, beasts: G.S.foes.length, notPlaying: off, heapMB: W.performance.memory ? Math.round(W.performance.memory.usedJSHeapSize / 1e6) : 'unknown' }; R.parts.push(r); ok(r); } }; W.requestAnimationFrame(tick); });
+$('go').onclick = async () => {
+  $('go').disabled = true; $('p').hidden = true; const say = (s) => { $('s').textContent = s; }, P = G.P; P.write = () => {}; P.data.settings.auto = true; const grade = (v) => { P.data.settings.vfx = v; W.document.querySelector('#v3 .hold').click(); W.document.querySelector('#v3 .pause [data-set=numbers]').click(); W.document.querySelector('#v3 .pause [data-set=numbers]').click(); W.document.querySelector('#v3 .pause .go').click(); };
+  W.document.querySelector('#v3 .choose .go').click(); await wait(400); if (G.mode === 'boon') W.document.querySelector('#v3 [data-act=noboon]').click(); await wait(300); const ready = () => { const S = G.S; S.safe = S.calm = true; G.bot(0.9); };
+  try {
+    ready(); grade('high'); await wait(3300); say('1/4 第一波'); await measure('wave 1, effects high', 12);
+    const crowd = async () => { G.jump(6); G.full('A'); ready(); for (let i = 0; i < 60 * 22; i++) { G.S.step(); G.S.events.length = 0; if (i % 120 === 0) await wait(0); } };
+    say('2/4 第六波，特效高'); await crowd(); await measure('wave 6, effects high', 15); grade('low'); say('3/4 第六波，特效低'); await crowd(); await measure('wave 6, effects low', 15);
+    grade('high'); await wait(3300); say('4/4 年獸王'); G.jump(7); ready(); await measure('the king, effects high', 15);
+  } catch (e) { R.failed = String(e.stack || e); }
+  say(''); $('p').hidden = false; $('go').hidden = true; $('copy').hidden = false; show();
+};
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText($('out').textContent); $('copy').textContent = '已複製'; } catch (e) { const s = getSelection(); s.selectAllChildren($('out')); $('copy').textContent = '請長按複製'; } };
+</script></body></html>
