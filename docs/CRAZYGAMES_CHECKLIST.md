@@ -1,6 +1,6 @@
 # CrazyGames Basic Launch 送審檢查表
 
-檢查日期 2026-12-28，2026-12-30 補上 iframe、打包與素材。官方規定讀的是當天的 [Technical](https://docs.crazygames.com/requirements/technical/)、[Gameplay](https://docs.crazygames.com/requirements/gameplay/)、[Intro](https://docs.crazygames.com/requirements/intro/)、[Quality](https://docs.crazygames.com/requirements/quality/) 與 [Game covers](https://docs.crazygames.com/requirements/game-covers/) 頁。沒有接 SDK，沒有廣告，也沒有送審。
+檢查日期 2026-12-28，2026-12-30 補上 iframe、打包與素材，同一天拿掉經典局、把音效移到進遊戲後才下載。官方規定讀的是當天的 [Technical](https://docs.crazygames.com/requirements/technical/)、[Gameplay](https://docs.crazygames.com/requirements/gameplay/)、[Intro](https://docs.crazygames.com/requirements/intro/)、[Quality](https://docs.crazygames.com/requirements/quality/) 與 [Game covers](https://docs.crazygames.com/requirements/game-covers/) 頁。沒有接 SDK，沒有廣告，也沒有送審。
 
 「機器量」是這裡的自動測試，「讀碼」是看程式確認，「未驗證」表示這裡做不到，**不能當作通過**。
 
@@ -8,11 +8,11 @@
 
 | 要求 | 現況 | 怎麼確認 |
 |---|---|---|
-| 沒接 SDK 時總大小 50 MB 以下（要上手機首頁是 20 MB 以下） | 通過，63 個檔案共 5.16 MB，壓縮後 3.6 MB。只含 `index.html`、`css`、`src`、`fonts`，不含 `production`、`Lantern_Ward_V5_DevKit`、`ward6` 和測試 | 機器量：`bun run release`，每檔的大小與 sha256 在 `assets.csv` |
-| 在別的網站的 iframe 裡能玩 | 通過（Chromium 模擬，1 倍像素）：800×450、821×462、907×510，英文新存檔，滑鼠鍵盤與觸控模擬各一次。一次 Play 進遊戲，開始、三張卡、重抽、結算、再玩一次都不用捲動也沒被遮住，重新載入後進度還在。**不是 CrazyGames 的 Preview，那裡還沒跑** | 機器量：`bun run test:iframe`，用解壓後的 zip 跑 |
-| 1,500 個檔案以下 | 通過，遊戲本體約 60 個，整個 repo 約 80 個 | 機器量 |
+| 沒接 SDK 時總大小 50 MB 以下（要上手機首頁是 20 MB 以下） | 通過，55 個檔案共 10.8 MB，壓縮後 7.8 MB（多出來的是 12-30 換上的新音樂與音效）。只含 `index.html`、`css`、`src`、`fonts`，不含 `production`、`Lantern_Ward_V5_DevKit`、`ward6` 和測試 | 機器量：`bun run release`，每檔的大小與 sha256 在 `assets.csv` |
+| 在別的網站的 iframe 裡能玩 | 通過（Chromium 模擬，1 倍像素，**拿掉經典局之後還沒重跑**）：800×450、821×462、907×510，英文新存檔，滑鼠鍵盤與觸控模擬各一次。一次 Play 進遊戲，開始、三張卡、重抽、結算、再玩一次都不用捲動也沒被遮住，重新載入後進度還在。**不是 CrazyGames 的 Preview，那裡還沒跑** | 機器量：`bun run test:iframe`，用解壓後的 zip 跑 |
+| 1,500 個檔案以下 | 通過，遊戲本體 55 個 | 機器量 |
 | 只用相對路徑 | 通過，放在子資料夾裡能完整開啟，沒有 404，沒有向外部網站要任何東西 | 機器量：`node tests/v3load_time.mjs` |
-| 20 秒內能開始玩 | 通過。一般寬頻 4.6 秒；4G 加慢四倍的處理器 8.9 秒；慢速 4G 加慢四倍的處理器 16.4 秒（2026-12-29 量；同一台機器上舊版是 3.0、10.1、15.7 秒） | 機器量：同上，Chromium 模擬 |
+| 20 秒內能開始玩 | 新音效曾讓開始前要下載的程式從 0.34 MB 變成 4.6 MB；現在音效等遊戲可以玩之後才下載，開始前只剩 0.28 MB 程式與 0.18 MB 字型（壓縮後），圖最多等 1.5 秒，之後在背景補上。**這一版還沒重量秒數**，下面是換音效之前的數字：一般寬頻 4.6 秒；4G 加慢四倍的處理器 8.9 秒；慢速 4G 加慢四倍的處理器 16.4 秒（2026-12-29 量；同一台機器上舊版是 3.0、10.1、15.7 秒） | 機器量：同上，Chromium 模擬 |
 | Chrome 與 Edge 能玩 | Chrome 核心通過 | 機器量：六種視窗大小。**Edge、Safari 未驗證** |
 | 4 GB 記憶體的 Chromebook 順暢 | **未驗證** | 需要實機 |
 | iOS 音效在手勢裡啟動 | 有做 | 讀碼。**實機未驗證** |
@@ -28,9 +28,9 @@
 | 144、165 Hz 的物理一致 | 通過，規則固定每秒走 60 步，和畫面更新率無關；十秒的步數見 `docs/GAME_DESIGN.md` 第 14 節 | 機器量：30、60、144、165、240 Hz |
 | 操作直覺，避開瀏覽器保留鍵 | Esc 可暫停，但在全螢幕時瀏覽器會先用 Esc 離開全螢幕，所以 P 也能暫停 | 機器量加讀碼 |
 | 沒有自訂全螢幕按鈕 | 通過 | 讀碼：沒有呼叫 `requestFullscreen` |
-| 沒有對外連結與交叉宣傳 | 通過。「經典局」是同一個遊戲裡的另一種玩法，不是另一款遊戲 | 讀碼：頁面沒有外部網址。審查員怎麼看「經典局」**未驗證** |
+| 沒有對外連結與交叉宣傳 | 通過。經典局已從畫面和上架包拿掉，只剩一個遊戲；玩過經典局的人，舊存檔會留著不動 | 讀碼：頁面沒有外部網址 |
 | PEGI 12 | 判斷符合：卡通年獸，沒有血、沒有真人暴力、沒有賭注，求籤與祈福不花錢 | 人工判斷，**不是正式分級** |
-| 名稱與素材原創 | 圖是程式畫的；字型是 SIL Open Font License，授權檔 `fonts/OFL.txt` 這次補上。名稱見下方 | 讀碼加搜尋 |
+| 名稱與素材原創 | 圖是程式畫的；音樂與音效由 Yiso 自行生成（2026-12-30 確認）；字型是 SIL Open Font License，授權檔是 `fonts/OFL.txt`。名稱見下方 | 讀碼加搜尋，音效來源依 Yiso 說明 |
 | 新玩家最多點一下就進遊戲（Full Launch 才強制） | 通過，第一局不出現籤與祈福 | 機器量：`tests/v3page.mjs 5` |
 | 順暢不當機 | 程式端見第 14 節的幀成本。**有顯示卡的電腦、低階手機未驗證** | 需要實機 |
 
@@ -59,6 +59,7 @@
 
 ## 送審前還缺
 
+0. 三張封面與兩支預覽影片，由 Yiso 之後產出，規格見上。
 1. Yiso 或真人玩過完整一局（中、英文各一）。
 2. 實體手機、低階電腦、Edge 與 Safari，步驟和記錄表在 [ACCEPTANCE.md](ACCEPTANCE.md)。
 3. 五位初次遊玩者，同上。
