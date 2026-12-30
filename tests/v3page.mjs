@@ -1,8 +1,8 @@
 /* Opens the real page and plays with it: every page of V3 at the sizes the spec names, hands, focus, saves, and the way to
    the classic game and back. The clock is stepped, so it does not depend on the machine's speed.
-   node tests/v3page.mjs [size] [folder for screenshots]    size: 0 to 5, or nothing for all, one after another */
+   node tests/v3page.mjs [size] [folder for screenshots]    size: 0 to 7, or nothing for all, one after another */
 import { createRequire } from 'node:module'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { mkdirSync } from 'node:fs'; import assert from 'node:assert/strict';
-const { chromium } = createRequire('/')('playwright'), page0 = pathToFileURL(fileURLToPath(new URL('../index.html', import.meta.url))).href, SIZES = [[1366, 768, 0], [1920, 1080, 0], [390, 844, 1], [844, 390, 1], [320, 568, 1], [800, 450, 0]], only = process.argv[2], shots = process.argv[3]; if (shots) mkdirSync(shots, { recursive: true });
+const { chromium } = createRequire('/')('playwright'), page0 = pathToFileURL(fileURLToPath(new URL('../index.html', import.meta.url))).href, SIZES = [[1366, 768, 0], [1920, 1080, 0], [390, 844, 1], [844, 390, 1], [320, 568, 1], [800, 450, 0], [821, 462, 0], [907, 510, 0]], only = process.argv[2], shots = process.argv[3]; if (shots) mkdirSync(shots, { recursive: true });
 const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), KEY = 'pilipanian.v3.profile'; let failed = 0;
 const rich = JSON.stringify({ schemaVersion: 3, coins: 640, counters: { kills: 9000, elites: 200, dashes: 80, wave: 7, king: 2, rings: 30, runs: 9 }, unlocks: [], tree: 1, talents: { root: 1, power: 3, crit: 1, peach: 2 }, masks: { worn: 'gold' }, cleared: { temple: 1, market: 1 }, map: 'temple', lastWeapon: 'charm', best: 1, taught: true, settledRunIds: [], movedV2: true, settings: { music: 0.8, sfx: 0.8, calm: false, numbers: true, vfx: 'auto', auto: false, onehand: false } });
 async function open(W, H, touch, store, q, locale = 'zh-TW') {

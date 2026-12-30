@@ -8,6 +8,11 @@
     "balance": "node tests/balance.js 6 s1",
     "balance:v3": "node tests/v3balance.js 6 all 0.6 temple on",
     "test:v3page": "node tests/v3page.mjs",
+    "test:iframe": "node tests/v3iframe.mjs",
+    "sim:first": "node tests/v3first.js",
+    "release": "node tools/release.mjs release",
+    "covers": "node tools/promo/covers.mjs release",
+    "preview": "node tools/promo/preview.mjs release",
     "career": "node tests/career.js 0.2 1 phoenix",
     "fonts": "node tools/fonts.mjs"
   }

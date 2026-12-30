@@ -75,6 +75,10 @@ node tests/v3idle.js 24 fire,charm temple both # V3：站著不動、機器人�
 node tests/v3career.js 6 4 7        # V3：新手連玩七天的銅錢、天賦與解鎖
 node tests/v3fps.mjs               # V3：最擠時的幀成本，各種更新率的規則步數
 node tests/v3load_time.mjs         # 不同網速下多久能開始玩
+bun run test:iframe                # V3：跨網站 iframe 三種尺寸，英文新存檔，滑鼠鍵盤與觸控模擬，從 Play 到再玩一次
+bun run sim:first                  # V3：固定 12 局，看第一、第二個燈陣圈到幾隻
+bun run release                    # 把目前 commit 需要的檔案打包成 zip，附清單，放在 release/（不上傳）
+bun run covers && bun run preview  # 三張封面與兩支預覽影片，放在 release/
 ```
 
 送審檢查表在 docs/CRAZYGAMES_CHECKLIST.md。網址加 ?date=2027-02-06 可以看那一天的籤。
