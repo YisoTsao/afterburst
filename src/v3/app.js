@@ -47,7 +47,7 @@
     if (foe) { Object.assign(q, { who: foe.who, map: foe.map, mask: foe.mask, mode: foe.mode, tier: foe.tier }); if (!D.WEAPONS[foe.main].hero) q.pick = foe.main; seed = foe.seed; }
     if (!P.open(weapon()) && !DEV && !foe) q.pick = 'fire'; const d = P.data, today = PN.today3(), fate = foe ? foe.fate : special; d.who = q.who; U.dress(q.who); if (P.open(q.pick)) d.lastWeapon = q.pick; if (P.mapOpen(q.map)) d.map = q.map; if (P.maskOpen(q.mask)) d.masks.worn = q.mask; P.write();
     S = PN.sim3 = new PN.Sim3({ seed, who: q.who, main: weapon(), map: q.map, mask: q.mask, mode: q.mode, owned: Object.keys(D.WEAPONS).filter((k) => DEV || P.open(k)), talents: d.talents, view: R.half(), tutor: !d.taught && !foe, novice: !foe && P.novice(q.map, q.mode), tier: q.mode === 'endless' ? 0 : q.tier, fate, fateDate: foe || !fate ? '' : today, boon, runId: Date.now().toString(36) + '-' + seed.toString(36) });
-    stage = null; S.flair = P.master(S.main.id); R.start(S); tune(); acc = endT = count = 0; tips = {}; frames.length = 0; holds.clear(); U.fresh(); play(); audio.boss = false; last = performance.now(); U.note(D.MAPS[q.map].name);
+    audio.begin(); stage = null; S.flair = P.master(S.main.id); R.start(S); tune(); acc = endT = count = 0; tips = {}; frames.length = 0; holds.clear(); U.fresh(); play(); audio.boss = false; last = performance.now(); U.note(D.MAPS[q.map].name);
   }
   function play() { mode = 'play'; U.show(null); release(); }
   function pause() { if (mode !== 'play' || !S || S.phase !== 'play') return; count = 0; U.count(0); mode = 'pause'; hold('player', true); release(); U.paused(S, P); }
@@ -161,8 +161,9 @@
   /* Three woodblocks, each higher than the last */
   const block = (i) => { audio.tone([523, 659, 880][i], 0.16, 'triangle', 0.3, [523, 659, 880][i] * 0.96); audio.noise(0.05, 0.3, 1800 + i * 500, 900, 'bandpass', 0, 0, 2); };
   function said(e) {
+    if(e.t==="hit") audio.handle(e);
     const p = P.data, first = !p.taught; if (S.who !== 'girl') PN.heard3(e, S, audio, U); switch (e.t) {
-      case 'kill': audio.handle({ t: 'kill', n: S.streak, type: e.type === 'elite' ? 'fat' : 'little' }); break; case 'burst': if (!e.small) audio.handle({ t: 'boom', kind: 'rocket' }); break; case 'charm': audio.tone(1500, 0.05, 'triangle', 0.022, 700); break; case 'coins': audio.tone(2100, 0.06, 'triangle', 0.03, 2600); break; case 'slash': if (!e.back) audio.tone(420, 0.07, 'triangle', 0.035, 180); break; case 'gust': audio.tone(300, 0.14, 'sine', 0.035, 620); break; case 'dragon': audio.tone(170, 0.2, 'sawtooth', 0.02, 330); break; case 'bees': audio.handle({ t: 'bee' }); break; case 'lamp': audio.tone(880, 0.18, 'sine', 0.03, 660); break;
+      case 'kill': audio.handle({ t: 'kill', n: S.streak, type: e.type === 'elite' ? 'fat' : 'little' }); break; case 'burst': if (!e.small) audio.handle({ t: 'boom', kind: 'rocket' }); break; case 'charm': audio.handle(e); break; case 'coins': audio.tone(2100, 0.06, 'triangle', 0.03, 2600); break; case 'slash': if (!e.back) audio.tone(420, 0.07, 'triangle', 0.035, 180); break; case 'gust': audio.tone(300, 0.14, 'sine', 0.035, 620); break; case 'dragon': audio.tone(170, 0.2, 'sawtooth', 0.02, 330); break; case 'bees': audio.handle({ t: 'bee' }); break; case 'lamp': audio.tone(880, 0.18, 'sine', 0.03, 660); break;
       case 'lamplit': block(Math.min(2, e.n - 1)); if (e.n === 1 && first) U.tip(tx('tipTwo'), 5); if (e.n === 2 && first) U.tip(tx('tipThird'), 5); break; case 'lampclose': buzz(50); if (e.n) U.note(tx('caught', { n: e.n })); break; case 'lampempty': U.note(tx('emptyRing')); U.tip(tx('tipEmpty'), 6); break; case 'echo': audio.handle({ t: 'boom', kind: 'rocket' }); U.note(tx('echo')); break; case 'again': audio.handle({ t: 'awaken' }); U.note(tx('againUp')); buzz(120); break; case 'lampslost': if (!e.quiet) audio.handle({ t: 'lampout' }); break; case 'lamps': if (first && !tips.lamps) { tips.lamps = 1; U.tip(tx('tipLamps'), 5); } audio.tone(660, 0.2, 'sine', 0.06, 880); break;
       case 'stun': audio.handle({ t: 'shellhit' }); U.tip(tx('tipStun'), 2.4); break; case 'streak': U.note(tx('streak', { n: e.n })); break; case 'prize': audio.handle({ t: 'giant' }); break;
       case 'pressed': audio.tone(196, 0.3, 'sawtooth', 0.05, 150); if (S.t - (tips.still || -99) > 25) { tips.still = S.t; U.tip(tx('tipStill'), 3); } break; case 'shield': audio.tone(1046, 0.2, 'sine', 0.05, 1568); if (first && e.n === 1 && !tips.shield) { tips.shield = 1; U.tip(tx('tipShield', { n: D.LAMP.shield }), 3); } break;
@@ -170,7 +171,7 @@
       case 'king': audio.handle({ t: 'boss' }); U.note(D.NAMES.king); U.tip(tx('tipKing'), 6); buzz(120); break; case 'kingdown': audio.handle({ t: 'bossdown' }); break; case 'warn': if (S.t - (tips.aim || -9) > 0.25) { tips.aim = S.t; if (e.by === 'king') audio.drum(0.6, 70); else audio.handle({ t: 'aim' }); } break; case 'strike': audio.handle({ t: 'land' }); break;
       case 'evolve': case 'levelup': audio.handle({ t: 'levelup' }); break; case 'awake': U.note(tx('awake')); U.tip(D.WEAPONS[e.id].wake[1], 4); audio.handle({ t: 'awaken' }); break; case 'fused': U.note(D.WEAPONS[e.id].fuse[0]); audio.handle({ t: 'awaken' }); break;
       case 'picked': { const W = D.WEAPONS[e.id]; if (e.kind === 'branch') U.note(W.branch[e.k][0]); else if (e.kind !== 'fill') U.badge(((D.HEROES[S.who].moves || {})[e.id] || { icon: e.id }).icon, `${(W || D.PASSIVES[e.id] || (D.HEROES[S.who].moves || {})[e.id] || D.ACTIVE[e.id]).name} Lv ${e.lv}`); break; }
-      case 'cannon': audio.tone(150, 0.16, 'sine', 0.8, 45); audio.noise(0.14, 0.5, 2600, 300, 'lowpass'); break; case 'ult': audio.handle({ t: e.awake ? 'ult' : 'collapse' }); break;
+      case 'cannon': audio.handle(e); break; case 'ult': audio.handle({ t: e.awake ? 'ult' : 'collapse' }); break;
       case 'hurt': audio.handle(e); buzz(40); if (!tips.hurt && first) { tips.hurt = 1; { const n = S.who === 'girl' ? D.ACTIVE.dash.name : D.HEROES[S.who].moves.dash.name; U.tip(tx(KEYS() ? 'tipOutKeys' : 'tipOutTouch', { n }), 4); } } break; case 'wave': if (e.n > 1) { if (e.n < 7 || S.mode === 'endless') U.note(tx('waveNote', { n: e.n, t: D.WAVES[Math.min(e.n, D.WAVES.length) - 1].name })); audio.handle({ t: 'foelevel', n: e.n }); } break; case 'dash': case 'vortex': case 'coin': case 'heal': case 'won': case 'lost': audio.handle(e); break; case 'settled': audio.handle({ t: 'won' }); break;
     }
   }
@@ -184,7 +185,7 @@
       }
       U.hud(S, dt); if (PAGE[S.phase]) ask(); else if (S.phase !== 'play') { run = dt; if (!holds.size && (endT += dt) > (S.phase === 'won' ? 2.6 : 1.5)) finish(); }
     }
-    R.aiming = hand.id !== null ? aimed() : null; if (R.aiming && R.aiming.far <= 16) R.aiming = null; R.draw3(S, run); audio.calm = mode !== 'play'; audio.heat = mode === 'play' ? Math.min(1, 0.25 + S.foes.length / 500) : 0.1; audio.tick();
+    R.aiming = hand.id !== null ? aimed() : null; if (R.aiming && R.aiming.far <= 16) R.aiming = null; R.draw3(S, run); audio.calm = mode !== 'play'; audio.heat = mode === 'play' ? Math.min(1, 0.25 + S.foes.length / 500) : 0.1; audio.tick(({market:2,river:3})[q.map]||1, audio.calm);
   }
   function frame(now) {
     raf = 0; if (PN.live !== 3) return; raf = requestAnimationFrame(frame); const real = (now - last) / 1000, dt = Math.min(0.1, Math.max(0, real)); last = now; const t0 = performance.now(); tick(dt); const cost = performance.now() - t0; if (real < 0.5 && mode === 'play' && !holds.size) { frames.push(real * 1000); if (frames.length > 3600) frames.shift(); measure(real); } if (DEV) report(cost);
