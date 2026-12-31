@@ -11,9 +11,23 @@
   const fetchArt = (n) => (PN['ART_' + n.toUpperCase()] ? null : new Promise((ok, no) => { const t = document.createElement('script'); t.src = `src/art/${n}.js`; t.onload = ok; t.onerror = () => no(new Error(t.src)); document.head.append(t); }));
   let started = null;
   PN.unbake = () => started || (started = (async () => {
+    // Keep the original sheet available if this optional WebP cannot decode.
+    const girlReady = Promise.resolve(fetchArt('girl')).then(() => load(PN.ART_GIRL.url)).catch(() => null);
     await Promise.all(['figures', 'effects'].map(fetchArt)); const F = PN.ART_FIGURES, E = PN.ART_EFFECTS; if (!F || !E) return null;
     const [sheet, nx, ny, heat, light, cover] = await Promise.all([...F.planes, ...E.planes].map(load)), bump = join([nx, ny], F.w / 2, F.h / 2), film = join([heat, light, cover], E.w, E.h); F.planes = E.planes = null;
-    const has = (n) => n in F.spots, spot = (n) => { const [x, y, width, height, ...box] = F.spots[n]; return { x, y, width, height, box, sheet, bump }; };
+    const girl = await girlReady;
+    const frames = { s0: 0, s1: 7, s2: 3, s3: 1, r0: 4, r1: 4, r2: 5, r3: 5, r4: 6, r5: 6, r6: 2, r7: 2, c0: 8 };
+    const [flat, normal] = el(336, 240);
+    normal.fillStyle = '#808000'; normal.fillRect(0, 0, flat.width, flat.height);
+    const has = (n) => n in F.spots, spot = (n) => {
+      if (girl && n.startsWith('mask_red~')) {
+        const i = frames[n.slice(9)];
+        if (i !== undefined) {
+          const [x, y, width, height, ...box] = PN.ART_GIRL.spots[i];
+          return { x, y, width, height, box, sheet: girl, bump: flat };
+        }
+      }
+      const [x, y, width, height, ...box] = F.spots[n]; return { x, y, width, height, box, sheet, bump }; };
     const picture = (n) => { const q = spot(n), [c, g] = el(q.width, q.height); g.drawImage(sheet, q.x, q.y, q.width, q.height, 0, 0, q.width, q.height); return c; }, X = {};
     for (const n in E.spots) { const [x, y, w, h] = E.spots[n], m = 0.5; X[n] = PN.spot((x + m) / E.w, (y + m) / E.h, (x + w - m) / E.w, (y + h - m) / E.h, 1, 1, 0.5, 0.5); }
     // films: name, take (0, 1), frame
@@ -23,6 +37,6 @@
       const worn = who.outfit + '~'; for (const n in F.spots) { if (/^(mask|smith)_/.test(n)) { if (n.startsWith(worn)) bake('hero~' + n.slice(worn.length), n); } else bake(n); }
       const alias = (a, b) => { if (S[b]) S[a] = S[b]; }; ['r1', 's0', 'r5'].forEach((f, i) => { alias('kid' + i, 'hero~' + f); }); ['r1', 's0', 'r4'].forEach((f, i) => { alias('pet' + i, 'cub~' + f); }); for (const n in F.spots) if (n.endsWith('~0')) { alias(n.slice(0, -2), n); if (PN.pics && n.slice(0, -2) in PN.pics) PN.pics[n.slice(0, -2)] = picture(n); }
     };
-    return (PN.baked = { has, spot, picture, dress, words: { barrel: ['春', 0, -28, 22, '#7a1420'], anvil: ['鐵', 7, -37, 12, '#ffd257'] }, film, films });
+    return (PN.baked = { girlHD: !!girl, has, spot, picture, dress, words: { barrel: ['春', 0, -28, 22, '#7a1420'], anvil: ['鐵', 7, -37, 12, '#ffd257'] }, film, films });
   })().catch((e) => { console.warn('baked art not used', e); return null; }));
 })();

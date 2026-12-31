@@ -15,8 +15,18 @@
   };
 
   /* ---- who moves ---- */
+  function girlFrame(S, t, run, cast, fx) {
+    if (cast) {
+      const remaining = fx.castT / (fx.castDuration || 0.34);
+      return S[remaining > 0.8 ? 'hero~s1' : remaining > 0 && remaining < 0.24 ? 'hero~s2' : 'hero~c0'];
+    }
+    if (run) return S['hero~r' + ((t * 16 | 0) % 8)];
+    const phase = t % 3.4;
+    return S[phase > 3.27 ? 'hero~s3' : phase > 1.42 && phase < 1.82 ? 'hero~s2' : 'hero~s0'];
+  }
   wrap('girl', function (W, q, t, col, fl) {
-    const S = this.S, run = q.moving > 0.15, fx = this.fx, cast = S['hero~c0'] && (fx.castT > 0 || W.ultT > 0), idle = (t % 3.4) < 0.13 ? 3 : [0, 1, 0, 2][(t * 2.6 | 0) % 4], n = cast ? S['hero~c0'] : run ? S['hero~r' + (t * 15 | 0) % 8] : S['hero~s' + idle], k = fx.squash, sq = 1 + 0.2 * k * Math.cos((1 - k) * 9), z = 1.12, tilt = W.dashT > 0 ? 0.3 * q.face : run ? q.vx * 0.0004 : 0;
+    const hd = PN.baked.girlHD && this.who.outfit === 'mask_red';
+    const S = this.S, run = q.moving > 0.15, fx = this.fx, cast = S['hero~c0'] && (fx.castT > 0 || W.ultT > 0), idle = (t % 3.4) < 0.13 ? 3 : [0, 1, 0, 2][(t * 2.6 | 0) % 4], n = hd ? girlFrame(S, t, run, cast, fx) : cast ? S['hero~c0'] : run ? S['hero~r' + (t * 15 | 0) % 8] : S['hero~s' + idle], k = fx.squash, sq = 1 + 0.2 * k * Math.cos((1 - k) * 9), z = 1.12, tilt = W.dashT > 0 ? 0.3 * q.face : run ? q.vx * 0.0004 : 0;
     this.gl.quad(n, q.x + (fl && fl.ox || 0), q.y + 3 + (fl && fl.oy || 0), n.w * z * q.face * sq, n.h * z / sq, tilt, col, fl ? fl.c : 0);
   });
   wrap('upright', function (W, k, q, t) {
@@ -104,7 +114,7 @@
     if (kind === 'drum') for (let i = 0; i < 3; i++) this.soon(i * 0.05, () => { const [X, Y] = at(0.2 + i * 0.3), o = h.kind === 'ring' ? r * 0.8 : 0, a = i * 2.1, u = X + Math.cos(a) * o, v = Y + Math.sin(a) * o; this.zap(new Float32Array([u + 60 - i * 50, v - 520, u, v]), 2, 0.28, true, true); this.blast('thunder', u, v, 62, { lv: 4 }); this.light(u, v, 340, [0.55, 0.8, 1], 0.3, 0.9); });
     else if (kind === 'wind') { for (let i = 0; i < 3; i++) this.soon(i * 0.05, () => { const [X, Y] = at(0.2 + i * 0.3); this.blast('gale', X, Y, Math.max(60, r * 0.7), { lv: 3, a: h.a || i * 2 }); this.blast('gong', X, Y, Math.max(70, r * (0.6 + 0.2 * i)), { tint: PN.TINTS.jade }); }); this.breeze(x, y, h.a || 0, h.kind === 'lane' ? 0.6 : TAU, Math.max(90, r), 30); }
   };
-  F.cannon = function (e) { this.castT = 0.34; cannon.call(this, e); }; F.ultimate = function (...a) { this.castT = 0.8; ultimate.apply(this, a); }; F.clear = function () { clear.call(this); this.castT = 0; }; F.step = function (dt) { step.call(this, dt); this.castT = Math.max(0, (this.castT || 0) - dt); };
+  F.cannon = function (e) { this.castT = this.castDuration = 0.34; cannon.call(this, e); }; F.ultimate = function (...a) { this.castT = this.castDuration = 0.8; ultimate.apply(this, a); }; F.clear = function () { clear.call(this); this.castT = 0; }; F.step = function (dt) { step.call(this, dt); this.castT = Math.max(0, (this.castT || 0) - dt); };
 
   /* Faces on the cards, from the same figures */
   const unbake = PN.unbake; let faces = null; PN.unbake = () => faces || (faces = unbake().then((B) => {
