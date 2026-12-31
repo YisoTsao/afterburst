@@ -103,6 +103,7 @@
       }
       // Pair each moving coin with its own curved glint. Never extend the damage area.
       if(!this.fx.calm && this.grade!=='low')for(const c of S.discs){
+        if(c.wait>0)continue;
         const a=t*9+c.x*0.01;
         for(let j=1;j<=3;j++)this.box(c.x*K+Math.cos(a-j*.4)*13,c.y*K+Math.sin(a-j*.4)*13,8,3,a-j*.4+1.57,rgba(1,.84,.3,.8-j*.18));
       }

@@ -32,7 +32,7 @@
  const pitch={fire:784,charm:523,cracker:128,sword:1175,coin:1568,dragon:196,fan:392,lantern:659,hammer:98}
  const casts={singe:'fire',charm:'charm',toss:'cracker',slash:'sword',coins:'coin',dragon:'dragon',gust:'fan',lamp:'lantern',swing:'hammer'}
  const cues={bees:880,chainrun:210,puff:312,pour:264,dash:430,cannon:103,vortex:233,ult:740,
-   anvil:82,bloom:494,tree:311,skid:145,link:587,slam:73,king:65,kingdown:330,
+   anvil:82,bloom:494,tree:311,skid:145,link:587,lampclose:1047,helper:932,slam:73,king:65,kingdown:330,
    evolve:988,awake:1319,fused:1109,picked:698,blowing:414,giant:123}
  function ping(key,hz,end,length,type='sine',volume=.095){
    if(!ctx||paused||A.muted||voices.size>=8||!hz)return
@@ -58,6 +58,14 @@
    if(e.t==='newKin')f={jump:622,blow:370,clump:156}[e.id]
    if(e.t==='strike')f=({drum:92,wind:349,lion:131})[e.h.owner?.kind]||({lane:78,ring:110,claw:146})[e.h.kind]||98
    if(e.t==='lamplit')f=[523,659,784,1047][Math.min(3,e.n-1)]
+   if(e.t==='lampclose'||e.t==='ult'||e.t==='kingdown'){
+     if(ctx&&!paused&&!A.muted){
+       const level=(A.levels||PN.save.data.settings).music*(A.dim?.52:1)
+       music.gain.cancelScheduledValues(ctx.currentTime)
+       ramp(music,level*.42,.018)
+       music.gain.setTargetAtTime(level,ctx.currentTime+.22,.105)
+     }
+   }
    if(f)ping(e.t,f,f*(e.t==='strike'?.34:1.5),.31,'triangle',.15)
  }
  // Two original eight-bar loops. Pre-render once so background tabs need no timer.
@@ -121,7 +129,7 @@
   },
   apply(){if(!ctx)return
    const s=this.levels||PN.save.data.settings
-   ramp(master,this.muted?0:.85);ramp(music,s.music*(this.dim?.52:1));ramp(fx,s.sfx)
+   music.gain.cancelScheduledValues(ctx.currentTime);ramp(master,this.muted?0:.85);ramp(music,s.music*(this.dim?.52:1));ramp(fx,s.sfx)
   },
   suspend(on){paused=on;if(ctx)on?ctx.suspend():ctx.resume()},
   tick(i=this.calm?0:1,dim=false){track(i);if(this.dim!==dim){this.dim=dim;this.apply()}},

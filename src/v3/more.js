@@ -39,7 +39,9 @@
       const W = w3('book')[at.part === 'fused' ? 'f_' + at.id : at.id] || { say: name(at), how: tx('unknown') }, n = P.master(at.id), a = P.data.arms[at.id] || { runs: 0, kills: 0 }, nx = D.MASTERY[n];
       $('.tale').innerHTML = `<div class="${at.on ? '' : 'dark'}">${this.photo(pic(at))}</div><strong>${at.on ? name(at) : tx('unknown')}</strong><p>${at.on ? W.say : W.how}</p>${at.on && at.part === 'arms' ? PN.linkText(at.id) : ''}${at.on && at.part === 'arms' && !D.WEAPONS[at.id].sub ? `<p class="mast">${this.stars(n)}${nx ? tx('starNext', { a: Math.max(1, nx[0] - a.runs), b: num(Math.max(1, nx[1] - a.kills)) }) : tx('starFull')}</p>` : ''}`;
     },
-    photo(id) { const src = id.startsWith('beast_') ? PN.beast3(({jump:'quick',blow:'nian',clump:'elite'})[id.slice(6)]||id.slice(6)) : icon(id); return `<img src="${src}" alt="">`; },
+    photo(id) {
+      const key=id.slice(6), art=({nian:'mob0',quick:'mobquick',elite:'mobfat',king:'kingHD',lion:'lionHD',drum:'drumHD',wind:'windHD'})[key]||key;
+      const src = id.startsWith('beast_') ? (PN.ART_FESTIVAL?.[art]?.[1] || PN.beast3(({jump:'quick',blow:'nian',clump:'elite'})[key]||key)) : icon(id); return `<img src="${src}" alt="">`; },
 
     /* ---- a challenge ---- everything is in the code itself; nothing is sent anywhere */
     codePage(text) { this.show('code'); const i = $('.code input'); i.value = text || ''; i.placeholder = tx('codePlace'); $('.code .go').disabled = true; $('.code .shows').textContent = ''; this.lock(); setTimeout(() => i.focus(), 60); this.codeLook(); },
