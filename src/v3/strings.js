@@ -778,6 +778,8 @@
 };
   W.zh.helperNames={bee:'滿天星',chain:'雙星錘',bellows:'八方熱風',ladle:'鐵水長河'};
   W.en.helperNames={bee:'Sky of Stars',chain:'Twin Comets',bellows:'Hot Winds',ladle:'River of Iron'};
+  W.zh.toys=["打開看看", "踩下去，或引獸來踩", "站著吃點東西，別站太久", "敲一下，全街停兩秒"]; W.zh.ui.by_toy='鞭炮串';
+  W.en.toys=["Open it and see", "Step on it, or let the beasts do it", "Stand here to heal. Not for long", "Hit it and the street stops for 2 seconds"]; W.en.ui.by_toy='Firecracker String';
   PN.t3 = (k, p) => { const s = W[lang()].ui[k]; return s === undefined ? k : fill(s, p); };
   /* A whole section, in the language that is on */
   PN.w3 = (part) => W[lang()][part];

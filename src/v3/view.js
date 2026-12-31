@@ -81,6 +81,13 @@
     }
     string(W) {
       const S = W.sim, G = this.gl, t = this.t, g = S.lampSet, L = (q) => ({ x: q.x * K, y: q.y * K });
+      for(const o of S.toys){
+        const x=o.x*K,y=o.y*K,s=['coin','barrel','lantern','post1'][o.type];
+        G.quad(this.S.disc,x,y,64,64,0,rgba(1,0.94,0.76,0.98),0);
+        const icon=this.S[s],z=50/Math.max(icon.w,icon.h);
+        this.sp(s,x,y+10+(this.fx.calm?0:Math.sin(4*t)*4),z);
+        if(o.type===2)this.box(x,y+21,46*o.stock/D.TOY.stock,5,0,EDGE);
+      }
       for(const f of S.fields) G.quad(this.S.dash,f.x*K,f.y*K,f.r*K*2,f.r*K*2,t,rgba(1,0.36,0.04,0.86),0);
       for (const q of S.trails) this.seg(q.x*K,q.y*K,q.b.x*K,q.b.y*K,D.LINK.halfTrail*(S.luck.dragon?3:2)*K,rgba(1,0.28,0.04,0.36*(q.end-S.tick)/D.LINK.trailTicks));
       for (const q of S.linkRays) this.seg(q.x*K,q.y*K,q.tx*K,q.ty*K,4,EDGE);
