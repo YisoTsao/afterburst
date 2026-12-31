@@ -39,7 +39,7 @@
         if (q.every((o) => far(o, p) > T.near) && this.goodLamps(q, p)) { let n = 0; for (const e of this.foes) if (!e.dead && within(q, e.x, e.y)) n++; good++; if (n > most) { most = n; P = q; } if (K) break; }
       }
       if (!P) { let best = 1e9; for (const s of this.street.map.safe) { const q = s.map(([x, y]) => ({ x, y })), w = this.lampWalk(q, p) + (q.some((o) => far(o, p) <= this.lampR + 4) ? 400 : 0); if (w < best) { best = w; P = q; } } this.lampSafe++; }
-      const first = this.lampId === 0, retry = this.lampAgain; this.lampAgain = false; this.lampSet = { id: ++this.lampId, pts: P.map((o) => ({ x: o.x, y: o.y, lit: 0 })), visited: [], deadline: -1, status: 'open', resolved: -1, untimed: (first && this.tutor) || retry, retry, born: this.tick }; this.ev('lamps', { set: this.lampSet }); if (this.perk('kindle')) this.touchLamp(this.lampSet, [0, 1, 2].sort((a, b) => far(P[b], p) - far(P[a], p))[0], true); return this.lampSet;
+      const first = this.lampId === 0, retry = this.lampAgain; this.lampAgain = false; this.lampSet = { id: ++this.lampId, pts: P.map((o) => ({ x: o.x, y: o.y, lit: 0 })), visited: [], deadline: -1, status: 'open', resolved: -1, untimed: (first && this.tutor) || retry, retry, born: this.tick }; this.kinWave(); this.ev('lamps', { set: this.lampSet }); if (this.perk('kindle')) this.touchLamp(this.lampSet, [0, 1, 2].sort((a, b) => far(P[b], p) - far(P[a], p))[0], true); return this.lampSet;
     },
     /* Called once a step with the road she has just covered. Touching comes before running out. */
     stepLamps(x0, y0, x1, y1) {
@@ -58,7 +58,7 @@
     /* The set whose second lamp burns: the one that is only waiting for its third */
     get tight() { const g = this.lampSet; return g && g.status === 'open' && g.visited.length === 2 ? g : null; },
     /* Small beasts inside the dashed ring are kept for the ring: her own weapons, which fire by themselves, leave them standing. The moves she chooses do not. */
-    roped(e, by) { const g = this.tight; return !!g && T.cut[e.type] === 1 && !CHOSEN.has(by) && this.inRing(g.pts,e); },
+    roped(e, by) { const g = this.tight; return !!g && e.variant!=='blow' && T.cut[e.type] === 1 && !CHOSEN.has(by) && this.inRing(g.pts,e); },
     /* Who is inside is settled here and now, from where their feet are; what runs along the rope afterwards is only for show */
     inRing(P, e) { return !e.dead && (within(P,e.x,e.y) || this.longRing(P,e)); },
     /* How many would go up if the third lamp were touched now: the very test closeLamps uses. -1 until two lamps burn. */

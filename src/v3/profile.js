@@ -80,7 +80,7 @@
     master(id) { const a = this.data.arms[id]; if (!a) return 0; let n = 0; for (const [runs, kills] of D.MASTERY) if (a.runs >= runs || a.kills >= kills) n++; return n; },
     /* ---- the book ---- */
     book() {
-      const d = this.data, S = d.seen, list = []; for (const k of ['nian', 'quick', 'elite', 'lion', 'drum', 'wind', 'king']) list.push({ part: 'beasts', id: k, on: !!S[k] });
+      const d = this.data, S = d.seen, list = []; for (const k of ['nian', 'quick', 'elite', 'lion', 'drum', 'wind', 'king','jump','blow','clump']) list.push({ part: 'beasts', id: k, on: !!S[k] });
       for (const k in D.WEAPONS) { list.push({ part: 'arms', id: k, on: !!S[k] }); if (!D.WEAPONS[k].sub) list.push({ part: 'fused', id: k, on: !!d.fused[k] }); } for (const k in D.MASKS) list.push({ part: 'masks', id: k, on: this.maskOpen(k) && (!!D.MASKS[k].need || !!d.counters.runs) }); for (const k in D.MAPS) list.push({ part: 'maps', id: k, on: !!S[k] }); return list;
     },
     bookShare() { const b = this.book(); return Math.floor(b.filter((e) => e.on).length / b.length * 100); },

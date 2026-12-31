@@ -1,3 +1,3 @@
 /* Loads the V3 rules the way index.html does, without a page. */
-for (const f of ['core/util', 'v3/data', 'v3/keep', 'v3/street', 'v3/sim', 'v3/arms', 'v3/beasts', 'v3/lamps', 'v3/links', 'v3/luck', 'v3/evolution', 'v3/toys', 'v3/talents', 'v3/smith', 'v3/strings', 'v3/bot', 'v3/profile']) require('../src/' + f + '.js');
+for (const f of ['core/util', 'v3/data', 'v3/keep', 'v3/street', 'v3/sim', 'v3/arms', 'v3/beasts', 'v3/lamps', 'v3/links', 'v3/luck', 'v3/evolution', 'v3/toys', 'v3/kin', 'v3/talents', 'v3/smith', 'v3/strings', 'v3/bot', 'v3/profile']) require('../src/' + f + '.js');
 module.exports = globalThis.PN;

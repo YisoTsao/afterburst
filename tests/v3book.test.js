@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const PN = require('./v3load.js'), P = PN.profile3;
 
-test('35 book pages render locked and unlocked in both languages', t => {
+test('38 book pages render locked and unlocked in both languages', t => {
   const lang = PN.lang, ui = PN.ui3, doc = globalThis.document;
   t.after(() => { PN.lang = lang; PN.ui3 = ui; globalThis.document = doc; });
   const nodes = {};
@@ -11,7 +11,7 @@ test('35 book pages render locked and unlocked in both languages', t => {
   require('../src/v3/more.js');
   PN.ui3.photo = () => '';
   const leaves = P.book();
-  assert.equal(leaves.length, 35);
+  assert.equal(leaves.length, 38);
   for (const language of ['zh', 'en']) {
     PN.lang = language;
     for (const on of [true, false]) {
