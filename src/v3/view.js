@@ -101,6 +101,18 @@
         this.sp(s,x,y+24+(this.fx.calm?0:Math.sin(4*t)*4),z);
         if(o.type===2)this.box(x,y+21,46*o.stock/D.TOY.stock,5,0,EDGE);
       }
+      // Pair each moving coin with its own curved glint. Never extend the damage area.
+      if(!this.fx.calm && this.grade!=='low')for(const c of S.discs){
+        const a=t*9+c.x*0.01;
+        for(let j=1;j<=3;j++)this.box(c.x*K+Math.cos(a-j*.4)*13,c.y*K+Math.sin(a-j*.4)*13,8,3,a-j*.4+1.57,rgba(1,.84,.3,.8-j*.18));
+      }
+      if(!this.fx.calm)for(const h of S.hazards){
+        if(h.owner?.kind!=='wind'||!h.r)continue;
+        for(let i=0;i<6;i++){
+          const a=t*5+i*TAU/6,r=h.r*K*(.4+.06*i);
+          this.box(h.x*K+Math.cos(a)*r,h.y*K+Math.sin(a)*r,12,5,a+1,rgba(.92,.59,.11,.86));
+        }
+      }
       for(const f of S.fields) G.quad(this.S.dash,f.x*K,f.y*K,f.r*K*2,f.r*K*2,t,rgba(1,0.36,0.04,0.86),0);
       for (const q of S.trails) this.seg(q.x*K,q.y*K,q.b.x*K,q.b.y*K,D.LINK.halfTrail*(S.luck.dragon?3:2)*K,rgba(1,0.28,0.04,0.36*(q.end-S.tick)/D.LINK.trailTicks));
       for (const q of S.linkRays) this.seg(q.x*K,q.y*K,q.tx*K,q.ty*K,4,EDGE);

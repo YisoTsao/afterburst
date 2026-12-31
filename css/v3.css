@@ -207,3 +207,10 @@ body.v3 #v3 { display: block; } body.v3 > *:not(#v3):not(script) { display: none
 #v3.low .choose .deck .arm {min-height:54px;padding:2px}
 #v3.low .choose .deck .pill {min-height:44px;padding-block:2px}
 #v3.low .choose .deck .arm img {height:32px}
+
+@keyframes festivalDeal {from{opacity:.35; transform:perspective(550px) rotateY(-32deg) translateY(10px)}}
+@media (prefers-reduced-motion:no-preference){
+  [data-card], [data-boon], [data-pick] {animation:festivalDeal .18s ease-out backwards}
+  [data-card]:nth-child(2){animation-delay:.04s}
+  [data-card]:nth-child(3){animation-delay:.08s}
+}
