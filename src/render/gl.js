@@ -14,7 +14,7 @@ precision highp float; in vec2 uv; in vec4 col; in vec4 fl; in vec2 at; flat in 
 void main(){ vec4 s=texture(tex,uv); vec2 n=vec2(0.);
  if(ramp>.5){ float a=s.b,k=max(a,.004),h=clamp(s.r/k-fl.g,0.,1.),y=(floor(fl.r*255.+.5)*2.+.5)/${DYES}.; vec3 fire=texture(dye,vec2(h*.984+.008,y)).rgb,ash=texture(dye,vec2(clamp(s.g/k,0.,1.)*.984+.008,y+1./${DYES}.)).rgb; s=vec4(mix(ash,fire,smoothstep(.05,.15,h))*a,a)*col; }
  else { s*=col; s.rgb=mix(s.rgb,fl.rgb*s.a,fl.a); if(relief>.5){ s.rgb=min(s.rgb*1.26,s.aaa); vec2 b=(texture(bump,uv).rg-.502)*2.; n=vec2(dot(b,tn.xy),dot(b,tn.zw)); } }
- if(hero.w>0.) s*=1.-hero.w*(1.-smoothstep(hero.z*.35,hero.z,distance(at,hero.xy))); o=s; nrm=vec4(n*.5+.5,0.,1.)*s.a; }`;
+ if(hero.w>0.) s*=1.-hero.w*(1.-smoothstep(hero.z,hero.z*1.3,distance(at,hero.xy))); o=s; nrm=vec4(n*.5+.5,0.,1.)*s.a; }`;
   /* Ribbons: triangle strips with a soft edge, for trails that taper */
   const RV = `#version 300 es
 in vec2 p; in float e; in vec4 c; uniform vec4 cam; out float s; out vec4 col; out vec2 at; void main(){ s=e; col=c; at=p; gl_Position=vec4((p.x-cam.x)*cam.z,-(p.y-cam.y)*cam.w,0.,1.); }`;

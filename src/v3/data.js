@@ -164,5 +164,9 @@
     touch:14, duration:180, period:30, burn:15,
     ticks: 300, flash: 60, mid: 12, high: 30, freeze: 0.1,
     grades: [2,4,6], shells: [4,9,16], notes: [523,659,880], closeHz: [196,147,98] };
+  // Ultimate motifs. The collision geometry itself comes from the active attack.
+  D.SHOW3 = { small:0.75, segments:32, times:{fire:0.7,dragon:1.3,coin:0.9,lantern:2,sword:1,charm:0.55,cracker:1.5,fan:0.65,hammer:1.1},
+    inks:{fire:[1,0.35,0.07],charm:[1,0.17,0.12],cracker:[1,0.66,0.1],coin:[1,0.83,0.34],sword:[1,0.7,0.86],lantern:[1,0.55,0.16],dragon:[1,0.92,0.31],fan:[0.3,1,0.84],hammer:[0.55,0.8,1]},
+    icons:{fire:'bird',charm:'edict',cracker:'barrel',coin:'coin',sword:'sword',lantern:'lantern',dragon:'dragon',fan:'leaf'} };
   D.REWARD = { clear: 150, king: 300 };
 })();
