@@ -465,6 +465,45 @@
   const KNOWN = { dawn: () => D.WAKE - D.PERK.dawn };
   const fill = (s, p) => s.replace(/\{(\w+)\}/g, (all, k) => (p && p[k] !== undefined ? p[k] : KNOWN[k] ? KNOWN[k]() : all));
   /* A line of the pages, by its key in `ui` */
+  W.zh.links = {}; W.en.links = {};
+  W.zh.ui.linkKills = '聯動多收 {n} 隻'; W.en.ui.linkKills = 'Extra link kills: {n}';
+  PN.linkText = id => W[lang()].links[id] ? '<small class="link-text">'+W[lang()].links[id].text+'</small>' : '';
+  Object.assign(W.zh.links, {
+  "fire": {
+    "name": "重燃",
+    "text": "燈陣聯動：碰到餘燼，整圈再燒 3 秒"
+  },
+  "charm": {
+    "name": "定身",
+    "text": "燈陣聯動：圈內的獸被貼中會定住"
+  },
+  "cracker": {
+    "name": "悶炮",
+    "text": "燈陣聯動：圈裡的鞭炮等引爆時一起炸"
+  },
+  "hammer": {
+    "name": "震圈",
+    "text": "燈陣聯動：砸在圈內，把外面的獸震進來"
+  }
+});
+  Object.assign(W.en.links, {
+  "fire": {
+    "name": "Rekindle",
+    "text": "Ring link: touch the embers and the ring burns 3 seconds more"
+  },
+  "charm": {
+    "name": "Hold Still",
+    "text": "Ring link: talismans freeze beasts inside the ring"
+  },
+  "cracker": {
+    "name": "Slow Fuse",
+    "text": "Ring link: bangers in the ring wait and blow up with it"
+  },
+  "hammer": {
+    "name": "Ring Shock",
+    "text": "Ring link: slam inside to shake beasts into the ring"
+  }
+});
   PN.t3 = (k, p) => { const s = W[lang()].ui[k]; return s === undefined ? k : fill(s, p); };
   /* A whole section, in the language that is on */
   PN.w3 = (part) => W[lang()][part];

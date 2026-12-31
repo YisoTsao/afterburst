@@ -29,7 +29,7 @@
       this.cd = { dash: 0, cannon: 0, vortex: 0 }; this.dashing = null; this.energy = 0;
       this.kills = 0; this.bagN = 0; this.score = 0; this.coins = 0; this.streak = 0; this.streakT = 0; this.bestStreak = 0; this.elites = 0; this.dashes = 0; this.dealt = {}; this.took = {}; this.sent = 0; this.skipped = 0; this.firstUp = 0; this.evolvedAt = 0;
       this.king = null; this.giant = null; this.kingDown = false; this.kings = 0; this.kingAt = 0; this.giants = 0;
-      this.embers = []; this.lampSet = null; this.lampId = 0; this.lampNext = D.LAMP.first * 60; this.lampSafe = 0; this.lampAgain = false; this.met = {}; this.felled = {}; this.fall = null; this.rings = 0; this.bestCatch = 0; this.caught = 0; this.noLamps = !!(opt.noLamps || opt.empty);
+      this.embers = []; this.shockReady=0; this.linkKills=0; this.signals={}; this.lampSet = null; this.lampId = 0; this.lampNext = D.LAMP.first * 60; this.lampSafe = 0; this.lampAgain = false; this.met = {}; this.felled = {}; this.fall = null; this.rings = 0; this.bestCatch = 0; this.caught = 0; this.noLamps = !!(opt.noLamps || opt.empty);
       this.wave = 0; this.waves = 0; this.spots = { at: -1, list: [] }; this.free = !!opt.empty; [this.cx, this.cy] = PN.camera3(this.p.x, this.p.y, this.view);   // empty: a yard for tests
       this.gain(this.kin.main || opt.main || 'fire', true); if (this.perk('bees')) this.gain('bee'); if (!this.free) this.nextWave(); this.rebuild();
     }
@@ -80,7 +80,7 @@
 
     spawn(type, x, y, o) {
       const T = D.FOES[type], e = this.spare.foes.pop() || {}; const hp = Math.round(D.foeHp(clamp(this.wave, 1, 7)) * T.hp * this.tough);
-      Object.assign(e, { id: ++this.ids, type, x, y, r: T.r, hp, max: hp, kx: 0, ky: 0, burn: 0, burnAt: 0, burnD: 0, burnBy: '', slow: 0, slowBy: 1, patched: -9, balled: -9, rained: -9, bitten: -9, touched: -9, hurt: -9, roped: 0, dead: false, gone: false, kind: '', part: 1, way: null, wayAt: 0, born: this.t, march: 0, mx: 0, my: 0, off: 0, still: false }, o); this.foes.push(e); this.met[e.kind || e.type] = 1; return e;
+      Object.assign(e, { id: ++this.ids, type, x, y, r: T.r, hp, max: hp, kx: 0, ky: 0, burn: 0, burnAt: 0, burnD: 0, burnBy: '', slow: 0, slowBy: 1, rootUntil: 0, sealRing: -1, seals: 0, patched: -9, balled: -9, rained: -9, bitten: -9, touched: -9, hurt: -9, roped: 0, dead: false, gone: false, kind: '', part: 1, way: null, wayAt: 0, born: this.t, march: 0, mx: 0, my: 0, off: 0, still: false }, o); this.foes.push(e); this.met[e.kind || e.type] = 1; return e;
     }
 
     /* ---- waves ---- a minute each, by the clock and never by what is left */
@@ -134,7 +134,7 @@
         if (e.march > 0) { e.march -= dt; if (e.mx || e.my) { tx = e.mx; ty = e.my; if (near < 8100) e.march = 0; } if (e.march <= 0) e.mx = e.my = 0; } else if (!S.open) { if (this.tick >= e.wayAt) { e.wayAt = this.tick + 10 + (e.id % 7); e.way = S.toward(e, p); } if (e.way) { tx = e.way[0] - e.x; ty = e.way[1] - e.y; if (tx * tx + ty * ty < 36) e.wayAt = 0; } }
         if (e.slow > 0) e.slow -= dt;
         if (rope && PN.within3(rope.pts, e.x, e.y)) this.slow(e, D.LAMP.hold, 0.1);
-        const d = Math.sqrt(tx * tx + ty * ty) || 1, v = e.still ? 0 : (e.slow > 0 ? e.slowBy : 1) * Math.min(D.ENDLESS.top, T.speed * pace) * (near > 6400 ? rush : 1); let mx = tx / d * v * dt, my = ty / d * v * dt;
+        const d = Math.sqrt(tx * tx + ty * ty) || 1, v = e.still || this.tick < e.rootUntil ? 0 : (e.slow > 0 ? e.slowBy : 1) * Math.min(D.ENDLESS.top, T.speed * pace) * (near > 6400 ? rush : 1); let mx = tx / d * v * dt, my = ty / d * v * dt;
         if (W) { const wx = W.x - e.x, wy = W.y - e.y, wd = Math.sqrt(wx * wx + wy * wy) || 1; if (wd < wr + e.r && wd > 6) { const s = Math.min(wd, D.VORTEX.pull * dt); mx = wx / wd * s; my = wy / wd * s; } }
         if (e.kx || e.ky) { const k = Math.min(1, dt * 12); mx += e.kx * k; my += e.ky * k; e.kx -= e.kx * k; e.ky -= e.ky * k; if (Math.abs(e.kx) + Math.abs(e.ky) < 0.05) e.kx = e.ky = 0; }
         // Shoulder to shoulder: half of them make room each step
@@ -156,9 +156,9 @@
 
     /* ---- damage ---- */
     /* direct: can be critical. by: what the report counts it under. exact: nothing changes the number */
-    hurtFoe(e, dmg, direct, by, exact) {
+    hurtFoe(e, dmg, direct, by, exact, link=false) {
       if (e.dead) return false; if (!exact && (e.type === 'king' || e.type === 'giant')) dmg *= 1 + this.gift('king'); if (!exact) dmg *= this.mods.power; let big = false; if (direct && this.rng() < this.crit) { dmg *= D.CRIT.times + this.gift('heavy'); big = true; }
-      dmg = Math.max(1, Math.round(dmg)); if (this.roped(e, by) && dmg >= e.hp) { dmg = e.hp - 1; if (dmg <= 0) return false; } this.dealt[by] = (this.dealt[by] || 0) + Math.min(dmg, e.hp); e.hp -= dmg; if (direct) e.hurt = this.t; this.ev('hit', { x: e.x, y: e.y - e.r, n: dmg, big, soft: !direct, by });
+      dmg = Math.max(1, Math.round(dmg)); if (this.roped(e, by) && dmg >= e.hp) { dmg = e.hp - 1; if (dmg <= 0) return false; } this.dealt[by] = (this.dealt[by] || 0) + Math.min(dmg, e.hp); e.hp -= dmg; if (direct) e.hurt = this.t; this.ev('hit', { x: e.x, y: e.y - e.r, n: dmg, big, soft: !direct, by, link });
       if (e.hp > 0) return false; this.kill(e, by); if (big && this.perk('bloom')) this.bloom(e); return true;
     }
     kill(e, by) {
@@ -205,7 +205,7 @@
       for (const s of this.shots) {
         s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; const list = this.around(s.x, s.y, s.r); if (list.length > 1) list.sort((a, b) => a.id - b.id);
         for (let j = 0; j < list.length; j++) {
-          const e = list[j]; if (s.seen.includes(e.id)) continue; s.seen.push(e.id); this.hurtFoe(e, s.dmg * (1 + Math.min(D.CHARM.most, s.gain * s.met++)), true, s.by); this.ev('stick', { x: s.x, y: s.y, a: s.a, kind: s.kind });
+          const e = list[j]; if (s.seen.includes(e.id)) continue; s.seen.push(e.id); if (s.by === 'charm') this.charmLink(e); this.hurtFoe(e, s.dmg * (1 + Math.min(D.CHARM.most, s.gain * s.met++)), true, s.by); this.ev('stick', { x: s.x, y: s.y, a: s.a, kind: s.kind });
           if (--s.pierce < 0) { s.out = true; if (s.split) for (const q of [-0.6, 0.6]) born.push([s, q, e.id]); break; }
         }
         if (s.t >= s.life) s.out = true;
@@ -221,8 +221,11 @@
     stepBombs(dt) {
       const T = D.CRACKER;
       for (const b of this.bombs) {
-        b.t += dt; if (b.t < b.wait) continue; b.out = true; if (b.kind) { this.land(b); continue; } const list = this.around(b.x, b.y, b.r).slice().sort((a, c) => a.id - c.id), fell = []; this.ev('burst', { x: b.x, y: b.y, r: b.r });
-        for (const e of list) if (this.hurtFoe(e, b.dmg, true, 'cracker')) fell.push(e.x, e.y);
+        b.t += dt; if (b.t < b.wait || this.holdBomb(b)) continue; b.out = true; if (b.kind) { this.land(b); continue; } const list = this.around(b.x, b.y, b.r).slice().sort((a, c) => a.id - c.id), fell = []; this.ev('burst', { x: b.x, y: b.y, r: b.r });
+        for (const e of list) if (this.hurtFoe(e, b.dmg, true, 'cracker', false, b.link)) {
+          if(b.link) this.linkKills++;
+          fell.push(e.x, e.y);
+        }
         if (b.lv >= 3) { const a0 = this.rng() * TAU; for (let i = 0; i < T.frags; i++) { const s = this.shoot('frag', b.x, b.y, a0 + i / T.frags * TAU, 260, 0.38, T.frag * b.k, 0, 4, 'cracker'); for (const e of list) s.seen.push(e.id); } }
         // Only what the string itself felled may go off again, and that second bang starts no third
         if (b.lv >= 5) for (let i = 0; i < fell.length; i += 2) if (this.rng() < b.chance) { this.ev('burst', { x: fell[i], y: fell[i + 1], r: T.r2 * this.wide, small: true }); for (const e of this.around(fell[i], fell[i + 1], T.r2 * this.wide).slice()) this.hurtFoe(e, T.dmg2 * b.k, true, 'cracker'); }
