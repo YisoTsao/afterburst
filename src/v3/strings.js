@@ -780,6 +780,12 @@
   W.en.helperNames={bee:'Sky of Stars',chain:'Twin Comets',bellows:'Hot Winds',ladle:'River of Iron'};
   W.zh.toys=["打開看看", "踩下去，或引獸來踩", "站著吃點東西，別站太久", "敲一下，全街停兩秒"]; W.zh.ui.by_toy='鞭炮串';
   W.en.toys=["Open it and see", "Step on it, or let the beasts do it", "Stand here to heal. Not for long", "Hit it and the street stops for 2 seconds"]; W.en.ui.by_toy='Firecracker String';
+  W.zh.names.jump="撲跳獸"; W.zh.book.jump={"say": "看到紅圈就走開，牠跳完要喘一下", "how": "在戰鬥中遇見牠"};
+  W.zh.names.blow="吹燈獸"; W.zh.book.blow={"say": "牠怕被打斷。打一下，燈就保住了", "how": "在戰鬥中遇見牠"};
+  W.zh.names.clump="抱團獸"; W.zh.book.clump={"say": "打散會變兩隻，圈起來就只有一隻", "how": "在戰鬥中遇見牠"};
+  W.en.names.jump="Pouncing Nian"; W.en.book.jump={"say": "Leave the red circle. It needs a rest after every jump", "how": "Meet it in battle"};
+  W.en.names.blow="Lamp Blower"; W.en.book.blow={"say": "It hates being interrupted. One hit saves the lamp", "how": "Meet it in battle"};
+  W.en.names.clump="Huddling Nian"; W.en.book.clump={"say": "Break it and you get two. Ring it and you are done", "how": "Meet it in battle"};
   PN.t3 = (k, p) => { const s = W[lang()].ui[k]; return s === undefined ? k : fill(s, p); };
   /* A whole section, in the language that is on */
   PN.w3 = (part) => W[lang()][part];

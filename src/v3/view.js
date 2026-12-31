@@ -39,7 +39,7 @@
       F0.length = 0; W.big.length = 0; W.boss = null;
       for (const e of S.foes) {
         if (e.dead) continue; const v = this.face(e, S), hit = e.hp < v.hp; v.x = e.x * K; v.y = e.y * K; v.r = e.r * K; v.age += dt; v.hop += dt * (e.type === 'quick' ? 17 : e.type === 'elite' ? 7 : 10);
-        if (hit) { v.sore = 0.9; if (v.jolt < 0.4) { const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy) || 1; v.jolt = 1; v.hx = dx / d; v.hy = dy / d; } } v.coin = S.tight && e.coinRing===S.tight.id; v.sealed = e.rootUntil > S.tick; v.hp = e.hp; if (v.jolt > 0) v.jolt -= dt * 4.2; if (v.sore > 0) v.sore -= dt; if (Math.abs(e.x - p.x) > 5) v.face = e.x < p.x ? 1 : -1; v.lit = e.burn > 0;
+        if (hit) { v.sore = 0.9; if (v.jolt < 0.4) { const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy) || 1; v.jolt = 1; v.hx = dx / d; v.hy = dy / d; } } v.variant=e.variant; v.coin = S.tight && e.coinRing===S.tight.id; v.sealed = e.rootUntil > S.tick; v.hp = e.hp; if (v.jolt > 0) v.jolt -= dt * 4.2; if (v.sore > 0) v.sore -= dt; if (Math.abs(e.x - p.x) > 5) v.face = e.x < p.x ? 1 : -1; v.lit = e.burn > 0;
         if (e.type === 'giant') { v.owner = e; W.big.push(v); W.gone.x = v.x; W.gone.y = v.y; continue; } if (e.type === 'king') { this.king(W, S, e, v, dt); F0.push(v); W.boss = v; continue; } F0.push(v);
       }
       // Her weapons
@@ -156,6 +156,21 @@
     }
 
     /* ---- the clear layer ---- each of her moves once more, crisp, over its own smoke */
+    warnings(W,t) {
+      super.warnings(W,t);
+      for(const e of W.sim.foes){
+        if(e.dead)continue;
+        if(e.land){
+          const r=D.KIN.radius*K,x=e.land.x*K,y=e.land.y*K;
+          this.gl.quad(this.S.disc,x,y,r*2,r*2,0,rgba(1,0,0,0.43),0);
+          this.gl.quad(this.S.dash,x,y,r*2,r*2,t,rgba(1,0.12,0.09,1),0);
+        }
+        if(e.blow && e.target){
+          const x=clamp(e.target.x*K,this.cx-this.vw+35,this.cx+this.vw-35),y=clamp(e.target.y*K-68,this.cy-this.vh+80,this.cy+this.vh-35);
+          this.box(x,y,56,9,0,INK);this.box(x,y,54*e.blow/D.KIN.time,7,0,rgba(0.35,0.9,1,1));
+        }
+      }
+    }
     signs(W, t) {
       super.signs(W, t); const G = this.gl, vfx = () => G.bind(this.vfx), own = () => G.bind(this.atlas), fx = this.fx, lane = fx.lane;
       vfx(); for (const g of W.gusts) { const a = Math.min(1, g.t * 5, (g.life - g.t) * 4); for (let i = 0; i < 3; i++) { const w = g.r * 2 * (1 - i * 0.24), y = g.y - i * 26; this.sign('brush1', g.x + Math.sin(t * 7 + i) * 5, y, w, w * 0.5, -t * (6 + i * 2), JADE, a * 0.9, 4); } }

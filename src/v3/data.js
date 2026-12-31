@@ -179,5 +179,8 @@
   D.TOY={at:[4,16,28],boss:[8],min:140,far:300,away:70,touch:30,max:4,life:2100,tries:32,
     delay:0.35,gap:0.1,count:5,radius:50,spacing:30,meal:5,stock:20,table:34,stun:120,
     money:0.45,health:0.7,speed:0.9,coins:8,heal:8,boost:240,mult:1.25,xp:12};
+  // Kin reuse existing enemy slots. Warning, rest and blowing use simulation ticks.
+  D.KIN={jump:{r:9,hp:1.5,speed:40,hit:10},blow:{r:10,hp:3,speed:62},clump:{r:14,hp:4,speed:24},
+    jumpOdds:0.35,cap:6,near:50,far:170,radius:32,warn:42,rest:210,odds:0.5,time:120,range:25,extra:240,every:120};
   D.REWARD = { clear: 150, king: 300 };
 })();

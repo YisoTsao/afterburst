@@ -20,7 +20,7 @@
       this.tier = opt.tier || 0; this.fate = opt.fate || null; this.fateDate = opt.fateDate || ''; this.boon = opt.boon || null; this.novice = !!opt.novice; this.mods = PN.mods3(this); this.still = { x: 0, y: 0, t: 0 };
       const hp = Math.round((D.PLAYER.hp + (this.kin.hp || 0) + this.gift('peach') + (D.MASKS[this.mask].hp || 0)) * this.mods.hp), [sx, sy] = this.street.map.start; this.phase = 'play'; this.t = 0; this.tick = 0; this.events = []; this.later = [];
       this.p = { x: sx, y: sy, vx: 0, vy: 0, hp, max: hp, inv: 0, face: 1, ax: 0, ay: -1, moving: false };
-      this.input = { x: 0, y: 0 }; this.aim = { x: 0, y: -1 }; this.active = { dash: 1, cannon: 1, vortex: 1, ult: 1 }; this.prizes = 0; this.startLuck(); this.initToys();this.noToys=!!opt.noToys;
+      this.input = { x: 0, y: 0 }; this.aim = { x: 0, y: -1 }; this.active = { dash: 1, cannon: 1, vortex: 1, ult: 1 }; this.prizes = 0; this.startLuck(); this.initToys();this.initKin();this.noToys=!!opt.noToys;
       this.weapons = []; this.passives = {}; this.level = 1; this.xp = 0; this.restUntil = 0; this.offer = null; this.offers = 0; this.again = D.DRAW.again + this.gift('redraw'); this.bans = D.DRAW.bans; this.banned = {};
       this.foes = []; this.ids = 0; this.head = new Int32Array(COLS * COLS); this.next = new Int32Array(4096); this.found = [];
       this.sweeps = []; this.discs = []; this.lamps = []; this.links = []; this.gusts = []; this.patches = [];   // see arms.js
@@ -80,7 +80,7 @@
 
     spawn(type, x, y, o) {
       const T = D.FOES[type], e = this.spare.foes.pop() || {}; const hp = Math.round(D.foeHp(clamp(this.wave, 1, 7)) * T.hp * this.tough);
-      Object.assign(e, { id: ++this.ids, type, x, y, r: T.r, hp, max: hp, kx: 0, ky: 0, burn: 0, burnAt: 0, burnD: 0, burnBy: '', slow: 0, slowBy: 1, nextTrail:0, nextHeat:0, coinRing:-1, windRing:-1, rootUntil: 0, sealRing: -1, seals: 0, patched: -9, balled: -9, rained: -9, bitten: -9, touched: -9, hurt: -9, roped: 0, dead: false, gone: false, kind: '', part: 1, way: null, wayAt: 0, born: this.t, march: 0, mx: 0, my: 0, off: 0, still: false }, o); this.foes.push(e); this.met[e.kind || e.type] = 1; return e;
+      Object.assign(e, { id: ++this.ids, type, x, y, r: T.r, hp, max: hp, kx: 0, ky: 0, burn: 0, burnAt: 0, burnD: 0, burnBy: '', slow: 0, slowBy: 1, nextTrail:0, nextHeat:0, coinRing:-1, windRing:-1, variant:null, target:null, rest:0, land:null, blow:0, rootUntil: 0, sealRing: -1, seals: 0, patched: -9, balled: -9, rained: -9, bitten: -9, touched: -9, hurt: -9, roped: 0, dead: false, gone: false, kind: '', part: 1, way: null, wayAt: 0, born: this.t, march: 0, mx: 0, my: 0, off: 0, still: false }, o); this.foes.push(e); this.met[e.kind || e.type] = 1; return e;
     }
 
     /* ---- waves ---- a minute each, by the clock and never by what is left */
@@ -117,7 +117,7 @@
        plain ones. A place brings a small herd, and each of them carries only its share of what a place is worth. */
     enter() {
       const w = this.plan, i = this.quota++, herd = w.herd * this.mods.herd, every = Math.max(2, Math.round(D.ELITE_EVERY * herd / this.mods.elite)); let kind = 'nian'; if (this.wave > 1 && this.quota % every === 0) kind = 'elite'; else if (w.quick && (this.quickAcc += w.quick * every / (every - 1)) >= 1) { this.quickAcc--; kind = 'quick'; }
-      this.sent++; if (this.foes.length >= D.MAX_FOES) { this.skipped++; return null; } const [x, y, o] = this.place(i); o.part = kind === 'elite' ? 1 / this.mods.elite : 1 / herd; return this.spawn(kind, x, y, o);
+      this.sent++; if (this.foes.length >= D.MAX_FOES) { this.skipped++; return null; } const [x, y, o] = this.place(i); o.part = kind === 'elite' ? 1 / this.mods.elite : 1 / herd; return this.variant(this.spawn(kind, x, y, o));
     }
     stepWaves(dt) {
       if (this.free) return; if (this.waveT >= D.WAVE_T - 1e-9 && (this.wave < 7 || this.mode === 'endless')) this.nextWave(); const w = this.plan; this.waveT += dt; if (w.giant && !this.gave && this.waveT >= D.WAVE_T / 2) { this.gave = true; this.callGiant(w.giant); }
@@ -130,11 +130,12 @@
         const e = F[i]; if (e.dead) continue; const T = D.FOES[e.type];
         if (e.burn > 0) { e.burn -= dt; if (this.t >= e.burnAt) { e.burnAt += 0.5; this.hurtFoe(e, e.burnD * 0.5, false, e.burnBy); if (e.dead) continue; } }
         if (e.type === 'king') { if (e.slow > 0) e.slow -= dt; continue; } if (e.type === 'giant') { this.stepGiant(e, dt); if (e.slow > 0) e.slow -= dt; continue; }
+        if(e.variant && e.rootUntil<=this.tick && this.stepKin(e,dt))continue;
         let tx = p.x - e.x, ty = p.y - e.y; const near = tx * tx + ty * ty;
         if (e.march > 0) { e.march -= dt; if (e.mx || e.my) { tx = e.mx; ty = e.my; if (near < 8100) e.march = 0; } if (e.march <= 0) e.mx = e.my = 0; } else if (!S.open) { if (this.tick >= e.wayAt) { e.wayAt = this.tick + 10 + (e.id % 7); e.way = S.toward(e, p); } if (e.way) { tx = e.way[0] - e.x; ty = e.way[1] - e.y; if (tx * tx + ty * ty < 36) e.wayAt = 0; } }
         if (e.slow > 0) e.slow -= dt;
         if (rope && PN.within3(rope.pts, e.x, e.y)) this.slow(e, D.LAMP.hold, 0.1);
-        const d = Math.sqrt(tx * tx + ty * ty) || 1, v = e.still || this.tick < e.rootUntil ? 0 : (e.slow > 0 ? e.slowBy : 1) * Math.min(D.ENDLESS.top, T.speed * pace) * (near > 6400 ? rush : 1); let mx = tx / d * v * dt, my = ty / d * v * dt;
+        const d = Math.sqrt(tx * tx + ty * ty) || 1, v = e.still || this.tick < e.rootUntil ? 0 : (e.slow > 0 ? e.slowBy : 1) * Math.min(D.ENDLESS.top, (e.variant?D.KIN[e.variant].speed:T.speed) * pace) * (near > 6400 ? rush : 1); let mx = tx / d * v * dt, my = ty / d * v * dt;
         if (W) { const wx = W.x - e.x, wy = W.y - e.y, wd = Math.sqrt(wx * wx + wy * wy) || 1; if (wd < wr + e.r && wd > 6) { const s = Math.min(wd, D.VORTEX.pull * dt); mx = wx / wd * s; my = wy / wd * s; } }
         if (e.kx || e.ky) { const k = Math.min(1, dt * 12); mx += e.kx * k; my += e.ky * k; e.kx -= e.kx * k; e.ky -= e.ky * k; if (Math.abs(e.kx) + Math.abs(e.ky) < 0.05) e.kx = e.ky = 0; }
         // Shoulder to shoulder: half of them make room each step
@@ -160,11 +161,15 @@
       if (e.dead) return false;
       if (by==='coin' && !link && this.tight && this.inRing(this.tight.pts,e)) e.coinRing=this.tight.id;
       if (!exact && (e.type === 'king' || e.type === 'giant')) dmg *= 1 + this.gift('king'); if (!exact) dmg *= this.mods.power; let big = false; if (direct && this.rng() < this.crit) { dmg *= D.CRIT.times + this.gift('heavy'); big = true; }
-      dmg = Math.max(1, Math.round(dmg)); if (this.roped(e, by) && dmg >= e.hp) { dmg = e.hp - 1; if (dmg <= 0) return false; } this.dealt[by] = (this.dealt[by] || 0) + Math.min(dmg, e.hp); e.hp -= dmg; if (direct) e.hurt = this.t; this.ev('hit', { x: e.x, y: e.y - e.r, n: dmg, big, soft: !direct, by, link });
+      dmg = Math.max(1, Math.round(dmg)); if (this.roped(e, by) && dmg >= e.hp) { dmg = e.hp - 1; if (dmg <= 0) return false; } this.dealt[by] = (this.dealt[by] || 0) + Math.min(dmg, e.hp); e.hp -= dmg;
+      if(e.variant==='blow' && e.target){
+        e.blow=0;e.rest=this.tick+60;
+        this.push(e,e.x-e.target.x,e.y-e.target.y,45);e.target=null;
+      } if (direct) e.hurt = this.t; this.ev('hit', { x: e.x, y: e.y - e.r, n: dmg, big, soft: !direct, by, link });
       if (e.hp > 0) return false; this.kill(e, by); if (big && this.perk('bloom')) this.bloom(e); return true;
     }
     kill(e, by) {
-      const T = D.FOES[e.type]; e.dead = true; this.felled[e.kind || e.type] = 1; if (e.type !== 'king') this.kills++; if (e.type === 'giant') { this.giant = null; this.giants++; this.prizes++; if(this.giants<=2)this.goldPending++; this.hazards = this.hazards.filter((h) => h.owner !== e); } this.score += T.score; this.streak++; this.streakT = D.STREAK; if (D.MILESTONES.includes(this.streak)) this.ev('streak', { n: this.streak }); this.bestStreak = Math.max(this.bestStreak, this.streak); if (e.type === 'elite') this.elites++;
+      const T = D.FOES[e.type]; e.dead = true; this.breakClump(e,by); this.felled[e.kind || e.type] = 1; if (e.type !== 'king') this.kills++; if (e.type === 'giant') { this.giant = null; this.giants++; this.prizes++; if(this.giants<=2)this.goldPending++; this.hazards = this.hazards.filter((h) => h.owner !== e); } this.score += T.score; this.streak++; this.streakT = D.STREAK; if (D.MILESTONES.includes(this.streak)) this.ev('streak', { n: this.streak }); this.bestStreak = Math.max(this.bestStreak, this.streak); if (e.type === 'elite') this.elites++;
       this.gainEnergy(T.energy * e.part); this.xp += T.xp * e.part * D.GAIN * this.mods.xp; this.ev('kill', { x: e.x, y: e.y, r: e.r, type: e.type, kind: e.kind, id: e.id, by }); if (e === this.king) { this.fellKing(e); return; }
       const luck = this.pass('envelope'); if (luck && this.rng() < luck * e.part) this.heal(2);
       if ((this.bagN += e.part) >= D.BAG.every - 1e-6 && (this.bagN -= D.BAG.every, true)) this.bags.push({ x: clamp(e.x, -D.YARD.w, D.YARD.w), y: clamp(e.y, -D.YARD.h, D.YARD.h), t: 0, n: D.BAG.coins * (1 + this.pass('wealth') + this.gift('root')) * this.mods.coin });
