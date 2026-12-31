@@ -30,7 +30,7 @@
   const SEE = {
     swing(e, x, y) { const r = e.r * K; this.hit = { a: e.a, arc: e.arc, dir: e.dir, t: 0, dur: 0.26, r }; this.arcs.push({ x, y, a: e.a, arc: e.arc, r, t: 0, dur: 0.28, back: e.dir < 0, c: STEEL, her: true }); this.push(Math.cos(e.a), Math.sin(e.a), 34); this.drops(x + Math.cos(e.a) * r * 0.7, y + Math.sin(e.a) * r * 0.7, e.a + e.dir * 1.2, 1.4, 12, 120, 420, 20, 180); },
     raise(e) { this.hit = { slam: true, a: e.a, t: 0, dur: e.wait + 0.26, wait: e.wait }; },
-    slam(e, x, y) { const r = e.r * K; this.squash = 1; this.blast('slam', x, y, r, { lv: e.big ? 6 : 4, tint: T.steel }); this.quakes.push({ x, y, r, t: 0, a: e.a }); this.drops(x, y, 0, TAU, e.big ? 34 : 22, 80, 380, 160, 420); this.light(x, y, r * 2.6, [1, 0.7, 0.4], 0.3, 0.8); if (e.big) { this.wave(x, y, r * 2.2, 0.5, 0.024); this.halt(0.03); } },
+    slam(e, x, y) { if(this.hit?.slam)this.hit.impact=true; const r = e.r * K; this.squash = 1; this.blast('slam', x, y, r, { lv: e.big ? 6 : 4, tint: T.steel }); this.quakes.push({ x, y, r, t: 0, a: e.a }); this.drops(x, y, 0, TAU, e.big ? 34 : 22, 80, 380, 160, 420); this.light(x, y, r * 2.6, [1, 0.7, 0.4], 0.3, 0.8); if (e.big) { this.wave(x, y, r * 2.2, 0.5, 0.024); this.halt(0.03); } },
     tremor(e, x, y) { this.blast('tremor', x, y, e.r * K); },
     pour(e, x, y) { this.fire(x, y, e.r * K * 0.5, 2, T.iron); },
     bloom(e, x, y) { this.flower(x, y, e.r * K, false); if (e.n >= 6) { this.jolt(0.12, 0.6); if (e.n % 6 === 0) this.wave(x, y, e.r * K * 3, 0.5, 0.02); } },
@@ -113,7 +113,12 @@
     else if (h) { const u = Math.min(1, h.t / h.dur * 2.2), g = h.a + h.dir * (u - 0.5) * h.arc; a = g + Math.PI / 2; k = clamp((h.r - 14) / 72, 1, 1.9) * (1 - 0.25 * clamp(h.t / h.dur * 2 - 1, 0, 1)); x = X + Math.cos(g) * 16; y = Y + 14 + Math.sin(g) * 14; }
     this.gl.quad(s, x, y, s.w * k * p.face, s.h * k, a, WHITE, fl ? fl.c : 0);
   };
-  V.girl = function (W, p, t, col, fl) { if (!mine(W.sim)) { girl.call(this, W, p, t, col, fl); return; } const h = this.fx.hit; if (!h) this.tool(p, fl); if (W.sim.dashing) W.dashT = 1; girl.call(this, W, p, t, col, fl); W.dashT = 0; if (h) this.tool(p, fl); };
+  V.girl = function (W, p, t, col, fl) { if (!mine(W.sim)) { girl.call(this, W, p, t, col, fl); return; } const h = this.fx.hit; if(h?.slam && this.S.upHD && this.who.outfit==='smith_red'){
+      const frame=h.impact?this.S.downHD:this.S.upHD;
+      this.gl.quad(frame,p.x+(fl?.ox||0)+(h.impact?22*p.face:0),p.y+(fl?.oy||0),frame.w*p.face,frame.h,0,col,fl?.c||0);
+      return;
+    }
+    if (!h) this.tool(p, fl); if (W.sim.dashing) W.dashT = 1; girl.call(this, W, p, t, col, fl); W.dashT = 0; if (h) this.tool(p, fl); };
   V.hero = function (W, p, t) { if (!mine(W.sim)) { hero.call(this, W, p, t); return; } if (this.demo) this.signs(W, t); const G = this.gl, add = this.add; this.add = () => {}; hero.call(this, W, p, t); this.add = add; void G; };   // no sparkler in his hand
   V.draw3 = function (S, dt, o) { this.demo = !!(o && o.demo); draw3.call(this, S, dt, o); };
   V.aim = function (W, A) { if (!mine(W.sim) || A.kind !== 'cannon') { aim.call(this, W, A); return; } const Q = D.SPLASH, p = W.p, r = Q.reach * K, n = 18, a = A.off ? 0.1 : 0.3; for (let i = 0; i < n; i++) { const g = A.a + ((i + 0.5) / n - 0.5) * Q.arc; this.box(p.x + Math.cos(g) * r / 2, p.y + Math.sin(g) * r / 2, r, r * Q.arc / n * 0.6, g, tint(IRON, a)); } for (const o of [-0.5, 0.5]) this.dashes(p.x, p.y, p.x + Math.cos(A.a + o * Q.arc) * r, p.y + Math.sin(A.a + o * Q.arc) * r, 4, tint(HOT, A.off ? 0.3 : 1)); for (const [d, o] of Q.spots) G0(this, p.x + Math.cos(A.a + o) * d * K, p.y + Math.sin(A.a + o) * d * K, A.off); };
