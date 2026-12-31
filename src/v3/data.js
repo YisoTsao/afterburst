@@ -150,5 +150,8 @@
 
   // Readability budget, seconds and picture units.
   D.READ = { bucket: 0.3, large: 100, mobile: 6, desktop: 10, haloX: 38, haloY: 13, segments: 32, small: 0.71 };
+  // Ring afterglow in 60 Hz simulation ticks. Presentation never consumes gameplay RNG.
+  D.LINK = { ticks: 300, flash: 60, mid: 12, high: 30, freeze: 0.1,
+    grades: [2,4,6], shells: [4,9,16], notes: [523,659,880], closeHz: [196,147,98] };
   D.REWARD = { clear: 150, king: 300 };
 })();

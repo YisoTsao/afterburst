@@ -55,16 +55,17 @@
     /* ---- the rope burns back ---- from the lamp she just lit along both its edges, then the far edge from both ends.
        0.45 seconds, and what stands inside goes when the fire has closed round it. */
     closing(e, S) {
-      const g = e.set, P = g.pts.map((q) => ({ x: q.x * K, y: q.y * K })), c = P[g.visited[2]], a = P[g.visited[0]], b = P[g.visited[1]], x = e.x * K, y = e.y * K, n = e.n, area = Math.abs((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)) / 2, r = Math.sqrt(area), lv = Math.min(6, 2 + (n / 5 | 0));
+      const g = e.set, P = g.pts.map((q) => ({ x: q.x * K, y: q.y * K })), c = P[g.visited[2]], a = P[g.visited[0]], b = P[g.visited[1]], x = e.x * K, y = e.y * K, n = e.n, area = Math.abs((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)) / 2, r = Math.sqrt(area), lv = PN.D3.LINK.grades[e.grade - 1];
+      if (!this.calm) this.halt(PN.D3.LINK.freeze, true);
       const run = (p, q, t0, t1, both) => { const len = Math.hypot(q.x - p.x, q.y - p.y), m = Math.max(4, Math.round(len / 36)); for (let i = 0; i <= m; i++) { const u = i / m, w = both ? 1 - Math.abs(u * 2 - 1) : u; this.soon(lerp(t0, t1, w), () => { const X = lerp(p.x, q.x, u), Y = lerp(p.y, q.y, u); this.blast('rope', X + rnd(-5, 5), Y + rnd(-5, 5), rnd(30, 40), { tint: i % 3 ? T.red : T.gold, lv: 3 }); if (i % 2) this.light(X, Y, 170, [1, 0.5, 0.24], 0.26, 0.6); if (i % 3 === 0) this.crackle && this.crackle(i); }); } };
       this.ring = { a, b, c, poly: P, t: 0 }; run(c, a, 0, 0.27); run(c, b, 0, 0.27); run(a, b, 0.24, 0.43, true); this.squash = 1;
       for (const q of P) this.soon(0.4, () => { this.blast('relic', q.x, q.y - 40, 74, { lv: 4, tint: T.gold }); this.shell(q.x, q.y - 60, pick(SHOW), 1.9, pick(['ring', 'star', 'peony']), 190); });
       this.soon(0.45, () => {
-        const h = this.hearths.take(); if (h) { h.poly = P; h.life = 0.5; } this.halt(n > 7 ? 0.07 : 0.035); this.blast('triangle', x, y, r * 0.92, { lv }); this.wave(x, y, r * 2.8, 0.75, 0.034); this.light(x, y, r * 4, [1, 0.72, 0.36], 0.6, 1); this.gust(x, y, r * 2.2, 280); this.burst(x, y, 50, GOLD, 2.4, 'peony'); if (n > 9) { this.burst(x, y, 60, SHOW[0], 2.2, 'ring'); this.burst(x, y, 40, SHOW[4], 1.8, 'willow'); } this.call('w_ring', x, y - 30, 0.95, 0.8); if (this.boom) this.boom(n);
+        const h = this.hearths.take(); if (h) { h.poly = P; h.life = 0.5; }  this.blast('triangle', x, y, r * 0.92, { lv }); this.wave(x, y, r * 2.8, 0.75, 0.034); this.light(x, y, r * 4, [1, 0.72, 0.36], 0.6, 1); this.gust(x, y, r * 2.2, 280); this.burst(x, y, 50, GOLD, 2.4, 'peony'); if (e.grade >= 2) { this.burst(x, y, 60, SHOW[0], 2.2, 'ring'); this.burst(x, y, 40, SHOW[4], 1.8, 'willow'); } this.call('w_ring', x, y - 30, 0.95, e.grade === 3 && !this.calm ? 0.8 : 0); if (this.boom) this.boom(n);
         const q = this.quality; for (let i = 0; i < (18 + n * 2) * q; i++) { let u = R(), v = R(); if (u + v > 1) { u = 1 - u; v = 1 - v; } this.spark(a.x + (b.x - a.x) * u + (c.x - a.x) * v, a.y + (b.y - a.y) * u + (c.y - a.y) * v, 5, R() * TAU, rnd(10, 80), rnd(240, 620), R() < 0.5 ? GOLD : SHOW[0], rnd(0.5, 1), 5, 420, 1.4); }
       });
       // Strings of bangers go off all over the inside, not only in the middle
-      const more = Math.min(16, 7 + (n / 3 | 0)); for (let i = 0; i < more; i++) { let u = R(), v = R(); if (u + v > 1) { u = 1 - u; v = 1 - v; } u = 0.08 + u * 0.8; v = 0.08 + v * 0.8; this.soon(0.47 + i * 0.028, () => this.blast(i % 3 ? 'ult' : 'bomb', a.x + (b.x - a.x) * u + (c.x - a.x) * v, a.y + (b.y - a.y) * u + (c.y - a.y) * v, rnd(44, 66), { lv: 5, tint: PN.SHOWS[i % 6] })); }
+      const more = PN.D3.LINK.shells[e.grade - 1]; for (let i = 0; i < more; i++) { let u = R(), v = R(); if (u + v > 1) { u = 1 - u; v = 1 - v; } u = 0.08 + u * 0.8; v = 0.08 + v * 0.8; this.soon(0.47 + i * 0.028, () => this.blast(i % 3 ? 'ult' : 'bomb', a.x + (b.x - a.x) * u + (c.x - a.x) * v, a.y + (b.y - a.y) * u + (c.y - a.y) * v, rnd(44, 66), { lv: 5, tint: PN.SHOWS[i % 6] })); }
 
     }
     /* Struck off the list by the rules at once, but the picture lets them stand until the fire gets to them */
