@@ -122,6 +122,9 @@
         river: '燈會鎮年師'
       },
       book: {
+        chain: { say: '鐵球跟著阿鐵轉身，甩開追上來的年獸。', how: '用阿鐵拿到鐵鍊球。' },
+        bellows: { say: '每三秒吹出熱風，推開身邊的年獸。', how: '用阿鐵拿到大風箱。' },
+        ladle: { say: '往年獸最擠的地方潑鐵水，讓地面持續灼燒。', how: '用阿鐵拿到鐵水瓢。' },
         nian: { say: '平常怕紅也怕吵，成群結隊就忘了怕', how: '在任何一條街上遇到' },
         quick: { say: '綠毛的年獸趕著回家，誰擋路就撞誰', how: '第 3 波起出沒' },
         elite: { say: '吃過三年的年夜飯沒付錢，所以長得特別壯', how: '第 2 波起出沒' },
@@ -210,7 +213,7 @@
         evolve: '法寶進化', evolveLead: '{n}滿級了，選一條路，這一局不能再改', evolveTag: '進化', prize: '巨獸戰利品', prizeLead: '選一個招式強化', move: '招式', 
         fuse: '法寶融合', fuseYes: '確認融合', fuseLater: '稍後再說', fuseKeeps: '被動和「{b}」都保留。{w}，大招變成「{u}」', wakeNow: '融合後立刻覺醒', wakeAt: '升到 {n} 級再覺醒',
         trade: '替換被動', tradeLead: '換成 {n} Lv {l}（{t} {v}）。選一個要放棄的被動', tradeLose: '會失去 {t} {v}', cancel: '取消',
-        music: '音樂', sfx: '音效', calm: '減少動態', numbers: '傷害數字', autoName: '自動升級', onehand: '單手模式', vfx: '特效', vfx_auto: '自動', vfx_high: '高', vfx_low: '低', small: '小', big: '大',
+        music: '音樂', sfx: '音效', calm: '減少動態', numbers: '傷害數字', autoName: '自動升級', onehand: '單手模式', leftHand: '左手模式', shake: '螢幕震動', audioGroup: '聲音', visualGroup: '畫面', inputGroup: '操作', vfx: '特效', vfx_auto: '自動', vfx_high: '高', vfx_low: '低', small: '小', big: '大',
         k_move: '移動', k_ult: '大招', k_cancel: '取消', k_pause: '暫停', t_move: '拖曳左邊', t_fire: '按一下自動瞄準，拖曳可瞄準', t_vortex: '按一下或拖曳', t_tap: '按一下', t_cancel: '拖離按鈕很遠再放開', p_move: 'WASD／方向鍵，或滑鼠', p_fire: '左鍵瞄準，空白鍵自動', p_ult: 'E 或右鍵', done: '完成',
         resume: '繼續', settle: '結算離場', retry: '重來', menu: '主選單', facts: '擊倒 {k}　銅錢 {c}　招式：{m}', comma: '、', build: '{k} Lv {n}/5',
         awakeIs: '大招已覺醒「{n}」', awakeIn: '升到 {l} 級覺醒「{n}」', canFuse: '可以融合「{n}」，按這裡', needs: '配方「{n}」還缺：{t}', needEvolve: '{n}進化（滿級且角色 {l} 級）',
@@ -345,6 +348,9 @@
         river: 'Keeper of the Lantern River'
       },
       book: {
+        chain: { say: 'The iron ball swings behind Ah Tie and strikes pursuing beasts.', how: 'Pick up the Chain Ball as Ah Tie.' },
+        bellows: { say: 'A gust of hot air pushes beasts back every three seconds.', how: 'Pick up the Bellows as Ah Tie.' },
+        ladle: { say: 'Molten iron splashes into the densest crowd and burns the ground.', how: 'Pick up the Ladle as Ah Tie.' },
         nian: { say: 'Afraid of red and of noise, until enough of them come together', how: 'Meet one on any street' },
         quick: { say: 'The green ones are late for home and stop for nobody', how: 'Comes from wave 3' },
         elite: { say: 'Three New Year dinners, never paid for. That is why it is so big', how: 'Comes from wave 2' },
@@ -433,7 +439,7 @@
         evolve: 'Weapon Evolves', evolveLead: '{n} is maxed. Choose a path. It cannot be changed this run', evolveTag: 'Evolve', prize: 'Giant’s Prize', prizeLead: 'Choose a move to improve', move: 'Move', 
         fuse: 'Weapon Fusion', fuseYes: 'Fuse', fuseLater: 'Not now', fuseKeeps: 'You keep the passive and {b}. {w}, and your ultimate becomes {u}', wakeNow: 'Awakens at once', wakeAt: 'Awakens at level {n}',
         trade: 'Trade a Passive', tradeLead: 'Get {n} Lv {l} ({t} {v}). Choose a passive to give up', tradeLose: 'You lose {t} {v}', cancel: 'Cancel',
-        music: 'Music', sfx: 'Sound', calm: 'Less motion', numbers: 'Damage numbers', autoName: 'Auto-pick', onehand: 'One hand', vfx: 'Effects', vfx_auto: 'Auto', vfx_high: 'High', vfx_low: 'Low', small: 'Low', big: 'High',
+        music: 'Music', sfx: 'Sound', calm: 'Less motion', numbers: 'Damage numbers', autoName: 'Auto-pick', onehand: 'One hand', leftHand: 'Left-handed', shake: 'Screen shake', audioGroup: 'Audio', visualGroup: 'Display', inputGroup: 'Controls', vfx: 'Effects', vfx_auto: 'Auto', vfx_high: 'High', vfx_low: 'Low', small: 'Low', big: 'High',
         k_move: 'Move', k_ult: 'Ultimate', k_cancel: 'Cancel', k_pause: 'Pause', t_move: 'Drag on the left', t_fire: 'Tap to auto-aim, drag to aim', t_vortex: 'Tap or drag', t_tap: 'Tap', t_cancel: 'Drag far off the button, then let go', p_move: 'WASD, arrow keys or mouse', p_fire: 'Left-click to aim, Space to auto-aim', p_ult: 'E or right-click', done: 'Done',
         resume: 'Resume', settle: 'Cash out', retry: 'Restart', menu: 'Main menu', facts: '{k} beasts cleared, {c} coins. Moves: {m}', comma: ', ', build: '{k} Lv {n}/5',
         awakeIs: 'Ultimate awakened: {n}', awakeIn: 'At level {l} your ultimate awakens: {n}', canFuse: 'Ready to fuse into {n}. Tap here', needs: 'For {n} you still need: {t}', needEvolve: '{n} evolved (max level, hero level {l})',

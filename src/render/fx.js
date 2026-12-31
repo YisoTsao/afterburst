@@ -60,6 +60,7 @@
       this.clock += dt; this.stopGap -= dt; this.trauma = Math.max(0, this.trauma - dt * (0.9 + this.trauma)); this.squash = Math.max(0, this.squash - dt * 4);
       for (let left = Math.min(dt, 0.05); left > 0; left -= 1 / 120) { const h = Math.min(left, 1 / 120); this.kvx += (-this.kx * 260 - this.kvx * 20) * h; this.kvy += (-this.ky * 260 - this.kvy * 20) * h; this.kx += this.kvx * h; this.ky += this.kvy * h; this.zv += (-this.zoom * 320 - this.zv * 22) * h; this.zoom += this.zv * h; }
       const t = this.clock, s = this.trauma * this.trauma * (this.calm ? 7 : 24), w = (a, b) => Math.sin(t * a) * 0.6 + Math.sin(t * b + 1.7) * 0.4; this.sx = this.kx + s * w(47, 71); this.sy = this.ky + s * w(53, 83);
+      if (this.shake === false) this.sx = this.sy = 0;
     }
 
     /* ---- small things ---- */

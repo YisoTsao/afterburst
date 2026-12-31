@@ -125,7 +125,13 @@
     /* ---- pause and settings ---- */
     sets(box, P) {
       const s = P.data.settings, vol = (v) => tx(v <= 0 ? 'off' : v < 0.5 ? 'small' : 'big'), one = (k, name, v) => `<button class="setopt" data-set="${k}"><span>${name}</span><b>${v}</b></button>`;
-      $(box + ' .sets').innerHTML = one('lang', tx('lang'), tx('langName')) + one('auto', tx('autoName'), yes(s.auto)) + one('music', tx('music'), vol(s.music)) + one('sfx', tx('sfx'), vol(s.sfx)) + one('calm', tx('calm'), yes(s.calm)) + one('numbers', tx('numbers'), yes(s.numbers)) + one('onehand', tx('onehand'), yes(s.onehand)) + one('vfx', tx('vfx'), tx('vfx_' + (s.vfx || 'auto')));
+      const heading = k => '<strong>' + tx(k) + '</strong>';
+      const toggle = k => one(k, tx(k), yes(s[k]));
+      $(box + ' .sets').innerHTML =
+        heading('audioGroup') + one('music', tx('music'), vol(s.music)) + one('sfx', tx('sfx'), vol(s.sfx)) +
+        heading('visualGroup') + one('lang', tx('lang'), tx('langName')) + one('vfx', tx('vfx'), tx('vfx_' + (s.vfx || 'auto'))) +
+        toggle('numbers') + toggle('calm') + toggle('shake') +
+        heading('inputGroup') + one('auto', tx('autoName'), yes(s.auto)) + toggle('onehand') + toggle('leftHand');
       const touch = document.getElementById('v3').classList.contains('touch'), [[, fire], , [, vortex], [, dash]] = moves(this.who); $(box + ' .keys').innerHTML = (touch ? [['k_move', 't_move'], [fire, 't_fire'], [vortex, 't_vortex'], [dash, 't_tap'], ['k_ult', 't_tap'], ['k_cancel', 't_cancel']] : [['k_move', 'p_move'], [fire, 'p_fire'], [vortex, 'Q'], ['k_ult', 'p_ult'], [dash, 'Shift'], ['k_pause', 'Esc']]).map(([a, b]) => `<div><dt>${tx(a)}</dt><dd>${tx(b)}</dd></div>`).join('');
     },
     options(P) { this.show('options'); this.sets('.options', P); },

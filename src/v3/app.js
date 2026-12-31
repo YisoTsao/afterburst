@@ -151,7 +151,7 @@
   }
   /* How much decoration to draw. Three grades and what each leaves of the loose sparks; rules, lamps and danger marks never change. */
   const GRADES = [['low', 0.4], ['mid', 0.7], ['high', 1]], pace = { g: 2, t: 0, n: 0, bad: 0, good: 0 };
-  function tune() { const s = P.data.settings; R.fx.calm = s.calm; R.fx.numbers = s.numbers; if (s.vfx !== 'auto') pace.g = s.vfx === 'low' ? 0 : 2; R.grade3(...GRADES[pace.g]); }
+  function tune() { const s = P.data.settings; root.classList.toggle('left-hand', s.leftHand); R.fx.shake = s.shake && !s.calm; R.fx.calm = s.calm; R.fx.numbers = s.numbers; if (s.vfx !== 'auto') pace.g = s.vfx === 'low' ? 0 : 2; R.grade3(...GRADES[pace.g]); }
   function measure(dt) {
     if (P.data.settings.vfx !== 'auto') return; pace.t += dt; pace.n++; if (pace.t < 0.5) return; const f = pace.n / pace.t; pace.bad = f < 45 ? pace.bad + pace.t : 0; pace.good = f > 55 ? pace.good + pace.t : 0; pace.t = pace.n = 0; if (pace.bad >= 2 && pace.g > 0) { pace.g--; pace.bad = 0; tune(); } else if (pace.good >= 5 && pace.g < 2) { pace.g++; pace.good = 0; tune(); }
   }
