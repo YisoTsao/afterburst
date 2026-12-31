@@ -776,6 +776,8 @@
     "Every level up blows up the ground around you"
   ]
 };
+  W.zh.helperNames={bee:'滿天星',chain:'雙星錘',bellows:'八方熱風',ladle:'鐵水長河'};
+  W.en.helperNames={bee:'Sky of Stars',chain:'Twin Comets',bellows:'Hot Winds',ladle:'River of Iron'};
   PN.t3 = (k, p) => { const s = W[lang()].ui[k]; return s === undefined ? k : fill(s, p); };
   /* A whole section, in the language that is on */
   PN.w3 = (part) => W[lang()][part];

@@ -29,7 +29,7 @@
       this.cd = { dash: 0, cannon: 0, vortex: 0 }; this.dashing = null; this.energy = 0;
       this.kills = 0; this.bagN = 0; this.score = 0; this.coins = 0; this.streak = 0; this.streakT = 0; this.bestStreak = 0; this.elites = 0; this.dashes = 0; this.dealt = {}; this.took = {}; this.sent = 0; this.skipped = 0; this.firstUp = 0; this.evolvedAt = 0;
       this.king = null; this.giant = null; this.kingDown = false; this.kings = 0; this.kingAt = 0; this.giants = 0;
-      this.embers = []; this.shockReady=0; this.linkKills=0; this.signals={}; this.linkRays=[]; this.trails=[]; this.lampSet = null; this.lampId = 0; this.lampNext = D.LAMP.first * 60; this.lampSafe = 0; this.lampAgain = false; this.met = {}; this.felled = {}; this.fall = null; this.rings = 0; this.bestCatch = 0; this.caught = 0; this.noLamps = !!(opt.noLamps || opt.empty);
+      this.fields=[];this.embers = []; this.shockReady=0; this.linkKills=0; this.signals={}; this.linkRays=[]; this.trails=[]; this.lampSet = null; this.lampId = 0; this.lampNext = D.LAMP.first * 60; this.lampSafe = 0; this.lampAgain = false; this.met = {}; this.felled = {}; this.fall = null; this.rings = 0; this.bestCatch = 0; this.caught = 0; this.noLamps = !!(opt.noLamps || opt.empty);
       this.wave = 0; this.waves = 0; this.spots = { at: -1, list: [] }; this.free = !!opt.empty; [this.cx, this.cy] = PN.camera3(this.p.x, this.p.y, this.view);   // empty: a yard for tests
       this.gain(this.kin.main || opt.main || 'fire', true); if (this.perk('bees')) this.gain('bee'); if (!this.free) this.nextWave(); this.rebuild();
     }
@@ -205,9 +205,9 @@
     stepShots(dt) {
       const born = [];
       for (const s of this.shots) {
-        s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; const list = this.around(s.x, s.y, s.r); if (list.length > 1) list.sort((a, b) => a.id - b.id);
+        s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; const list = this.around(s.x, s.y, s.r).slice(); if (list.length > 1) list.sort((a, b) => a.id - b.id);
         for (let j = 0; j < list.length; j++) {
-          const e = list[j]; if (s.seen.includes(e.id)) continue; s.seen.push(e.id); if (s.by === 'charm') this.charmLink(e); if (this.hurtFoe(e, s.dmg * (1 + Math.min(D.CHARM.most, s.gain * s.met++)), !s.link, s.by,false,s.link) && s.link) this.linkKills++; this.ev('stick', { x: s.x, y: s.y, a: s.a, kind: s.kind });
+          const e = list[j]; if (s.seen.includes(e.id)) continue; s.seen.push(e.id); if (s.by === 'charm') this.charmLink(e); if (this.hurtFoe(e, s.dmg * (1 + Math.min(D.CHARM.most, s.gain * s.met++)), !s.link, s.by,false,s.link) && s.link) this.linkKills++; this.fusedHit(s,e); this.ev('stick', { x: s.x, y: s.y, a: s.a, kind: s.kind });
           if (--s.pierce < 0) { s.out = true; if (s.split) for (const q of [-0.6, 0.6]) born.push([s, q, e.id]); break; }
         }
         if (s.t >= s.life) s.out = true;
@@ -291,9 +291,9 @@
     unswap(token) { if (this.phase !== 'swap' || token !== this.offer.id) return false; this.phase = 'levelup'; return true; }
     get slots() { return D.SLOTS.filter((l) => this.level >= l).length + (this.perk('bees') ? 1 : 0); }
     get subs() { return this.weapons.length - 1; }
-    levelUp() { this.xp -= D.need(this.level); this.level++; if (!this.firstUp) this.firstUp = this.t; this.phase = 'levelup'; this.deal(); this.blueOffer(); if(this.luck.rise)this.luckBlast(D.LUCK.up,D.LUCK.damage); this.ev('levelup', { n: this.level }); }
+    levelUp() { this.xp -= D.need(this.level); this.level++; if (!this.firstUp) this.firstUp = this.t; this.phase = 'levelup'; this.deal(); if(!this.helperCard())this.blueOffer(); if(this.luck.rise)this.luckBlast(D.LUCK.up,D.LUCK.damage); this.ev('levelup', { n: this.level }); }
     deal() { this.offer = { id: ++this.offers, level: this.level, cards: this.draw([], 3) }; }
-    fits(id) { const f = D.PASSIVES[id].fits; return !f || f.some((w) => this.has(w)) || id === D.WEAPONS[this.main.id].recipe; }
+    fits(id) { const f = D.PASSIVES[id].fits; return !f || this.weapons.some(w=>PN.recipe3(w.id)===id) || f.some((w) => this.has(w)) || id === D.WEAPONS[this.main.id].recipe; }
     /* Everything that could be on a card now, by kind */
     pool(skip) {
       const no = (k) => this.banned[k] || skip.includes(k), m = this.main, o = { main: [], sub: [], passive: [] }, kinds = Object.keys(this.passives).length, card = (kind, id, was, top) => ({ kind, id, was, lv: Math.min(top, was + D.STEP) });
@@ -318,12 +318,12 @@
     }
     /* token: the offer the player was looking at. A second tap on a spent offer does nothing. */
     choose(i, token) {
-      const o = this.offer, p = this.p; if (this.phase !== 'levelup' || !o || (token !== undefined && token !== o.id) || !o.cards[i]) return false; const c = o.cards[i]; if(c.kind==='gold'||c.kind==='blue')return this.takeLuck(c); if (c.kind === 'swap') { this.phase = 'swap'; return true; } this.offer = null;
+      const o = this.offer, p = this.p; if (this.phase !== 'levelup' || !o || (token !== undefined && token !== o.id) || !o.cards[i]) return false; const c = o.cards[i]; if(c.kind==='evolution')return this.evolveHelper(c.id); if(c.kind==='gold'||c.kind==='blue')return this.takeLuck(c); if (c.kind === 'swap') { this.phase = 'swap'; return true; } this.offer = null;
       if (c.kind === 'main') this.main.lv = c.lv; else if (c.kind === 'sub') { const w = this.has(c.id); (w || this.gain(c.id)).lv = c.lv; } else if (c.kind === 'passive') { this.passives[c.id] = c.lv; if (c.id === 'peach') { const n = D.PASSIVES.peach.each * (c.lv - c.was); p.max += n; p.hp += n; } } else if (c.id === 'heal') this.coins += this.heal(D.FILL.heal.n); else if (c.id === 'cash') this.coins += D.FILL.cash.n; else { const over = Math.max(0, this.energy + D.FILL.energy.n - this.ultCost); this.gainEnergy(D.FILL.energy.n); this.coins += over; }
       this.ev('picked', { id: c.id, kind: c.kind, lv: c.lv }); this.advance(); return true;
     }
     redraw(token) { if (this.offer?.gold || this.phase !== 'levelup' || this.again <= 0 || (token !== undefined && token !== this.offer.id)) return false; this.again--; this.deal(); return true; }
-    canBan(c) { return !['blue','gold'].includes(c.kind) && this.bans > 0 && c.kind !== 'main' && c.kind !== 'swap' && c.kind !== 'fill' && c.id !== D.WEAPONS[this.main.id].recipe; }
+    canBan(c) { return !['blue','gold','evolution'].includes(c.kind) && this.bans > 0 && c.kind !== 'main' && c.kind !== 'swap' && c.kind !== 'fill' && c.id !== D.WEAPONS[this.main.id].recipe; }
     ban(i, token) {
       const o = this.offer; if (this.phase !== 'levelup' || !o || (token !== undefined && token !== o.id)) return false; const c = o.cards[i]; if (!c || !this.canBan(c)) return false; this.bans--; this.banned[c.id] = 1;
       const kept = o.cards.filter((q) => q !== c), all = this.draw(kept, 3), fresh = all.find((q) => !kept.includes(q)); kept.splice(i, 0, fresh); this.offer = { id: ++this.offers, level: o.level, cards: kept }; return true;
@@ -331,7 +331,7 @@
 
     /* 自動升級: her own weapon, the recipe, weapons she holds, passives, then whatever is there. Branches are never picked for her. */
     autoPick() {
-      if (this.phase !== 'levelup' || this.offer.gold) return false; const o = this.offer.cards, recipe = D.WEAPONS[this.main.id].recipe, rank = (c) => (c.kind==='blue' ? (this.has(c.id)?-1:3.5) : c.kind === 'main' ? 0 : c.id === recipe && c.kind !== 'swap' ? 1 : c.kind === 'sub' && c.was ? 2 : c.kind === 'sub' ? 3 : c.kind === 'passive' ? 4 : c.kind === 'swap' ? 6 : 5); let b = 0; for (let i = 1; i < o.length; i++) if (rank(o[i]) < rank(o[b])) b = i; return this.choose(b, this.offer.id);
+      if (this.phase !== 'levelup' || this.offer.gold) return false; const o = this.offer.cards, recipe = D.WEAPONS[this.main.id].recipe, rank = (c) => (c.kind==='evolution' ? -2 : c.kind==='blue' ? (this.has(c.id)?-1:3.5) : c.kind === 'main' ? 0 : c.id === recipe && c.kind !== 'swap' ? 1 : c.kind === 'sub' && c.was ? 2 : c.kind === 'sub' ? 3 : c.kind === 'passive' ? 4 : c.kind === 'swap' ? 6 : 5); let b = 0; for (let i = 1; i < o.length; i++) if (rank(o[i]) < rank(o[b])) b = i; return this.choose(b, this.offer.id);
     }
 
     /* How hard the crowd leans on her for staying in one place, 0 to 1. Stepping out of the small circle lifts it at once. */
