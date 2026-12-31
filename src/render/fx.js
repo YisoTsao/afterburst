@@ -141,12 +141,12 @@
       for (let i = 0; i < H.n; i++) {
         const o = i * 4, x = a[o], y = a[o + 1], v = a[o + 2], crit = a[o + 3] > 0; if (!this.seen(x, y, 0)) continue; let q = null, near = 125 * 125;
         for (let j = 0; j < N.n; j++) { const w = N.a[j]; if (w.f === 'h' || w.t > 0.42 || w.crit !== crit) continue; const dx = w.hx - x, dy = w.hy - y, d = dx * dx + dy * dy; if (d < near) { near = d; q = w; } }
-        if (!q) { if (N.n >= N.max - (crit ? 0 : 2) || ++far > 3) continue; q = N.take(); if (!q) continue; q.f = 'b'; q.v = 0; q.k = 0; q.hx = x; q.hy = y; q.x = x + rnd(-10, 10); q.y = y; q.t = 0; q.crit = crit; q.life = 1; q.dir = rnd(-14, 14); if (crit) this.blast('crit', x, y - 10, 46, null); }
+        if (!q) { if (N.n >= N.max - (crit ? 0 : 2) || ++far > 3) continue; q = N.take(); if (!q) continue; q.summary = false; q.f = 'b'; q.v = 0; q.k = 0; q.hx = x; q.hy = y; q.x = x + rnd(-10, 10); q.y = y; q.t = 0; q.crit = crit; q.life = 1; q.dir = rnd(-14, 14); if (crit) this.blast('crit', x, y - 10, 46, null); }
         q.v += v; q.k++; q.pop = 1; q.life = 0.85 + Math.min(0.3, q.k * 0.02); if (crit) q.t = Math.min(q.t, 0.2);
       }
       H.n = 0;
     }
-    figure(f, v, x, y, dur) { const q = this.nums.take(); if (!q) return; q.f = f; q.v = v; q.x = q.hx = x; q.y = q.hy = y; q.t = 0; q.k = 1; q.crit = false; q.pop = 1; q.life = dur; q.dir = 0; }
+    figure(f, v, x, y, dur) { const q = this.nums.take(); if (!q) return; q.summary = false; q.f = f; q.v = v; q.x = q.hx = x; q.y = q.hy = y; q.t = 0; q.k = 1; q.crit = false; q.pop = 1; q.life = dur; q.dir = 0; }
 
     /* ---- what the rules report ---- */
     handle(e, S) {

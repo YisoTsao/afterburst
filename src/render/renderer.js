@@ -257,8 +257,8 @@
         // Struck: it flattens against the blow, is thrown back, and springs past where it stood
         let ox = 0, oy = 0, kx = 1, ky = 1, fl = 0; if (q.jolt > 0) { const e = q.jolt * q.jolt, v = 1 - q.jolt, side = Math.abs(q.hx), b = e * Math.cos(v * 8.5) * (q.r > 40 ? 0.07 : q.r > 20 ? 0.16 : 0.3), push = e * Math.sin(v * 7.5 + 0.35) * (q.r > 40 ? 5 : q.r > 20 ? 9 : 13); ox = q.hx * push; oy = q.hy * push * 0.8; kx = 1 - b * (side * 1.5 - 0.5); ky = 1 + b * (side * 1.5 - 0.6); if (q.jolt > 0.62) fl = rgba(1, 0.95, 0.82, Math.min(0.86, (q.jolt - 0.62) * 3.4)); }
         this.gl.quad(qd, q.x + j + ox, q.y + 2 - h * 5 + oy, qd.w * q.face * grow * (1 + (1 - h) * 0.07) * sq * kx, qd.h * grow * (1 - (1 - h) * 0.07) / sq * ky, Math.sin(q.hop) * 0.09 + ox * 0.018, WHITE, fl);
-        if (q.r <= 20 && q.sore > 0 && Math.abs(q.x - S.p.x) + Math.abs(q.y - S.p.y) < 260) { const w = 26, y = q.y - q.r * 3 - 3, h = Math.max(0, q.hp / q.top); this.box(q.x, y, w + 4, 6.5, 0, rgba(0.16, 0.08, 0.13, 0.9)); this.box(q.x - w / 2 * (1 - h), y, w * h, 3.4, 0, rgba(1, 0.3, 0.25, 1)); }
-        if (q.r > 20 && q.hp < q.top) { const w = q.r * 1.7, y = q.y - q.r * 2.9; this.box(q.x, y, w + 4, 8, 0, rgba(0.16, 0.08, 0.13, 0.9)); this.box(q.x - w / 2 * (1 - q.hp / q.top), y, w * q.hp / q.top, 4.5, 0, rgba(1, 0.3, 0.25, 1)); }
+        if (!S.sim && q.r <= 20 && q.sore > 0 && Math.abs(q.x - S.p.x) + Math.abs(q.y - S.p.y) < 260) { const w = 26, y = q.y - q.r * 3 - 3, h = Math.max(0, q.hp / q.top); this.box(q.x, y, w + 4, 6.5, 0, rgba(0.16, 0.08, 0.13, 0.9)); this.box(q.x - w / 2 * (1 - h), y, w * h, 3.4, 0, rgba(1, 0.3, 0.25, 1)); }
+        if ((S.sim ? q.elite || q.type === "giant" || q.type === "boss" : q.r > 20) && q.hp < q.top) { const w = q.r * 1.7, y = q.y - q.r * 2.9; this.box(q.x, y, w + 4, 8, 0, rgba(0.16, 0.08, 0.13, 0.9)); this.box(q.x - w / 2 * (1 - q.hp / q.top), y, w * q.hp / q.top, 4.5, 0, rgba(1, 0.3, 0.25, 1)); }
       } else if (k === 1) {
         const sc = q.mode === 'dizzy', z = (q.air || 0) * 190, n = this.S[sc ? 'boss!' : 'boss'], w = q.mode === 'aim' ? Math.sin(t * 60) * 3 : 0, b = 1 + 0.03 * Math.sin(t * 7);
         this.gl.quad(n, q.x + w, q.y + 6 - z, n.w * q.face * b * 1.15 * (1 + Math.max(0, q.jolt) * 0.05), n.h * 1.15 / b * (1 - Math.max(0, q.jolt) * 0.05), sc ? Math.sin(t * 6) * 0.1 : Math.sin(t * 5) * 0.05, WHITE, q.jolt > 0.6 ? rgba(1, 0.95, 0.82, (q.jolt - 0.6) * 1.1) : 0);
@@ -286,7 +286,15 @@
       const G = this.gl, O = this.rim || (this.rim = [[-2.6, 0], [2.6, 0], [0, -2.6], [0, 2.2]].map(([ox, oy]) => ({ ox, oy, c: INKY }))), fx = this.fx, n = this.S.kid1, c = this.flame;
       for (let i = 0; i < fx.ghosts.n; i++) { const g = fx.ghosts.a[i], u = g.life / g.max; G.quad(n, g.x, g.y + 2, n.w * 1.18 * g.face, n.h * 1.18, 0.35 * g.face, rgba(1, 1, 1, u * 0.5), rgba(c[0], c[1], c[2], 0.85)); }
       G.quad(this.S.glow, p.x, p.y - 28, 130, 140, 0, rgba(0.08, 0.02, 0.1, 0.42), 0); // Just hurt and safe for a moment: the rim blinks, she herself never fades
-      const safe = p.inv > 0 && S.ultT <= 0 && S.dashT <= 0 && (t * 12 | 0) % 2; for (const q of O) { q.c = safe ? WHITE : INKY; this.girl(S, p, t, WHITE, q); } this.girl(S, p, t, WHITE, 0); const f = 34 + 8 * Math.sin(t * 40); G.mode(1); this.add('flare', p.x + p.face * 28, p.y - 48, f, f, t * 5, [1, 0.8, 0.45], 0.8); G.mode(0);
+      if (S.sim) {
+        const r = PN.D3.READ, gold = rgba(1, 0.86, 0.47, 0.85);
+        let x = p.x + r.haloX, y = p.y;
+        for (let i = 1; i <= r.segments; i++) {
+          const a = i * Math.PI * 2 / r.segments, nx = p.x + Math.cos(a) * r.haloX, ny = p.y + Math.sin(a) * r.haloY;
+          this.seg(x, y, nx, ny, 2, gold); x = nx; y = ny;
+        }
+      }
+      const safe = p.inv > 0 && S.ultT <= 0 && S.dashT <= 0 && (t * 12 | 0) % 2; for (const q of O) { q.c = S.sim ? rgba(1, 0.96, 0.82, 1) : safe ? WHITE : INKY; this.girl(S, p, t, WHITE, q); } this.girl(S, p, t, WHITE, 0); const f = 34 + 8 * Math.sin(t * 40); G.mode(1); this.add('flare', p.x + p.face * 28, p.y - 48, f, f, t * 5, [1, 0.8, 0.45], 0.8); G.mode(0);
     }
     /* What drifts through the air of each place: embers, plum petals, sky lanterns, gold leaf */
     air(t, cx, cy, V, glow) {
@@ -303,7 +311,7 @@
     figures(u, hers) {
       const G = this.gl, fx = this.fx;
       for (let i = 0; i < fx.nums.n; i++) {
-        const w = fx.nums.a[i], own = w.f === 'h'; if (own !== hers) continue; const v = Math.round(w.v), big = own ? 1 : Math.min(1.1, 0.4 + Math.log10(1 + v) * 0.19) * (w.crit ? 1.45 : 1), s = big * u * (1 + 0.38 * w.pop * w.pop), a = Math.min(1, w.life * 5), c = rgba(1, 1, 1, a), fl = w.crit ? rgba(1, 0.45, 0.12, 0.45) : 0, rise = 1 - Math.pow(1 - Math.min(1, w.t / 0.7), 2), y = w.y - rise * 34, x0 = w.x + w.dir * rise, str = (own ? '-' : '') + v, G0 = GLYPH[w.f]; let l = 0; for (let k = 0; k < str.length; k++) l += this.S[G0[str[k]]].adv * s; let x = x0 - l / 2; for (let k = 0; k < str.length; k++) { const g = this.S[G0[str[k]]], d = g.adv * s; G.quad(g, x + d / 2, y, g.w * s, g.h * s, 0, c, fl); x += d; }
+        const w = fx.nums.a[i], own = w.f === 'h'; if (own !== hers) continue; const v = Math.round(w.v), big = own ? 1 : w.summary ? PN.D3.READ.small : Math.min(1.1, 0.4 + Math.log10(1 + v) * 0.19) * (w.crit ? 1.45 : 1), s = big * u * (1 + 0.38 * w.pop * w.pop), a = Math.min(1, w.life * 5), c = rgba(1, 1, 1, a), fl = w.crit ? rgba(1, 0.45, 0.12, 0.45) : 0, rise = 1 - Math.pow(1 - Math.min(1, w.t / 0.7), 2), y = w.y - rise * 34, x0 = w.x + w.dir * rise, str = (own ? '-' : '') + v, G0 = GLYPH[w.f]; let l = 0; for (let k = 0; k < str.length; k++) l += this.S[G0[str[k]]].adv * s; let x = x0 - l / 2; for (let k = 0; k < str.length; k++) { const g = this.S[G0[str[k]]], d = g.adv * s; G.quad(g, x + d / 2, y, g.w * s, g.h * s, 0, c, fl); x += d; }
       }
     }
     overlay(S, dt, t, V) {

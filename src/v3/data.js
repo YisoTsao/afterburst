@@ -148,5 +148,7 @@
   D.FIRST_THREE = ['fire', 'charm', 'cracker'];
   D.STREAK = 2; D.MILESTONES = [50, 100, 200, 300, 500, 800, 1200, 2000];
 
+  // Readability budget, seconds and picture units.
+  D.READ = { bucket: 0.3, large: 100, mobile: 6, desktop: 10, haloX: 38, haloY: 13, segments: 32, small: 0.71 };
   D.REWARD = { clear: 150, king: 300 };
 })();
