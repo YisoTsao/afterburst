@@ -22,7 +22,7 @@
     /* Half of what the screen shows, in units of the rules */
     half() { const v = this.view(); return { w: v.w / K, h: v.h / K }; }
     start(S) { this.night = this.fresh(); this.ids++; this.street(S.map); this.wear(S.mask, S.who); this.fx.clear(); const v = this.view(); [this.cam.x, this.cam.y] = PN.camera3(S.p.x, S.p.y, { w: v.w / K, h: v.h / K }).map((q) => q * K); this.cam.y += 14; }
-    grade3(grade, spare) { this.pick = [grade, spare]; this.level(grade, spare * this.crowd); this.fx.nums.max = this.W < 700 ? 6 : 10; }
+    grade3(grade, spare) { this.pick = [grade, spare]; this.level(grade, spare * this.crowd); this.fx.nums.max = this.W < 700 || navigator.maxTouchPoints > 0 ? D.READ.mobile : D.READ.desktop; }
 
     fresh() {
       return { p: { x: 0, y: 0, vx: 0, vy: 0, hp: 1, max: 1, inv: 0, face: 1, moving: 0, ax: 1, ay: 0 }, foes: [], relics: [], picks: [], pet: null, wheel: [], orbs: [], spells: {}, fires: [], dragons: [], bombs: [], shots: [], whirl: null, str: { pts: [], loops: [] }, burns: [], zones: [], blobs: [], fate: {}, heat: 1, level: 1, mastery: 3, state: 'play', dashT: 0, ultT: 0, slowT: 0, surrounded: false, canString: false, wide: 1, boss: null, inZone: () => false,
@@ -69,7 +69,7 @@
 
     /* Effects move with this, never the rules. `heard` gets every event too, for the sounds.
        While a heavy hit holds the picture, dt is slowed and `real` is the time that passed. */
-    play(S, dt, heard, real) { const W = this.sync(S, dt), fx = this.fx; fx.tally(W); fx.tier = Math.min(3, (S.wave - 1) >> 1); for (const e of S.events) { fx.handle3(e, S, W); if (heard) heard(e); } S.events.length = 0; fx.burn3(S, W, dt); fx.step(dt); fx.camera(real === undefined ? dt : real); }
+    play(S, dt, heard, real) { const W = this.sync(S, dt), fx = this.fx; fx.elapsed += dt; fx.tally(W); fx.tier = Math.min(3, (S.wave - 1) >> 1); for (const e of S.events) { fx.handle3(e, S, W); if (heard) heard(e); } S.events.length = 0; fx.burn3(S, W, dt); fx.step(dt); fx.camera(real === undefined ? dt : real); }
     draw3(S, dt, o) { this.draw(this.night, dt, o); }
 
     /* ---- on the ground, under everyone ---- */

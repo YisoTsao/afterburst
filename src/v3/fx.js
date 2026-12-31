@@ -23,8 +23,31 @@
   const HUE = { nian: 0, quick: 2, elite: 1, giant: 1, king: 5 }, LOOK = { nian: 'little', quick: 'quick', elite: 'fat', giant: 'giant', king: 'boss' }; PN.LOOK3 = LOOK;
 
   PN.Fx3 = class extends PN.Fx {
+    tally(W) {
+      if (!this.numbers) { this.sum = this.elapsed = this.nums.n = W.hits.n = 0; return; }
+      const h = W.hits, a = h.a, r = PN.D3.READ;
+      for (let i = 0; i < h.n; i++) {
+        const j = i * 4;
+        if (!this.seen(a[j], a[j + 1], 0)) continue;
+        if (!a[j + 3] && a[j + 2] < r.large) {
+          this.sum += a[j + 2]; this.sumX = a[j]; this.sumY = a[j + 1]; continue;
+        }
+        const n = this.nums;
+        if (n.n >= n.max) continue;
+        this.figure('b', a[j + 2], a[j], a[j + 1], 0.75);
+        if (a[j + 3] === 1) { n.a[n.n - 1].crit = true; this.blast('crit', a[j], a[j + 1], 46, null); }
+      }
+      h.n = 0;
+      if (this.elapsed >= r.bucket) {
+        if (this.sum && this.nums.n < this.nums.max) {
+          this.figure('b', this.sum, this.sumX, this.sumY, 0.55);
+          this.nums.a[this.nums.n - 1].summary = true;
+        }
+        this.elapsed %= r.bucket; this.sum = 0;
+      }
+    }
     constructor() { super(); this.field = { x: F.hw + 210, y: F.hh + 210, lx: F.hw + 14, ly: F.hh + 14 }; this.tier = 0; this.numbers = true; }
-    clear() { super.clear(); this.late = []; this.arcs = []; this.held = []; this.ring = null; this.lane = null; this.clouds = []; }
+    clear() { super.clear(); this.sum = this.elapsed = 0; this.late = []; this.arcs = []; this.held = []; this.ring = null; this.lane = null; this.clouds = []; }
     soon(t, fn) { if (this.late.length < 400) this.late.push({ t, fn }); }
     blast(name, x, y, r, o) { super.blast(name, x, y, r, o); if (CLEAR[name] && this.B.n) { const b = this.B.a[this.B.n - 1]; if (b.q === PN.BLASTS[name] && b.t === 0) b.sign = name; } }
     call(w, x, y, dur, hush) { this.words.n = 0; this.word(w, x, y - 96, dur || 0.75); this.hush = hush === undefined ? 1 : hush; }
@@ -80,7 +103,7 @@
     handle3(e, S, W) {
       const x = e.x * K, y = e.y * K, q = this.quality, p = W.p;
       switch (e.t) {
-        case 'hit': { const H = W.hits; if (this.numbers && H.n < 600 && e.by !== 'lamp') { const o = H.n++ * 4; H.a[o] = x; H.a[o + 1] = y - 20; H.a[o + 2] = e.n; H.a[o + 3] = e.big ? 1 : 0; } break; }
+        case 'hit': { const H = W.hits; if (this.numbers && H.n < 600 && e.by !== 'lamp') { const o = H.n++ * 4; H.a[o] = x; H.a[o + 1] = y - 20; H.a[o + 2] = e.n; H.a[o + 3] = e.big ? 1 : e.link || S.has(e.by)?.fused || S.has(e.by)?.evolved ? 2 : 0; } break; }
         case 'kill': {
           if (e.type === 'king') break; const dx = x - p.x, dy = y - p.y, d = Math.hypot(dx, dy) || 1, f = this.dead || (this.dead = {}); f.x = x; f.y = y; f.r = e.r * K; f.type = LOOK[e.type]; f.kind = e.kind; f.tier = this.tier; f.hue = HUE[e.type]; f.dx = dx / d; f.dy = dy / d; f.face = dx > 0 ? -1 : 1; if (e.by === 'lamp') this.hold(f); else { this.fallen(f); if (e.type === 'giant') { this.blast('finale', x, y, 130, { lv: 6 }); this.wave(x, y, 520, 0.8, 0.04); } } break;
         }
