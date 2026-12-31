@@ -52,6 +52,7 @@
       this.signalLink('cracker',g); return true;
     },
     onClosed(g,ring,inn) {
+      for(const o of this.toys)if(!o.out && o.type===1 && PN.within3(g.pts,o.x,o.y))this.popString(o);
       this.payback(g,ring,inn);
       const hive=this.has('bee');
       if(hive)this.launchHive(ring,hive);

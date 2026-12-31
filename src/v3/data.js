@@ -175,5 +175,9 @@
   // Helper evolutions and extra effects of completed recipes.
   D.EVO={recipes:{bee:'luck',chain:'wheel',bellows:'knot',ladle:'glass'},speed:240,star:8,range:90,bolt:14,bag:60,
     growth:0.06,cap:0.5,suction:30,life:120,every:30,width:9,heat:12};
+  // Pickups. Timers in ticks, wave schedule and string delays in seconds.
+  D.TOY={at:[4,16,28],boss:[8],min:140,far:300,away:70,touch:30,max:4,life:2100,tries:32,
+    delay:0.35,gap:0.1,count:5,radius:50,spacing:30,meal:5,stock:20,table:34,stun:120,
+    money:0.45,health:0.7,speed:0.9,coins:8,heal:8,boost:240,mult:1.25,xp:12};
   D.REWARD = { clear: 150, king: 300 };
 })();
