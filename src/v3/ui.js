@@ -109,12 +109,16 @@
     cards(S, P) {
       const o = S.offer, main = D.WEAPONS[S.main.id]; this.head(o.gold?tx('prize'):tx('levelUp', { n: o.level }), '', !o.gold);
       $('.up .cards').innerHTML = o.cards.map((c, i) => {
+        if(c.kind==='evolution'){
+          const w=D.WEAPONS[c.id],name=w.fuse?.[0]||PN.w3('helperNames')[c.id];
+          return this.card('data-card="'+i+'"',i,c.id,tx('evolve'),'gold',name,w.name,D.PASSIVES[PN.recipe3(c.id)].name);
+        }
         if(c.kind==='blue'||c.kind==='gold'){
           const [name,detail]=PN.w3('luck')[c.id],w=S.has(c.id);
           return this.card(`data-card="${i}"`,i,w?c.id:S.main.id,c.kind==='gold'?'◆ ◆':'◇',c.kind,w?D.WEAPONS[c.id].name:name,w?name+(w.lv<5?' +1':''):'',detail);
         }
         const step = c.was ? tx('from', { a: c.was, b: c.lv }) : c.lv > 1 ? tx('newAt', { n: c.lv }) : tx('new'); let tag, cls = c.kind, name, lv = step, text; const need = c.id === main.recipe && !S.main.fused;
-        if (c.kind === 'main' || c.kind === 'sub') { const W = D.WEAPONS[c.id]; name = W.name; text = W.lines.slice(c.was, c.lv).join(tx('join')) + PN.linkText(c.id); tag = tx(c.kind === 'main' ? 'main' : 'sub'); } else if (c.kind === 'passive' || c.kind === 'swap') { const T = D.PASSIVES[c.id]; name = T.name; tag = tx(need ? 'material' : 'passive'); if (need) cls += ' need'; if (c.kind === 'swap') lv = tx('swapFor'); text = `${T.text} ${c.was ? sum(T, c.was) + ' → ' : ''}<u>${sum(T, c.lv)}</u>`; } else { const F = D.FILL[c.id]; name = F.name; text = F.text; tag = tx('supply'); lv = ''; }
+        if (c.kind === 'main' || c.kind === 'sub') { const W = D.WEAPONS[c.id]; name = W.name; text = W.lines.slice(c.was, c.lv).join(tx('join')) + PN.linkText(c.id)+(c.kind==='sub' && c.lv>=3?'<small>'+tx('material')+' · '+D.PASSIVES[PN.recipe3(c.id)].name+'</small>':''); tag = tx(c.kind === 'main' ? 'main' : 'sub'); } else if (c.kind === 'passive' || c.kind === 'swap') { const T = D.PASSIVES[c.id]; name = T.name; tag = tx(need ? 'material' : 'passive'); if (need) cls += ' need'; if (c.kind === 'swap') lv = tx('swapFor'); text = `${T.text} ${c.was ? sum(T, c.was) + ' → ' : ''}<u>${sum(T, c.lv)}</u>`; } else { const F = D.FILL[c.id]; name = F.name; text = F.text; tag = tx('supply'); lv = ''; }
         return this.card(`data-card="${i}"`, i, c.id, tag, cls, name, lv, text, S.canBan(c) ? `<button class="ban" data-ban="${i}" aria-label="${tx('banLabel', { n: name, b: S.bans })}">${tx('ban', { n: S.bans })}</button>` : '');
       }).join(''); const a = $('.again'); a.disabled = S.again <= 0; a.querySelector('b').textContent = S.again; $('.up .foot [data-set=auto]').textContent = tx('auto', { v: yes(P.data.settings.auto) }); const hint = $('.hint'); hint.hidden = P.data.counters.runs > 1 || o.level > 3 || P.data.settings.auto; hint.textContent = tx('tipAuto');
     },
@@ -141,7 +145,7 @@
     options(P) { this.show('options'); this.sets('.options', P); },
     paused(S, P) {
       this.show('pause'); this.sets('.pause', P); const row = (id, name, lv, text) => `<li>${medal(id)}<div><b>${name}</b><small>${lv}</small><span>${text}</span></div></li>`;
-      $('.build').innerHTML = S.weapons.map((w) => { const W = D.WEAPONS[w.id], best = w.fused ? W.fuse : w.branch ? W.branch[w.branch] : null; return row(w.id, best ? best[0] : W.name, tx('build', { k: tx(w.main ? 'main' : 'sub'), n: w.lv }), best ? best[1] : W.lines[w.lv - 1]); }).join('') + Object.keys(S.passives).map((k) => row(k, D.PASSIVES[k].name, `Lv ${S.passives[k]}/${D.PASSIVE_MAX}`, `${D.PASSIVES[k].text} <u>${sum(D.PASSIVES[k], S.passives[k])}</u>`)).join('');
+      $('.build').innerHTML = S.weapons.map((w) => { const W = D.WEAPONS[w.id], best = w.fused ? W.fuse : w.branch ? W.branch[w.branch] : null; return row(w.id, best ? best[0] : W.name, tx('build', { k: tx(w.main ? 'main' : 'sub'), n: w.lv }), best ? best[1] : W.lines[w.lv - 1]+(!w.main&&w.lv>=3?' · '+D.PASSIVES[PN.recipe3(w.id)].name:'')); }).join('') + Object.keys(S.passives).map((k) => row(k, D.PASSIVES[k].name, `Lv ${S.passives[k]}/${D.PASSIVE_MAX}`, `${D.PASSIVES[k].text} <u>${sum(D.PASSIVES[k], S.passives[k])}</u>`)).join('');
       $('.pause .facts').textContent = tx('facts', { k: num(S.kills), c: num(S.coins), m: moves(S.who).map(([k, n]) => `${n} Lv ${S.active[k]}`).join(tx('comma')) });
       const m = S.main, W = D.WEAPONS[m.id], T = D.PASSIVES[W.recipe], b = $('.pause .recipe'); b.disabled = !S.canFuse; b.dataset.act = 'openfuse'; b.innerHTML = m.awake ? tx('awakeIs', { n: W.wake[0] }) : m.fused ? tx('awakeIn', { l: S.wakeAt, n: W.wake[0] }) : S.canFuse ? `<b>${tx('canFuse', { n: W.fuse[0] })}</b>` : tx('needs', { n: W.fuse[0], t: [m.branch ? '' : tx('needEvolve', { n: W.name, l: S.evolveAt }), S.passives[W.recipe] ? '' : T.name].filter(Boolean).join(tx('comma')) }); this.lock();
     },

@@ -21,7 +21,7 @@
       for (const c of this.discs) {
         if ((c.wait -= dt) > 0) { c.x = p.x; c.y = p.y; continue; } c.t += dt; if (c.home) { c.tx = p.x; c.ty = p.y; } else if (!c.e.dead && c.e.id === c.id) { c.tx = c.e.x; c.ty = c.e.y; }
         const dx = c.tx - c.x, dy = c.ty - c.y, d = Math.hypot(dx, dy), s = T.speed * dt; c.a = Math.atan2(dy, dx);
-        if (c.home) { if (d <= s + 6 || c.t > 6) { c.out = true; continue; } c.x += dx / d * s; c.y += dy / d * s; for (const e of this.around(c.x, c.y, T.r * this.wide).slice()) if (!c.seen.includes(e.id)) { c.seen.push(e.id); this.hurtFoe(e, c.back, true, 'coin'); } continue; }
+        if (c.home) { if(this.has("coin")?.fused)this.collectReturn(c); if (d <= s + 6 || c.t > 6) { c.out = true; continue; } c.x += dx / d * s; c.y += dy / d * s; for (const e of this.around(c.x, c.y, T.r * this.wide).slice()) if (!c.seen.includes(e.id)) { c.seen.push(e.id); this.hurtFoe(e, c.back, true, 'coin'); } continue; }
         if (d > s) { c.x += dx / d * s; c.y += dy / d * s; continue; }
         c.x = c.tx; c.y = c.ty; const e = c.e; if (!e.dead && e.id === c.id) { this.hurtFoe(e, c.dmg * (1 + Math.min(T.most, c.gain * c.hit)), true, 'coin'); this.ev('stick', { x: c.x, y: c.y, a: c.a, kind: 'coin' }); } c.seen.push(c.id); c.hit++;
         let next = null, best = 1e9; if (c.hit <= c.hops) for (const o of this.around(c.x, c.y, T.near * this.wide)) { if (c.seen.includes(o.id)) continue; const q = Math.hypot(o.x - c.x, o.y - c.y) - (c.elite && this.strong(o) ? 1e4 : 0); if (q < best || (q === best && o.id < next.id)) { best = q; next = o; } }
@@ -51,7 +51,7 @@
     /* What a weapon does between its attacks. It never attacks on a timer of its own. */
     keep(w, dt) {
       if (w.id === 'dragon' && w.lv >= 5 && w.branch === 'B') { const T = D.DRAGON.orbit, p = this.p, R = T.R * this.wide; w.a += TAU / T.turn * dt; const o = w.orbs[0] || (w.orbs[0] = {}); o.a = w.a; o.R = R; o.x = p.x + Math.cos(w.a) * R; o.y = p.y + Math.sin(w.a) * R; for (const e of this.around(o.x, o.y, T.r * this.wide).slice()) { if (this.t - e.bitten < T.again) continue; e.bitten = this.t; if (!this.hurtFoe(e, T.dmg * this.lore * this.power(w), true, 'dragon') && w.fused) this.ignite(e, D.DRAGON.burn * this.power(w), D.DRAGON.burnT, 'dragon'); } }
-      if (w.id !== 'lantern') return; const T = D.LANTERN, L = this.lamps; for (const l of L) { l.t += dt; l.r = T.r[w.lv - 1] * this.wide * (l.full ? D.LINK.lightScale : 1); if (l.t >= l.life) l.out = true; } if (L.some((l) => l.out)) this.lamps = L.filter((l) => !l.out);
+      if (w.id !== 'lantern') return; const T = D.LANTERN, L = this.lamps; for (const l of L) { l.t += dt; l.r = T.r[w.lv - 1] * this.wide * (w.fused?1+Math.min(D.EVO.cap,l.t*D.EVO.growth):1) * (l.full ? D.LINK.lightScale : 1); if (l.t >= l.life) l.out = true; } if (L.some((l) => l.out)) this.lamps = L.filter((l) => !l.out);
       const lit = this.lamps, links = this.links; links.length = 0; if (w.lv >= 5 || this.luck.lantern) for (let i = 0; i < lit.length; i++) for (let j = i + 1; j < lit.length; j++) if ((this.luck.lantern && lit[i].full && lit[j].full) || w.lv>=5 && Math.hypot(lit[i].x - lit[j].x, lit[i].y - lit[j].y) < T.link) links.push([lit[i], lit[j]]);
       if (w.branch === 'B') for (const l of lit) for (const e of this.around(l.x, l.y, l.r)) { const dx = l.x - e.x, dy = l.y - e.y, d = Math.hypot(dx, dy); if (d > 4 && !e.still) { e.x += dx / d * T.pull * dt; e.y += dy / d * T.pull * dt; } }
       if (!lit.length || (w.tk = (w.tk || 0) - dt) > 0) return; w.tk += T.tick; const pw = this.power(w), done = new Set();
@@ -95,7 +95,9 @@
 
     stepArms(dt) {
       if (this.discs.length) this.stepDiscs(dt); if (this.sweeps.length) this.stepSweeps(dt);
-      if (this.gusts.length) { for (const g of this.gusts) { g.t += dt; if ((g.tk -= dt) <= 0) { g.tk += 0.5; for (const e of this.around(g.x, g.y, g.r).slice()) this.hurtFoe(e, g.dps * 0.5, false, 'fan'); } } this.gusts = this.gusts.filter((g) => g.t < g.life); }
+      if (this.gusts.length) { for (const g of this.gusts) { g.t += dt;
+        if(this.has('fan')?.fused)for(const e of this.around(g.x,g.y,g.r*2))this.push(e,g.x-e.x,g.y-e.y,D.EVO.suction*dt);
+        if ((g.tk -= dt) <= 0) { g.tk += 0.5; for (const e of this.around(g.x, g.y, g.r).slice()) this.hurtFoe(e, g.dps * 0.5, false, 'fan'); } } this.gusts = this.gusts.filter((g) => g.t < g.life); }
       if (this.patches.length) { const T = D.FIRE.patch; for (const q of this.patches) { q.t += dt; for (const e of this.around(q.x, q.y, q.r).slice()) if (this.t - e.patched >= 0.5) { e.patched = this.t; this.hurtFoe(e, T.dps * 0.5, false, q.by || 'fire'); } } this.patches = this.patches.filter((q) => q.t < T.life); }
     },
 

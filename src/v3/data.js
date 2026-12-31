@@ -172,5 +172,8 @@
   D.LUCK={blue:['rest','stride','net'],gold:['joy','stop','pair','guard','long','carp','late','rise'],
     min:4,chance:0.25,heal:2,refund:5,guard:110,hit:30,fast:120,pause:60,cap:20,fish:10,extra:45,up:130,damage:60,
     boost:{fire:300,charm:1.5,cracker:12,coin:18,hammer:75,bee:6,dragon:180,chain:360,bellows:60}};
+  // Helper evolutions and extra effects of completed recipes.
+  D.EVO={recipes:{bee:'luck',chain:'wheel',bellows:'knot',ladle:'glass'},speed:240,star:8,range:90,bolt:14,bag:60,
+    growth:0.06,cap:0.5,suction:30,life:120,every:30,width:9,heat:12};
   D.REWARD = { clear: 150, king: 300 };
 })();
