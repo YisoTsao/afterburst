@@ -53,7 +53,7 @@
       fx.view.x = cx; fx.view.y = cy; fx.view.w = vw; fx.view.h = vh;
       // The busier it is around her, the more the effects there step aside
       this.busy = (this.busy || 0) + (Math.min(1, fx.crowdAt(p.x, p.y) * 0.6 + S.wheel.length * 0.03) - (this.busy || 0)) * Math.min(1, dt * 6); const clear = alive && !o.demo ? 0.45 + 0.4 * this.busy : alive ? 0.4 : 0;
-      G.hero[0] = p.x; G.hero[1] = p.y - 26; G.hero[2] = 96; G.hero[3] = clear;
+      G.hero[0] = p.x; G.hero[1] = p.y - 26; G.hero[2] = S.sim ? 60*PN.K3 : 96; G.hero[3] = S.sim ? Math.max(0.6,clear) : clear;
 
       this.scars(cx, cy, kx, ky);
       /* ---- scene ---- */
@@ -125,7 +125,7 @@
       const W = this.waveData, scale = this.k * z / this.H, bend = fx.calm ? 0.3 : 1, wh = S.whirl, ux = (x) => (x - cx) * kx * 0.5 + 0.5, uy = (y) => 0.5 - (y - cy) * ky * 0.5; let n = 0;
       for (let i = 0; i < fx.waves.n; i++) { const w = fx.waves.a[i], u = 1 - w.life / w.max; W[n++] = ux(w.x); W[n++] = uy(w.y); W[n++] = w.r * scale * (1 - Math.pow(1 - u, 2)); W[n++] = w.s * (1 - u) * bend; }
       const H = this.heroAt; H[0] = ux(p.x); H[1] = uy(p.y - 26); H[2] = 96 * scale; H[3] = clear * 0.55; const low = p.hp < p.max * 0.3 && S.state === 'play' && !o.demo;
-      G.compose({ T: t, waves: W, waveN: n / 4, hero: H, hole: wh && [ux(wh.x), uy(wh.y), wh.r * 1.25 * scale, Math.min(1, wh.t * 3, (wh.dur - wh.t) * 8) * bend], bloom: D.bloom * calm, dim: Math.max(o.dim || 0, S.ultT > 0 ? 0.42 : 0, S.whirl ? 0.3 : 0, S.burns.length ? 0.3 : 0, Math.min(0.42, fx.hush)), red: Math.max(fx.red, low ? 0.45 + 0.25 * Math.sin(t * 7) : 0) });
+      G.compose({ T: t, waves: W, waveN: n / 4, hero: H, hole: wh && [ux(wh.x), uy(wh.y), wh.r * 1.25 * scale, Math.min(1, wh.t * 3, (wh.dur - wh.t) * 8) * bend], bloom: D.bloom * calm, dim: fx.calm ? 0 : Math.max(o.dim || 0, S.ultT > 0 ? 0.42 : 0, S.whirl ? 0.3 : 0, S.burns.length ? 0.3 : 0, Math.min(0.42, fx.hush)), red: Math.max(fx.red, low ? 0.45 + 0.25 * Math.sin(t * 7) : 0) });
 
       /* ---- on top of the finished picture ---- */
       G.target(null); G.camera(cx, cy, kx, ky); G.mode(0); G.bind(this.atlas);
