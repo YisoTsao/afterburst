@@ -81,6 +81,19 @@
     }
     string(W) {
       const S = W.sim, G = this.gl, t = this.t, g = S.lampSet, L = (q) => ({ x: q.x * K, y: q.y * K });
+      // World-anchored scraps. No simulation RNG, particle pool or per-frame allocation.
+      const paper = this.map==='river'?rgba(0.3,0.8,1,0.36):this.map==='market'?rgba(1,0.72,0.23,0.4):rgba(1,0.27,0.14,0.4);
+      const scatter = this.fx.ring && !this.fx.calm ? Math.sin(Math.PI*this.fx.ring.t/0.46) : 0;
+      for(let i=0;i<Math.min(5,S.wave-1)*(this.grade==='low'?44:110);i++){
+        let x=((i*0.61803399)%1*2-1)*F.hw,y=((i*0.41421356)%1*2-1)*F.hh;
+        if(!this.seen(x,y,100))continue;
+        if(scatter){
+          const dx=x-W.p.x,dy=y-W.p.y,d=Math.hypot(dx,dy)||1;
+          const push=scatter*Math.max(0,90-d*0.2)/d;
+          x+=dx*push;y+=dy*push;
+        }
+        this.box(x,y,5+i%7,3,i*2.3+scatter,paper);
+      }
       for(const o of S.toys){
         const x=o.x*K,y=o.y*K,s=this.S['toy'+o.type]?'toy'+o.type:['coin','barrel','lantern','post1'][o.type];
         G.quad(this.S.disc,x,y,64,64,0,rgba(1,0.94,0.76,0.98),0);
