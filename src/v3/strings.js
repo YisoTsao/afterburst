@@ -786,6 +786,7 @@
   W.en.names.jump="Pouncing Nian"; W.en.book.jump={"say": "Leave the red circle. It needs a rest after every jump", "how": "Meet it in battle"};
   W.en.names.blow="Lamp Blower"; W.en.book.blow={"say": "It hates being interrupted. One hit saves the lamp", "how": "Meet it in battle"};
   W.en.names.clump="Huddling Nian"; W.en.book.clump={"say": "Break it and you get two. Ring it and you are done", "how": "Meet it in battle"};
+  W.zh.ui.paste='貼上'; W.en.ui.paste='Paste';
   PN.t3 = (k, p) => { const s = W[lang()].ui[k]; return s === undefined ? k : fill(s, p); };
   /* A whole section, in the language that is on */
   PN.w3 = (part) => W[lang()][part];
