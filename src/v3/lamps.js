@@ -68,7 +68,8 @@
       for (const e of this.foes) { if (e.dead) continue; if (this.inRing(P, e)) inn.push(e); else if (e.type !== 'king' && e.type !== 'giant' && Math.min(segment(e.x, e.y, P[0], P[1]), segment(e.x, e.y, P[1], P[2]), segment(e.x, e.y, P[2], P[0])) <= h) this.ropeSlow(e); }
       const ring = this.leaveEmbers(g, inn.length);
       let fell = 0; this.ev('lampclose', { set: g, grade: ring.grade, n: inn.length, x: (P[0].x + P[1].x + P[2].x) / 3, y: (P[0].y + P[1].y + P[2].y) / 3, who: inn.map((e) => [e.x, e.y]) });
-      for (const e of inn) { by[e.type] = (by[e.type] || 0) + 1; const cut = T.cut[e.type]; if (this.hurtFoe(e, cut >= 1 ? e.hp : e.max * cut, false, 'lamp', true)) fell++; }
+      for (const e of inn) { by[e.type] = (by[e.type] || 0) + 1; const cut = T.cut[e.type]; if (this.hurtFoe(e, cut >= 1 ? e.hp : e.max * cut * this.ringBonus(g,e), false, 'lamp', true)) fell++; }
+      this.onClosed(g,ring,inn);
       this.xp += (T.xp + (D.MASKS[this.mask].xp || 0) + this.gift('oil')) * D.GAIN * this.mods.xp; this.gainEnergy(T.energy + this.gift('heat')); if (this.perk('echo')) this.echoLamps(g); this.score += inn.length * T.score; if (inn.length >= T.many) this.heal(Math.round(T.heal * this.mods.ringHeal));
       g.caught = inn.length; g.fell = fell; this.rings++; this.bestCatch = Math.max(this.bestCatch, inn.length); this.caught += inn.length; this.ev('lampdone', { n: inn.length, fell, by });
       // A beginner whose very first ring was empty gets new lamps at once, once, and again without a clock. Nothing is given for it.

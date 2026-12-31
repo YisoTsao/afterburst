@@ -57,6 +57,7 @@
     /* again: the second, weaker blow of 回馬錘, on the ground of the first */
     slam(a, again) {
       const T = D.HAMMER, w = this.main, p = this.p, big = w.branch === 'A', pw = this.power(w) * (again ? D.PERK.encore.k : 1), r = T.slam[w.lv - 1] * this.wide * (big ? T.wideA : 1) * (1 + this.gift('steel')), x = again ? again.x : p.x + Math.cos(a) * T.ahead, y = again ? again.y : p.y + Math.sin(a) * T.ahead;
+      if (!again) this.shockLink(x,y);
       for (const e of this.around(x, y, r).slice()) if (!this.hurtFoe(e, T.slamDmg * (big ? T.timesA : 1) * pw, true, 'hammer')) this.push(e, e.x - x, e.y - y, T.slamPush); const n = this.temper(x, y, r); this.ev('slam', { x, y, r, a, big, n });
       if (w.lv >= 5) { const R = r + T.ring; for (const e of this.around(x, y, R).slice()) if (Math.hypot(e.x - x, e.y - y) > r && !this.hurtFoe(e, T.ringDmg * pw, true, 'hammer')) this.push(e, e.x - x, e.y - y, T.ringPush); this.ev('tremor', { x, y, r: R }); }
       if (again) return; this.pour(x, y, 'hammer'); if (this.perk('encore')) this.after(D.PERK.encore.wait, () => this.slam(a, { x, y }));

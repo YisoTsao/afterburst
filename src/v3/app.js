@@ -164,6 +164,15 @@
     if(e.t==="hit") audio.handle(e);
     const p = P.data, first = !p.taught; if (S.who !== 'girl') PN.heard3(e, S, audio, U); switch (e.t) {
       case 'kill': audio.handle({ t: 'kill', n: S.streak, type: e.type === 'elite' ? 'fat' : 'little' }); break; case 'burst': if (!e.small) audio.handle({ t: 'boom', kind: 'rocket' }); break; case 'charm': audio.handle(e); break; case 'coins': audio.tone(2100, 0.06, 'triangle', 0.03, 2600); break; case 'slash': if (!e.back) audio.tone(420, 0.07, 'triangle', 0.035, 180); break; case 'gust': audio.tone(300, 0.14, 'sine', 0.035, 620); break; case 'dragon': audio.tone(170, 0.2, 'sawtooth', 0.02, 330); break; case 'bees': audio.handle({ t: 'bee' }); break; case 'lamp': audio.tone(880, 0.18, 'sine', 0.03, 660); break;
+      case 'link': {
+        const el = document.createElement('span'), [x,y] = R.toScreen(e.x * PN.K3, e.y * PN.K3);
+        el.className='link-pop'; el.textContent=PN.w3('links')[e.id].name;
+        el.style.left=Math.max(70,Math.min(R.W-70,x))+'px';
+        el.style.top=Math.max(78,Math.min(R.H*0.65,y-28))+'px';
+        root.append(el); setTimeout(()=>el.remove(),900);
+        audio.tone(784,0.18,'triangle',0.18,740); audio.noise(0.09,0.12,1900,800,'bandpass');
+        break;
+      }
       case 'lamplit': block(Math.min(2, e.n - 1)); if (e.n === 1 && first) U.tip(tx('tipTwo'), 5); if (e.n === 2 && first) U.tip(tx('tipThird'), 5); break; case 'lampclose': audio.tone(D.LINK.closeHz[e.grade - 1], 0.35, 'triangle', 0.32, 52); buzz(50); if (e.n) U.note(tx('caught', { n: e.n })); break; case 'lampempty': U.note(tx('emptyRing')); U.tip(tx('tipEmpty'), 6); break; case 'echo': audio.handle({ t: 'boom', kind: 'rocket' }); U.note(tx('echo')); break; case 'again': audio.handle({ t: 'awaken' }); U.note(tx('againUp')); buzz(120); break; case 'lampslost': if (!e.quiet) audio.handle({ t: 'lampout' }); break; case 'lamps': if (first && !tips.lamps) { tips.lamps = 1; U.tip(tx('tipLamps'), 5); } audio.tone(660, 0.2, 'sine', 0.06, 880); break;
       case 'stun': audio.handle({ t: 'shellhit' }); U.tip(tx('tipStun'), 2.4); break; case 'streak': U.note(tx('streak', { n: e.n })); break; case 'prize': audio.handle({ t: 'giant' }); break;
       case 'pressed': audio.tone(196, 0.3, 'sawtooth', 0.05, 150); if (S.t - (tips.still || -99) > 25) { tips.still = S.t; U.tip(tx('tipStill'), 3); } break; case 'shield': audio.tone(1046, 0.2, 'sine', 0.05, 1568); if (first && e.n === 1 && !tips.shield) { tips.shield = 1; U.tip(tx('tipShield', { n: D.LAMP.shield }), 3); } break;

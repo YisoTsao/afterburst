@@ -39,7 +39,7 @@
       F0.length = 0; W.big.length = 0; W.boss = null;
       for (const e of S.foes) {
         if (e.dead) continue; const v = this.face(e, S), hit = e.hp < v.hp; v.x = e.x * K; v.y = e.y * K; v.r = e.r * K; v.age += dt; v.hop += dt * (e.type === 'quick' ? 17 : e.type === 'elite' ? 7 : 10);
-        if (hit) { v.sore = 0.9; if (v.jolt < 0.4) { const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy) || 1; v.jolt = 1; v.hx = dx / d; v.hy = dy / d; } } v.hp = e.hp; if (v.jolt > 0) v.jolt -= dt * 4.2; if (v.sore > 0) v.sore -= dt; if (Math.abs(e.x - p.x) > 5) v.face = e.x < p.x ? 1 : -1; v.lit = e.burn > 0;
+        if (hit) { v.sore = 0.9; if (v.jolt < 0.4) { const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy) || 1; v.jolt = 1; v.hx = dx / d; v.hy = dy / d; } } v.sealed = e.rootUntil > S.tick; v.hp = e.hp; if (v.jolt > 0) v.jolt -= dt * 4.2; if (v.sore > 0) v.sore -= dt; if (Math.abs(e.x - p.x) > 5) v.face = e.x < p.x ? 1 : -1; v.lit = e.burn > 0;
         if (e.type === 'giant') { v.owner = e; W.big.push(v); W.gone.x = v.x; W.gone.y = v.y; continue; } if (e.type === 'king') { this.king(W, S, e, v, dt); F0.push(v); W.boss = v; continue; } F0.push(v);
       }
       // Her weapons
@@ -82,9 +82,9 @@
     string(W) {
       const S = W.sim, G = this.gl, t = this.t, g = S.lampSet, L = (q) => ({ x: q.x * K, y: q.y * K });
       for (const ring of S.embers) {
-        const left = ring.until - S.tick, P = ring.pts.map(L), k = left / D.LINK.ticks;
-        const pulse = !this.fx.calm && left <= D.LINK.flash && Math.sin(left / D.LINK.flash * TAU * 2) > 0;
-        this.hatch(P, 6, (x0,x1,y) => this.box((x0+x1)/2, y, x1-x0, 6, 0, rgba(0.48,0.03,0.02,0.35*k)));
+        const left = Math.max(ring.until,ring.burnEnd || 0) - S.tick, P = ring.pts.map(L), k = left / D.LINK.ticks;
+        const pulse = ring.flash>S.tick || !this.fx.calm && left <= D.LINK.flash && Math.sin(left / D.LINK.flash * TAU * 2) > 0;
+        this.hatch(P, 6, (x0,x1,y) => this.box((x0+x1)/2, y, x1-x0, 6, 0, ring.burnEnd>S.tick ? rgba(1,0.24,0.02,0.45) : rgba(0.48,0.03,0.02,0.35*k)));
         P.forEach((a,i) => {
           const b = P[(i+1)%3];
           this.seg(a.x,a.y,b.x,b.y,1+4*k,pulse ? EDGE : rgba(1,0.28,0.08,0.4+0.5*k));
@@ -92,7 +92,9 @@
       }
       for (const l of W.zones3) { const a = Math.min(1, l.t * 5, (l.life - l.t) * 2); G.quad(this.S.disc, l.x, l.y, l.r * 2, l.r * 1.9, 0, rgba(1, 0.72, 0.3, 0.2 * a), 0); G.quad(this.S.dash, l.x, l.y, l.r * 2.12, l.r * 2, t * 0.3, rgba(1, 0.84, 0.44, 0.9 * a), 0); }
       if (g && g.status === 'open') {
-        const P = g.pts.map(L); P.forEach((q, i) => { const lit = g.pts[i].lit, r = S.lampR * K, c = lit ? GOLD : CYAN, k = lit ? 1 : 1 + 0.05 * Math.sin(t * 5 + i); G.quad(this.S.disc, q.x, q.y, r * 2, r * 1.84, 0, tint(c, lit ? 0.24 : 0.16), 0); G.quad(this.S.dash, q.x, q.y, r * 2.12 * k, r * 1.96 * k, lit ? t * 0.5 : -t * 0.8, tint(c, 0.95), 0); });
+        const P = g.pts.map(L);
+        if (g.flash>S.tick) P.forEach((a,i)=>this.seg(a.x,a.y,P[(i+1)%3].x,P[(i+1)%3].y,5,WHITE));
+        P.forEach((q, i) => { const lit = g.pts[i].lit, r = S.lampR * K, c = lit ? GOLD : CYAN, k = lit ? 1 : 1 + 0.05 * Math.sin(t * 5 + i); G.quad(this.S.disc, q.x, q.y, r * 2, r * 1.84, 0, tint(c, lit ? 0.24 : 0.16), 0); G.quad(this.S.dash, q.x, q.y, r * 2.12 * k, r * 1.96 * k, lit ? t * 0.5 : -t * 0.8, tint(c, 0.95), 0); });
         if (g.visited.length === 2) { const a = P[g.visited[0]], b = P[g.visited[1]], c = P[[0, 1, 2].find((i) => !g.visited.includes(i))]; this.hatch([a, b, c], 13, (x0, x1, y) => this.box((x0 + x1) / 2, y, x1 - x0, 5, 0, rgba(1, 0.8, 0.34, 0.15 + 0.04 * Math.sin(t * 5)))); for (const q of [a, b]) { this.dashes(q.x, q.y, c.x, c.y, 7, rgba(0.2, 0.05, 0.08, 0.5)); this.dashes(q.x, q.y, c.x, c.y, 4, rgba(1, 0.86, 0.5, 0.75)); } this.rope(a, b, 0, 0, t); }
         // One lamp lit: she carries the other end of the rope herself
         if (g.visited.length) { const q = P[g.visited[g.visited.length - 1]], p = W.p; this.seg(q.x, q.y + 3, p.x, p.y - 8, 5, rgba(0.36, 0.05, 0.1, 0.75)); this.seg(q.x, q.y + 3, p.x, p.y - 8, 2.4, rgba(1, 0.8, 0.34, 0.95)); }
