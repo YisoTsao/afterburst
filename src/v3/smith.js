@@ -33,7 +33,7 @@
     /* A blow lands: every pool it touches is about to burst, the near ones first */
     temper(x, y, r) { let n = 0; for (const q of this.pools) if (q.fuse < 0 && Math.hypot(q.x - x, q.y - y) < r + q.r) { q.fuse = Math.hypot(q.x - x, q.y - y) * 0.0012; q.n = 1; n++; } return n; },
     flower(q) {
-      const T = D.POOL, m = this.main, r = T.bloom * this.wide * Math.max(1, q.r / (T.r * this.wide)), pw = this.power(m); q.out = true; this.blooms++; this.run = Math.max(this.run, 0) + 1; this.runT = 0.4; this.ev('bloom', { x: q.x, y: q.y, r, n: this.run });
+      const T = D.POOL, m = this.main, r = T.bloom * this.wide * Math.max(1, q.r / (T.r * this.wide)), pw = this.power(m); q.out = true; if(q.link && this.luck.ladle){const left=this.pour(q.x,q.y,'ladle');if(left)left.r*=0.5;} this.blooms++; this.run = Math.max(this.run, 0) + 1; this.runT = 0.4; this.ev('bloom', { x: q.x, y: q.y, r, n: this.run });
       for (const e of this.around(q.x, q.y, r).slice()) if(q.link) this.linkDamage('ladle',e,T.dmg*(1+this.gift('spark'))); else this.hurtFoe(e, T.dmg * pw * (1 + this.gift('spark')), true, 'flower'); if (m.fused) this.rains.push({ x: q.x, y: q.y, r: D.HAMMER.rain.r * this.wide, t: 0, tk: 0.1 });
       if (m.lv >= 3) for (const o of this.pools) if (o.fuse < 0 && !o.out && o.t > T.arm && far(o, q) < r + o.r * 0.6) o.fuse = T.next;
     },
@@ -69,7 +69,7 @@
       const p = this.p, T = D.SPLASH; this.aim.x = Math.cos(a); this.aim.y = Math.sin(a); this.ev('splash', { x: p.x, y: p.y, a, arc: T.arc, r: T.reach });
       this.wedge(p.x, p.y, a, T.arc, T.reach, (e) => { if (!this.hurtFoe(e, this.cannonDmg * k, true, 'splash')) { this.push(e, e.x - p.x, e.y - p.y, T.push); this.ignite(e, T.burn, T.burnT, 'splash'); } }); for (const [d, o] of T.spots) this.pour(p.x + Math.cos(a + o) * d, p.y + Math.sin(a + o) * d, 'splash');
     },
-    anvil(x, y) { this.anvils.push({ x, y, r: this.whirlR, t: 0, wait: D.ANVIL.wait, down: false }); this.cd.vortex = this.vortexWait; this.ev('anvil', { x, y, r: this.whirlR }); return true; },
+    anvil(x, y) { this.anvils.push({ x, y, r: this.whirlR, t: 0, wait: D.ANVIL.wait, down: false }); this.cd.vortex = this.netWait(x,y); this.ev('anvil', { x, y, r: this.whirlR }); return true; },
     charge() { this.charging = { seen: new Set(), x: this.p.x, y: this.p.y, a: Math.atan2(this.p.ay, this.p.ax) }; },
     iron() {
       const p = this.p, awake = this.main.awake, T = D.IRON, A = D.AWAKE.hammer, near = this.nearest(awake ? 600 : T.r + 20); if (!near) return false; this.energy = 0; this.ev('iron', { x: p.x, y: p.y, r: awake ? A.R + A.r : T.r, awake });

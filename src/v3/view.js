@@ -81,7 +81,7 @@
     }
     string(W) {
       const S = W.sim, G = this.gl, t = this.t, g = S.lampSet, L = (q) => ({ x: q.x * K, y: q.y * K });
-      for (const q of S.trails) this.seg(q.x*K,q.y*K,q.b.x*K,q.b.y*K,D.LINK.halfTrail*2*K,rgba(1,0.28,0.04,0.36*(q.end-S.tick)/D.LINK.trailTicks));
+      for (const q of S.trails) this.seg(q.x*K,q.y*K,q.b.x*K,q.b.y*K,D.LINK.halfTrail*(S.luck.dragon?3:2)*K,rgba(1,0.28,0.04,0.36*(q.end-S.tick)/D.LINK.trailTicks));
       for (const q of S.linkRays) this.seg(q.x*K,q.y*K,q.tx*K,q.ty*K,4,EDGE);
       for (const ring of S.embers) {
         const left = Math.max(ring.until,ring.burnEnd || 0) - S.tick, P = ring.pts.map(L), k = left / D.LINK.ticks;
