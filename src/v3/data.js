@@ -168,5 +168,9 @@
   D.SHOW3 = { small:0.75, segments:32, times:{fire:0.7,dragon:1.3,coin:0.9,lantern:2,sword:1,charm:0.55,cracker:1.5,fan:0.65,hammer:1.1},
     inks:{fire:[1,0.35,0.07],charm:[1,0.17,0.12],cracker:[1,0.66,0.1],coin:[1,0.83,0.34],sword:[1,0.7,0.86],lantern:[1,0.55,0.16],dragon:[1,0.92,0.31],fan:[0.3,1,0.84],hammer:[0.55,0.8,1]},
     icons:{fire:'bird',charm:'edict',cracker:'barrel',coin:'coin',sword:'sword',lantern:'lantern',dragon:'dragon',fan:'leaf'} };
+  // Luck uses its own stream. All durations below are ticks except cooldown refund.
+  D.LUCK={blue:['rest','stride','net'],gold:['joy','stop','pair','guard','long','carp','late','rise'],
+    min:4,chance:0.25,heal:2,refund:5,guard:110,hit:30,fast:120,pause:60,cap:20,fish:10,extra:45,up:130,damage:60,
+    boost:{fire:300,charm:1.5,cracker:12,coin:18,hammer:75,bee:6,dragon:180,chain:360,bellows:60}};
   D.REWARD = { clear: 150, king: 300 };
 })();

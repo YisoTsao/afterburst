@@ -20,7 +20,7 @@
       this.tier = opt.tier || 0; this.fate = opt.fate || null; this.fateDate = opt.fateDate || ''; this.boon = opt.boon || null; this.novice = !!opt.novice; this.mods = PN.mods3(this); this.still = { x: 0, y: 0, t: 0 };
       const hp = Math.round((D.PLAYER.hp + (this.kin.hp || 0) + this.gift('peach') + (D.MASKS[this.mask].hp || 0)) * this.mods.hp), [sx, sy] = this.street.map.start; this.phase = 'play'; this.t = 0; this.tick = 0; this.events = []; this.later = [];
       this.p = { x: sx, y: sy, vx: 0, vy: 0, hp, max: hp, inv: 0, face: 1, ax: 0, ay: -1, moving: false };
-      this.input = { x: 0, y: 0 }; this.aim = { x: 0, y: -1 }; this.active = { dash: 1, cannon: 1, vortex: 1, ult: 1 }; this.prizes = 0;
+      this.input = { x: 0, y: 0 }; this.aim = { x: 0, y: -1 }; this.active = { dash: 1, cannon: 1, vortex: 1, ult: 1 }; this.prizes = 0; this.startLuck();
       this.weapons = []; this.passives = {}; this.level = 1; this.xp = 0; this.restUntil = 0; this.offer = null; this.offers = 0; this.again = D.DRAW.again + this.gift('redraw'); this.bans = D.DRAW.bans; this.banned = {};
       this.foes = []; this.ids = 0; this.head = new Int32Array(COLS * COLS); this.next = new Int32Array(4096); this.found = [];
       this.sweeps = []; this.discs = []; this.lamps = []; this.links = []; this.gusts = []; this.patches = [];   // see arms.js
@@ -164,7 +164,7 @@
       if (e.hp > 0) return false; this.kill(e, by); if (big && this.perk('bloom')) this.bloom(e); return true;
     }
     kill(e, by) {
-      const T = D.FOES[e.type]; e.dead = true; this.felled[e.kind || e.type] = 1; if (e.type !== 'king') this.kills++; if (e.type === 'giant') { this.giant = null; this.giants++; this.prizes++; this.hazards = this.hazards.filter((h) => h.owner !== e); } this.score += T.score; this.streak++; this.streakT = D.STREAK; if (D.MILESTONES.includes(this.streak)) this.ev('streak', { n: this.streak }); this.bestStreak = Math.max(this.bestStreak, this.streak); if (e.type === 'elite') this.elites++;
+      const T = D.FOES[e.type]; e.dead = true; this.felled[e.kind || e.type] = 1; if (e.type !== 'king') this.kills++; if (e.type === 'giant') { this.giant = null; this.giants++; this.prizes++; if(this.giants<=2)this.goldPending++; this.hazards = this.hazards.filter((h) => h.owner !== e); } this.score += T.score; this.streak++; this.streakT = D.STREAK; if (D.MILESTONES.includes(this.streak)) this.ev('streak', { n: this.streak }); this.bestStreak = Math.max(this.bestStreak, this.streak); if (e.type === 'elite') this.elites++;
       this.gainEnergy(T.energy * e.part); this.xp += T.xp * e.part * D.GAIN * this.mods.xp; this.ev('kill', { x: e.x, y: e.y, r: e.r, type: e.type, kind: e.kind, id: e.id, by }); if (e === this.king) { this.fellKing(e); return; }
       const luck = this.pass('envelope'); if (luck && this.rng() < luck * e.part) this.heal(2);
       if ((this.bagN += e.part) >= D.BAG.every - 1e-6 && (this.bagN -= D.BAG.every, true)) this.bags.push({ x: clamp(e.x, -D.YARD.w, D.YARD.w), y: clamp(e.y, -D.YARD.h, D.YARD.h), t: 0, n: D.BAG.coins * (1 + this.pass('wealth') + this.gift('root')) * this.mods.coin });
@@ -180,11 +180,11 @@
     has(id) { return this.weapons.find((w) => w.id === id); }
     power(w) { return w.main ? 1 + this.gift('power') : D.SUB.power * (1 + this.gift('helper')); }
     stepWeapons(dt) {
-      for (const w of this.weapons) { if (w.id === 'fire') { this.stepFire(w, dt); continue; } w.cd -= dt; if (w.cd <= 0) { if (this[w.id](w)) w.cd += this.every(w); else w.cd = 0; } this.keep(w, dt); }
+      for (const w of this.weapons) { if (w.id === 'fire') { this.stepFire(w, dt); continue; } w.cd -= dt; if (w.cd <= 0) { if (this[w.id](w)) { w.cd += this.every(w); if(w.main && this.luck.pair && ++this.twins%3===0)this[w.id](w); } else w.cd = 0; } this.keep(w, dt); }
       this.stepShots(dt); this.stepBombs(dt); this.stepArms(dt); if (this.who === 'smith') this.stepSmith(dt);
     }
     stepFire(w, dt) {
-      const T = D.FIRE, k = w.lv - 1, n = T.n[k], p = this.p, r = T.r * this.wide; w.t += dt; w.a += TAU / (T.turn[k] * this.wait) * dt;
+      const T = D.FIRE, k = w.lv - 1, n = T.n[k]+(w.main && this.luck.pair?1:0), p = this.p, r = T.r * this.wide; w.t += dt; w.a += TAU / (T.turn[k] * this.wait) * dt;
       const R = (w.lv >= 5 ? PN.lerp(T.R[k], T.far, 0.5 - 0.5 * Math.cos(w.t / T.swing * TAU)) : T.R[k]) * this.wide; w.orbs.length = n;
       for (let i = 0; i < n; i++) {
         const a = w.a + i / n * TAU, o = w.orbs[i] || (w.orbs[i] = {}); o.a = a; o.R = R; o.x = p.x + Math.cos(a) * R; o.y = p.y + Math.sin(a) * R; const list = this.around(o.x, o.y, r);
@@ -257,7 +257,7 @@
     vortex(at) {
       if (!this.can('vortex')) return false; const p = this.p, T = D.VORTEX; let x, y;
       if (at) { const d = Math.hypot(at.x, at.y) || 1, k = Math.min(1, T.range / d); x = p.x + at.x * k; y = p.y + at.y * k; } else { const c = this.packed(T.range)[0]; if (!c) return false; x = c.x; y = c.y; }
-      [x, y] = [clamp(x, -D.YARD.w, D.YARD.w), clamp(y, -D.YARD.h, D.YARD.h)]; if (this.who === 'smith') return this.anvil(x, y); this.whirl = { x, y, r: this.whirlR, t: 0 }; this.cd.vortex = this.vortexWait; this.ev('vortex', { x, y }); return true;
+      [x, y] = [clamp(x, -D.YARD.w, D.YARD.w), clamp(y, -D.YARD.h, D.YARD.h)]; if (this.who === 'smith') return this.anvil(x, y); this.whirl = { x, y, r: this.whirlR, t: 0 }; this.cd.vortex = this.netWait(x,y); this.ev('vortex', { x, y }); return true;
     }
     ult() {
       if (!this.can('ult')) return false; if (this.who === 'smith') return this.iron(); if (this.main.awake) return this.wakened(); const p = this.p, T = D.ULT, list = this.around(p.x, p.y, T.r).slice(); if (!list.length) return false; this.energy = 0; this.ev('ult', { x: p.x, y: p.y, r: T.r, id: this.main.id });
@@ -268,6 +268,7 @@
     /* What comes next, in the order that never changes: a giant's prize, levels, evolve, fuse, wake */
     advance() {
       const m = this.main; this.offer = null; this.phase = 'play'; this.restUntil = this.t + D.BREATH; if (this.calm) return;
+      if (this.goldPending && this.goldPending>this.prizes) return this.goldPage();
       if (this.prizes > 0) { const keys = Object.keys(this.active).filter((k) => this.active[k] < D.ACTIVE.max); this.prizes--; if (keys.length) { this.phase = 'prize'; this.offer = { id: ++this.offers, keys }; this.ev('prize'); return; } this.coins += D.FILL.cash.n; this.advance(); return; }
       if (this.xp >= D.need(this.level) - 1e-6) { this.levelUp(); return; }
       if (m.lv >= 5 && this.level >= this.evolveAt && !m.branch) { this.phase = 'branch'; this.offer = { id: ++this.offers }; this.ev('evolve'); return; }
@@ -290,7 +291,7 @@
     unswap(token) { if (this.phase !== 'swap' || token !== this.offer.id) return false; this.phase = 'levelup'; return true; }
     get slots() { return D.SLOTS.filter((l) => this.level >= l).length + (this.perk('bees') ? 1 : 0); }
     get subs() { return this.weapons.length - 1; }
-    levelUp() { this.xp -= D.need(this.level); this.level++; if (!this.firstUp) this.firstUp = this.t; this.phase = 'levelup'; this.deal(); this.ev('levelup', { n: this.level }); }
+    levelUp() { this.xp -= D.need(this.level); this.level++; if (!this.firstUp) this.firstUp = this.t; this.phase = 'levelup'; this.deal(); this.blueOffer(); if(this.luck.rise)this.luckBlast(D.LUCK.up,D.LUCK.damage); this.ev('levelup', { n: this.level }); }
     deal() { this.offer = { id: ++this.offers, level: this.level, cards: this.draw([], 3) }; }
     fits(id) { const f = D.PASSIVES[id].fits; return !f || f.some((w) => this.has(w)) || id === D.WEAPONS[this.main.id].recipe; }
     /* Everything that could be on a card now, by kind */
@@ -317,12 +318,12 @@
     }
     /* token: the offer the player was looking at. A second tap on a spent offer does nothing. */
     choose(i, token) {
-      const o = this.offer, p = this.p; if (this.phase !== 'levelup' || !o || (token !== undefined && token !== o.id) || !o.cards[i]) return false; const c = o.cards[i]; if (c.kind === 'swap') { this.phase = 'swap'; return true; } this.offer = null;
+      const o = this.offer, p = this.p; if (this.phase !== 'levelup' || !o || (token !== undefined && token !== o.id) || !o.cards[i]) return false; const c = o.cards[i]; if(c.kind==='gold'||c.kind==='blue')return this.takeLuck(c); if (c.kind === 'swap') { this.phase = 'swap'; return true; } this.offer = null;
       if (c.kind === 'main') this.main.lv = c.lv; else if (c.kind === 'sub') { const w = this.has(c.id); (w || this.gain(c.id)).lv = c.lv; } else if (c.kind === 'passive') { this.passives[c.id] = c.lv; if (c.id === 'peach') { const n = D.PASSIVES.peach.each * (c.lv - c.was); p.max += n; p.hp += n; } } else if (c.id === 'heal') this.coins += this.heal(D.FILL.heal.n); else if (c.id === 'cash') this.coins += D.FILL.cash.n; else { const over = Math.max(0, this.energy + D.FILL.energy.n - this.ultCost); this.gainEnergy(D.FILL.energy.n); this.coins += over; }
       this.ev('picked', { id: c.id, kind: c.kind, lv: c.lv }); this.advance(); return true;
     }
-    redraw(token) { if (this.phase !== 'levelup' || this.again <= 0 || (token !== undefined && token !== this.offer.id)) return false; this.again--; this.deal(); return true; }
-    canBan(c) { return this.bans > 0 && c.kind !== 'main' && c.kind !== 'swap' && c.kind !== 'fill' && c.id !== D.WEAPONS[this.main.id].recipe; }
+    redraw(token) { if (this.offer?.gold || this.phase !== 'levelup' || this.again <= 0 || (token !== undefined && token !== this.offer.id)) return false; this.again--; this.deal(); return true; }
+    canBan(c) { return !['blue','gold'].includes(c.kind) && this.bans > 0 && c.kind !== 'main' && c.kind !== 'swap' && c.kind !== 'fill' && c.id !== D.WEAPONS[this.main.id].recipe; }
     ban(i, token) {
       const o = this.offer; if (this.phase !== 'levelup' || !o || (token !== undefined && token !== o.id)) return false; const c = o.cards[i]; if (!c || !this.canBan(c)) return false; this.bans--; this.banned[c.id] = 1;
       const kept = o.cards.filter((q) => q !== c), all = this.draw(kept, 3), fresh = all.find((q) => !kept.includes(q)); kept.splice(i, 0, fresh); this.offer = { id: ++this.offers, level: o.level, cards: kept }; return true;
@@ -330,7 +331,7 @@
 
     /* 自動升級: her own weapon, the recipe, weapons she holds, passives, then whatever is there. Branches are never picked for her. */
     autoPick() {
-      if (this.phase !== 'levelup') return false; const o = this.offer.cards, recipe = D.WEAPONS[this.main.id].recipe, rank = (c) => (c.kind === 'main' ? 0 : c.id === recipe && c.kind !== 'swap' ? 1 : c.kind === 'sub' && c.was ? 2 : c.kind === 'sub' ? 3 : c.kind === 'passive' ? 4 : c.kind === 'swap' ? 6 : 5); let b = 0; for (let i = 1; i < o.length; i++) if (rank(o[i]) < rank(o[b])) b = i; return this.choose(b, this.offer.id);
+      if (this.phase !== 'levelup' || this.offer.gold) return false; const o = this.offer.cards, recipe = D.WEAPONS[this.main.id].recipe, rank = (c) => (c.kind==='blue' ? (this.has(c.id)?-1:3.5) : c.kind === 'main' ? 0 : c.id === recipe && c.kind !== 'swap' ? 1 : c.kind === 'sub' && c.was ? 2 : c.kind === 'sub' ? 3 : c.kind === 'passive' ? 4 : c.kind === 'swap' ? 6 : 5); let b = 0; for (let i = 1; i < o.length; i++) if (rank(o[i]) < rank(o[b])) b = i; return this.choose(b, this.offer.id);
     }
 
     /* How hard the crowd leans on her for staying in one place, 0 to 1. Stepping out of the small circle lifts it at once. */

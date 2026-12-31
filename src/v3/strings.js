@@ -580,6 +580,202 @@
     "text": "Ring link: molten iron in the ring blooms at the blast"
   }
 });
+  W.zh.luck = {
+  "fire": [
+    "聯動加強",
+    "重燃從 3 秒變 5 秒"
+  ],
+  "charm": [
+    "聯動加強",
+    "定身時間 1.5 倍，精英最多多受 30%"
+  ],
+  "cracker": [
+    "聯動加強",
+    "最多存 12 串"
+  ],
+  "coin": [
+    "聯動加強",
+    "最多 18 枚，每枚再彈一次"
+  ],
+  "sword": [
+    "聯動加強",
+    "劍氣沿燈繩來回各一趟"
+  ],
+  "lantern": [
+    "聯動加強",
+    "吸飽火的燈彼此連線"
+  ],
+  "dragon": [
+    "聯動加強",
+    "火帶多留 1 秒，也變寬"
+  ],
+  "fan": [
+    "聯動加強",
+    "吹進圈的距離 1.5 倍，精英多受 45%"
+  ],
+  "hammer": [
+    "聯動加強",
+    "震波一次跑兩圈，邊外 75 內都算"
+  ],
+  "bee": [
+    "聯動加強",
+    "每盞燈 6 支"
+  ],
+  "chain": [
+    "聯動加強",
+    "燒紅 6 秒"
+  ],
+  "bellows": [
+    "聯動加強",
+    "餘燼往外長 60"
+  ],
+  "ladle": [
+    "聯動加強",
+    "開花後原地再留一灘小的"
+  ],
+  "rest": [
+    "燈下喘口氣",
+    "每碰亮一盞燈，回復 2 生命"
+  ],
+  "stride": [
+    "借火快步",
+    "碰亮燈的瞬間，衝刺立刻轉好"
+  ],
+  "net": [
+    "收網",
+    "漩渦或鐵砧放在拉緊的圈裡，冷卻少 5 秒"
+  ],
+  "joy": [
+    "雙喜臨門",
+    "每隔一圈，下一組燈 2 秒後就來"
+  ],
+  "stop": [
+    "一鑼定街",
+    "一圈圈住 12 隻以上，小獸和精英全部停 1 秒"
+  ],
+  "pair": [
+    "成雙成對",
+    "本命法寶每第三次出招，馬上再出一次。仙女棒改成多一朵火靈"
+  ],
+  "guard": [
+    "燈火護身",
+    "每碰亮一盞燈，震開身邊 110 內的獸，傷害 30"
+  ],
+  "long": [
+    "紅繩加長",
+    "引爆範圍往外多 45"
+  ],
+  "carp": [
+    "年年有餘",
+    "每圈住 10 隻，生命上限加 1，這局最多加 20"
+  ],
+  "late": [
+    "福到了",
+    "點了兩盞卻超時，燈繩照樣炸一次"
+  ],
+  "rise": [
+    "步步高升",
+    "每升一級，身邊 130 內炸一圈，傷害 60"
+  ]
+};
+  W.en.luck = {
+  "fire": [
+    "Ring boost",
+    "Burn for 5 seconds"
+  ],
+  "charm": [
+    "Ring boost",
+    "Hold 50% longer, up to 30% bonus"
+  ],
+  "cracker": [
+    "Ring boost",
+    "Store 12 strings"
+  ],
+  "coin": [
+    "Ring boost",
+    "18 coins, one more bounce"
+  ],
+  "sword": [
+    "Ring boost",
+    "Sweep both ways"
+  ],
+  "lantern": [
+    "Ring boost",
+    "Connect charged lamps"
+  ],
+  "dragon": [
+    "Ring boost",
+    "Wider trails last 3 seconds"
+  ],
+  "fan": [
+    "Ring boost",
+    "Push 50% farther, +45% vs elites"
+  ],
+  "hammer": [
+    "Ring boost",
+    "Two shocks within 75"
+  ],
+  "bee": [
+    "Ring boost",
+    "6 rockets per lamp"
+  ],
+  "chain": [
+    "Ring boost",
+    "Stay hot 6 seconds"
+  ],
+  "bellows": [
+    "Ring boost",
+    "Expand 60 units"
+  ],
+  "ladle": [
+    "Ring boost",
+    "Leave a small pool after each bloom"
+  ],
+  "rest": [
+    "Lamplight Rest",
+    "Heal 2 for every lamp you touch"
+  ],
+  "stride": [
+    "Fire Step",
+    "Touching a lamp readies your Dash"
+  ],
+  "net": [
+    "Haul the Net",
+    "Whirl or Anvil inside a tight ring cools down 5 seconds sooner"
+  ],
+  "joy": [
+    "Double Joy",
+    "Every other ring, new lamps come after 2 seconds"
+  ],
+  "stop": [
+    "Stop the Street",
+    "Catch 12 in one ring and the street freezes for 1 second"
+  ],
+  "pair": [
+    "Two by Two",
+    "Every third attack repeats at once. Sparkler gains a fire spirit"
+  ],
+  "guard": [
+    "Lamp Guard",
+    "Each lamp you touch throws back the beasts around you"
+  ],
+  "long": [
+    "Longer Rope",
+    "The blast reaches 45 further out"
+  ],
+  "carp": [
+    "Plenty to Spare",
+    "Every 10 caught adds 1 max health, up to 20"
+  ],
+  "late": [
+    "Better Late",
+    "Run out of time with two lit and the rope still blows"
+  ],
+  "rise": [
+    "Rising Step",
+    "Every level up blows up the ground around you"
+  ]
+};
   PN.t3 = (k, p) => { const s = W[lang()].ui[k]; return s === undefined ? k : fill(s, p); };
   /* A whole section, in the language that is on */
   PN.w3 = (part) => W[lang()][part];

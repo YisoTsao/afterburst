@@ -107,8 +107,12 @@
     card(attr, i, id, tag, cls, name, lv, text, extra) { return `<div class="card ${cls}" style="--i:${i}"><button class="take" ${attr}><kbd>${i + 1}</kbd><em>${tag}</em>${medal(id)}<strong>${name}</strong><small>${lv}</small><span>${text}</span></button>${extra || ''}</div>`; },
     head(title, lead, foot) { this.show('up'); $('.up h2 span').textContent = title; $('.up .lead').textContent = lead || ''; $('.up .foot').hidden = !foot; $('.hint').hidden = true; this.lock(); },
     cards(S, P) {
-      const o = S.offer, main = D.WEAPONS[S.main.id]; this.head(tx('levelUp', { n: o.level }), '', true);
+      const o = S.offer, main = D.WEAPONS[S.main.id]; this.head(o.gold?tx('prize'):tx('levelUp', { n: o.level }), '', !o.gold);
       $('.up .cards').innerHTML = o.cards.map((c, i) => {
+        if(c.kind==='blue'||c.kind==='gold'){
+          const [name,detail]=PN.w3('luck')[c.id],w=S.has(c.id);
+          return this.card(`data-card="${i}"`,i,w?c.id:S.main.id,c.kind==='gold'?'◆ ◆':'◇',c.kind,w?D.WEAPONS[c.id].name:name,w?name+(w.lv<5?' +1':''):'',detail);
+        }
         const step = c.was ? tx('from', { a: c.was, b: c.lv }) : c.lv > 1 ? tx('newAt', { n: c.lv }) : tx('new'); let tag, cls = c.kind, name, lv = step, text; const need = c.id === main.recipe && !S.main.fused;
         if (c.kind === 'main' || c.kind === 'sub') { const W = D.WEAPONS[c.id]; name = W.name; text = W.lines.slice(c.was, c.lv).join(tx('join')) + PN.linkText(c.id); tag = tx(c.kind === 'main' ? 'main' : 'sub'); } else if (c.kind === 'passive' || c.kind === 'swap') { const T = D.PASSIVES[c.id]; name = T.name; tag = tx(need ? 'material' : 'passive'); if (need) cls += ' need'; if (c.kind === 'swap') lv = tx('swapFor'); text = `${T.text} ${c.was ? sum(T, c.was) + ' → ' : ''}<u>${sum(T, c.lv)}</u>`; } else { const F = D.FILL[c.id]; name = F.name; text = F.text; tag = tx('supply'); lv = ''; }
         return this.card(`data-card="${i}"`, i, c.id, tag, cls, name, lv, text, S.canBan(c) ? `<button class="ban" data-ban="${i}" aria-label="${tx('banLabel', { n: name, b: S.bans })}">${tx('ban', { n: S.bans })}</button>` : '');

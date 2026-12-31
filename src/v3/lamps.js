@@ -46,21 +46,21 @@
       let g = this.lampSet; if (!g || g.status === 'closed' || g.status === 'lost') { if (!this.noLamps && this.tick >= this.lampNext) this.placeLamps(); g = this.lampSet; if (!g || g.status !== 'open') return; }
       const met = []; for (let i = 0; i < 3; i++) { if (g.visited.includes(i)) continue; const t = meets(x0, y0, x1, y1, g.pts[i].x, g.pts[i].y, this.lampR); if (t <= 1) met.push([t, i]); } met.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
       for (const [, i] of met) this.touchLamp(g, i);
-      if (g.status === 'open' && g.deadline >= 0 && this.tick >= g.deadline) { g.status = 'lost'; g.resolved = this.tick; this.lampNext = this.tick + TICKS(T.retry); this.ev('lampslost', { set: g }); }
+      if (g.status === 'open' && g.deadline >= 0 && this.tick >= g.deadline) { if(this.luck.late && g.visited.length===2){this.closeLamps(g);return;} g.status = 'lost'; g.resolved = this.tick; this.lampNext = this.tick + TICKS(T.retry); this.ev('lampslost', { set: g }); }
       if (g.status === 'open' && g.visited.length === 2) this.holdRope(g);
     },
     touchLamp(g, i, free) {   // free: lit by itself, which starts no clock
       if (g.status !== 'open' || g.visited.includes(i)) return false; g.visited.push(i); g.pts[i].lit = g.visited.length; const n = g.visited.length, q = g.pts[i];
-      if (g.deadline < 0 && !g.untimed && !free) g.deadline = this.tick + TICKS(this.lampTime); this.ev('lamplit', { n, x: q.x, y: q.y, set: g }); if (!free) { this.p.inv = Math.max(this.p.inv, T.shield); this.shield = this.t + T.shield; this.ev('shield', { n }); } if (n === 2) this.ropeBlade(g); if (n === 3) this.closeLamps(g); return true;
+      if (g.deadline < 0 && !g.untimed && !free) g.deadline = this.tick + TICKS(this.lampTime); this.ev('lamplit', { n, x: q.x, y: q.y, set: g }); if (!free) { this.lampLuck(); this.p.inv = Math.max(this.p.inv, T.shield); this.shield = this.t + T.shield; this.ev('shield', { n }); } if (n === 2) this.ropeBlade(g); if (n === 3) this.closeLamps(g); return true;
     },
     ropeSlow(e) { if (this.tick < (e.roped || 0)) return; e.roped = this.tick + TICKS(T.slowEvery); this.slow(e, T.slow, T.slowT); if (this.tick % 3 === 0) this.ev('roped', { x: e.x, y: e.y }); },
     holdRope(g) { const a = g.pts[g.visited[0]], b = g.pts[g.visited[1]], h = T.rope / 2; for (const e of this.around((a.x + b.x) / 2, (a.y + b.y) / 2, far(a, b) / 2 + h)) { if (e.type === 'king' || e.type === 'giant') continue; if (segment(e.x, e.y, a, b) <= h) this.ropeSlow(e); } },
     /* The set whose second lamp burns: the one that is only waiting for its third */
     get tight() { const g = this.lampSet; return g && g.status === 'open' && g.visited.length === 2 ? g : null; },
     /* Small beasts inside the dashed ring are kept for the ring: her own weapons, which fire by themselves, leave them standing. The moves she chooses do not. */
-    roped(e, by) { const g = this.tight; return !!g && T.cut[e.type] === 1 && !CHOSEN.has(by) && PN.within3(g.pts, e.x, e.y); },
+    roped(e, by) { const g = this.tight; return !!g && T.cut[e.type] === 1 && !CHOSEN.has(by) && this.inRing(g.pts,e); },
     /* Who is inside is settled here and now, from where their feet are; what runs along the rope afterwards is only for show */
-    inRing(P, e) { return !e.dead && within(P, e.x, e.y); },
+    inRing(P, e) { return !e.dead && (within(P,e.x,e.y) || this.longRing(P,e)); },
     /* How many would go up if the third lamp were touched now: the very test closeLamps uses. -1 until two lamps burn. */
     get ringNow() { const g = this.lampSet; if (!g || g.status !== 'open' || g.visited.length !== 2) return -1; let n = 0; for (const e of this.foes) if (this.inRing(g.pts, e)) n++; return n; },
     closeLamps(g) {
@@ -71,7 +71,7 @@
       for (const e of inn) { by[e.type] = (by[e.type] || 0) + 1; const cut = T.cut[e.type]; if (this.hurtFoe(e, cut >= 1 ? e.hp : e.max * cut * this.ringBonus(g,e), false, 'lamp', true)) fell++; }
       this.onClosed(g,ring,inn);
       this.xp += (T.xp + (D.MASKS[this.mask].xp || 0) + this.gift('oil')) * D.GAIN * this.mods.xp; this.gainEnergy(T.energy + this.gift('heat')); if (this.perk('echo')) this.echoLamps(g); this.score += inn.length * T.score; if (inn.length >= T.many) this.heal(Math.round(T.heal * this.mods.ringHeal));
-      g.caught = inn.length; g.fell = fell; this.rings++; this.bestCatch = Math.max(this.bestCatch, inn.length); this.caught += inn.length; this.ev('lampdone', { n: inn.length, fell, by });
+      g.caught = inn.length; g.fell = fell; this.rings++; this.bestCatch = Math.max(this.bestCatch, inn.length); this.caught += inn.length; this.ringLuck(inn.length); this.ev('lampdone', { n: inn.length, fell, by });
       // A beginner whose very first ring was empty gets new lamps at once, once, and again without a clock. Nothing is given for it.
       if (this.tutor && g.id === 1 && !inn.length) { this.lampNext = this.tick + TICKS(T.anew); this.lampAgain = true; this.ev('lampempty', {}); }
     },
