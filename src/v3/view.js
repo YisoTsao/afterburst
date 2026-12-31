@@ -81,6 +81,15 @@
     }
     string(W) {
       const S = W.sim, G = this.gl, t = this.t, g = S.lampSet, L = (q) => ({ x: q.x * K, y: q.y * K });
+      for (const ring of S.embers) {
+        const left = ring.until - S.tick, P = ring.pts.map(L), k = left / D.LINK.ticks;
+        const pulse = !this.fx.calm && left <= D.LINK.flash && Math.sin(left / D.LINK.flash * TAU * 2) > 0;
+        this.hatch(P, 6, (x0,x1,y) => this.box((x0+x1)/2, y, x1-x0, 6, 0, rgba(0.48,0.03,0.02,0.35*k)));
+        P.forEach((a,i) => {
+          const b = P[(i+1)%3];
+          this.seg(a.x,a.y,b.x,b.y,1+4*k,pulse ? EDGE : rgba(1,0.28,0.08,0.4+0.5*k));
+        });
+      }
       for (const l of W.zones3) { const a = Math.min(1, l.t * 5, (l.life - l.t) * 2); G.quad(this.S.disc, l.x, l.y, l.r * 2, l.r * 1.9, 0, rgba(1, 0.72, 0.3, 0.2 * a), 0); G.quad(this.S.dash, l.x, l.y, l.r * 2.12, l.r * 2, t * 0.3, rgba(1, 0.84, 0.44, 0.9 * a), 0); }
       if (g && g.status === 'open') {
         const P = g.pts.map(L); P.forEach((q, i) => { const lit = g.pts[i].lit, r = S.lampR * K, c = lit ? GOLD : CYAN, k = lit ? 1 : 1 + 0.05 * Math.sin(t * 5 + i); G.quad(this.S.disc, q.x, q.y, r * 2, r * 1.84, 0, tint(c, lit ? 0.24 : 0.16), 0); G.quad(this.S.dash, q.x, q.y, r * 2.12 * k, r * 1.96 * k, lit ? t * 0.5 : -t * 0.8, tint(c, 0.95), 0); });
@@ -100,7 +109,7 @@
       if (k === 12) { const lit = q.q.lit, u = lit ? 1 : 0.96 + 0.03 * Math.sin(t * 4 + q.x); this.sp(lit ? 'post1' : 'post0', q.x, q.y + 3, u); }
       else if (k === 13) { const e = q.owner, w = W.sim.hazards.some((h) => h.owner === e), s = this.S['g_' + q.kind + (q.jolt > 0.5 ? '!' : '')], h = Math.abs(Math.sin(t * 5)), sh = w ? Math.sin(t * 55) * 2.4 : 0, z = 1.02 + 0.02 * Math.sin(t * 4); this.gl.quad(s, q.x + sh, q.y + 4 - (w ? 0 : h * 6), s.w * q.face * z, s.h / z, w ? 0 : Math.sin(t * 5) * 0.05, WHITE, q.jolt > 0.6 ? rgba(1, 0.95, 0.82, (q.jolt - 0.6) * 1.6) : 0); const x = 104, y = q.y - 158, u = Math.max(0, q.hp / q.top); this.box(q.x, y, x + 8, 15, 0, rgba(1, 0.76, 0.26, 1)); this.box(q.x, y, x + 4, 11, 0, rgba(0.16, 0.05, 0.1, 1)); this.box(q.x - x / 2 * (1 - u), y, x * u, 8, 0, rgba(1, 0.3, 0.22, 1)); }
       else if (k === 14) this.sp('lantern', q.x, q.y - 26 + Math.sin(t * 3 + q.x) * 4, 1.15 * Math.min(1, q.t * 6), Math.sin(t * 1.8 + q.x) * 0.08);
-      else if (k === 15) { const s = q.type === 'giant' ? this.S['g_' + q.kind + '!'] : q.type === 'little' ? this.scared.little[q.tier] : this.scared[q.type]; if (s) this.gl.quad(s, q.x + Math.sin(t * 70 + q.y) * 1.6, q.y + 2, s.w * q.face, s.h, 0, WHITE, rgba(1, 0.86, 0.5, Math.min(0.7, q.t * 1.5))); }
+      else if (k === 15) { const s = q.type === 'giant' ? this.S['g_' + q.kind + '!'] : q.type === 'little' ? this.scared.little[q.tier] : this.scared[q.type]; if (s) this.gl.quad(s, q.x + Math.sin(t * 70 + q.y) * 1.6, q.y + 2, s.w * q.face, s.h, 0, WHITE, this.fx.calm ? 0 : rgba(0.15, 0.03, 0.09, Math.min(1, q.t * 4))); }
     }
     propLight(W, lamp, t) {
       const S = W.sim, g = S.lampSet; if (g && g.status === 'open') for (const q of g.pts) lamp(q.x * K, q.y * K - 60, q.lit ? 300 : 170, q.lit ? [1, 0.72, 0.36] : CYAN, (q.lit ? 0.85 : 0.5) + 0.06 * Math.sin(t * 6 + q.x));
