@@ -13,7 +13,7 @@
 
   /* ---- layout ---- the picture is drawn at the size it is shown; nothing is ever stretched */
   function layout() {
-    const W = root.clientWidth, H = root.clientHeight; if (!W || !H) return; const tall = H > W; root.classList.toggle('tall', tall); root.classList.toggle('low', H < 540 && !tall); release(); if (R) { R.resize(); if (S) S.view = R.half(); if (stage) stage.S.view = R.half(); }
+    const W = root.clientWidth, H = root.clientHeight; if (!W || !H) return; const tall = H > W; if(R && tall!==root.classList.contains('tall'))pause(); root.classList.toggle('tall', tall); root.classList.toggle('low', H < 540 && !tall); release(); if (R) { R.resize(); if (S) S.view = R.half(); if (stage) stage.S.view = R.half(); }
   }
 
   /* ---- the stage ---- behind the choosing page: the real rules and the real effects, two seconds of each weapon at a time */
@@ -86,6 +86,38 @@
   }
   function touching(e) { if (e.pointerType !== 'mouse' && !root.classList.contains('touch')) { root.classList.add('touch'); layout(); } }
   function bind() {
+    let swipe;
+    const menu=$('.choose'), sheet=document.createElement('dialog');
+    sheet.className='selection-sheet';root.append(sheet);
+    function choices(selector){
+      const source=$(selector);
+      sheet.replaceChildren();
+      const close=document.createElement('button');close.textContent='×';close.className='flat';close.onclick=()=>sheet.close();
+      sheet.append(close);
+      for(const b of source.querySelectorAll('button')){
+        const item=b.cloneNode(true);
+        item.addEventListener('click',ev=>{ev.stopPropagation();sheet.close();b.click();});
+        sheet.append(item);
+      }
+      sheet.showModal();
+    }
+    menu.addEventListener('click',e=>{
+      const key=e.target.closest('[data-sheet]')?.dataset.sheet;
+      if(key)choices('.'+key);
+    });
+    menu.addEventListener('touchstart',e=>{
+      swipe=e.target.closest('button,.arms,.deck')?null:e.touches[0].clientX;
+    },{passive:true});
+    menu.addEventListener('touchend',e=>{
+      if(swipe!==null && Math.abs(e.changedTouches[0].clientX-swipe)>55) $('.heroes button:not(.on)')?.click();
+      swipe=null;
+    });
+    $('.paste-code').onclick=async()=>{
+      const input=$('.code input');
+      try { input.value=(await navigator.clipboard.readText()).trim().slice(0,input.maxLength);U.codeLook(); }
+      catch { input.focus();input.select(); }
+    };
+
     pad = $('.pad'); knob = $('.pad i'); const cv = R.c, live = (f) => (e) => { if (PN.live === 3) f(e); }, on = (n, f, o) => addEventListener(n, live(f), o);
     root.addEventListener('pointerdown', (e) => { touching(e); audio.start(); }, true);
     cv.addEventListener('pointerdown', (e) => {
@@ -176,9 +208,11 @@
       }
       case 'link': {
         const el = document.createElement('span'), [x,y] = R.toScreen(e.x * PN.K3, e.y * PN.K3);
+        const prev=root.querySelectorAll('.link-pop');
+        if(prev.length>=2)prev[0].remove();
         el.className='link-pop'; el.textContent=PN.w3('links')[e.id].name;
         el.style.left=Math.max(70,Math.min(R.W-70,x))+'px';
-        el.style.top=Math.max(78,Math.min(R.H*0.65,y-28))+'px';
+        el.style.top=Math.max(78,Math.min(R.H*0.65,y-28-(prev.length%2)*28))+'px';
         root.append(el); setTimeout(()=>el.remove(),900);
         audio.tone(784,0.18,'triangle',0.18,740); audio.noise(0.09,0.12,1900,800,'bandpass');
         break;
@@ -204,7 +238,7 @@
       }
       U.hud(S, dt); if (PAGE[S.phase]) ask(); else if (S.phase !== 'play') { run = dt; if (!holds.size && (endT += dt) > (S.phase === 'won' ? 2.6 : 1.5)) finish(); }
     }
-    R.aiming = hand.id !== null ? aimed() : null; if (R.aiming && R.aiming.far <= 16) R.aiming = null; R.draw3(S, run); audio.calm = mode !== 'play'; audio.heat = mode === 'play' ? Math.min(1, 0.25 + S.foes.length / 500) : 0.1; audio.tick(({market:2,river:3})[q.map]||1, audio.calm);
+    R.aiming = hand.id !== null ? aimed() : null; if (R.aiming && R.aiming.far <= 16) R.aiming = null; R.draw3(S, run,root.classList.contains('tall') ? {oy:R.H*0.08/R.k}:{}); audio.calm = mode !== 'play'; audio.heat = mode === 'play' ? Math.min(1, 0.25 + S.foes.length / 500) : 0.1; audio.tick(({market:2,river:3})[q.map]||1, audio.calm);
   }
   function frame(now) {
     raf = 0; if (PN.live !== 3) return; raf = requestAnimationFrame(frame); const real = (now - last) / 1000, dt = Math.min(0.1, Math.max(0, real)); last = now; const t0 = performance.now(); tick(dt); const cost = performance.now() - t0; if (real < 0.5 && mode === 'play' && !holds.size) { frames.push(real * 1000); if (frames.length > 3600) frames.shift(); measure(real); } if (DEV) report(cost);
