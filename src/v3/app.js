@@ -193,6 +193,7 @@
   /* Three woodblocks, each higher than the last */
   const block = (i) => { audio.tone(D.LINK.notes[i], 0.16, 'triangle', 0.3, D.LINK.notes[i] * 0.96); audio.noise(0.05, 0.3, 1800 + i * 500, 900, 'bandpass', 0, 0, 2); };
   function said(e) {
+    audio.festival(e,S.main.id);
     if(e.t==="hit") audio.handle(e);
     const p = P.data, first = !p.taught; if (S.who !== 'girl') PN.heard3(e, S, audio, U); switch (e.t) {
       case 'kill': audio.handle({ t: 'kill', n: S.streak, type: e.type === 'elite' ? 'fat' : 'little' }); break; case 'burst': if (!e.small) audio.handle({ t: 'boom', kind: 'rocket' }); break; case 'charm': audio.handle(e); break; case 'coins': audio.tone(2100, 0.06, 'triangle', 0.03, 2600); break; case 'slash': if (!e.back) audio.tone(420, 0.07, 'triangle', 0.035, 180); break; case 'gust': audio.tone(300, 0.14, 'sine', 0.035, 620); break; case 'dragon': audio.tone(170, 0.2, 'sawtooth', 0.02, 330); break; case 'bees': audio.handle({ t: 'bee' }); break; case 'lamp': audio.tone(880, 0.18, 'sine', 0.03, 660); break;
@@ -238,7 +239,7 @@
       }
       U.hud(S, dt); if (PAGE[S.phase]) ask(); else if (S.phase !== 'play') { run = dt; if (!holds.size && (endT += dt) > (S.phase === 'won' ? 2.6 : 1.5)) finish(); }
     }
-    R.aiming = hand.id !== null ? aimed() : null; if (R.aiming && R.aiming.far <= 16) R.aiming = null; R.draw3(S, run,root.classList.contains('tall') ? {oy:R.H*0.08/R.k}:{}); audio.calm = mode !== 'play'; audio.heat = mode === 'play' ? Math.min(1, 0.25 + S.foes.length / 500) : 0.1; audio.tick(({market:2,river:3})[q.map]||1, audio.calm);
+    R.aiming = hand.id !== null ? aimed() : null; if (R.aiming && R.aiming.far <= 16) R.aiming = null; R.draw3(S, run,root.classList.contains('tall') ? {oy:R.H*0.08/R.k}:{}); audio.calm = mode !== 'play'; audio.heat = mode === 'play' ? Math.min(1, 0.25 + S.foes.length / 500) : 0.1; audio.tick(S.king ? (S.king.hp<=S.king.max/2?-2:-1) : (({market:2,river:3})[q.map]||1), audio.calm);
   }
   function frame(now) {
     raf = 0; if (PN.live !== 3) return; raf = requestAnimationFrame(frame); const real = (now - last) / 1000, dt = Math.min(0.1, Math.max(0, real)); last = now; const t0 = performance.now(); tick(dt); const cost = performance.now() - t0; if (real < 0.5 && mode === 'play' && !holds.size) { frames.push(real * 1000); if (frames.length > 3600) frames.shift(); measure(real); } if (DEV) report(cost);
