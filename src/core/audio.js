@@ -28,10 +28,60 @@
    return pending[i]
  }
  function ramp(node,v,t=.028){node.gain.setTargetAtTime(v,ctx.currentTime,t)}
+ // Each voice shares the existing mixer, limiter, visibility and mute controls.
+ const pitch={fire:784,charm:523,cracker:128,sword:1175,coin:1568,dragon:196,fan:392,lantern:659,hammer:98}
+ const casts={singe:'fire',charm:'charm',toss:'cracker',slash:'sword',coins:'coin',dragon:'dragon',gust:'fan',lamp:'lantern',swing:'hammer'}
+ const cues={bees:880,chainrun:210,puff:312,pour:264,dash:430,cannon:103,vortex:233,ult:740,
+   anvil:82,bloom:494,tree:311,skid:145,link:587,slam:73,king:65,kingdown:330,
+   evolve:988,awake:1319,fused:1109,picked:698,blowing:414,giant:123}
+ function ping(key,hz,end,length,type='sine',volume=.095){
+   if(!ctx||paused||A.muted||voices.size>=8||!hz)return
+   const t=ctx.currentTime
+   if(t-(last[key]??-1)<.105)return
+   last[key]=t
+   const o=ctx.createOscillator(),g=ctx.createGain()
+   o.type=type;o.frequency.setValueAtTime(hz,t);o.frequency.exponentialRampToValueAtTime(end,t+length)
+   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.006)
+   g.gain.exponentialRampToValueAtTime(.0001,t+length)
+   o.connect(g).connect(fx);voices.add(o);o.onended=()=>{voices.delete(o);o.disconnect();g.disconnect()}
+   o.start(t);o.stop(t+length+.01)
+ }
+ function festival(e,id){
+   const hit=e.t==='hit',weapon=hit?(Object.hasOwn(pitch,e.by)?e.by:id):casts[e.t]
+   if(weapon){
+     const f=pitch[weapon],sharp=['sword','cracker','hammer'].includes(weapon)
+     ping((hit?'hit':'cast')+weapon,hit?f*.76:f,hit?f*.28:f*(sharp?.45:1.48),hit?.085:.19,sharp?'triangle':'sine',hit?.065:.12)
+     return
+   }
+   let f=cues[e.t]
+   if(e.t==='toyHint')f=[1047,147,440,165][e.type]
+   if(e.t==='newKin')f={jump:622,blow:370,clump:156}[e.id]
+   if(e.t==='strike')f=({drum:92,wind:349,lion:131})[e.h.owner?.kind]||({lane:78,ring:110,claw:146})[e.h.kind]||98
+   if(e.t==='lamplit')f=[523,659,784,1047][Math.min(3,e.n-1)]
+   if(f)ping(e.t,f,f*(e.t==='strike'?.34:1.5),.31,'triangle',.15)
+ }
+ // Two original eight-bar loops. Pre-render once so background tabs need no timer.
+ const scores=[]
+ function procession(phase){
+   if(scores[phase])return scores[phase]
+   const rate=22050,step=phase===2?4608:5880,b=ctx.createBuffer(1,step*64,rate),a=b.getChannelData(0)
+   const motif=[0,7,3,10,12,7,5,3,0,3,7,15,10,5,7,-2]
+   for(let i=0;i<64;i++){
+     const f=146.83*2**((motif[(i+3*(i>>4))%16]+[0,-5,3,0][i>>4])/12)
+     for(let j=0;j<step;j++){
+       const t=j/rate,u=j/step,w=2*Math.PI*t,env=Math.min(1,j/80)*(1-u)**2
+       const drum=Math.sin(w*55+10*(1-Math.exp(-44*t)))*Math.exp(-18*t)
+       const pluck=Math.sin(w*f)+.32*Math.sin(w*f*2.01)+.13*Math.sin(w*f*3)
+       a[i*step+j]=env*((i%4===0?.48:i%2===0?.23:.05)*drum+(i%2===0||phase===2?.145:.045)*pluck)
+     }
+   }
+   return scores[phase]=b
+ }
  function track(i){
    if(!ctx||wanted===i)return
    wanted=i
-   load(i).then(buffer=>{
+   const next=i<0?Promise.resolve(procession(-i)):load(i)
+   next.then(buffer=>{
      if(wanted!==i||current?.i===i)return
      if(current){ramp(current.g,0,.09);current.s.stop(ctx.currentTime+.55)}
      const s=ctx.createBufferSource(),g=ctx.createGain()
@@ -54,6 +104,7 @@
    if(buffers[i])emit();else load(i).then(emit,()=>{})
  }
  const A=PN.audio={
+  festival,
   levels:null,muted:false,calm:true,boss:false,heat:0,
   /* Once the game stands ready: bring the files over in the background, in the order they will be heard */
   async fetchAhead(){for(const f of ['sounds','music0','music1','music2','music3'])try{await fetchFile(f)}catch(e){/* asked for again when needed */}},
