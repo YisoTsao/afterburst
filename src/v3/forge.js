@@ -26,11 +26,11 @@
   }
   wrap('girl', function (W, q, t, col, fl) {
     const hd = PN.baked.girlHD && this.who.outfit === 'mask_red';
-    const S = this.S, run = q.moving > 0.15, fx = this.fx, cast = S['hero~c0'] && (fx.castT > 0 || W.ultT > 0), idle = (t % 3.4) < 0.13 ? 3 : [0, 1, 0, 2][(t * 2.6 | 0) % 4], n = hd ? girlFrame(S, t, run, cast, fx) : cast ? S['hero~c0'] : run ? S['hero~r' + (t * 15 | 0) % 8] : S['hero~s' + idle], k = fx.squash, sq = 1 + 0.2 * k * Math.cos((1 - k) * 9), z = 1.12, tilt = W.dashT > 0 ? 0.3 * q.face : run ? q.vx * 0.0004 : 0;
+    const S = this.S, run = q.moving > 0.15, fx = this.fx, cast = S['hero~c0'] && (fx.castT > 0 || W.ultT > 0), idle = (t % 3.4) < 0.13 ? 3 : [0, 1, 0, 2][(t * 2.6 | 0) % 4], n = hd ? girlFrame(S, t, run, cast, fx) : cast ? S['hero~c0'] : run ? S['hero~r' + (t * 15 | 0) % 8] : S['hero~s' + idle], k = fx.squash, sq = 1 + 0.2 * k * Math.cos((1 - k) * 9), z = hd ? Math.max(1.12,70/(n.h*this.k)) : 1.12, tilt = W.dashT > 0 ? 0.3 * q.face : run ? q.vx * 0.0004 : 0;
     this.gl.quad(n, q.x + (fl && fl.ox || 0), q.y + 3 + (fl && fl.oy || 0), n.w * z * q.face * sq, n.h * z / sq, tilt, col, fl ? fl.c : 0);
   });
   wrap('upright', function (W, k, q, t) {
-    const S = this.S; if (k === 0) this.calm = this.steps4[(q.hop / TAU * 4 | 0) & 3]; else if (k === 1) S.boss = S['boss~' + ((t * 6 | 0) & 3)]; else if (k === 8 && S['cub~r0']) S.pet0 = S.pet1 = S.pet2 = q.moving > 0.15 ? S['cub~r' + (t * 15 | 0) % 6] : S['cub~s' + (t * 2 | 0) % 2]; was.upright.call(this, W, k, q, t);
+    const S = this.S; if (k === 0) this.calm = this.steps4[(q.hop / TAU * 4 | 0) & 3]; else if (k === 1) S.boss = S['boss~' + ((t * 6 | 0) & 3)]; else if (k === 8 && S['cub~r0']) S.pet0 = S.pet1 = S.pet2 = q.moving > 0.15 ? S['cub~r' + (t * 15 | 0) % 6] : S.cubHD || S['cub~s' + (t * 2 | 0) % 2]; was.upright.call(this, W, k, q, t);
   });
   wrap('other', function (W, k, q, t) { if (k === 13) this.S['g_' + q.kind] = this.S['g_' + q.kind + '~' + ((t * 6 | 0) & 3)]; was.other.call(this, W, k, q, t); });
 
