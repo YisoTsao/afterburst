@@ -8,7 +8,7 @@
     /* Added later; a save without them reads as if nothing had happened yet. fast: the quickest win on each street, in seconds. far: the furthest wave there.
        tiers: how many volumes of a street have been cleared. arms: nights and beasts for each weapon. dates: the days played, the last of them. */
     topStreak: 0, fast: {}, far: {}, tiers: {}, seen: {}, fused: {}, arms: {}, days: 0, dates: [], gifts: [], fateDays: [], titles: [], title: '', settledRunIds: [], legacy: {}, movedV2: false,
-    settings: { music: 0.7, sfx: 0.8, calm: false, numbers: true, vfx: 'auto', auto: false, onehand: false } });
+    settings: { music: 0.7, sfx: 0.8, calm: false, numbers: true, vfx: 'auto', auto: false, onehand: false, leftHand: false, shake: true } });
   const num = (v) => (typeof v === 'number' && isFinite(v) ? v : 0);
   PN.profile3 = {
     data: fresh(), store: null, KEY,
