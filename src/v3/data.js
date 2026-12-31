@@ -157,6 +157,10 @@
     root:120, eliteRoot:60, maxSeals:4, sealBoost:0.05,
     cache:8, cacheSub:5, gap:5, blast:1.3,
     slam:30, pull:50, shock:24, cool:120,
+    coins:12, smallCoins:8, coinHit:48, coinRange:160,
+    bladeWidth:26, blade:48, shove:30, lightScale:1.4, lightGap:36, lightHit:20,
+    halfTrail:22, trailTicks:120, dragonDps:14, wind:96, windBonus:0.3, rockets:4,
+    heat:240, heatGap:18, heatHit:12, windRange:220, expand:40, windHit:30, poolGap:0.09,
     touch:14, duration:180, period:30, burn:15,
     ticks: 300, flash: 60, mid: 12, high: 30, freeze: 0.1,
     grades: [2,4,6], shells: [4,9,16], notes: [523,659,880], closeHz: [196,147,98] };

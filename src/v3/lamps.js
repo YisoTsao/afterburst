@@ -51,7 +51,7 @@
     },
     touchLamp(g, i, free) {   // free: lit by itself, which starts no clock
       if (g.status !== 'open' || g.visited.includes(i)) return false; g.visited.push(i); g.pts[i].lit = g.visited.length; const n = g.visited.length, q = g.pts[i];
-      if (g.deadline < 0 && !g.untimed && !free) g.deadline = this.tick + TICKS(this.lampTime); this.ev('lamplit', { n, x: q.x, y: q.y, set: g }); if (!free) { this.p.inv = Math.max(this.p.inv, T.shield); this.shield = this.t + T.shield; this.ev('shield', { n }); } if (n === 3) this.closeLamps(g); return true;
+      if (g.deadline < 0 && !g.untimed && !free) g.deadline = this.tick + TICKS(this.lampTime); this.ev('lamplit', { n, x: q.x, y: q.y, set: g }); if (!free) { this.p.inv = Math.max(this.p.inv, T.shield); this.shield = this.t + T.shield; this.ev('shield', { n }); } if (n === 2) this.ropeBlade(g); if (n === 3) this.closeLamps(g); return true;
     },
     ropeSlow(e) { if (this.tick < (e.roped || 0)) return; e.roped = this.tick + TICKS(T.slowEvery); this.slow(e, T.slow, T.slowT); if (this.tick % 3 === 0) this.ev('roped', { x: e.x, y: e.y }); },
     holdRope(g) { const a = g.pts[g.visited[0]], b = g.pts[g.visited[1]], h = T.rope / 2; for (const e of this.around((a.x + b.x) / 2, (a.y + b.y) / 2, far(a, b) / 2 + h)) { if (e.type === 'king' || e.type === 'giant') continue; if (segment(e.x, e.y, a, b) <= h) this.ropeSlow(e); } },
