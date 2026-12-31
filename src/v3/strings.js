@@ -504,6 +504,82 @@
     "text": "Ring link: slam inside to shake beasts into the ring"
   }
 });
+  Object.assign(W.zh.links, {
+  "coin": {
+    "name": "壓歲",
+    "text": "燈陣聯動：引爆時，圈內的銅錢往外打"
+  },
+  "sword": {
+    "name": "引線",
+    "text": "燈陣聯動：揮劍可點亮第二盞燈"
+  },
+  "lantern": {
+    "name": "吃火",
+    "text": "燈陣聯動：圈內的燈引爆後變大變亮"
+  },
+  "dragon": {
+    "name": "帶火",
+    "text": "燈陣聯動：餘燼期間，神龍沿路留火"
+  },
+  "fan": {
+    "name": "送客",
+    "text": "燈陣聯動：把圈外的獸吹進圈裡"
+  },
+  "bee": {
+    "name": "三面開花",
+    "text": "燈陣聯動：引爆時三盞燈各射 4 發"
+  },
+  "chain": {
+    "name": "燒紅",
+    "text": "燈陣聯動：鐵球掃過燈繩會燒紅"
+  },
+  "bellows": {
+    "name": "搧旺",
+    "text": "燈陣聯動：鼓風讓餘燼往外長"
+  },
+  "ladle": {
+    "name": "開花",
+    "text": "燈陣聯動：引爆時圈內鐵水一起開花"
+  }
+});
+  Object.assign(W.en.links, {
+  "coin": {
+    "name": "Payback",
+    "text": "Ring link: coins inside fly out when the ring blows"
+  },
+  "sword": {
+    "name": "Far Light",
+    "text": "Ring link: a slash can light the second lamp"
+  },
+  "lantern": {
+    "name": "Full Flame",
+    "text": "Ring link: lanterns in the ring grow after the blast"
+  },
+  "dragon": {
+    "name": "Fire Run",
+    "text": "Ring link: during embers the dragon leaves fire behind"
+  },
+  "fan": {
+    "name": "This Way In",
+    "text": "Ring link: gusts blow beasts into the ring"
+  },
+  "bee": {
+    "name": "Three Hives",
+    "text": "Ring link: each lamp fires 4 rockets at the blast"
+  },
+  "chain": {
+    "name": "Red Hot",
+    "text": "Ring link: the ball glows red after crossing the rope"
+  },
+  "bellows": {
+    "name": "Fan the Embers",
+    "text": "Ring link: hot air spreads the embers"
+  },
+  "ladle": {
+    "name": "Full Bloom",
+    "text": "Ring link: molten iron in the ring blooms at the blast"
+  }
+});
   PN.t3 = (k, p) => { const s = W[lang()].ui[k]; return s === undefined ? k : fill(s, p); };
   /* A whole section, in the language that is on */
   PN.w3 = (part) => W[lang()][part];

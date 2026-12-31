@@ -38,3 +38,43 @@ test('hammer pulls across the boundary and respects cooldown',()=>{
   const s=setup('hammer'),e=s.spawn('nian',0,-112,{hp:80,max:80});
   s.shockLink(0,0);s.shockLink(0,0);assert.equal(e.hp,56);assert.ok(e.ky>0);
 });
+test('coin pays marked beasts outward and not inward',()=>{
+ const s=setup('coin'), g=s.lampSet,e=s.spawn('nian',0,0,{hp:100}),o=s.spawn('nian',0,110,{hp:100});
+ s.hurtFoe(e,2,false,'coin');s.closeLamps(g);assert.equal(o.hp,52);assert.equal(s.linkRays.length,1);
+});
+test('sword lights only the second post, no shield',()=>{
+ const s=setup('sword'),g=s.lampSet;
+ g.visited=[0];g.pts[0].lit=1;s.p.x=s.p.y=0;s.p.inv=0;
+ s.swordLight(-Math.PI/4,1,200);s.swordLight(Math.PI/2,1,200);
+ assert.deepEqual(g.visited,[0,1]);assert.equal(s.p.inv,0);
+});
+test('lantern refresh does not multiply its radius twice',()=>{
+ const s=setup('lantern'),l={x:0,y:0,t:3,r:50,life:5};s.lamps.push(l);
+ for(let i=0;i<2;i++)s.onClosed(s.lampSet,s.lampSet,[]);
+ assert.equal(l.r,70);assert.equal(l.t,0);
+});
+test('dragon trail damages once per half second even at overlaps',()=>{
+ const s=setup('dragon'),e=s.spawn('elite',0,0,{hp:100});s.rebuild();
+ for(let i=0;i<2;i++)s.dragonTrail({hx:30,hy:0},-30,0);
+ s.trailStep();assert.equal(e.hp,93);s.tick=120;s.trailStep();assert.equal(s.trails.length,0);
+});
+test('fan directs elite inward and adds 30 percent',()=>{
+ const s=setup('fan'),e=s.spawn('elite',0,-130);s.fanLink(e);assert.equal(e.ky,48);assert.equal(s.ringBonus(s.lampSet,e),1.3);
+});
+test('bee launches exactly four per corner',()=>{
+ const s=setup('fire');s.gain('bee',false);s.closeLamps(s.lampSet);
+ assert.equal(s.shots.filter(q=>q.link).length,12);
+});
+test('chain hot for four seconds with 18 tick throttle',()=>{
+ const s=setup('hammer');s.gain('chain',false);const e=s.spawn('nian',0,-100,{hp:100});s.rebuild();
+ const b={x:0,y:-100,r:20};s.heatBall(b);s.heatBall(b);assert.equal(b.hot,240);assert.equal(e.hp,92);
+});
+test('bellows expands each ring once',()=>{
+ const s=setup('hammer');s.gain('bellows',false);s.p.x=s.p.y=0;
+ const r=s.leaveEmbers(s.lampSet,0),y=r.pts[2].y;s.spreadFire();s.spreadFire();
+ assert.equal(r.pts[2].y,y+40);
+});
+test('ladle schedules nearest pool first',()=>{
+ const s=setup('hammer');s.gain('ladle',false);s.pools=[{x:0,y:20,fuse:-1},{x:0,y:-30,fuse:-1}];
+ s.closeLamps(s.lampSet);assert.equal(s.pools[1].fuse,0);assert.ok(s.pools[0].fuse>0);
+});

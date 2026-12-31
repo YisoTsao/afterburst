@@ -34,7 +34,7 @@
     temper(x, y, r) { let n = 0; for (const q of this.pools) if (q.fuse < 0 && Math.hypot(q.x - x, q.y - y) < r + q.r) { q.fuse = Math.hypot(q.x - x, q.y - y) * 0.0012; q.n = 1; n++; } return n; },
     flower(q) {
       const T = D.POOL, m = this.main, r = T.bloom * this.wide * Math.max(1, q.r / (T.r * this.wide)), pw = this.power(m); q.out = true; this.blooms++; this.run = Math.max(this.run, 0) + 1; this.runT = 0.4; this.ev('bloom', { x: q.x, y: q.y, r, n: this.run });
-      for (const e of this.around(q.x, q.y, r).slice()) this.hurtFoe(e, T.dmg * pw * (1 + this.gift('spark')), true, 'flower'); if (m.fused) this.rains.push({ x: q.x, y: q.y, r: D.HAMMER.rain.r * this.wide, t: 0, tk: 0.1 });
+      for (const e of this.around(q.x, q.y, r).slice()) if(q.link) this.linkDamage('ladle',e,T.dmg*(1+this.gift('spark'))); else this.hurtFoe(e, T.dmg * pw * (1 + this.gift('spark')), true, 'flower'); if (m.fused) this.rains.push({ x: q.x, y: q.y, r: D.HAMMER.rain.r * this.wide, t: 0, tk: 0.1 });
       if (m.lv >= 3) for (const o of this.pools) if (o.fuse < 0 && !o.out && o.t > T.arm && far(o, q) < r + o.r * 0.6) o.fuse = T.next;
     },
     stepPools(dt) {
@@ -82,10 +82,11 @@
     chain(w) { const b = w.ball, p = this.p; if (!b || !this.nearest(D.CHAIN.len[w.lv - 1] * 2)) return false; const dx = b.x - p.x, dy = b.y - p.y, d = Math.hypot(dx, dy) || 1; b.vx += -dy / d * D.CHAIN.whip; b.vy += dx / d * D.CHAIN.whip; this.ev('whip', { x: b.x, y: b.y }); return true; },
     stepBall(w, dt) {
       const T = D.CHAIN, k = w.lv - 1, p = this.p, len = T.len[k] * this.wide, b = w.ball || (w.ball = { x: p.x - 40, y: p.y, vx: 0, vy: 0, s: 0 }), f = Math.exp(-dt * 1.5); b.vx *= f; b.vy *= f; const x0 = b.x, y0 = b.y; b.x += b.vx * dt; b.y += b.vy * dt; let dx = b.x - p.x, dy = b.y - p.y, d = Math.hypot(dx, dy) || 1; if (d > len * 3) { b.x = p.x - len; b.y = p.y; b.vx = b.vy = 0; return; }
-      if (d > len) { b.x = p.x + dx / d * len; b.y = p.y + dy / d * len; b.vx = (b.x - x0) / dt; b.vy = (b.y - y0) / dt; } const s = b.s = Math.hypot(b.vx, b.vy), top = 640; if (s > top) { b.vx *= top / s; b.vy *= top / s; } b.r = T.r[k] * this.wide; if (s < T.slow) return;
+      if (d > len) { b.x = p.x + dx / d * len; b.y = p.y + dy / d * len; b.vx = (b.x - x0) / dt; b.vy = (b.y - y0) / dt; } const s = b.s = Math.hypot(b.vx, b.vy), top = 640; if (s > top) { b.vx *= top / s; b.vy *= top / s; } b.r = T.r[k] * this.wide; this.heatBall(b); if (s < T.slow) return;
       const dmg = Math.min(T.most, T.dmg * (0.6 + s / 260)) * this.power(w); for (const e of this.around(b.x, b.y, b.r).slice()) { if (this.t - e.balled < T.again) continue; e.balled = this.t; if (!this.hurtFoe(e, dmg, true, 'chain')) this.push(e, b.vx, b.vy, 14); this.ev('clunk', { x: e.x, y: e.y }); } if (w.lv >= 5 && s > 200) this.temper(b.x, b.y, b.r - 8);
     },
     bellows(w) {
+      this.spreadFire();
       const T = D.BELLOWS, k = w.lv - 1, p = this.p, r = T.r[k] * this.wide, list = this.around(p.x, p.y, r).slice(); if (!list.length) return false; for (const e of list) if (!this.hurtFoe(e, T.dmg * this.power(w), true, 'bellows')) { this.push(e, e.x - p.x, e.y - p.y, T.push); if (w.lv >= 3) this.ignite(e, T.burn, T.burnT, 'bellows'); }
       if (w.lv >= 5) for (const q of this.pools) if (!q.blown && far(q, p) < r + q.r) { q.blown = true; q.r *= T.grow; q.life += T.more; } this.ev('puff', { x: p.x, y: p.y, r }); return true;
     },

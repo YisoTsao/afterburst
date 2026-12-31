@@ -39,7 +39,7 @@
       F0.length = 0; W.big.length = 0; W.boss = null;
       for (const e of S.foes) {
         if (e.dead) continue; const v = this.face(e, S), hit = e.hp < v.hp; v.x = e.x * K; v.y = e.y * K; v.r = e.r * K; v.age += dt; v.hop += dt * (e.type === 'quick' ? 17 : e.type === 'elite' ? 7 : 10);
-        if (hit) { v.sore = 0.9; if (v.jolt < 0.4) { const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy) || 1; v.jolt = 1; v.hx = dx / d; v.hy = dy / d; } } v.sealed = e.rootUntil > S.tick; v.hp = e.hp; if (v.jolt > 0) v.jolt -= dt * 4.2; if (v.sore > 0) v.sore -= dt; if (Math.abs(e.x - p.x) > 5) v.face = e.x < p.x ? 1 : -1; v.lit = e.burn > 0;
+        if (hit) { v.sore = 0.9; if (v.jolt < 0.4) { const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy) || 1; v.jolt = 1; v.hx = dx / d; v.hy = dy / d; } } v.coin = S.tight && e.coinRing===S.tight.id; v.sealed = e.rootUntil > S.tick; v.hp = e.hp; if (v.jolt > 0) v.jolt -= dt * 4.2; if (v.sore > 0) v.sore -= dt; if (Math.abs(e.x - p.x) > 5) v.face = e.x < p.x ? 1 : -1; v.lit = e.burn > 0;
         if (e.type === 'giant') { v.owner = e; W.big.push(v); W.gone.x = v.x; W.gone.y = v.y; continue; } if (e.type === 'king') { this.king(W, S, e, v, dt); F0.push(v); W.boss = v; continue; } F0.push(v);
       }
       // Her weapons
@@ -81,6 +81,8 @@
     }
     string(W) {
       const S = W.sim, G = this.gl, t = this.t, g = S.lampSet, L = (q) => ({ x: q.x * K, y: q.y * K });
+      for (const q of S.trails) this.seg(q.x*K,q.y*K,q.b.x*K,q.b.y*K,D.LINK.halfTrail*2*K,rgba(1,0.28,0.04,0.36*(q.end-S.tick)/D.LINK.trailTicks));
+      for (const q of S.linkRays) this.seg(q.x*K,q.y*K,q.tx*K,q.ty*K,4,EDGE);
       for (const ring of S.embers) {
         const left = Math.max(ring.until,ring.burnEnd || 0) - S.tick, P = ring.pts.map(L), k = left / D.LINK.ticks;
         const pulse = ring.flash>S.tick || !this.fx.calm && left <= D.LINK.flash && Math.sin(left / D.LINK.flash * TAU * 2) > 0;
