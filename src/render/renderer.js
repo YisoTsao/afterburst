@@ -253,11 +253,11 @@
     }
     upright(S, k, q, t) {
       if (k === 0) {
-        const scared = S.slowT > 0 || q.stun > 0.13, h = Math.abs(Math.sin(q.hop)), j = S.slowT > 0 ? Math.sin(t * 60 + q.hop * 9) * 1.2 : 0, grow = Math.min(1, q.age * 5), sq = q.mode === 'aim' ? 1 + 0.12 * Math.sin(t * 50) : 1, F = scared ? this.scared : this.calm, qd = q.type === 'little' ? F.little[q.tier] : F[q.type];
+        const scared = S.slowT > 0 || q.stun > 0.13, h = Math.abs(Math.sin(q.hop)), j = S.slowT > 0 ? Math.sin(t * 60 + q.hop * 9) * 1.2 : 0, grow = Math.min(1, q.age * 5), sq = q.mode === 'aim' ? 1 + 0.12 * Math.sin(t * 50) : 1, F = scared ? this.scared : this.calm, qd = (!scared && S.sim && this.S[q.variant || ('mob'+(q.type==='little'?q.tier:q.type))]) || (q.type === 'little' ? F.little[q.tier] : F[q.type]);
         // Struck: it flattens against the blow, is thrown back, and springs past where it stood
         let ox = 0, oy = 0, kx = 1, ky = 1, fl = 0; if (q.jolt > 0) { const e = q.jolt * q.jolt, v = 1 - q.jolt, side = Math.abs(q.hx), b = e * Math.cos(v * 8.5) * (q.r > 40 ? 0.07 : q.r > 20 ? 0.16 : 0.3), push = e * Math.sin(v * 7.5 + 0.35) * (q.r > 40 ? 5 : q.r > 20 ? 9 : 13); ox = q.hx * push; oy = q.hy * push * 0.8; kx = 1 - b * (side * 1.5 - 0.5); ky = 1 + b * (side * 1.5 - 0.6); if (q.jolt > 0.62) fl = rgba(1, 0.95, 0.82, Math.min(0.86, (q.jolt - 0.62) * 3.4)); }
         this.gl.quad(qd, q.x + j + ox, q.y + 2 - h * 5 + oy, qd.w * q.face * grow * (1 + (1 - h) * 0.07) * sq * kx, qd.h * grow * (1 - (1 - h) * 0.07) / sq * ky, Math.sin(q.hop) * 0.09 + ox * 0.018, WHITE, fl);
-        if(q.variant){
+        if(q.variant && !this.S[q.variant]){
           const c=q.variant==='blow'?rgba(0.9,0.94,1,1):q.variant==='jump'?rgba(1,0.76,0.04,1):rgba(0.62,0.3,0.09,1);
           this.box(q.x,q.y-q.r*2,12,12,0.785,c);
         }
