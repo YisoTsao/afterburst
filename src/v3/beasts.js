@@ -1,4 +1,4 @@
-/* 劈哩啪年 V3: the three giants and the king. Whatever they do is marked on the ground first, and their marks are the
+/* 劈哩啪年 V3: the three giants and the king, who has one move more on each street. Whatever they do is marked on the ground first, and their marks are the
    only red ones there are. Nothing moves them; the king's body is the ellipse under his feet. */
 (function () {
   'use strict';
@@ -19,7 +19,7 @@
     },
     stepHazards(dt) {
       if (!this.hazards.length) return; const p = this.p;
-      for (const h of this.hazards) { h.t += dt; if (h.t < h.wait) continue; h.out = true; this.ev('strike', { h }); if (this.inMark(h, p.x, p.y) && !(h.one && h.one.hit)) { this.hurt(h.dmg, h.by, h.claw ? 'claws' : h.slam ? 'slam' : h.charge ? 'charge' : 'mark'); if (h.one) h.one.hit = true; } if (h.then) h.then(); }
+      for (const h of this.hazards) { h.t += dt; if (h.t < h.wait) continue; h.out = true; this.ev('strike', { h }); if (this.inMark(h, p.x, p.y) && !(h.one && h.one.hit)) { this.hurt(h.dmg, h.by, h.own ? 'own' : h.claw ? 'claws' : h.slam ? 'slam' : h.charge ? 'charge' : 'mark'); if (h.one) h.one.hit = true; } if (h.then) h.then(); }
       this.hazards = this.hazards.filter((h) => !h.out);
     },
     /* Slides a big one along the road it has just struck */
@@ -44,14 +44,14 @@
 
     /* ---- the king ---- */
     callKing() {
-      const T = D.KING, hp = Math.round(T.hp * this.tough * this.mods.king), [x, y] = this.offscreen(-1, true); this.clearLamps(); const k = this.king = this.spawn('king', x, y, { hp, max: hp, still: true, beat: 0, wait: T.first, mood: 'walk', moodT: 0, run: null, stun: 0 }); this.kingAt = this.t; this.kings++; this.ev('king', { x, y }); return k;
+      const T = D.KING, hp = Math.round(T.hp * this.tough * this.mods.king), [x, y] = this.offscreen(-1, true); this.clearLamps(); const k = this.king = this.spawn('king', x, y, { hp, max: hp, still: true, beat: 0, wait: T.first, mood: 'walk', moodT: 0, run: null }); this.kingAt = this.t; this.kings++; this.ev('king', { x, y }); return k;
     },
     /* Once he has had two waves' time: he hits harder and nobody new comes. In the endless run it counts from when he came. */
     get kingUp() { const T = D.KING, over = this.t - (this.mode === 'endless' && this.wave > 7 ? this.kingAt + (T.late - 6 * D.WAVE_T) : T.late); return over < 0 ? 0 : Math.min(T.upMost, T.up * (1 + Math.floor(over / T.upEvery))); },
     stepKing(dt) {
       const k = this.king, T = D.KING, p = this.p; if (!k) return; const dx = p.x - k.x, dy = p.y - k.y, d = Math.hypot(dx, dy) || 1, on = Math.abs(k.x - this.cx) < this.view.w - 60 && Math.abs(k.y - this.cy) < this.view.h - 40, mood = (m) => { k.mood = m; k.moodT = 0; }; k.moodT += dt;
       if (k.run) { this.slideStep(k, dt); if (this.inKing(p.x, p.y, D.PLAYER.r)) this.hurt(D.FOES.king.hit + this.kingUp, 'king'); return; }
-      if (k.stun > 0) { k.stun -= dt; if (k.stun <= 0) mood('walk'); return; } k.wait -= dt;
+      k.wait -= dt;
       if (k.mood === 'walk' && this.gap(k) > 14) { const to = this.street.toward(k, p), tx = to ? to[0] - k.x : dx, ty = to ? to[1] - k.y : dy, l = Math.hypot(tx, ty) || 1, v = (on ? T.walk : T.run) * (k.slow > 0 ? k.slowBy : 1) * dt; k.x += tx / l * v; k.y += ty / l * v; if (on) { k.x = clamp(k.x, -D.YARD.w + 60, D.YARD.w - 60); k.y = clamp(k.y, -D.YARD.h + 70, D.YARD.h - 20); } this.street.keep(k, 26); }
       if (this.inKing(p.x, p.y, D.PLAYER.r)) this.hurt(D.FOES.king.hit + this.kingUp, 'king'); if (k.wait > 0) return;
       const up = this.kingUp, a = Math.atan2(dy, dx), base = { owner: k, by: 'king', king: true };
@@ -59,14 +59,18 @@
         if (!on) { k.wait = 0.15; return; } const L = T.claws, off = (L.gap + L.w) / 2, one = {}; for (const o of [-1, 1]) this.warn(Object.assign({}, base, { kind: 'lane', x: k.x - Math.sin(a) * off * o, y: k.y + Math.cos(a) * off * o, a, len: L.len, w: L.w, wait: L.wait, dmg: L.dmg + up, one, claw: o })); k.wait = L.wait; k.beat = 1; mood('claws');
       } else if (k.beat === 1) { k.wait = T.claws.rest; k.beat = 2; mood('walk'); } else if (k.beat === 2) {
         if (!on) { k.wait = 0.15; return; } const B = T.slam, q = Math.min(1, B.far / d); this.warn(Object.assign({}, base, { kind: 'circle', x: k.x + dx * q, y: k.y + dy * q, r: B.r, wait: B.wait, dmg: B.dmg + up, slam: true })); k.wait = B.wait; k.beat = 3; mood('slam');
-      } else if (k.beat === 3) { k.wait = T.slam.rest; k.beat = k.hp * 2 <= k.max ? 4 : 0; mood('walk'); } else if (k.beat === 4) {
-        if (!on) { k.wait = 0.15; return; } const C = T.charge; this.warn(Object.assign({}, base, { kind: 'lane', x: k.x, y: k.y, a, len: C.len, w: C.w, wait: C.wait, dmg: C.dmg + up, charge: true, then: () => { if (k.dead) return; const x0 = k.x, y0 = k.y, cut = this.onRope(x0, y0, a, C.len, C.w / 2); this.slide(k, a, cut >= 0 ? Math.max(10, cut) : C.len, C.run); if (cut >= 0) { k.stun = C.stun; k.mood = 'stun'; k.moodT = 0; this.ev('stun', { x: x0 + Math.cos(a) * cut, y: y0 + Math.sin(a) * cut }); } } })); k.wait = C.wait; k.beat = 5; mood('charge');
-      } else { k.wait = T.charge.rest; k.beat = 0; if (k.mood !== 'stun') mood('walk'); }
+      } else if (k.beat === 3) { k.wait = T.slam.rest; k.beat = this.novice ? (k.hp * 2 <= k.max ? 4 : 0) : 6; mood('walk'); } else if (k.beat === 6) {
+        if (!on) { k.wait = 0.15; return; } const O = T.own[this.map]; this.ownMove(k, O, a, base, up); k.wait = O.wait + (O.beat || 0) * (O.n || 0); k.beat = 7; mood('slam');
+      } else if (k.beat === 7) { k.wait = T.own[this.map].rest; k.beat = k.hp * 2 <= k.max ? 4 : 0; mood('walk'); } else if (k.beat === 4) {
+        if (!on) { k.wait = 0.15; return; } const C = T.charge; this.warn(Object.assign({}, base, { kind: 'lane', x: k.x, y: k.y, a, len: C.len, w: C.w, wait: C.wait, dmg: C.dmg + up, charge: true, then: () => { if (k.dead) return; this.slide(k, a, C.len, C.run); } })); k.wait = C.wait; k.beat = 5; mood('charge');
+      } else { k.wait = T.charge.rest; k.beat = 0; mood('walk'); }
     },
-    /* How far along his charge he meets the tight rope, or -1 */
-    onRope(x, y, a, len) {
-      const g = this.lampSet; if (!g || g.status !== 'open' || g.visited.length !== 2) return -1; const A = g.pts[g.visited[0]], B = g.pts[g.visited[1]], dx = Math.cos(a), dy = Math.sin(a), ex = B.x - A.x, ey = B.y - A.y, q = dx * ey - dy * ex; if (Math.abs(q) < 1e-9) return -1;
-      const t = ((A.x - x) * ey - (A.y - y) * ex) / q, u = ((A.x - x) * dy - (A.y - y) * dx) / q; return t >= 0 && t <= len && u >= 0 && u <= 1 ? t : -1;
+    /* What he only does on this street */
+    ownMove(k, O, a, base, up) {
+      const p = this.p, more = (o) => this.warn(Object.assign({}, base, { own: this.map, wait: O.wait, dmg: O.dmg + up }, o));
+      if (this.map === 'temple') more({ kind: 'ring', x: k.x, y: k.y, r0: O.r0, r: O.r, gap: O.gap, a: this.rng() * TAU });                       // the yard jumps: in through the gap, or stay away
+      else if (this.map === 'river') for (let i = 0; i < O.n; i++) more({ kind: 'lane', x: k.x, y: k.y, a: a + (i - (O.n - 1) / 2) * O.fan, len: O.len, w: O.w });   // three roads of water, dry between them
+      else for (let i = 0; i < O.n; i++) { const b = this.rng() * TAU, d = i ? 30 + this.rng() * (O.far - 30) : 0; this.later.push({ at: this.t + i * O.beat, run: () => { if (!k.dead) more({ kind: 'circle', x: p.x + Math.cos(b) * d, y: p.y + Math.sin(b) * d, r: O.r, falls: true }); } }); }   // stalls out of the air
     },
     fellKing(k) { this.king = null; this.kingDown = true; this.hazards = this.hazards.filter((h) => !h.king); this.ev('kingdown', { x: k.x, y: k.y }); }
   };

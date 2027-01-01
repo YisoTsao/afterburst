@@ -8,7 +8,8 @@
     },
     goldPage(){
       const list=T.gold.filter(id=>!this.luck[id]), cards=[];
-      while(cards.length<2)cards.push({id:list.splice(this.drawLuck.int(list.length),1)[0],kind:'gold'});
+      while(cards.length<2 && list.length)cards.push({id:list.splice(this.drawLuck.int(list.length),1)[0],kind:'gold'});
+      if(!cards.length){this.goldPending=0;this.advance();return;}
       this.phase='levelup';this.offer={id:++this.offers,cards,gold:true};
     },
     blueOffer(){
@@ -22,6 +23,7 @@
       this.luck[c.id]=true;
       const w=this.has(c.id);
       if(w)w.lv=Math.min(5,w.lv+1);
+      if(c.id==='feast')for(const q of this.weapons)q.lv=Math.min(5,q.lv+1);
       if(c.kind==='gold')this.goldPending--;
       this.advance();return true;
     },
@@ -34,6 +36,13 @@
       const {x,y}=this.p;
       for(const e of this.around(x,y,r).slice())if(!this.hurtFoe(e,n,false,'lamp'))this.push(e,e.x-x,e.y-y,r);
       this.ev('burst',{x,y,r,small:true});
+    },
+    /* A full ring gives a chest, and by itself one of the nine cards that only work with lamps */
+    ringGift(){
+      const left=T.ring.filter(id=>!this.luck[id]),id=left[this.drawLuck.int(left.length)];
+      this.dropChest(this.p,false);
+      if(!id)return;
+      this.luck[id]=true;this.ev('ringcard',{id});
     },
     ringLuck(n){
       if(this.luck.joy && this.rings%2===0)this.lampNext=this.tick+T.fast;

@@ -11,47 +11,53 @@
   PN.mix3 = (more, file) => { for (const k in Object.getOwnPropertyDescriptors(more)) if (k in PN.Sim3.prototype) throw new Error(file + ' would replace ' + k); Object.defineProperties(PN.Sim3.prototype, Object.getOwnPropertyDescriptors(more)); };
 
   PN.Sim3 = class {
-    /* opt: seed, main (weapon id), owned: the weapons that may turn up as helpers, talents: levels bought for good, who: the character, map, mask,
-       mode: 'std' or 'endless', view: half of what the screen shows, tutor: the very first set of lamps has no clock */
+    /* opt: seed, main (weapon id), owned: the weapons that may turn up, room: how many she may hold, stars: { weapon: 0 to 5 },
+       drill: how many of the twelve steps of practice, talents: the smith's own, who: the character, pet: { id, lv }, map, mask,
+       mode: 'std' or 'endless', view: half of what the screen shows, tutor: the first lamps of all stand twice as long, ease: a gentler night after two lost ones */
     constructor(opt) {
       opt = opt || {}; this.who = D.HEROES[opt.who] ? opt.who : (D.WEAPONS[opt.main] || {}).hero || 'girl'; this.kin = D.HEROES[this.who]; this.gifts = PN.tree3.carried(opt.talents, this.who); this.owned = opt.owned || null; this.seed = opt.seed || 1; this.rng = PN.makeRng(this.seed); this.rngDraw = PN.makeRng(this.seed * 31 + 7); this.rngLamp = PN.makeRng(this.seed * 17 + 3); this.runId = opt.runId || 'seed-' + this.seed;
       this.mode = opt.mode || 'std'; this.mask = D.MASKS[opt.mask] ? opt.mask : 'red'; this.street = new PN.Street3(opt.map); this.map = this.street.id; this.view = Object.assign({}, opt.view || D.VIEW); this.tutor = !!opt.tutor;
       /* tier: how loud the street is, fate: today's stick, boon: a blessing and its price. All three are only numbers, see keep.js. novice: a first street, not yet cleared */
+      this.drill = opt.drill || 0; this.stars = opt.stars || {}; this.room = opt.room || D.HOLD.most; this.turn = null; this.ease = !!opt.ease;
       this.tier = opt.tier || 0; this.fate = opt.fate || null; this.fateDate = opt.fateDate || ''; this.boon = opt.boon || null; this.novice = !!opt.novice; this.mods = PN.mods3(this); this.still = { x: 0, y: 0, t: 0 };
-      const hp = Math.round((D.PLAYER.hp + (this.kin.hp || 0) + this.gift('peach') + (D.MASKS[this.mask].hp || 0)) * this.mods.hp), [sx, sy] = this.street.map.start; this.phase = 'play'; this.t = 0; this.tick = 0; this.events = []; this.later = [];
+      const hp = Math.round((D.PLAYER.hp + (this.kin.hp || 0) + this.trained('hp1') + this.trained('hp2') + (D.MASKS[this.mask].hp || 0)) * this.mods.hp), [sx, sy] = this.street.map.start; this.phase = 'play'; this.t = 0; this.tick = 0; this.events = []; this.later = [];
       this.p = { x: sx, y: sy, vx: 0, vy: 0, hp, max: hp, inv: 0, face: 1, ax: 0, ay: -1, moving: false };
-      this.input = { x: 0, y: 0 }; this.aim = { x: 0, y: -1 }; this.active = { dash: 1, cannon: 1, vortex: 1, ult: 1 }; this.prizes = 0; this.startLuck(); this.initToys();this.initKin();this.noToys=!!opt.noToys;
-      this.weapons = []; this.passives = {}; this.level = 1; this.xp = 0; this.restUntil = 0; this.offer = null; this.offers = 0; this.again = D.DRAW.again + this.gift('redraw'); this.bans = D.DRAW.bans; this.banned = {};
+      this.input = { x: 0, y: 0 }; this.aim = { x: 0, y: -1 }; this.active = { dash: 1, cannon: 1, vortex: 1, ult: 1 }; this.startLuck(); this.initToys();this.initKin();this.chests = []; this.opened = 0; this.crowdAcc = 0;this.noToys=!!opt.noToys;
+      this.weapons = []; this.passives = {}; this.level = 1; this.xp = 0; this.restUntil = 0; this.offer = null; this.offers = 0; this.again = D.DRAW.again; this.openCards = this.trained('card') ? 1 : 0; this.bans = D.DRAW.bans; this.banned = {};
       this.foes = []; this.ids = 0; this.head = new Int32Array(COLS * COLS); this.next = new Int32Array(4096); this.found = [];
       this.sweeps = []; this.discs = []; this.lamps = []; this.links = []; this.gusts = []; this.patches = [];   // see arms.js
       this.pools = []; this.rains = []; this.anvils = []; this.trees = []; this.scoops = []; this.blow = this.charging = null; this.blooms = this.run = this.runT = this.bestRun = 0;   // see smith.js
       this.shots = []; this.bombs = []; this.bags = []; this.hazards = []; this.whirl = null; this.spare = { foes: [], shots: [] };
-      this.cd = { dash: 0, cannon: 0, vortex: 0 }; this.dashing = null; this.energy = 0;
+      this.cd = { dash: 0, cannon: 0, vortex: 0 }; this.dashing = null; this.energy = 0; this.spareDash = this.trained('dash2') ? 1 : 0; this.spareT = 0;
       this.kills = 0; this.bagN = 0; this.score = 0; this.coins = 0; this.streak = 0; this.streakT = 0; this.bestStreak = 0; this.elites = 0; this.dashes = 0; this.dealt = {}; this.took = {}; this.sent = 0; this.skipped = 0; this.firstUp = 0; this.evolvedAt = 0;
       this.king = null; this.giant = null; this.kingDown = false; this.kings = 0; this.kingAt = 0; this.giants = 0;
-      this.fields=[];this.embers = []; this.shockReady=0; this.linkKills=0; this.signals={}; this.linkRays=[]; this.trails=[]; this.lampSet = null; this.lampId = 0; this.lampNext = D.LAMP.first * 60; this.lampSafe = 0; this.lampAgain = false; this.met = {}; this.felled = {}; this.fall = null; this.rings = 0; this.bestCatch = 0; this.caught = 0; this.noLamps = !!(opt.noLamps || opt.empty);
+      this.fields=[];this.embers = []; this.shockReady=0; this.linkKills=0; this.signals={}; this.linkRays=[]; this.trails=[]; this.lampSet = null; this.lampId = 0; this.lampNext = D.LAMP.at[0] * 60; this.lampSafe = 0; this.met = {}; this.felled = {}; this.fall = null; this.rings = 0; this.bestCatch = 0; this.caught = 0; this.noLamps = !!(opt.noLamps || opt.empty);
       this.wave = 0; this.waves = 0; this.spots = { at: -1, list: [] }; this.free = !!opt.empty; [this.cx, this.cy] = PN.camera3(this.p.x, this.p.y, this.view);   // empty: a yard for tests
-      this.gain(this.kin.main || opt.main || 'fire', true); if (this.perk('bees')) this.gain('bee'); if (!this.free) this.nextWave(); this.rebuild();
+      this.gain(this.kin.main || opt.main || 'fire', true); this.main.lv = this.trained('lv3') ? 3 : this.trained('lv2') ? 2 : 1; this.startTwo(); this.energy = this.trained('half') ? this.ultCost / 2 : 0; this.initPet(opt.pet); if (!this.free) this.nextWave(); this.rebuild();
     }
     ev(t, o) { if (this.events.length < 600) { o = o || {}; o.t = t; this.events.push(o); } }
     get main() { return this.weapons[0]; }
     pass(id) { return (this.passives[id] || 0) * D.PASSIVES[id].each; }
-    get wide() { return (1 + this.pass('knot') + this.gift('bless')) * this.mods.wide; }
-    get wait() { return Math.max(D.MIN_WAIT, (1 - this.pass('glass') - this.gift('quick') - this.gift('tempo')) * this.mods.wait); }
-    get speed() { return (this.tick<this.fastUntil?D.TOY.mult:1)*D.PLAYER.speed * (1 + this.pass('wheel') + this.gift('pace') + (this.kin.speed || 0) + (D.MASKS[this.mask].speed || 0)) * this.mods.speed; }
-    /* The four keys: what the giants' prizes have made of them */
+    /* How far everything reaches. `turn` is the weapon at work this moment: its first star widens only that one. */
+    get wide() { return (1 + this.pass('knot') + (this.luck.broad ? D.LUCK.broad : 0)) * this.mods.wide * (this.turn && this.turn.stars ? D.STAR.reach : 1); }
+    get wait() { return Math.max(D.MIN_WAIT, (1 - this.pass('glass') - this.gift('tempo') - (this.luck.swift ? D.LUCK.swift : 0)) * this.mods.wait); }
+    get speed() { return (this.tick<this.fastUntil?D.TOY.mult:1)*D.PLAYER.speed * (1 + this.pass('wheel') + (this.kin.speed || 0) + (D.MASKS[this.mask].speed || 0)) * this.mods.speed; }
+    /* The four moves: what the giants' chests have made of them */
     act(id) { return (this.active[id] - 1) * D.ACTIVE[id].each; }
     get dashLen() { return D.DASH.len + this.act('dash'); }
-    get cannonDmg() { return (D.CANNON.dmg + this.act('cannon')) * (1 + this.gift('gun')); }
-    get whirlR() { return D.VORTEX.r + this.act('vortex'); }
+    get cannonDmg() { return D.CANNON.dmg + this.act('cannon'); }
+    get whirlR() { return (D.VORTEX.r + this.act('vortex')) * (1 + this.trained('whirl')); }
     get ultCost() { return D.ULT.cost + this.act('ult'); }
     get cannonWait() { return D.CANNON.cd * this.wait; }
-    gainEnergy(n) { this.energy = Math.min(this.ultCost, this.energy + n * this.mods.energy); }
+    /* How many ultimates she can keep ready */
+    get ultRoom() { return this.trained('ult2') ? 2 : 1; }
+    spendUlt() { this.energy = this.ultRoom > 1 ? Math.max(0, this.energy - this.ultCost) : 0; }
+    gainEnergy(n) { this.energy = Math.min(this.ultCost * this.ultRoom, this.energy + n * this.mods.energy); }
     /* How much harder the street and the endless waves make them */
     get tough() { return this.mods.foeHp * this.street.map.hp * (this.wave > 7 ? Math.pow(D.ENDLESS.hp, this.wave - 7) : 1); }
-    get dashWait() { return (D.DASH.cd - this.gift('dash')) * this.mods.dash; }
-    get guard() { return Math.min(D.MAX_GUARD, this.pass('bell') + this.gift('guard') + (this.main.branch === 'A' && this.inLamp() ? D.LANTERN.guard : 0)); }
-    get crit() { return D.CRIT.rate + this.pass('luck') + this.gift('crit') + this.mods.crit; }
+    get dashWait() { return D.DASH.cd * this.mods.dash; }
+    get guard() { return Math.min(D.MAX_GUARD, this.pass('bell') + (this.main.branch === 'A' && this.inLamp() ? D.LANTERN.guard : 0)); }
+    get crit() { return D.CRIT.rate + this.pass('luck') + this.mods.crit; }
     get reach() { return D.BAG.r + this.pass('cat'); }
 
     /* ---- the crowd ---- */
@@ -80,7 +86,7 @@
 
     spawn(type, x, y, o) {
       const T = D.FOES[type], e = this.spare.foes.pop() || {}; const hp = Math.round(D.foeHp(clamp(this.wave, 1, 7)) * T.hp * this.tough);
-      Object.assign(e, { id: ++this.ids, type, x, y, r: T.r, hp, max: hp, kx: 0, ky: 0, burn: 0, burnAt: 0, burnD: 0, burnBy: '', slow: 0, slowBy: 1, nextTrail:0, nextHeat:0, coinRing:-1, windRing:-1, variant:null, target:null, rest:0, land:null, blow:0, rootUntil: 0, sealRing: -1, seals: 0, patched: -9, balled: -9, rained: -9, bitten: -9, touched: -9, hurt: -9, roped: 0, dead: false, gone: false, kind: '', part: 1, way: null, wayAt: 0, born: this.t, march: 0, mx: 0, my: 0, off: 0, still: false }, o); this.foes.push(e); this.met[e.kind || e.type] = 1; return e;
+      Object.assign(e, { id: ++this.ids, type, x, y, r: T.r, hp, max: hp, kx: 0, ky: 0, burn: 0, burnAt: 0, burnD: 0, burnBy: '', slow: 0, slowBy: 1, nextTrail:0, nextHeat:0, coinRing:-1, windRing:-1, variant:null, chest:false, run:null, puff:0, rest:0, land:null, rootUntil: 0, sealRing: -1, seals: 0, patched: -9, balled: -9, rained: -9, bitten: -9, touched: -9, hurt: -9, roped: 0, dead: false, gone: false, kind: '', part: 1, way: null, wayAt: 0, born: this.t, march: 0, mx: 0, my: 0, off: 0, still: false }, o); this.foes.push(e); this.met[e.kind || e.type] = 1; return e;
     }
 
     /* ---- waves ---- a minute each, by the clock and never by what is left */
@@ -88,7 +94,7 @@
     get kingWave() { return this.wave === 7 || (this.wave > 7 && (this.wave - 7) % D.ENDLESS.king === 0); }
     get pace() { return this.wave > 7 ? Math.pow(D.ENDLESS.speed, this.wave - 7) : 1; }
     nextWave() {
-      if (this.wave) this.waves = this.wave; this.wave++; this.waveT = 0; this.acc = 0; this.quota = 0; this.quickAcc = 0; this.gave = false; if (this.wave > 1 && this.gift('mend')) this.heal(this.gift('mend')); this.ev('wave', { n: this.wave, name: this.plan.name }); if (this.kingWave && !this.king) { if (this.giant) this.giant.age = D.GIANTS.stay; this.callKing(); }
+      if (this.wave) this.waves = this.wave; this.wave++; this.waveT = 0; this.acc = 0; this.quota = 0; this.quickAcc = 0; this.gave = false; this.chestN = 0; this.ev('wave', { n: this.wave, name: this.plan.name }); if (this.kingWave && !this.king) { if (this.giant) this.giant.age = D.GIANTS.stay; this.callKing(); if (this.rule >= 5) this.after(6, () => { if (this.king && !this.giant) this.callGiant(['lion', 'drum', 'wind'][this.rng.int(3)]); }); }
     }
     /* A place just outside the picture. side: -1 or 1 along the long way, `up`: along the short way */
     offscreen(side, up) {
@@ -121,7 +127,14 @@
     }
     stepWaves(dt) {
       if (this.free) return; if (this.waveT >= D.WAVE_T - 1e-9 && (this.wave < 7 || this.mode === 'endless')) this.nextWave(); const w = this.plan; this.waveT += dt; if (w.giant && !this.gave && this.waveT >= D.WAVE_T / 2) { this.gave = true; this.callGiant(w.giant); }
-      if (this.wave === 7 && this.t >= D.KING.late) return; this.acc += w.rate * w.herd * this.mods.herd * dt; while (this.acc >= 1 - 1e-9) { this.acc--; this.enter(); }
+      if (this.wave === 7 && this.t >= D.KING.late) return; this.acc += w.rate * w.herd * this.mods.herd * dt; while (this.acc >= 1 - 1e-9) { this.acc--; this.enter(); } this.stepCrowd(dt);
+    }
+    /* The tide: never fewer than the wave's least, as fast as its rate allows. And the two beasts with a chest. */
+    stepCrowd(dt) {
+      const T = D.CROWD, i = this.wave <= 7 ? this.wave - 1 : Math.min(5, (this.wave - 8) % 6 + 2), C = D.CHEST;
+      if (!this.kingWave && this.chestN < C.at.length && this.waveT >= C.at[this.chestN]) { this.chestN++; const [x, y] = this.place(this.quota), e = this.spawn('elite', x, y); e.hp = e.max = Math.round(e.max * C.hp); e.chest = true; }
+      if (this.alive >= Math.min(D.MAX_FOES, T.least[i] * this.mods.herd)) { this.crowdAcc = 0; return; }
+      this.crowdAcc += T.rate[i] * dt; while (this.crowdAcc >= 1) { this.crowdAcc--; const e = this.enter(); if (e) e.part *= T.part; }
     }
 
     stepFoes(dt) {
@@ -160,36 +173,34 @@
     hurtFoe(e, dmg, direct, by, exact, link=false) {
       if (e.dead) return false;
       if (by==='coin' && !link && this.tight && this.inRing(this.tight.pts,e)) e.coinRing=this.tight.id;
-      if (!exact && (e.type === 'king' || e.type === 'giant')) dmg *= 1 + this.gift('king'); if (!exact) dmg *= this.mods.power; let big = false; if (direct && this.rng() < this.crit) { dmg *= D.CRIT.times + this.gift('heavy'); big = true; }
+      if (!exact) dmg *= this.mods.power * (by === 'ult' ? this.mods.ult : 1); let big = false; if (direct && this.rng() < this.crit) { dmg *= D.CRIT.times; big = true; }
       dmg = Math.max(1, Math.round(dmg)); if (this.roped(e, by) && dmg >= e.hp) { dmg = e.hp - 1; if (dmg <= 0) return false; } this.dealt[by] = (this.dealt[by] || 0) + Math.min(dmg, e.hp); e.hp -= dmg;
-      if(e.variant==='blow' && e.target){
-        e.blow=0;e.rest=this.tick+60;
-        this.push(e,e.x-e.target.x,e.y-e.target.y,45);e.target=null;
-      } if (direct) e.hurt = this.t; this.ev('hit', { x: e.x, y: e.y - e.r, n: dmg, big, soft: !direct, by, link });
-      if (e.hp > 0) return false; this.kill(e, by); if (big && this.perk('bloom')) this.bloom(e); return true;
+      if (direct) e.hurt = this.t; this.ev('hit', { x: e.x, y: e.y - e.r, n: dmg, big, soft: !direct, by, link });
+      if (e.hp > 0) return false; this.kill(e, by); return true;
     }
     kill(e, by) {
-      const T = D.FOES[e.type]; e.dead = true; this.breakClump(e,by); this.felled[e.kind || e.type] = 1; if (e.type !== 'king') this.kills++; if (e.type === 'giant') { this.giant = null; this.giants++; this.prizes++; if(this.giants<=2)this.goldPending++; this.hazards = this.hazards.filter((h) => h.owner !== e); } this.score += T.score; this.streak++; this.streakT = D.STREAK; if (D.MILESTONES.includes(this.streak)) this.ev('streak', { n: this.streak }); this.bestStreak = Math.max(this.bestStreak, this.streak); if (e.type === 'elite') this.elites++;
+      const T = D.FOES[e.type]; e.dead = true; this.breakClump(e,by); this.felled[e.kind || e.type] = 1; if (e.type !== 'king') this.kills++; if (e.type === 'giant') { this.giant = null; this.giants++; this.dropChest(e, true); if(this.giants<=2)this.goldPending++; this.hazards = this.hazards.filter((h) => h.owner !== e); } this.score += T.score; this.streak++; this.streakT = D.STREAK; if (D.MILESTONES.includes(this.streak)) this.ev('streak', { n: this.streak }); this.bestStreak = Math.max(this.bestStreak, this.streak); if (e.type === 'elite') this.elites++; if (e.chest) this.dropChest(e, false);
       this.gainEnergy(T.energy * e.part); this.xp += T.xp * e.part * D.GAIN * this.mods.xp; this.ev('kill', { x: e.x, y: e.y, r: e.r, type: e.type, kind: e.kind, id: e.id, by }); if (e === this.king) { this.fellKing(e); return; }
       const luck = this.pass('envelope'); if (luck && this.rng() < luck * e.part) this.heal(2);
-      if ((this.bagN += e.part) >= D.BAG.every - 1e-6 && (this.bagN -= D.BAG.every, true)) this.bags.push({ x: clamp(e.x, -D.YARD.w, D.YARD.w), y: clamp(e.y, -D.YARD.h, D.YARD.h), t: 0, n: D.BAG.coins * (1 + this.pass('wealth') + this.gift('root')) * this.mods.coin });
+      if ((this.bagN += e.part) >= D.BAG.every - 1e-6 && (this.bagN -= D.BAG.every, true)) this.bags.push({ x: clamp(e.x, -D.YARD.w, D.YARD.w), y: clamp(e.y, -D.YARD.h, D.YARD.h), t: 0, n: D.BAG.coins * (1 + this.pass('wealth')) * this.mods.coin });
     }
     heal(n) { const p = this.p, was = p.hp; p.hp = Math.min(p.max, p.hp + n); if (p.hp > was) this.ev('heal', { n: p.hp - was }); return n - (p.hp - was); }
     /* how: which of a giant's or the king's moves it was, when it was one */
     hurt(n, by, how) {
-      const p = this.p; if (p.inv > 0 || this.phase !== 'play' || this.safe) return false; n = Math.max(1, Math.round(n * (1 - this.guard) * this.mods.hurt * (this.novice && this.wave <= D.NOVICE.waves ? D.NOVICE.hurt : 1))); p.hp = Math.max(0, p.hp - n); p.inv = D.PLAYER.inv; this.took[by] = (this.took[by] || 0) + n; if (p.hp <= 0) { this.killer = by; this.fall = { by, how: how || 'touch', crowd: this.around(p.x, p.y, 48).length, still: this.pressed > 0.25, wave: this.wave }; } this.ev('hurt', { n, x: p.x, y: p.y, by }); if (p.hp <= 0) this.standUp(); return true;
+      const p = this.p; if (p.inv > 0 || this.phase !== 'play' || this.safe || this.shelled()) return false; n = Math.max(1, Math.round(n * (1 - this.guard) * this.mods.hurt * (this.novice && this.wave <= D.NOVICE.waves ? D.NOVICE.hurt : 1))); p.hp = Math.max(0, p.hp - n); p.inv = D.PLAYER.inv; this.took[by] = (this.took[by] || 0) + n; if (p.hp <= 0) { this.killer = by; this.fall = { by, how: how || 'touch', crowd: this.around(p.x, p.y, 48).length, still: this.pressed > 0.25, wave: this.wave }; } this.ev('hurt', { n, x: p.x, y: p.y, by }); if (p.hp <= 0) this.standUp(); return true;
     }
 
     /* ---- weapons ---- one timer each. With nobody in sight a weapon waits, loaded. */
-    gain(id, main) { const w = { id, lv: 1, main: !!main, branch: null, fused: false, awake: false, n: 0, cd: 0, a: -Math.PI / 2, t: 0, orbs: [] }; this.weapons.push(w); return w; }
+    gain(id, main) { const w = { id, lv: 1, main: !!main, branch: null, fused: false, awake: false, n: 0, cd: 0, a: -Math.PI / 2, t: 0, orbs: [], stars: this.stars[id] || 0 }; w.more = (w.stars >= 2 ? 1 : 0) + (w.stars >= 4 ? 1 : 0); this.weapons.push(w); return w; }
     has(id) { return this.weapons.find((w) => w.id === id); }
-    power(w) { return w.main ? 1 + this.gift('power') : D.SUB.power * (1 + this.gift('helper')); }
+    /* Every weapon is as strong as the next. Only what the cards say about one of them, or about a full hand, changes that. */
+    power(w) { return (this.luck[w.id] ? D.LUCK.weapon : 1) * (this.luck.table ? 1 + D.LUCK.table * this.weapons.length : 1); }
     stepWeapons(dt) {
-      for (const w of this.weapons) { if (w.id === 'fire') { this.stepFire(w, dt); continue; } w.cd -= dt; if (w.cd <= 0) { if (this[w.id](w)) { w.cd += this.every(w); if(w.main && this.luck.pair && ++this.twins%3===0)this[w.id](w); } else w.cd = 0; } this.keep(w, dt); }
+      for (const w of this.weapons) { this.turn = w; if (w.id === 'fire') { this.stepFire(w, dt); continue; } w.cd -= dt; if (w.cd <= 0) { if (this[w.id](w)) { w.cd += this.every(w); if(w.main && this.luck.pair && ++this.twins%3===0)this[w.id](w); } else w.cd = 0; } this.keep(w, dt); } this.turn = null;
       this.stepShots(dt); this.stepBombs(dt); this.stepArms(dt); if (this.who === 'smith') this.stepSmith(dt);
     }
     stepFire(w, dt) {
-      const T = D.FIRE, k = w.lv - 1, n = T.n[k]+(w.main && this.luck.pair?1:0), p = this.p, r = T.r * this.wide; w.t += dt; w.a += TAU / (T.turn[k] * this.wait) * dt;
+      const T = D.FIRE, k = w.lv - 1, n = T.n[k]+(w.main && this.luck.pair?1:0)+w.more, p = this.p, r = T.r * this.wide; w.t += dt; w.a += TAU / (T.turn[k] * this.wait) * dt;
       const R = (w.lv >= 5 ? PN.lerp(T.R[k], T.far, 0.5 - 0.5 * Math.cos(w.t / T.swing * TAU)) : T.R[k]) * this.wide; w.orbs.length = n;
       for (let i = 0; i < n; i++) {
         const a = w.a + i / n * TAU, o = w.orbs[i] || (w.orbs[i] = {}); o.a = a; o.R = R; o.x = p.x + Math.cos(a) * R; o.y = p.y + Math.sin(a) * R; const list = this.around(o.x, o.y, r);
@@ -202,7 +213,7 @@
     /* seen: a list shared by one volley, so that it never strikes the same beast twice */
     shoot(kind, x, y, a, speed, life, dmg, pierce, r, by, seen) { const s = this.spare.shots.pop() || {}; s.seen = seen || []; s.id = ++this.ids; s.kind = kind; s.x = s.x0 = x; s.y = s.y0 = y; s.a = a; s.vx = Math.cos(a) * speed; s.vy = Math.sin(a) * speed; s.life = life; s.t = 0; s.dmg = dmg; s.pierce = pierce; s.r = r; s.by = by; s.link=false; s.split = 0; s.gain = 0; s.met = 0; s.out = false; this.shots.push(s); return s; }
     charm(w) {
-      const T = D.CHARM, k = w.lv - 1, p = this.p, reach = T.speed * T.life, e = (w.branch === 'A' && this.nearest(reach, 'elite')) || this.nearest(reach); if (!e) return false; const n = (w.branch === 'B' ? T.rain : T.n[k]) + this.pass('pouch'), a = Math.atan2(e.y - p.y, e.x - p.x); this.aim.x = Math.cos(a); this.aim.y = Math.sin(a); const seen = w.branch === 'A' ? null : [];
+      const T = D.CHARM, k = w.lv - 1, p = this.p, reach = T.speed * T.life, e = (w.branch === 'A' && this.nearest(reach, 'elite')) || this.nearest(reach); if (!e) return false; const n = (w.branch === 'B' ? T.rain : T.n[k]) + this.pass('pouch') + w.more, a = Math.atan2(e.y - p.y, e.x - p.x); this.aim.x = Math.cos(a); this.aim.y = Math.sin(a); const seen = w.branch === 'A' ? null : [];
       for (let i = 0; i < n; i++) { const o = i - (n - 1) / 2; let x = p.x, y = p.y, b = a + o * T.fan; if (w.branch === 'B') b = a + i / n * TAU; else if (w.branch === 'A') { x -= Math.sin(a) * o * 13; y += Math.cos(a) * o * 13; b = Math.atan2(e.y - y, e.x - x); }
         const s = this.shoot('charm', x, y, b, T.speed, T.life, T.dmg * this.power(w), T.pierce[k] + this.pass('seal'), T.r * this.wide, 'charm', seen); if (w.lv >= 5) s.split = T.split * this.power(w); if (w.fused) s.gain = T.gain; }
       this.ev('charm', { x: p.x, y: p.y, a, n }); return true;
@@ -221,7 +232,7 @@
       let n = 0; for (const s of this.shots) if (s.out) this.spare.shots.push(s); else this.shots[n++] = s; this.shots.length = n;
     }
     cracker(w) {
-      const T = D.CRACKER, k = w.lv - 1, p = this.p, list = this.packed(T.range); if (!list.length) return false; const big = w.branch === 'B', n = (big ? 1 : T.n[k]) + this.pass('pouch'), took = [];
+      const T = D.CRACKER, k = w.lv - 1, p = this.p, list = this.packed(T.range); if (!list.length) return false; const big = w.branch === 'B', n = (big ? 1 : T.n[k]) + this.pass('pouch') + w.more, took = [];
       for (let i = 0; i < n; i++) { const c = list.find((q) => took.every((o) => Math.hypot(o.x - q.x, o.y - q.y) > 88)) || list[i % list.length]; took.push(c); this.bombs.push({ x0: p.x, y0: p.y, x: c.x, y: c.y, t: 0, wait: T.delay[k], r: (big ? T.big.r : T.r) * this.wide, dmg: (big ? T.big.dmg : T.dmg) * this.power(w), k: this.power(w), lv: w.lv, chance: w.branch === 'A' ? T.chanceA : T.chance, big, mini: w.fused && i === 0 }); }
       this.aim.x = took[0].x - p.x; this.aim.y = took[0].y - p.y; const l = Math.hypot(this.aim.x, this.aim.y) || 1; this.aim.x /= l; this.aim.y /= l; this.ev('toss', { n }); return true;
     }
@@ -241,18 +252,19 @@
       this.bombs = this.bombs.filter((b) => !b.out);
     }
 
-    /* ---- the four moves ---- each returns whether it went off; only then does it cost anything */
-    can(id) { if (this.phase !== 'play') return false; return id === 'ult' ? this.energy >= this.ultCost - 1e-6 : this.cd[id] <= 0 && !(id === 'dash' && this.dashing); }
+    /* ---- the four moves ---- each returns whether it went off; only then does it cost anything. The cannon and the whirl need nobody: */
+    stepHands() { const A = D.AUTO, p = this.p, near = (T) => this.around(p.x, p.y, T.r).length >= T.n; if (this.free) return; if (this.can('cannon') && near(A.cannon)) this.cannon(); if (this.can('vortex') && near(A.vortex)) this.vortex(); }
+    can(id) { if (this.phase !== 'play') return false; return id === 'ult' ? this.energy >= this.ultCost - 1e-6 : id === 'dash' ? !this.dashing && (this.cd.dash <= 0 || this.spareDash > 0) : this.cd[id] <= 0; }
     dash() {
       if (!this.can('dash')) return false; const p = this.p, i = this.input, l = Math.hypot(i.x, i.y); if (l > 0.08) { p.ax = i.x / l; p.ay = i.y / l; }
       const to = { x: clamp(p.x + p.ax * this.dashLen, -D.YARD.w, D.YARD.w), y: clamp(p.y + p.ay * this.dashLen, -D.YARD.h, D.YARD.h) }, S = this.street;
       if (!S.open) for (let n = this.dashLen; n > 0 && !S.clear(p.x, p.y, to.x, to.y, D.PLAYER.r - 0.5); n -= 5) { to.x = clamp(p.x + p.ax * n, -D.YARD.w, D.YARD.w); to.y = clamp(p.y + p.ay * n, -D.YARD.h, D.YARD.h); } const x = to.x, y = to.y;
-      this.dashing = { x0: p.x, y0: p.y, x, y, t: 0 }; p.inv = Math.max(p.inv, D.DASH.inv); this.cd.dash = this.dashWait; this.dashes++; if (this.perk('trail')) this.trail(p.x, p.y, x, y); if (this.who === 'smith') this.charge(); this.ev(this.who === 'smith' ? 'charge' : 'dash', { x: p.x, y: p.y, x1: x, y1: y }); return true;
+      this.dashing = { x0: p.x, y0: p.y, x, y, t: 0 }; p.inv = Math.max(p.inv, D.DASH.inv); if (this.spareDash > 0) { this.spareDash--; this.spareT = this.dashWait; } else this.cd.dash = this.dashWait; this.dashes++; if (this.who === 'smith') this.charge(); this.ev(this.who === 'smith' ? 'charge' : 'dash', { x: p.x, y: p.y, x1: x, y1: y }); return true;
     }
     /* a: direction she drags to, or nothing for the nearest one */
     cannon(a) {
       if (!this.can('cannon')) return false; if (a === undefined || a === null) { const e = this.nearest(500); if (!e) return false; a = Math.atan2(e.y - this.p.y, e.x - this.p.x); }
-      this.cd.cannon = this.cannonWait; this.fireCannon(a, 1); if (this.perk('twin')) this.after(D.PERK.twin.wait, () => this.fireCannon(a, D.PERK.twin.k)); return true;
+      this.cd.cannon = this.cannonWait; this.fireCannon(a, 1); if (this.trained('twin')) this.after(D.PERK.twin.wait, () => this.fireCannon(a, D.PERK.twin.k)); return true;
     }
     fireCannon(a, k) {
       if (this.who === 'smith') { this.splash(a, k); return; } const p = this.p, T = D.CANNON, c = Math.cos(a), s = Math.sin(a), w = T.w / 2, dmg = this.cannonDmg * k; this.aim.x = c; this.aim.y = s; this.ev('cannon', { x: p.x, y: p.y, a });
@@ -265,36 +277,35 @@
       [x, y] = [clamp(x, -D.YARD.w, D.YARD.w), clamp(y, -D.YARD.h, D.YARD.h)]; if (this.who === 'smith') return this.anvil(x, y); this.whirl = { x, y, r: this.whirlR, t: 0 }; this.cd.vortex = this.netWait(x,y); this.ev('vortex', { x, y }); return true;
     }
     ult() {
-      if (!this.can('ult')) return false; if (this.who === 'smith') return this.iron(); if (this.main.awake) return this.wakened(); const p = this.p, T = D.ULT, list = this.around(p.x, p.y, T.r).slice(); if (!list.length) return false; this.energy = 0; this.ev('ult', { x: p.x, y: p.y, r: T.r, id: this.main.id });
+      if (!this.can('ult')) return false; if (this.who === 'smith') return this.iron(); if (this.main.awake) return this.wakened(); const p = this.p, T = D.ULT, list = this.around(p.x, p.y, T.r).slice(); if (!list.length) return false; this.spendUlt(); this.ev('ult', { x: p.x, y: p.y, r: T.r, id: this.main.id });
       for (const e of list) if (!this.hurtFoe(e, T.dmg, true, 'ult')) this.push(e, e.x - p.x, e.y - p.y, T.push); return true;
     }
 
     /* ---- levels ---- the night stands still while a card is chosen */
-    /* What comes next, in the order that never changes: a giant's prize, levels, evolve, fuse, wake */
+    /* What comes next, in the order that never changes: a giant's gold card, the card she sets out with, levels, evolve, fuse, wake */
     advance() {
       const m = this.main; this.offer = null; this.phase = 'play'; this.restUntil = this.t + D.BREATH; if (this.calm) return;
-      if (this.goldPending && this.goldPending>this.prizes) return this.goldPage();
-      if (this.prizes > 0) { const keys = Object.keys(this.active).filter((k) => this.active[k] < D.ACTIVE.max); this.prizes--; if (keys.length) { this.phase = 'prize'; this.offer = { id: ++this.offers, keys }; this.ev('prize'); return; } this.coins += D.FILL.cash.n; this.advance(); return; }
+      if (this.goldPending) return this.goldPage();
+      if (this.openCards) { this.openCards--; this.phase = 'levelup'; this.deal(); this.offer.start = true; this.ev('levelup', { n: this.level }); return; }
       if (this.xp >= D.need(this.level) - 1e-6) { this.levelUp(); return; }
       if (m.lv >= 5 && this.level >= this.evolveAt && !m.branch) { this.phase = 'branch'; this.offer = { id: ++this.offers }; this.ev('evolve'); return; }
       if (this.canFuse && !m.later) { this.openFusion(); return; }
       if (m.fused && !m.awake && this.level >= this.wakeAt) { m.awake = true; this.ev('awake', { id: m.id }); }
     }
-    /* A giant is down: one key gets a level. The ultimate keeps the share of energy it had. */
-    prize(key, token) { if (this.phase !== 'prize' || token !== this.offer.id || !this.offer.keys.includes(key)) return false; const share = this.energy / this.ultCost; this.active[key]++; if (key === 'ult') this.energy = share * this.ultCost; this.ev('picked', { id: key, kind: 'active', lv: this.active[key] }); this.advance(); return true; }
     get canFuse() { const m = this.main; return !!m.branch && !m.fused && (this.passives[D.WEAPONS[m.id].recipe] || 0) >= 1; }
-    get waiting() { const m = this.main; return this.prizes > 0 || this.xp >= D.need(this.level) - 1e-6 || (m.lv >= 5 && this.level >= this.evolveAt && !m.branch) || (this.canFuse && !m.later) || (m.fused && !m.awake && this.level >= this.wakeAt); }
+    get waiting() { const m = this.main; return this.goldPending > 0 || this.openCards > 0 || this.xp >= D.need(this.level) - 1e-6 || (m.lv >= 5 && this.level >= this.evolveAt && !m.branch) || (this.canFuse && !m.later) || (m.fused && !m.awake && this.level >= this.wakeAt); }
     evolve(k, token) { if (this.phase !== 'branch' || token !== this.offer.id || (k !== 'A' && k !== 'B')) return false; this.main.branch = k; this.main.n = 0; this.evolvedAt = this.t; this.ev('picked', { id: this.main.id, kind: 'branch', k }); this.advance(); return true; }
     openFusion() { if (!this.canFuse || this.phase !== 'play') return false; this.phase = 'fusion'; this.offer = { id: ++this.offers }; return true; }
     /* The old attack is replaced, not joined: one weapon, one timer, and the wait already served still counts */
     fuse(yes, token) { if (this.phase !== 'fusion' || token !== this.offer.id) return false; const m = this.main; if (yes) { this.weapons[0] = Object.assign({}, m, { fused: true, beat: Math.floor(m.t / D.FIRE.swing) }); this.ev('fused', { id: m.id }); } else m.later = true; this.advance(); return true; }
-    /* All five passives held and none of them the recipe: one is given up for it */
+    /* All six passives held and none of them the recipe: one is given up for it */
     swap(out, token) {
       if (this.phase !== 'swap' || token !== this.offer.id || !this.passives[out]) return false; const p = this.p; if (out === 'peach') { p.max -= D.PASSIVES.peach.each * this.passives.peach; p.hp = Math.min(p.hp, p.max); }
       delete this.passives[out]; const id = D.WEAPONS[this.main.id].recipe; this.passives[id] = D.STEP; if (id === 'peach') { const n = D.PASSIVES.peach.each * D.STEP; p.max += n; p.hp += n; } this.ev('picked', { id, kind: 'passive', lv: D.STEP }); this.advance(); return true;
     }
     unswap(token) { if (this.phase !== 'swap' || token !== this.offer.id) return false; this.phase = 'levelup'; return true; }
-    get slots() { return D.SLOTS.filter((l) => this.level >= l).length + (this.perk('bees') ? 1 : 0); }
+    /* Room for further weapons at her level */
+    get slots() { return Math.min(this.room - 1, D.SLOTS.filter((l) => this.level >= l).length); }
     get subs() { return this.weapons.length - 1; }
     levelUp() { this.xp -= D.need(this.level); this.level++; if (!this.firstUp) this.firstUp = this.t; this.phase = 'levelup'; this.deal(); if(!this.helperCard())this.blueOffer(); if(this.luck.rise)this.luckBlast(D.LUCK.up,D.LUCK.damage); this.ev('levelup', { n: this.level }); }
     deal() { this.offer = { id: ++this.offers, level: this.level, cards: this.draw([], 3) }; }
@@ -303,7 +314,7 @@
     pool(skip) {
       const no = (k) => this.banned[k] || skip.includes(k), m = this.main, o = { main: [], sub: [], passive: [] }, kinds = Object.keys(this.passives).length, card = (kind, id, was, top) => ({ kind, id, was, lv: Math.min(top, was + D.STEP) });
       if (m.lv < 5 && !no(m.id)) o.main.push(card('main', m.id, m.lv, 5));
-      if (this.level >= D.SLOTS[0]) { for (let i = 1; i < this.weapons.length; i++) { const w = this.weapons[i]; if (w.lv < 5 && !no(w.id)) o.sub.push(card('sub', w.id, w.lv, 5)); } if (this.subs < this.slots) for (const id in D.WEAPONS) if ((D.WEAPONS[id].hero || 'girl') === this.who && (!this.owned || this.owned.includes(id) || D.WEAPONS[id].sub) && !this.has(id) && !no(id)) o.sub.push(card('sub', id, 0, 5)); }
+      if (this.level >= D.SLOTS[0]) { for (let i = 1; i < this.weapons.length; i++) { const w = this.weapons[i]; if (w.lv < 5 && !no(w.id)) o.sub.push(card('sub', w.id, w.lv, 5)); } if (this.subs < this.slots) for (const id in D.WEAPONS) if ((D.WEAPONS[id].hero || 'girl') === this.who && (!this.owned || this.owned.includes(id) || D.WEAPONS[id].hero) && !this.has(id) && !no(id)) o.sub.push(card('sub', id, 0, 5)); }
       for (const id in D.PASSIVES) { const lv = this.passives[id] || 0; if (lv < D.PASSIVE_MAX && (lv || kinds < D.PASSIVE_SLOTS) && this.fits(id) && !no(id)) o.passive.push(card('passive', id, lv, D.PASSIVE_MAX)); }
       return o;
     }
@@ -312,6 +323,8 @@
       // Promises first: her own weapon early on, a helper for an empty slot, the last empty slot for the missing half of her pair
       let P = this.pool(skip); if (room() && this.level <= D.EARLY && P.main.length) add(P.main[0]);
       if (room() && this.level >= D.SLOTS[0] && this.subs < this.slots && !cards.some((c) => c.kind === 'sub' && !c.was)) { const f = this.pool(skip).sub.filter((c) => !c.was); if (f.length) add(any(f)); }
+      // The missing half of whichever weapon is nearly full comes up every other time
+      if (room() && this.level > D.EARLY && Object.keys(this.passives).length < D.PASSIVE_SLOTS && this.rngDraw() < D.DRAW.half) { const w = this.weapons.filter((w) => !w.fused && w.lv >= 3 && !this.passives[PN.recipe3(w.id)] && !skip.includes(PN.recipe3(w.id)) && !this.banned[PN.recipe3(w.id)]).sort((a, b) => b.lv - a.lv)[0]; if (w) add({ kind: 'passive', id: PN.recipe3(w.id), was: 0, lv: D.STEP }); }
       const recipe = D.WEAPONS[this.main.id].recipe; if (room() && Object.keys(this.passives).length === D.PASSIVE_SLOTS - 1 && !this.passives[recipe] && !skip.includes(recipe)) add({ kind: 'passive', id: recipe, was: 0, lv: D.STEP });
       if (room() && Object.keys(this.passives).length >= D.PASSIVE_SLOTS && !this.passives[recipe] && !skip.includes(recipe)) add({ kind: 'swap', id: recipe, was: 0, lv: D.STEP });
       while (room()) {
@@ -328,7 +341,7 @@
       this.ev('picked', { id: c.id, kind: c.kind, lv: c.lv }); this.advance(); return true;
     }
     redraw(token) { if (this.offer?.gold || this.phase !== 'levelup' || this.again <= 0 || (token !== undefined && token !== this.offer.id)) return false; this.again--; this.deal(); return true; }
-    canBan(c) { return !['blue','gold','evolution'].includes(c.kind) && this.bans > 0 && c.kind !== 'main' && c.kind !== 'swap' && c.kind !== 'fill' && c.id !== D.WEAPONS[this.main.id].recipe; }
+    canBan(c) { return !['blue','gold','evolution'].includes(c.kind) && this.bans > 0 && c.kind !== 'main' && c.kind !== 'swap' && c.kind !== 'fill' && !this.weapons.some((w) => PN.recipe3(w.id) === c.id); }
     ban(i, token) {
       const o = this.offer; if (this.phase !== 'levelup' || !o || (token !== undefined && token !== o.id)) return false; const c = o.cards[i]; if (!c || !this.canBan(c)) return false; this.bans--; this.banned[c.id] = 1;
       const kept = o.cards.filter((q) => q !== c), all = this.draw(kept, 3), fresh = all.find((q) => !kept.includes(q)); kept.splice(i, 0, fresh); this.offer = { id: ++this.offers, level: o.level, cards: kept }; return true;
@@ -336,7 +349,7 @@
 
     /* 自動升級: her own weapon, the recipe, weapons she holds, passives, then whatever is there. Branches are never picked for her. */
     autoPick() {
-      if (this.phase !== 'levelup' || this.offer.gold) return false; const o = this.offer.cards, recipe = D.WEAPONS[this.main.id].recipe, rank = (c) => (c.kind==='evolution' ? -2 : c.kind==='blue' ? (this.has(c.id)?-1:3.5) : c.kind === 'main' ? 0 : c.id === recipe && c.kind !== 'swap' ? 1 : c.kind === 'sub' && c.was ? 2 : c.kind === 'sub' ? 3 : c.kind === 'passive' ? 4 : c.kind === 'swap' ? 6 : 5); let b = 0; for (let i = 1; i < o.length; i++) if (rank(o[i]) < rank(o[b])) b = i; return this.choose(b, this.offer.id);
+      if (this.phase !== 'levelup' || this.offer.gold) return false; const o = this.offer.cards, recipe = D.WEAPONS[this.main.id].recipe, half = this.weapons.map((w) => PN.recipe3(w.id)), rank = (c) => (c.kind==='evolution' ? -2 : c.kind==='blue' ? (this.has(c.id)?-1:3.5) : c.kind === 'main' ? 0 : c.id === recipe && c.kind !== 'swap' ? 1 : c.kind === 'sub' && !c.was ? 1.5 : half.includes(c.id) && !this.passives[c.id] ? 1.8 : c.kind === 'sub' ? 2 : c.kind === 'passive' ? 4 : c.kind === 'swap' ? 6 : 5); let b = 0; for (let i = 1; i < o.length; i++) if (rank(o[i]) < rank(o[b])) b = i; return this.choose(b, this.offer.id);
     }
 
     /* How hard the crowd leans on her for staying in one place, 0 to 1. Stepping out of the small circle lifts it at once. */
@@ -353,8 +366,8 @@
       const l = Math.hypot(i.x, i.y), k = l > 1 ? 1 / l : 1; p.moving = l > 0.08; if (p.moving) { p.ax = i.x / l; p.ay = i.y / l; if (Math.abs(p.ax) > 0.2) p.face = p.ax < 0 ? -1 : 1; }
       if (this.dashing) { const d = this.dashing; d.t = Math.min(1, d.t + dt / D.DASH.time); p.x = PN.lerp(d.x0, d.x, d.t); p.y = PN.lerp(d.y0, d.y, d.t); if (d.t >= 1) this.dashing = null; } else if (p.moving) { p.x = clamp(p.x + i.x * k * this.speed * dt, -D.YARD.w, D.YARD.w); p.y = clamp(p.y + i.y * k * this.speed * dt, -D.YARD.h, D.YARD.h); this.street.keep(p, D.PLAYER.r); }
       p.vx = (p.x - x0) / dt; p.vy = (p.y - y0) / dt; this.stepStood(dt);
-      [this.cx, this.cy] = PN.camera3(p.x, p.y, this.view); p.inv = Math.max(0, p.inv - dt); for (const c in this.cd) this.cd[c] = Math.max(0, this.cd[c] - dt); this.gainEnergy(D.ULT.idle * dt); if ((this.streakT -= dt) <= 0) this.streak = 0;
-      this.sweep(); this.stepWaves(dt); this.rebuild(); this.stepToys(); this.stepLinks(); this.stepLamps(x0, y0, p.x, p.y); if (this.later.length) { const now = this.later.filter((q) => q.at <= this.t); if (now.length) { this.later = this.later.filter((q) => q.at > this.t); for (const q of now) q.run(); } } this.stepWeapons(dt); if (this.whirl && (this.whirl.t += dt) >= D.VORTEX.time) this.whirl = null; this.stepFoes(dt); this.stepHazards(dt);
+      [this.cx, this.cy] = PN.camera3(p.x, p.y, this.view); p.inv = Math.max(0, p.inv - dt); for (const c in this.cd) this.cd[c] = Math.max(0, this.cd[c] - dt); if (this.trained('dash2') && !this.spareDash && this.cd.dash <= 0 && (this.spareT -= dt) <= 0) this.spareDash = 1; this.gainEnergy(D.ULT.idle * dt); if ((this.streakT -= dt) <= 0) this.streak = 0;
+      this.sweep(); this.stepWaves(dt); this.rebuild(); this.stepToys(); this.stepLinks(); this.stepLamps(x0, y0, p.x, p.y); if (this.later.length) { const now = this.later.filter((q) => q.at <= this.t); if (now.length) { this.later = this.later.filter((q) => q.at > this.t); for (const q of now) q.run(); } } this.stepWeapons(dt); this.stepHands(); this.stepPet(dt); this.stepChests(dt); if (this.whirl && (this.whirl.t += dt) >= D.VORTEX.time) this.whirl = null; this.stepFoes(dt); this.stepHazards(dt);
       for (const b of this.bags) { b.t += dt; if (b.t > D.BAG.life || (b.t > 0.35 && Math.hypot(b.x - p.x, b.y - p.y) < this.reach)) { b.out = true; this.coins += b.n; this.ev('coin', { x: b.x, y: b.y, n: Math.round(b.n) }); } } this.bags = this.bags.filter((b) => !b.out);
       // Losing comes before winning, and both before a level
       if (p.hp <= 0) this.end('lost'); else if (!this.free && this.kingDown && this.mode !== 'endless') this.end('won'); else if (!this.calm && this.t >= this.restUntil && this.waiting) this.advance();

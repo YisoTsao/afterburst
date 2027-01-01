@@ -72,7 +72,7 @@
     anvil(x, y) { this.anvils.push({ x, y, r: this.whirlR, t: 0, wait: D.ANVIL.wait, down: false }); this.cd.vortex = this.netWait(x,y); this.ev('anvil', { x, y, r: this.whirlR }); return true; },
     charge() { this.charging = { seen: new Set(), x: this.p.x, y: this.p.y, a: Math.atan2(this.p.ay, this.p.ax) }; },
     iron() {
-      const p = this.p, awake = this.main.awake, T = D.IRON, A = D.AWAKE.hammer, near = this.nearest(awake ? 600 : T.r + 20); if (!near) return false; this.energy = 0; this.ev('iron', { x: p.x, y: p.y, r: awake ? A.R + A.r : T.r, awake });
+      const p = this.p, awake = this.main.awake, T = D.IRON, A = D.AWAKE.hammer, near = this.nearest(awake ? 600 : T.r + 20); if (!near) return false; this.spendUlt(); this.ev('iron', { x: p.x, y: p.y, r: awake ? A.R + A.r : T.r, awake });
       if (awake) { for (let i = 0; i <= A.n; i++) { const a = i / A.n * TAU - Math.PI / 2, d = i < A.n ? A.R : 0; this.trees.push({ x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d, r: A.r, t: -i * A.gap, wait: A.wait }); } } else for (const e of this.around(p.x, p.y, T.r).slice()) if (!this.hurtFoe(e, T.dmg, true, 'ult')) this.push(e, e.x - p.x, e.y - p.y, T.push);
       this.temper(p.x, p.y, 700); return true;
     },

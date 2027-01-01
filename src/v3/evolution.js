@@ -3,20 +3,24 @@
   const P=globalThis.PN,D=P.D3,T=D.EVO;
   P.recipe3=id=>T.recipes[id]||D.WEAPONS[id]?.recipe;
   P.mix3({
+    // Every weapon evolves: full, and with its recipe in hand. The one she set out with first takes a branch and has its own page.
     helperCard(){
-      if(this.helper)return false;
-      const w=this.weapons.find(w=>!w.main && w.lv>=5 && this.passives[P.recipe3(w.id)]);
+      const w=this.weapons.find(w=>!w.main && this.ripe(w));
       if(!w)return false;
       this.offer.cards[2]={kind:'evolution',id:w.id,lv:w.lv};return true;
     },
     evolveHelper(id){
       const w=this.has(id);
-      if(!w||w.main||this.helper||w.lv<5||!this.passives[P.recipe3(id)])return false;
-      this.helper=id; w.evolved=w.fused=true; w.beat=Math.floor(w.t/D.FIRE.swing);
-      this.ev('helper',{id});this.advance();return true;
+      if(!w||w.main||!this.ripe(w))return false;
+      this.evolveNow(w);this.advance();return true;
+    },
+    evolveNow(w){
+      w.lv=5;w.fused=true;w.beat=Math.floor(w.t/D.FIRE.swing);
+      if(w.main)this.ev('fused',{id:w.id});
+      else{w.evolved=true;this.ev('helper',{id:w.id});}
     },
     fusedHit(s,e){
-      if(s.kind==='bee' && this.helper==='bee'){
+      if(s.kind==='bee' && this.has('bee')?.evolved){
         for(const delta of [-0.45,0.45]){
           const star=this.shoot('frag',s.x,s.y,s.a+delta,T.speed,0.36,T.star*this.power(this.has('bee')),0,4,'bee');
           star.seen.push(e.id);

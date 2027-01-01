@@ -47,7 +47,7 @@
       const g=this.tight, w=this.has('cracker');
       if (!g || !w || !PN.within3(g.pts,b.x,b.y)) return false;
       const list=g.cache ||= [];
-      if (list.length >= (w.main ? (this.luck.cracker?PN.D3.LUCK.boost.cracker:T.cache) : T.cacheSub)) return false;
+      if (list.length >= (this.luck.cracker?PN.D3.LUCK.boost.cracker:T.cache)) return false;
       list.push(b); b.held=g; b.t=b.wait;
       this.signalLink('cracker',g); return true;
     },
@@ -123,7 +123,7 @@
     payback(g,r,inn) {
       const w=this.has('coin');
       if(!w)return;
-      let left=w.main?(this.luck.coin?PN.D3.LUCK.boost.coin:T.coins):T.smallCoins;
+      let left=this.luck.coin?PN.D3.LUCK.boost.coin:T.coins;
       const outside=this.foes.filter(e=>!e.dead&&!this.inRing(g.pts,e));
       for(const from of inn) {
         if(!left || from.coinRing!==g.id) continue;
