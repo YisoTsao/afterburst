@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const PN = require('./v3load.js'), P = PN.profile3;
 
-test('38 book pages render locked and unlocked in both languages', t => {
+test('42 book pages render locked and unlocked in both languages', t => {
   const lang = PN.lang, ui = PN.ui3, doc = globalThis.document;
   t.after(() => { PN.lang = lang; PN.ui3 = ui; globalThis.document = doc; });
   const nodes = {};
@@ -11,7 +11,7 @@ test('38 book pages render locked and unlocked in both languages', t => {
   require('../src/v3/more.js');
   PN.ui3.photo = () => '';
   const leaves = P.book();
-  assert.equal(leaves.length, 38);
+  assert.equal(leaves.length, 42);
   for (const language of ['zh', 'en']) {
     PN.lang = language;
     for (const on of [true, false]) {
@@ -20,18 +20,19 @@ test('38 book pages render locked and unlocked in both languages', t => {
       for (const {part, id} of leaves) {
         PN.ui3.leaf = part + id;
         PN.ui3.book(profile);
-        const page = PN.w3('book')[part === 'fused' ? 'f_' + id : id];
-        const copy = on ? page.say : page.how;
+        const page = PN.w3('book')[part === 'fused' ? 'f_' + id : id], pet = part === 'pets' && PN.D3.PETS[id];
+        const copy = pet ? (on ? pet.say : /<p>([^<]+)<\/p>/.exec(nodes['#v3 .tale'].innerHTML)?.[1]) : on ? page.say : page.how;
         assert.ok(copy && nodes['#v3 .tale'].innerHTML.includes('<p>' + copy + '</p>'), id);
       }
     }
   }
 });
 
-test('old profiles retain one-hand play and new preferences survive migration', () => {
-  const old = { ...P.data, settings: { onehand: true } };
+test('the settings of before go on, the one-hand switch is gone with the aiming it was for, and new ones survive', () => {
+  const old = { ...P.data, settings: { onehand: true, calm: true } };
   const next = P.migrate(old);
-  assert.equal(next.settings.onehand, true);
+  assert.ok(!('onehand' in next.settings));
+  assert.equal(next.settings.calm, true);
   assert.equal(next.settings.leftHand, false);
   assert.equal(next.settings.shake, true);
   Object.assign(next.settings, { leftHand: true, shake: false });

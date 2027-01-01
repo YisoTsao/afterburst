@@ -12,7 +12,7 @@
     /* ---- coins ---- each flies from beast to beast, never the same one twice */
     coin(w) {
       const T = D.COIN, k = w.lv - 1, p = this.p, elite = w.branch === 'A', list = []; for (const e of this.foes) if (!e.dead && this.seen(e)) { const d = this.gap(e); if (d < T.range) list.push([d - (elite && this.strong(e) ? 1e4 : 0), e]); } if (!list.length) return false;
-      list.sort((a, b) => a[0] - b[0] || a[1].id - b[1].id); const n = T.n[k] + this.pass('pouch') + (w.branch === 'B' ? T.moreB : 0), dmg = (elite ? T.dmgA : T.dmg) * this.power(w); this.aimAt(list[0][1].x, list[0][1].y);
+      list.sort((a, b) => a[0] - b[0] || a[1].id - b[1].id); const n = T.n[k] + this.pass('pouch') + (w.branch === 'B' ? T.moreB : 0) + w.more, dmg = (elite ? T.dmgA : T.dmg) * this.power(w); this.aimAt(list[0][1].x, list[0][1].y);
       for (let i = 0; i < n; i++) { const e = list[i % list.length][1]; this.discs.push({ x: p.x, y: p.y, e, id: e.id, tx: e.x, ty: e.y, hops: T.hops[k], hit: 0, seen: [], dmg, gain: w.lv >= 4 ? T.gain : 0, back: w.lv >= 5 ? T.back * (w.fused ? 2 : 1) * this.power(w) : 0, elite, home: false, t: 0, wait: i * 0.05 }); }
       this.ev('coins', { n }); return true;
     },
@@ -38,14 +38,15 @@
       if(w.lv>=3)this.swordLight(a+Math.PI,w.branch==='B'?Math.PI:T.arc,reach);
       this.wedge(p.x, p.y, a, T.arc, reach, (q) => this.hurtFoe(q, T.dmg * (w.branch === 'A' ? T.timesA : 1) * pw, true, 'sword')); this.ev('slash', { x: p.x, y: p.y, a, arc: T.arc, r: reach, big: w.branch === 'A' });
       if (w.lv >= 3) { const arc = w.branch === 'B' ? Math.PI : T.arc; this.wedge(p.x, p.y, a + Math.PI, arc, reach, (q) => this.hurtFoe(q, T.back * pw, true, 'sword')); this.ev('slash', { x: p.x, y: p.y, a: a + Math.PI, arc, r: reach, back: true }); }
+      for (let i = 0; i < w.more; i++) this.shoot('sword', p.x, p.y, a + (w.more > 1 ? i - 0.5 : 0) * D.STAR.fan, T.speed, T.life, D.STAR.wave * pw, T.pierce, 7 * this.wide, 'sword');
       if (w.lv >= 5 && ++w.n % 3 === 0) { const pierce = T.pierce + this.pass('seal'); if (w.fused) for (let i = 0; i < 6; i++) this.shoot('sword', p.x, p.y, a + (i - 2.5) * T.fan, T.speed, T.life, T.six * pw, pierce, 7 * this.wide, 'sword'); else this.shoot('wave', p.x, p.y, a, T.speed, T.life, T.wave * pw, pierce, T.waveR * this.wide, 'sword'); }
       return true;
     },
 
     /* ---- lanterns ---- */
     lantern(w) {
-      const T = D.LANTERN, k = w.lv - 1, p = this.p; if (!this.nearest(500)) return false; const mine = this.lamps.filter((l) => l.w === w.id); if (mine.length >= T.max[k]) mine[0].out = true; this.lamps = this.lamps.filter((l) => !l.out);
-      this.lamps.push({ w: w.id, x: p.x, y: p.y, r: T.r[k] * this.wide, t: 0, life: T.life[k] }); w.tk = Math.min(w.tk || 0, 0.05); this.ev('lamp', { x: p.x, y: p.y }); return true;
+      const T = D.LANTERN, k = w.lv - 1, p = this.p; if (!this.nearest(500)) return false; const mine = this.lamps.filter((l) => l.w === w.id); if (mine.length >= T.max[k] + w.more) mine[0].out = true; this.lamps = this.lamps.filter((l) => !l.out);
+      this.lamps.push({ w: w.id, x: p.x, y: p.y, r: T.r[k] * this.wide, t: 0, life: T.life[k] + w.more * D.STAR.stay }); w.tk = Math.min(w.tk || 0, 0.05); this.ev('lamp', { x: p.x, y: p.y }); return true;
     },
     inLamp() { return this.main.id === 'lantern' && this.lamps.some((l) => Math.hypot(l.x - this.p.x, l.y - this.p.y) < l.r); },
     /* What a weapon does between its attacks. It never attacks on a timer of its own. */
@@ -67,7 +68,9 @@
       const a = this.aimAt(c.x, c.y), len = T.len + (w.branch === 'A' ? T.more : 0), from = Math.max(0, d(c) - len / 2), pw = this.power(w) * this.lore;
       const ember=this.embers.find(r=>r.until>this.tick);
       if(ember)this.signalLink('dragon',ember);
-      this.travel({ kind: 'dragon', fiery:!!ember, x: p.x + Math.cos(a) * from, y: p.y + Math.sin(a) * from, a, len, w: T.w[k] * this.wide, dmg: T.dmg * pw, back: w.lv >= 3 ? T.back * pw : 0, time: T.time * len / T.len, burn: w.fused ? T.burn * this.power(w) : 0, by: 'dragon', gold: w.fused }); this.ev('dragon', { x: p.x, y: p.y, a }); return true;
+      // Each further dragon heads for the next fullest place that is not the same way
+      const ways = [a]; for (const q of spots) { if (ways.length > w.more) break; const b = Math.atan2(q.y - p.y, q.x - p.x); if (ways.every((o) => Math.abs(turn(o - b)) > 0.5)) ways.push(b); } while (ways.length <= w.more) ways.push(a + ways.length * 2.1);
+      for (const a of ways) this.travel({ kind: 'dragon', fiery:!!ember, x: p.x + Math.cos(a) * from, y: p.y + Math.sin(a) * from, a, len, w: T.w[k] * this.wide, dmg: T.dmg * pw, back: w.lv >= 3 ? T.back * pw : 0, time: T.time * len / T.len, burn: w.fused ? T.burn * this.power(w) : 0, by: 'dragon', gold: w.fused }); this.ev('dragon', { x: p.x, y: p.y, a }); return true;
     },
     stepSweeps(dt) {
       for (const s of this.sweeps) {
@@ -84,13 +87,13 @@
       const T = D.FAN, k = w.lv - 1, p = this.p, reach = T.reach[k] * this.wide, arc = T.arc[k], pw = this.power(w), near = this.around(p.x, p.y, reach).slice(); if (!near.length) return false; let best = -1, a = 0;
       for (let i = 0; i < 16; i++) { const q = i / 16 * TAU; let n = 0; for (const e of near) if (Math.abs(turn(Math.atan2(e.y - p.y, e.x - p.x) - q)) < arc / 2) n++; if (n > best) { best = n; a = q; } } this.aim.x = Math.cos(a); this.aim.y = Math.sin(a); const mx = p.x + this.aim.x * reach * 0.6, my = p.y + this.aim.y * reach * 0.6;
       this.wedge(p.x, p.y, a, arc, reach, (e) => { if (this.hurtFoe(e, T.dmg * pw, true, 'fan') || this.fanLink(e)) return; if (w.branch === 'B') { const d = Math.hypot(mx - e.x, my - e.y); this.push(e, mx - e.x, my - e.y, Math.min(d, T.push)); } else this.push(e, e.x - p.x, e.y - p.y, T.push * (w.branch === 'A' ? 2 : 1)); }); this.ev('gust', { x: p.x, y: p.y, a, arc, r: reach, back: w.branch === 'B' });
-      if (w.lv >= 4) this.shoot('blade', p.x, p.y, a, 300, 1, T.blade * pw, 3, 10 * this.wide, 'fan'); if (w.lv >= 5 && ++w.n % 3 === 0) this.gusts.push({ x: mx, y: my, t: 0, tk: 0, life: w.fused ? T.gust.long : T.gust.life, r: T.gust.r * this.wide, dps: T.gust.dps * pw }); return true;
+      const blades = (w.lv >= 4 ? 1 : 0) + w.more; for (let i = 0; i < blades; i++) this.shoot('blade', p.x, p.y, a + (i - (blades - 1) / 2) * D.STAR.fan, 300, 1, T.blade * pw, 3, 10 * this.wide, 'fan'); if (w.lv >= 5 && ++w.n % 3 === 0) this.gusts.push({ x: mx, y: my, t: 0, tk: 0, life: w.fused ? T.gust.long : T.gust.life, r: T.gust.r * this.wide, dps: T.gust.dps * pw }); return true;
     },
 
-    /* ---- string rockets ---- a volley of 45 degrees towards the fullest place. Only ever a helper. */
+    /* ---- string rockets ---- a volley of 45 degrees towards the fullest place */
     bee(w) {
-      const T = D.BEE, k = w.lv - 1, p = this.p, c = this.packed(T.range)[0]; if (!c) return false; const a = Math.atan2(c.y - p.y, c.x - p.x), n = T.n[k], seen = [];
-      for (let i = 0; i < n; i++) this.shoot('bee', p.x, p.y, a + (n > 1 ? i / (n - 1) - 0.5 : 0) * T.arc, T.speed, T.life, T.dmg[k], T.pierce[k], T.r * this.wide, 'bee', seen); this.ev('bees', { x: p.x, y: p.y, a, n }); return true;
+      const T = D.BEE, k = w.lv - 1, p = this.p, c = this.packed(T.range)[0]; if (!c) return false; const a = Math.atan2(c.y - p.y, c.x - p.x), n = T.n[k] + w.more * D.STAR.more.bee, pw = this.power(w), seen = [];
+      for (let i = 0; i < n; i++) this.shoot('bee', p.x, p.y, a + (n > 1 ? i / (n - 1) - 0.5 : 0) * T.arc, T.speed, T.life, T.dmg[k] * pw, T.pierce[k], T.r * this.wide, 'bee', seen); this.ev('bees', { x: p.x, y: p.y, a, n }); return true;
     },
 
     stepArms(dt) {
@@ -112,7 +115,7 @@
       else if (id === 'sword') { const q = this.nearest(600, 'elite') || e, z = this.rng() * TAU; for (let i = 0; i < T.n; i++) { const d = i ? T.spread * Math.sqrt(i / T.n) : 0, x = q.x + Math.cos(z + i * 2.4) * d, y = q.y + Math.sin(z + i * 2.4) * d; this.bombs.push({ kind: 'drop', x0: x, y0: y - 240, x, y, t: -i * T.gap, wait: 0.25, r: T.r, dmg: T.dmg, by: 'ult' }); } }
       else if (id === 'lantern') for (const q of this.foes.slice()) { if (q.dead) continue; this.slow(q, T.slow, T.time); hit(q, T.dmg); }
       else this.wedge(p.x, p.y, a, Math.PI, T.reach, (q) => { if (!hit(q, T.dmg)) this.push(q, q.x - p.x, q.y - p.y, T.push); });
-      this.energy = 0; this.ev('ult', { x: p.x, y: p.y, r: T.reach || T.r || 200, id, a, awake: true }); return true;
+      this.spendUlt(); this.ev('ult', { x: p.x, y: p.y, r: T.reach || T.r || 200, id, a, awake: true }); return true;
     },
     /* Whatever falls from above lands here: one round place, one blow */
     land(b) { this.ev('burst', { x: b.x, y: b.y, r: b.r, small: b.kind === 'mini' || b.kind === 'drop', kind: b.kind }); for (const e of this.around(b.x, b.y, b.r).slice().sort((a, c) => a.id - c.id)) this.hurtFoe(e, b.dmg, true, b.by); }

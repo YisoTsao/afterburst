@@ -11,8 +11,12 @@ for(const id of Object.keys(PN.STR3.zh.luck))test('luck '+id,()=>{
  if(s.has(id))assert.equal(s.has(id).lv,2);
  assert.equal(s.choose(0,token),false);
 });
-test('real giant gives a manual gold choice before normal XP',()=>{
- const s=make();s.callGiant('lion');s.hurtFoe(s.giant,99999,false,'test');s.advance();
- s.prize('dash',s.offer.id);assert.equal(s.offer.gold,true);assert.equal(s.offer.cards.length,2);
+test('a giant leaves a big chest, and the first two a choice of luck',()=>{
+ const s=make();s.callGiant('lion');s.hurtFoe(s.giant,99999,false,'test');assert.equal(s.chests.length,1);assert.ok(s.chests[0].big);s.advance();
+ assert.equal(s.offer.gold,true);assert.equal(s.offer.cards.length,2);
  s.choose(0);assert.equal(s.level,2);
+});
+test('a full ring pays a chest and one card of its own by itself, each card once',()=>{
+ const s=make(),had=new Set();for(let i=0;i<PN.D3.LUCK.ring.length+2;i++){s.ringGift();for(const e of s.events)if(e.t==='ringcard'){assert.ok(!had.has(e.id));had.add(e.id);}s.events.length=0;}
+ assert.equal(had.size,PN.D3.LUCK.ring.length);assert.equal(s.chests.length,PN.D3.LUCK.ring.length+2);assert.equal(s.phase,'play');
 });

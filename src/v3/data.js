@@ -16,6 +16,14 @@
      and the crowd leans on her no harder than `rest` when she stands still */
   D.NOVICE = { map: 'temple', waves: 2, hurt: 0.5, rest: 0.4 };
   D.MAX_FOES = 750;
+  /* The tide. least: how many stand on the street in each wave at the very least; whoever clears faster is sent more, up to `rate` a second.
+     part: what a beast sent this way is worth, so that a fast hand gets a fuller street and not a card every few seconds. */
+  D.CROWD = { least: [110, 200, 300, 420, 540, 650, 500], rate: [14, 26, 40, 55, 70, 80, 40], part: 0.35 };
+  /* The two moves that go off by themselves: how many beasts have to stand within how far of her */
+  D.AUTO = { cannon: { n: 5, r: 120 }, vortex: { n: 9, r: 160 } };
+  /* Chests. at: when in a wave a beast carrying one walks in, hp: on top of an elite's. small, big (a giant's): how many things
+     she holds go up when it opens, `step` levels each. It opens by itself and never stops the night. */
+  D.CHEST = { at: [10, 28], hp: 2.5, small: 1, big: 2, wait: 0.5, speed: 520, coins: 25 };
   D.SPAWN = { far: 210, lane: 60, edge: 26 };
 
   D.FOES = {
@@ -37,7 +45,9 @@
   };
   D.KING = {
     hp: 6000, first: 1.6, walk: 26, run: 120, claws: { w: 48, len: 350, gap: 70, wait: 1, dmg: 20, rest: 2 }, slam: { r: 95, wait: 1.2, dmg: 25, rest: 3, far: 150 },
-    charge: { len: 250, w: 80, wait: 1.2, dmg: 20, run: 0.4, rest: 2, stun: 2 }, up: 5, upEvery: 20, upMost: 20
+    charge: { len: 250, w: 80, wait: 1.2, dmg: 20, run: 0.4, rest: 2 }, up: 5, upEvery: 20, upMost: 20,
+    /* One more for each street. temple: a hollow ring like the drum's. market: stalls that come down one after another. river: three roads of water. */
+    own: { temple: { r0: 84, r: 205, gap: 80 * Math.PI / 180, wait: 1.3, dmg: 18, rest: 2.4 }, market: { n: 5, r: 38, far: 110, beat: 0.28, wait: 1.1, dmg: 16, rest: 2.6 }, river: { n: 3, fan: 0.5, len: 300, w: 46, wait: 1.2, dmg: 16, rest: 2.4 } }
   };
 
   /* rate: how many a second for the whole minute. shape: how they come, see Sim3.place(). giant: who comes at its half */
@@ -60,11 +70,12 @@
   D.pace(5);
   D.ENDLESS = { hp: 1.12, speed: 1.05, top: 75, king: 3 };   // speed per wave: ours, the ceiling is the spec's
 
-  /* Three lamps, any order. side, area, walk: what a good triangle is. hold: how fast a small beast still walks inside the dashed ring. */
+  /* Three lamps, any order: a bonus that comes at set times and may be left alone. at: seconds into the night, again: in the endless run.
+     time: how long they stand. many: with that many beasts in the ring a chest falls. side, area, walk: what a good triangle is. hold: how fast a small beast still walks inside the dashed ring. */
   D.LAMP = {
-    r: 28, first: 5, time: 18, again: 16, retry: 6, side: [150, 330], area: 12000, walk: 1100, tries: 20, pick: 5, near: 60,
+    r: 28, at: [50, 115, 180], again: 65, time: 18, side: [150, 330], area: 12000, walk: 1100, tries: 20, pick: 5, near: 60,
     rope: 16, hold: 0.3, slow: 0.7, slowT: 1.5, slowEvery: 1, cut: { nian: 1, quick: 1, elite: 0.6, giant: 0.15, king: 0.08 },
-    xp: 20, energy: 15, many: 12, heal: 10, shield: 1.5, score: 20, late: 10, spark: 0.45, last: 5, anew: 1.5
+    xp: 20, energy: 15, many: 12, heal: 10, shield: 1.5, score: 20, spark: 0.45, last: 5
   };
 
   /* Three streets. solids: boxes nobody walks through (x, y: the middle; w, h: whole sizes). safe: open triangles checked beforehand. */
@@ -80,7 +91,7 @@
   D.MASKS = {
     red: { color: 'red' },
     blue: { need: 'temple', speed: 0.1, hp: -10, color: 'blue' },
-    gold: { need: 'market', xp: 10, time: -3, color: 'gold' }
+    gold: { need: 'market', chest: 1, speed: -0.08, color: 'gold' }
   };
 
   /* How often a night stops for a card. step: how many levels of a thing one card gives. With the spec's step of 1 a
@@ -88,36 +99,41 @@
      what she has by the time the king comes is the same. The first still comes about fifteen seconds in.
      BREATH: the least time to play between two stops; whatever comes due sooner waits and is asked together. */
   D.climb = (step) => {
-    const two = step > 1; D.STEP = step; D.BREATH = two ? 8 : 0; D.need = two ? (lv) => (lv < 2 ? 42 : 48 + 20 * lv) : (lv) => 40 + 6 * (lv - 1);
+    const two = step > 1; D.STEP = step; D.BREATH = two ? 12 : 0; D.need = two ? (lv) => 1.4 * (lv < 2 ? 42 : 48 + 20 * lv) : (lv) => 40 + 6 * (lv - 1);
     D.EVOLVE = two ? 6 : 10; D.WAKE = two ? 11 : 20;     // her level for a branch, and for the ultimate to wake
-    D.SLOTS = two ? [3, 8] : [5, 15]; D.EARLY = two ? 3 : 4;     // one more helper weapon at each; up to which level her own weapon is always offered
+    D.SLOTS = two ? [1, 4, 6, 8] : [5, 10, 15, 20]; D.EARLY = two ? 3 : 4;     // her level for each further weapon; up to which level her own weapon is always offered
   };
   D.climb(2);
 
-  /* The eight talismans she can be born with. lines[i] is what level i + 1 brings.
+  D.HOLD = { first: 3, most: 5 };        // how many weapons there is room for: on the first night, and once both further places are open
+
+  /* The eight talismans she can set out with. Whatever she picks up later is just as strong. lines[i] is what level i + 1 brings.
      branch: chosen once, at level 10 with a full weapon. fuse: once branched and holding its recipe. wake: from level 20 once fused. */
   D.WEAPONS = {
     fire: { recipe: 'wheel' },
     charm: { recipe: 'seal' },
     cracker: { recipe: 'pouch' },
-    coin: { recipe: 'wealth', need: ['kills', 500] },
-    sword: { recipe: 'luck', need: ['dashes', 20] },
-    lantern: { recipe: 'knot', need: ['wave', 4] },
-    dragon: { recipe: 'heart', need: ['king', 1] },
+    coin: { recipe: 'wealth' },
+    sword: { recipe: 'luck' },
+    lantern: { recipe: 'knot' },
+    dragon: { recipe: 'heart' },
     bee: { sub: true },
-    fan: { recipe: 'glass', need: ['elites', 30] }
+    fan: { recipe: 'glass' }
   };
-  D.FIRE = { n: [2, 3, 3, 3, 3], turn: [1.8, 1.8, 1.8, 1.2, 1.2], R: [74, 82, 82, 82, 82], far: 110, swing: 3, r: 12, dmg: [12, 16, 16, 16, 16], again: 0.4, burn: 5, burnT: 2, shove: 12, patch: { every: 0.4, life: 2, r: 22, dps: 12 }, pull: 20, pullR: 80 };
+  D.FIRE = { n: [2, 3, 3, 3, 3], turn: [1.8, 1.8, 1.8, 1.2, 1.2], R: [74, 82, 82, 82, 82], far: 110, swing: 3, r: 12, dmg: [13, 20, 20, 20, 20], again: 0.4, burn: 5, burnT: 2, shove: 12, patch: { every: 0.4, life: 2, r: 22, dps: 12 }, pull: 20, pullR: 80 };
   D.CHARM = { n: [1, 3, 3, 5, 5], every: 0.55, dmg: 18, fan: 12 * Math.PI / 180, pierce: [0, 0, 2, 2, 2], speed: 300, life: 1.4, split: 8, r: 5, rain: 8, gain: 0.08, most: 0.4 };
-  D.CRACKER = { n: [1, 2, 2, 2, 2], every: 1.3, range: 200, delay: [0.55, 0.55, 0.55, 0.3, 0.3], r: 48, dmg: 32, frags: 4, frag: 8, chance: 0.2, r2: 32, dmg2: 18, chanceA: 0.4, big: { r: 88, dmg: 100 }, mini: { n: 3, dmg: 16 } };
+  D.CRACKER = { n: [1, 2, 2, 2, 2], every: 1.3, range: 200, delay: [0.55, 0.55, 0.55, 0.3, 0.3], r: 48, dmg: 24, frags: 4, frag: 6, chance: 0.2, r2: 32, dmg2: 13, chanceA: 0.4, big: { r: 88, dmg: 100 }, mini: { n: 3, dmg: 13 } };
   D.COIN = { n: [1, 1, 2, 2, 2], hops: [2, 4, 4, 4, 4], every: 0.8, dmg: 16, near: 90, range: 300, speed: 420, gain: 0.1, most: 0.5, back: 10, r: 8, dmgA: 24, moreB: 2 };
-  D.SWORD = { every: [0.7, 0.7, 0.7, 0.5, 0.5], reach: [78, 98, 98, 98, 98], arc: 100 * Math.PI / 180, dmg: 28, back: 14, wave: 32, waveR: 16, speed: 420, life: 0.7, pierce: 3, timesA: 1.6, six: 18, fan: 0.21 };
+  D.SWORD = { every: [0.7, 0.7, 0.7, 0.5, 0.5], reach: [78, 98, 98, 98, 98], arc: 100 * Math.PI / 180, dmg: 38, back: 14, wave: 40, waveR: 16, speed: 420, life: 0.7, pierce: 3, timesA: 1.6, six: 24, fan: 0.21 };
   D.LANTERN = { every: 3, life: [6, 6, 6, 9, 9], max: [2, 2, 2, 3, 3], r: [60, 75, 75, 75, 75], tick: 0.6, dmg: 13, slow: 0.8, link: 180, linkW: 12, linkDps: 20, guard: 0.15, pull: 12 };
   D.DRAGON = { every: [1.5, 1.5, 1.5, 1.1, 1.1], w: [30, 42, 42, 42, 42], len: 200, more: 100, range: 300, dmg: 24, back: 12, time: 0.5, burn: 8, burnT: 3, orbit: { R: 55, r: 15, turn: 1.6, again: 0.5, dmg: 12 } };
-  D.BEE = { n: [3, 5, 5, 7, 7], dmg: [10, 10, 14, 14, 18], every: 1.4, arc: 45 * Math.PI / 180, pierce: [0, 0, 0, 0, 1], speed: 300, life: 1.4, r: 6, range: 420 };   // its damage is final: it is only ever a helper
+  D.BEE = { n: [3, 5, 5, 7, 7], dmg: [10, 10, 14, 14, 18], every: 1.4, arc: 45 * Math.PI / 180, pierce: [0, 0, 0, 0, 1], speed: 300, life: 1.4, r: 6, range: 420 };
   D.FAN = { every: 1, arc: [90, 120, 120, 120, 120].map((a) => a * Math.PI / 180), reach: [125, 125, 155, 155, 155], dmg: 20, push: 24, blade: 16, gust: { r: 40, life: 2, long: 3, dps: 20 } };
   D.AWAKE = { fire: { w: 160, len: 760, dmg: 220, time: 0.7 }, charm: { r: 150, dmg: 260, wait: 0.35 }, cracker: { n: 5, r: 70, dmg: 80, gap: 0.3 }, coin: { n: 8, len: 250, w: 36, dmg: 80, time: 0.9 }, sword: { n: 8, r: 42, dmg: 50, gap: 0.1, spread: 60 }, lantern: { dmg: 150, slow: 0.5, time: 2 }, dragon: { w: 120, len: 760, dmg: 170, time: 1.3 }, fan: { reach: 280, dmg: 240, push: 60 } };
-  D.SUB = { power: 0.7 };  // helper weapons are weaker; D.SLOTS says when there is room for one
+  /* Stars, bought for good: one wider reach, two and four one more at a time, three evolves a level sooner, five shines.
+     more: where one more would be too little. half: how strong the extra slash and gust are. */
+  D.STAR = { cost: [200, 400, 700, 1000, 1300], reach: 1.15, ripe: 4, more: { bee: 2 }, wave: 16, blade: 14, stay: 3, fan: 0.42 };
+  D.STARRED = ['fire', 'charm', 'cracker', 'coin', 'sword', 'lantern', 'dragon', 'bee', 'fan'];
 
   /* each: what one level gives. fits: main or helper weapons it works with; without it, any. */
   D.PASSIVES = {
@@ -134,16 +150,16 @@
     heart: { each: 0.15, unit: '%', fits: ['dragon'] },
     envelope: { each: 0.01, unit: '%' }
   };
-  D.PASSIVE_MAX = 3; D.PASSIVE_SLOTS = 5;
+  D.PASSIVE_MAX = 3; D.PASSIVE_SLOTS = 6;
   D.CRIT = { rate: 0.05, times: 1.5 }; D.MAX_GUARD = 0.5; D.MIN_WAIT = 0.6;
-  D.DRAW = { main: 35, sub: 25, passive: 40, again: 3, bans: 2 };
+  D.DRAW = { main: 35, sub: 25, passive: 40, half: 0.5, again: 3, bans: 2 };
   D.FILL = { heal: { n: 20 }, cash: { n: 30 }, energy: { n: 25 } };
 
   D.DASH = { cd: 3, len: 95, time: 0.16, inv: 0.25 };
   D.CANNON = { cd: 6, len: 220, w: 60, dmg: 60, push: 60 };
   D.VORTEX = { cd: 12, range: 160, r: 85, time: 2, pull: 55 };
   D.ULT = { cost: 100, idle: 2, r: 150, dmg: 120, push: 45 };
-  D.BAG = { every: 20, coins: 5, r: 60, life: 10 };
+  D.BAG = { every: 20, coins: 3.6, r: 60, life: 10 };
   D.ACTIVE = { max: 3, dash: { each: 12 }, vortex: { each: 10 }, cannon: { each: 15 }, ult: { each: -5 } };
   D.FIRST_THREE = ['fire', 'charm', 'cracker'];
   D.STREAK = 2; D.MILESTONES = [50, 100, 200, 300, 500, 800, 1200, 2000];
@@ -155,9 +171,9 @@
     // Timers in ticks. Damage is scaled by the equipped weapon at the point of impact.
     mobile: ['nian','quick','elite'], labelTicks:60, flashTicks:14,
     root:120, eliteRoot:60, maxSeals:4, sealBoost:0.05,
-    cache:8, cacheSub:5, gap:5, blast:1.3,
+    cache:8, gap:5, blast:1.3,
     slam:30, pull:50, shock:24, cool:120,
-    coins:12, smallCoins:8, coinHit:48, coinRange:160,
+    coins:12, coinHit:48, coinRange:160,
     bladeWidth:26, blade:48, shove:30, lightScale:1.4, lightGap:36, lightHit:20,
     halfTrail:22, trailTicks:120, dragonDps:14, wind:96, windBonus:0.3, rockets:4,
     heat:240, heatGap:18, heatHit:12, windRange:220, expand:40, windHit:30, poolGap:0.09,
@@ -169,8 +185,9 @@
     inks:{fire:[1,0.35,0.07],charm:[1,0.17,0.12],cracker:[1,0.66,0.1],coin:[1,0.83,0.34],sword:[1,0.7,0.86],lantern:[1,0.55,0.16],dragon:[1,0.92,0.31],fan:[0.3,1,0.84],hammer:[0.55,0.8,1]},
     icons:{fire:'bird',charm:'edict',cracker:'barrel',coin:'coin',sword:'sword',lantern:'lantern',dragon:'dragon',fan:'leaf'} };
   // Luck uses its own stream. All durations below are ticks except cooldown refund.
-  D.LUCK={blue:['rest','stride','net'],gold:['joy','stop','pair','guard','long','carp','late','rise'],
-    min:4,chance:0.25,heal:2,refund:5,guard:110,hit:30,fast:120,pause:60,cap:20,fish:10,extra:45,up:130,damage:60,
+  // blue, gold: on cards. ring: nine that only work with lamps; a good ring gives one of them by itself.
+  D.LUCK={blue:['swift','broad'],gold:['pair','rise','feast','table'],ring:['rest','stride','net','joy','stop','guard','long','carp','late'],
+    weapon:1.2,swift:0.08,broad:0.1,table:0.05,min:4,chance:0.25,heal:2,refund:5,guard:110,hit:30,fast:120,pause:60,cap:20,fish:10,extra:45,up:130,damage:60,
     boost:{fire:300,charm:1.5,cracker:12,coin:18,hammer:75,bee:6,dragon:180,chain:360,bellows:60}};
   // Helper evolutions and extra effects of completed recipes.
   D.EVO={recipes:{bee:'luck',chain:'wheel',bellows:'knot',ladle:'glass'},speed:240,star:8,range:90,bolt:14,bag:60,
@@ -179,8 +196,11 @@
   D.TOY={at:[4,16,28],boss:[8],min:140,far:300,away:70,touch:30,max:4,life:2100,tries:32,
     delay:0.35,gap:0.1,count:5,radius:50,spacing:30,meal:5,stock:20,table:34,stun:120,
     money:0.45,health:0.7,speed:0.9,coins:8,heal:8,boost:240,mult:1.25,xp:12};
-  // Kin reuse existing enemy slots. Warning, rest and blowing use simulation ticks.
-  D.KIN={jump:{r:9,hp:1.5,speed:40,hit:10},blow:{r:10,hp:3,speed:62},clump:{r:14,hp:4,speed:24},
-    jumpOdds:0.35,cap:6,near:50,far:170,radius:32,warn:42,rest:210,odds:0.5,time:120,range:25,extra:240,every:120};
-  D.REWARD = { clear: 150, king: 300 };
+  /* Kin take the place of plain and quick beasts. from: the level of a street they first walk on (D.TIERS), which is that level's new
+     rule. every: one in so many. cap: how many of them at once, busy: how many may be winding up. warn, rest: ticks.
+     jump: lands where she stood. blow: fills its cheeks, then rushes down a marked lane. clump: breaks in two unless it goes up in a ring. */
+  D.KIN={jump:{r:9,hp:1.5,speed:40,hit:10,from:2,every:22,cap:8,busy:2,near:50,far:170,radius:32,warn:42,rest:210},
+    blow:{r:10,hp:3,speed:40,hit:12,from:3,every:34,cap:6,busy:2,near:70,far:190,len:210,w:30,warn:54,run:20,rest:240},
+    clump:{r:14,hp:4,speed:24,from:4,every:40,wave:3}};
+  D.REWARD = { clear: 100, king: 300 };
 })();

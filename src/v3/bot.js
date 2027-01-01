@@ -7,10 +7,10 @@
   PN.Bot3 = class {
     constructor(S, skill, seed, lamps) { this.lamps = lamps !== false; this.S = S; this.k = skill; this.r = PN.makeRng(seed || 5); this.think = 0; this.dx = 0; this.dy = 0; }
     pick() {
-      const S = this.S, o = S.offer.cards; if (S.phase === 'prize') { S.prize(S.offer.keys[(this.r() * S.offer.keys.length) | 0], S.offer.id); return; } if (S.phase === 'branch') { S.evolve(this.side || (this.r() < 0.5 ? 'A' : 'B'), S.offer.id); return; } if (S.phase === 'fusion') { S.fuse(true, S.offer.id); return; }
+      const S = this.S, o = S.offer.cards; if (S.phase === 'branch') { S.evolve(this.side || (this.r() < 0.5 ? 'A' : 'B'), S.offer.id); return; } if (S.phase === 'fusion') { S.fuse(true, S.offer.id); return; }
       if (S.phase === 'swap') { const keep = { pouch: 7, glass: 6.5, knot: 6, seal: 5.5, bell: 5 }, k = Object.keys(S.passives).sort((a, b) => (keep[a] || 1) - (keep[b] || 1))[0]; S.swap(k, S.offer.id); return; }
       if (this.r() > this.k) { S.choose((this.r() * o.length) | 0); return; }
-      const worth = (c) => (c.kind === 'main' ? 9 : c.kind === 'swap' || c.id === D.WEAPONS[S.main.id].recipe && !S.passives[c.id] ? 8.7 : c.kind === 'sub' ? (!c.was ? 8 : 6) : c.id === 'peach' ? (S.p.hp < S.p.max * 0.5 ? 8.5 : 4) : { pouch: 7, glass: 6.5, knot: 6, seal: 5.5, bell: 5, luck: 4.5, wheel: 4 }[c.id] || 1); let b = 0; for (let i = 1; i < o.length; i++) if (worth(o[i]) > worth(o[b])) b = i; S.choose(b);
+      const worth = (c) => (c.kind === 'main' ? 9 : c.kind === 'swap' || !S.passives[c.id] && S.weapons.some((w) => !w.fused && PN.recipe3(w.id) === c.id) ? 8.7 : c.kind === 'sub' ? (!c.was ? 8 : 6) : c.id === 'peach' ? (S.p.hp < S.p.max * 0.5 ? 8.5 : 4) : { pouch: 7, glass: 6.5, knot: 6, seal: 5.5, bell: 5, luck: 4.5, wheel: 4 }[c.id] || 1); let b = 0; for (let i = 1; i < o.length; i++) if (worth(o[i]) > worth(o[b])) b = i; S.choose(b);
     }
     /* Two lamps burn: wait beside the third until the crowd has walked into the triangle, or the clock is nearly out */
     lure(g, q) {
@@ -32,7 +32,7 @@
         this.dx = bx; this.dy = by;
       }
       S.input.x = this.dx; S.input.y = this.dy; const close = S.around(p.x, p.y, 34).length;
-      if (S.can('dash') && (close > 2 && this.r() < this.k * 0.12 || S.hazards.some((h) => h.wait - h.t < 0.25 && this.marked(h, p.x, p.y)) && this.r() < this.k * 0.2)) S.dash(); if (S.can('cannon') && this.r() < 0.01 + this.k * 0.04 && S.around(p.x, p.y, 120).length > 5) S.cannon(); if (S.can('vortex') && this.r() < this.k * 0.03) S.vortex(); if (S.can('ult') && (S.king || S.around(p.x, p.y, 120).length > 8) && this.r() < 0.02 + this.k * 0.1) S.ult();
+      if (S.can('dash') && (close > 2 && this.r() < this.k * 0.12 || S.hazards.some((h) => h.wait - h.t < 0.25 && this.marked(h, p.x, p.y)) && this.r() < this.k * 0.2)) S.dash(); if (S.can('ult') && (S.king || S.around(p.x, p.y, 120).length > 8) && this.r() < 0.02 + this.k * 0.1) S.ult();
     }
   };
 })();
