@@ -25,7 +25,7 @@
     seal: (S) => ({ pierce: S.pass('seal') }), luck: (S) => ({ crit: Math.round(S.crit * 100) + '%' }), bell: (S) => ({ taken: Math.round((1 - Math.min(D.MAX_GUARD, S.pass('bell'))) * S.mods.hurt * 100) + '%' }), cat: (S) => ({ magnet: Math.round(S.magnet) }), pouch: (S) => ({ more: S.pass('pouch') }),
     heart: (S) => ({ dmg: Math.round(D.DRAGON.dmg * (1 + S.pass('heart'))) }), envelope: (S) => ({ mend: Math.round(S.pass('envelope') * 100) + '%' })
   };
-  const TIMES = { turn: 1, every: 1, fuse: 1, stay: 1 }, pretty = (k, v) => (typeof v === 'string' ? v : TIMES[k] ? two(v) : Math.round(v));
+  const TIMES = { turn: 1, every: 1, fuse: 1, stay: 1, bag: 1 }, pretty = (k, v) => (typeof v === 'string' ? v : TIMES[k] ? two(v) : Math.round(v));
   /* [{ k, from, to }]: from is null on something new, which then shows what it starts with; otherwise only what changes is listed */
   PN.gains3 = (S, c) => {
     let a = null, b; if (ARMS[c.id]) {
