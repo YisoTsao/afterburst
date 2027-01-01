@@ -179,10 +179,10 @@
       },
       more: { fire: '多一朵火靈', charm: '多一張符', cracker: '多一串鞭炮', coin: '多一枚銅錢', sword: '每次揮劍多一把飛劍', lantern: '多留一盞燈', dragon: '多一條龍', bee: '多兩發火箭', fan: '多一道風刃' },
       pets: {
-        lion: { name: '舞獅', say: '幫你撿銅錢，吃飽了就吐出一個寶箱。看到背寶箱的年獸會跳過去踩', num: '每 {a} 袋銅錢吐一個寶箱', three: '連跳兩次', five: '連跳三次，吐的是大寶箱', join: '大舞獅從天上踩下來，踩出銅錢', did: '{n}吐出 {c} 個寶箱' },
-        phoenix: { name: '朱雀', say: '你倒下時，牠會讓你站起來。平常射火羽，落地留下一片火', num: '站起來時回復 {a}% 生命', three: '自己衝過獸群，沿路點火', five: '一晚能救你兩次', join: '身邊燒起一圈火', did: '{n}讓你站起來 {c} 次' },
-        tortoise: { name: '玄武', say: '殼繞著你轉，一片擋一下。碎的時候推開身邊的年獸，還讓牠們暈住', num: '{b} 秒長回一片殼', three: '兩片殼', five: '三片殼，碎一片回 {c} 點血', join: '殼全部長回來，{d} 秒內誰都傷不了你', did: '{n}替你擋了 {c} 下' },
-        qilin: { name: '麒麟', say: '專打精英、巨獸和年獸王。被牠盯上的，誰打都更痛', num: '被盯上的多受 {a}% 傷害', three: '天上劈下落雷', five: '一次打三隻', join: '落雷一道接一道', did: '{n}盯上 {c} 隻強敵' }
+        lion: { name: '舞獅', say: '幫你撿銅錢，吃飽了就吐出一個寶箱。看到背寶箱的年獸會跳過去踩', num: '每 {a} 袋銅錢吐一個寶箱', three: '連跳兩次', five: '連跳三次，吐的是大寶箱', ult: '大舞獅從天上踩下來，踩出銅錢', did: '{n}吐出 {c} 個寶箱' },
+        phoenix: { name: '朱雀', say: '你倒下時，牠會讓你站起來。平常射火羽，落地留下一片火', num: '站起來時回復 {a}% 生命', three: '自己衝過獸群，沿路點火', five: '一晚能救你兩次', ult: '身邊燒起一圈火', did: '{n}讓你站起來 {c} 次' },
+        tortoise: { name: '玄武', say: '殼繞著你轉，一片擋一下。碎的時候推開身邊的年獸，還讓牠們暈住', num: '{b} 秒長回一片殼', three: '兩片殼', five: '三片殼，碎一片回 {c} 點血', ult: '殼全部長回來，{d} 秒內誰都傷不了你', did: '{n}替你擋了 {c} 下' },
+        qilin: { name: '麒麟', say: '專打精英、巨獸和年獸王。被牠盯上的，誰打都更痛', num: '被盯上的多受 {a}% 傷害', three: '天上劈下落雷', five: '一次打三隻', ult: '落雷一道接一道', did: '{n}盯上 {c} 隻強敵' }
       },
       opens: {
         drill: { name: '練功', text: '銅錢開始有用了' },
@@ -221,7 +221,7 @@
         endless: '無盡', endlessText: '沒有盡頭，隨時結算', endlessNeed: '通過任一條街後開放',
         space: '空白', pause: '暫停', lv: 'Lv {n}', wave: '第 {n} 波', waveOf: '第 {n}/7 波', sec: '{n} 秒', kingIn: '年獸王', lasted: '已撐過', comes: '{n}來了', aheadAt: '{n} {t}',
         by_cannon: '放炮', by_ult: '大招', by_lamp: '燈陣', by_again: '歲歲平安', someBeast: '年獸',
-        levelUp: '升到 {n} 級', from: 'Lv {a} → {b}', newAt: '新的 Lv {n}', new: '新的', join: '；', material: '進化配方', passive: '被動', swapFor: '用一個被動來換', supply: '補給', ban: '封印 {n}', banLabel: '封印{n}，還能封印 {b} 次', again: '重抽', auto: '自動升級：{v}', on: '開', off: '關',
+        levelUp: '升到 {n} 級', from: 'Lv {a} → {b}', newAt: '新的 Lv {n}', new: '新的', ult: '；', material: '進化配方', passive: '被動', swapFor: '用一個被動來換', supply: '補給', ban: '封印 {n}', banLabel: '封印{n}，還能封印 {b} 次', again: '重抽', auto: '自動升級：{v}', on: '開', off: '關',
         evolve: '選一條路', evolveLead: '{n}滿級了，選一條路，這一局不能再改', evolveTag: '分支', prize: '巨獸的金卡', 
         fuse: '法寶進化', fuseYes: '進化', fuseLater: '稍後再說', fuseKeeps: '被動和「{b}」都保留。{w}，大招變成「{u}」', wakeNow: '進化後立刻覺醒', wakeAt: '升到 {n} 級再覺醒',
         trade: '替換被動', tradeLead: '換成 {n} Lv {l}（{t} {v}）。選一個要放棄的被動', tradeLose: '會失去 {t} {v}', cancel: '取消',
@@ -496,10 +496,10 @@
       },
       more: { fire: 'One more fire spirit', charm: 'One more talisman', cracker: 'One more string', coin: 'One more coin', sword: 'A flying sword with every slash', lantern: 'One more lantern', dragon: 'One more dragon', bee: 'Two more rockets', fan: 'One more blade of wind' },
       pets: {
-        lion: { name: 'Dancing Lion', say: 'Gathers your coins and coughs up a chest when it is full. Jumps on any beast that carries a chest', num: 'A chest for every {a} bags of coins', three: 'Jumps twice in a row', five: 'Jumps three times, and the chest is a big one', join: 'A giant lion stamps down and shakes out coins', did: '{n}: chests coughed up: {c}' },
-        phoenix: { name: 'Vermilion Bird', say: 'Lifts you up again when you fall. Its feathers leave the ground burning', num: 'You get back up with {a}% health', three: 'Dives through the crowd and sets it alight', five: 'Lifts you up twice a night', join: 'A ring of fire springs up around you', did: '{n}: times it lifted you: {c}' },
-        tortoise: { name: 'Black Tortoise', say: 'Shells circle you and each takes one blow. A breaking shell throws the crowd back and stuns it', num: 'A new shell every {b} s', three: 'Two shells', five: 'Three shells, and each that breaks heals {c}', join: 'All shells return, and nothing can hurt you for {d} s', did: '{n}: blows taken for you: {c}' },
-        qilin: { name: 'Qilin', say: 'Hunts elites, giants and the king. Whoever it marks takes more damage from everything', num: 'Marked beasts take {a}% more damage', three: 'Lightning falls from the sky', five: 'Strikes three at once', join: 'One thunderbolt after another', did: '{n}: strong beasts marked: {c}' }
+        lion: { name: 'Dancing Lion', say: 'Gathers your coins and coughs up a chest when it is full. Jumps on any beast that carries a chest', num: 'A chest for every {a} bags of coins', three: 'Jumps twice in a row', five: 'Jumps three times, and the chest is a big one', ult: 'A giant lion stamps down and shakes out coins', did: '{n}: chests coughed up: {c}' },
+        phoenix: { name: 'Vermilion Bird', say: 'Lifts you up again when you fall. Its feathers leave the ground burning', num: 'You get back up with {a}% health', three: 'Dives through the crowd and sets it alight', five: 'Lifts you up twice a night', ult: 'A ring of fire springs up around you', did: '{n}: times it lifted you: {c}' },
+        tortoise: { name: 'Black Tortoise', say: 'Shells circle you and each takes one blow. A breaking shell throws the crowd back and stuns it', num: 'A new shell every {b} s', three: 'Two shells', five: 'Three shells, and each that breaks heals {c}', ult: 'All shells return, and nothing can hurt you for {d} s', did: '{n}: blows taken for you: {c}' },
+        qilin: { name: 'Qilin', say: 'Hunts elites, giants and the king. Whoever it marks takes more damage from everything', num: 'Marked beasts take {a}% more damage', three: 'Lightning falls from the sky', five: 'Strikes three at once', ult: 'One thunderbolt after another', did: '{n}: strong beasts marked: {c}' }
       },
       opens: {
         drill: { name: 'Practice', text: 'Your coins are good for something now' },
@@ -538,7 +538,7 @@
         endless: 'Endless', endlessText: 'No end. Cash out any time', endlessNeed: 'Clear any street first',
         space: 'Space', pause: 'Pause', lv: 'Lv {n}', wave: 'Wave {n}', waveOf: 'Wave {n}/7', sec: '{n}s', kingIn: 'Nian King', lasted: 'Time', comes: '{n} is here', aheadAt: '{n} {t}',
         by_cannon: 'Cannon', by_ult: 'Ultimate', by_lamp: 'Lamp rings', by_again: 'Safe & Sound', someBeast: 'Nian',
-        levelUp: 'Level {n}', from: 'Lv {a} → {b}', newAt: 'New, Lv {n}', new: 'New', join: '; ', material: 'Evolves a weapon', passive: 'Passive', swapFor: 'Trade a passive for it', supply: 'Supplies', ban: 'Seal {n}', banLabel: 'Seal {n}. {b} seals left', again: 'Reroll', auto: 'Auto-pick: {v}', on: 'On', off: 'Off',
+        levelUp: 'Level {n}', from: 'Lv {a} → {b}', newAt: 'New, Lv {n}', new: 'New', ult: '; ', material: 'Evolves a weapon', passive: 'Passive', swapFor: 'Trade a passive for it', supply: 'Supplies', ban: 'Seal {n}', banLabel: 'Seal {n}. {b} seals left', again: 'Reroll', auto: 'Auto-pick: {v}', on: 'On', off: 'Off',
         evolve: 'Choose a Path', evolveLead: '{n} is maxed. Choose a path. It cannot be changed this run', evolveTag: 'Path', prize: 'Giant’s Gold Card', 
         fuse: 'Weapon Evolves', fuseYes: 'Evolve', fuseLater: 'Not now', fuseKeeps: 'You keep the passive and {b}. {w}, and your ultimate becomes {u}', wakeNow: 'Awakens at once', wakeAt: 'Awakens at level {n}',
         trade: 'Trade a Passive', tradeLead: 'Get {n} Lv {l} ({t} {v}). Choose a passive to give up', tradeLose: 'You lose {t} {v}', cancel: 'Cancel',
