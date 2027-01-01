@@ -14,7 +14,7 @@
      street for the second (PN.levels3). Each has tougher beasts and one rule more, see kin.js. After the fifteenth come ten strings of
      firecrackers, each `D.STRING` tougher. pay: what today's stick is worth there. Clearing a street's fifth gives its title. */
   D.STAGES = 5; D.STRINGS = 10; D.STRING = 1.12;
-  const HP = [1, 1.45, 1.9, 2.7, 3.6];
+  const HP = [1, 1.45, 1.9, 2.6, 3.3];
   D.TIERS = []; for (let i = 0; i < D.STAGES + D.STRINGS; i++) { const s = Math.min(i, D.STAGES - 1), n = i - s; D.TIERS.push({ id: n ? 'string' : 'l' + (s + 1), n, mod: i ? { foeHp: HP[s] * Math.pow(D.STRING, n), coin: 1 + 0.25 * s + 0.05 * n } : {}, pay: 1 + 0.1 * s }); }
   /* A night after two lost in a row, until one is won */
   D.EASE = { after: 2, mod: { hurt: 0.7, foeHp: 0.85 } };

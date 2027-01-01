@@ -38,10 +38,11 @@
   /* How a crowd keeps its shape. wide: from far away they head for places this far apart beside her, which closes over `over` units down to `near`.
      part, room: how hard and how far at most two that touch make room for each other in a step. gate, turns, cross: how broad a wave comes in. */
   D.FRONT = { near: 110, near2: 110 * 110, over: 200, wide: 200, part: 4, room: 2.4, gate: 230, turns: 110, cross: 100, file: 85 };
+  /* hit: 8, 8 and 15 until she had to walk to her experience, which brings her into their teeth more often */
   D.FOES = {
-    nian: { r: 8, speed: 32, hit: 8, hp: 1, score: 10, xp: 1, knock: 1, energy: 0.2 },
-    quick: { r: 8, speed: 58, hit: 8, hp: 1, score: 15, xp: 1, knock: 1, energy: 0.2 },
-    elite: { r: 16, speed: 26, hit: 15, hp: 6, score: 100, xp: 5, knock: 0.5, energy: 2 },
+    nian: { r: 8, speed: 32, hit: 7, hp: 1, score: 10, xp: 1, knock: 1, energy: 0.2 },
+    quick: { r: 8, speed: 58, hit: 7, hp: 1, score: 15, xp: 1, knock: 1, energy: 0.2 },
+    elite: { r: 16, speed: 26, hit: 13, hp: 6, score: 100, xp: 5, knock: 0.5, energy: 2 },
     giant: { r: 28, speed: 30, hit: 15, hp: 1, score: 1000, xp: 40, knock: 0, energy: 2 },                  // size and pace: ours
     king: { r: 60, rx: 62, ry: 30, speed: 0, hit: 15, hp: 1, score: 5000, xp: 100, knock: 0, energy: 2 }     // rx, ry: the ellipse under his feet. Contact: ours
   };
