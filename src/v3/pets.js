@@ -13,7 +13,7 @@
   D.PETS = {
     /* full: how many bags of coins make a chest, magnet: from how far it takes them, gold: what it adds to each, seek: how far it sees a beast with a chest */
     lion: { need: 'pet', every: [3, 2.8, 2.5, 2.3, 2], dmg: [36, 54, 80, 116, 165], r: [48, 52, 58, 64, 72], range: 190, leap: 0.36, push: 26, hops: [1, 1, 2, 2, 3],
-      full: [22, 20, 18, 17, 16], magnet: [110, 125, 140, 160, 180], gold: [0.05, 0.08, 0.1, 0.12, 0.15], seek: 300, join: { n: [2, 2, 3, 3, 4], r: 84, dmg: [70, 105, 150, 210, 290], gap: 0.22, far: 330 } },
+      full: [20, 18, 16, 15, 14], magnet: [110, 125, 140, 160, 180], gold: [0.05, 0.08, 0.1, 0.12, 0.15], seek: 300, join: { n: [2, 2, 3, 3, 4], r: 84, dmg: [70, 105, 150, 210, 290], gap: 0.22, far: 330 } },
     /* ash: the ground it leaves burning. rise: how much health she stands up with, lives: how often. dive: every so many attacks it flies through them itself */
     phoenix: { need: 6, every: [2, 1.9, 1.7, 1.55, 1.4], dmg: [14, 21, 30, 42, 58], n: [2, 3, 3, 4, 5], range: 260, speed: 330, life: 0.9, pierce: 4, fan: 0.2,
       ash: { r: [34, 36, 38, 41, 45], dps: [16, 23, 32, 45, 62], life: [2.5, 2.5, 3, 3, 3.5], most: 40 }, rise: [0.3, 0.35, 0.4, 0.45, 0.5], lives: [1, 1, 1, 1, 2], blaze: { r: 170, dmg: [60, 90, 130, 180, 250], inv: 2.5, push: 60 },
