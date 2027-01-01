@@ -232,7 +232,7 @@ body.v3 #v3 { display: block; } body.v3 > *:not(#v3):not(script) { display: none
 #v3.low .choose {grid-template-columns:45% minmax(0,1fr)}
 #v3.low .deck .rows{grid-template-columns:5fr 4fr;gap:5px} #v3.low .deck .maps{grid-column:1/-1;grid-row:2} #v3.low .deck .masks .pill{justify-content:center} #v3.low .deck .masks .pill span{display:none} #v3.low .deck .row{gap:5px} #v3.low .deck .modes{gap:4px} #v3.low .deck .modes .pill{padding:2px 0} #v3.low .deck .modes b{font-size:12.5px;letter-spacing:-.4px} #v3.low .hall[data-shelf=smith] .about .bar2{min-height:0} #v3.low .hall[data-shelf=smith] .about p{min-height:0}
 #v3.low .choose nav{flex-wrap:nowrap;gap:5px} #v3.low .choose .chip{padding:0 9px;font-size:13px} #v3.low:lang(en) .choose nav{flex-wrap:wrap}
-#v3.low .up {padding-top:calc(var(--st) + 56px)}
+#v3.low .up {padding-top:calc(var(--st) + 14px)} #v3.low[data-on=up] .hud{visibility:hidden}
 #v3.low .choose .deck {padding:6px;gap:4px}
 #v3.low .choose .deck .more,#v3.low .choose .deck .novice,#v3.low .deck h2 {display:none}
 #v3.low .choose .deck .say {min-height:0;font-size:14px;line-height:1.16}
