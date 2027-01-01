@@ -66,7 +66,7 @@
   const lob = (o) => { const u = clamp(o.t / o.wait, 0, 1); return [lerp(o.x0, o.x, u) * K, lerp(o.y0, o.y, u) * K - 14 - Math.sin(u * Math.PI) * 95]; };
 
   /* ---- the picture ---- */
-  const sync = V.sync, ground = V.string, light = V.propLight, glow = V.propGlow, signs = V.signs, girl = V.girl, hero = V.hero, draw3 = V.draw3, aim = V.aim;
+  const sync = V.sync, ground = V.string, light = V.propLight, glow = V.propGlow, signs = V.signs, girl = V.girl, hero = V.hero, draw3 = V.draw3;
   V.sync = function (S, dt) { const W = sync.call(this, S, dt); if (mine(S)) W.dashT = 0; return W; };   // his charge has a shape of its own
   /* Puddles lie on the ground, under every foot: a dark crust, then iron that is brighter the hotter it is */
   V.string = function (W, f) {
@@ -121,8 +121,6 @@
     if (!h) this.tool(p, fl); if (W.sim.dashing) W.dashT = 1; girl.call(this, W, p, t, col, fl); W.dashT = 0; if (h) this.tool(p, fl); };
   V.hero = function (W, p, t) { if (!mine(W.sim)) { hero.call(this, W, p, t); return; } if (this.demo) this.signs(W, t); const G = this.gl, add = this.add; this.add = () => {}; hero.call(this, W, p, t); this.add = add; void G; };   // no sparkler in his hand
   V.draw3 = function (S, dt, o) { this.demo = !!(o && o.demo); draw3.call(this, S, dt, o); };
-  V.aim = function (W, A) { if (!mine(W.sim) || A.kind !== 'cannon') { aim.call(this, W, A); return; } const Q = D.SPLASH, p = W.p, r = Q.reach * K, n = 18, a = A.off ? 0.1 : 0.3; for (let i = 0; i < n; i++) { const g = A.a + ((i + 0.5) / n - 0.5) * Q.arc; this.box(p.x + Math.cos(g) * r / 2, p.y + Math.sin(g) * r / 2, r, r * Q.arc / n * 0.6, g, tint(IRON, a)); } for (const o of [-0.5, 0.5]) this.dashes(p.x, p.y, p.x + Math.cos(A.a + o * Q.arc) * r, p.y + Math.sin(A.a + o * Q.arc) * r, 4, tint(HOT, A.off ? 0.3 : 1)); for (const [d, o] of Q.spots) G0(this, p.x + Math.cos(A.a + o) * d * K, p.y + Math.sin(A.a + o) * d * K, A.off); };
-  const G0 = (v, x, y, off) => { const w = D.POOL.r * K * 2; v.gl.quad(v.S.dash, x, y, w, w * 0.9, 0, tint(PALE, off ? 0.3 : 0.9), 0); };
 
   /* ---- sounds ---- iron on iron: two notes that do not quite agree, over a dull knock */
   const ring = (A, f, v, s) => { A.tone(f, s, 'triangle', v, f * 0.985); A.tone(f * 1.51, s * 0.7, 'sine', v * 0.7, f * 1.49); A.noise(0.04, v * 1.6, 5200, 2200, 'bandpass', 0, 0, 2); }; let bloomed = 0;

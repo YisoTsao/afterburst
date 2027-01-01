@@ -94,6 +94,9 @@
     /* ---- the danger marks strike ---- */
     strike(h, W) {
       const x = h.x * K, y = h.y * K, O = { lv: 4, tint: T.bane };
+      // What he only does on this street: a wave down each road of water, a stall coming down
+      if (h.own === 'river') { const c = Math.cos(h.a), s = Math.sin(h.a), L = h.len * K, w = h.w * K; for (let d = 40; d < L; d += 54) this.soon(d / L * 0.24, () => { this.blast('split', x + c * d, y + s * d, w * 0.8, { lv: 4, a: h.a, tint: T.silver }); if (d % 108 < 54) this.wave(x + c * d, y + s * d, w * 1.6, 0.35, 0.02); }); this.jolt(0.3, 0.7); return; }
+      if (h.falls) { this.blast('land', x, y, h.r * K, O); this.blast('bomb', x, y, h.r * K * 0.8, { lv: 4, tint: T.fire }); this.jolt(0.24, 0.7); for (let i = 0; i < 10 * this.quality; i++) this.spark(x, y, 10, R() * TAU, rnd(60, 240), rnd(120, 380), MUD, rnd(0.4, 0.8), 6); return; }
       if (h.kind === 'lane') { const ax = Math.cos(h.a), ay = Math.sin(h.a), L = h.len * K, w = h.w * K; if (h.claw) { this.blast('strike', x + ax * L * 0.5, y + ay * L * 0.5, w * 0.7, O); for (let i = 0; i < 3; i++) for (let d = 30; d < L; d += 56) { const o = (i - 1) * w * 0.3; this.soon(d / L * 0.1, () => this.blast('split', x + ax * d - ay * o, y + ay * d + ax * o, w * 0.42, { lv: 3, a: h.a, tint: T.bane })); } } else for (let d = 34; d < L; d += 52) this.soon(d / L * 0.22, () => { this.blast('split', x + ax * d, y + ay * d, w * 0.66, { lv: 3, a: h.a, tint: T.bane }); this.blast('pounce', x + ax * d, y + ay * d, w * 0.5, { lv: 2 }); }); this.jolt(h.charge ? 0.4 : 0.22, 0.7); }
       else if (h.kind === 'ring') { const n = 14, m = (h.r0 + h.r) / 2 * K; for (let i = 0; i < n; i++) { const a = h.a + h.gap / 2 + 0.16 + (TAU - h.gap - 0.32) * i / (n - 1); this.blast('strike', x + Math.cos(a) * m, y + Math.sin(a) * m, (h.r - h.r0) * K * 0.62, O); } this.blast('beat', x, y, h.r * K, { lv: 5, tint: T.bane }); this.wave(x, y, h.r * K * 1.8, 0.6, 0.03); this.jolt(0.4, 0.7); }
       else { this.blast(h.slam ? 'land' : 'strike', x, y, h.r * K, O); this.light(x, y, h.r * K * 3, [1, 0.3, 0.2], 0.4, 0.8); if (h.slam) { this.wave(x, y, 420, 0.6, 0.035); this.jolt(0.45, 0.7); this.blast('strike', x, y, h.r * K * 0.7, O); } }
@@ -121,10 +124,6 @@
         case 'lamplit': this.blast('relic', x, y - 30, 86, { lv: 4, tint: T.gold }); this.wave(x, y, 260, 0.5, 0.016); this.light(x, y - 60, 420, [1, 0.76, 0.36], 0.8, 1); this.shell(x, y - 80, GOLD, 1.5, 'star', 130); for (let i = 0; i < 20 * q; i++) this.spark(x, y, 70, R() * TAU, rnd(40, 200), rnd(60, 300), PALE, rnd(0.4, 0.8), 5); if (e.n > 1) this.squash = 1; break;
         case 'lampslost': for (const o of e.set.pts) this.blast('poof', o.x * K, o.y * K - 60, 46, { tint: T.dust }); break;
         case 'lampclose': this.closing(e, S); break;
-        case 'echo': {   // the same three corners once more, from the edge inwards
-          const A = e.pts.map((o) => [o.x * K, o.y * K]); this.call('w_cannon', x, y - 40, 0.8, 0.6); this.wave(x, y, 520, 0.7, 0.04); this.jolt(0.3, 0.7); this.light(x, y, 620, [1, 0.62, 0.28], 0.6, 1);
-          A.forEach((a, i) => { const b = A[(i + 1) % 3]; for (let j = 0; j < 4; j++) this.soon(j * 0.05, () => this.blast('volley', lerp(a[0], b[0], j / 4), lerp(a[1], b[1], j / 4), 62, { lv: 5, tint: T.gold })); for (const u of [0.35, 0.7]) this.soon(0.16 + u * 0.2, () => this.blast('bomb', lerp(a[0], x, u), lerp(a[1], y, u), 78, { lv: 5, tint: T.fire })); }); this.soon(0.34, () => this.shell(x, y - 40, GOLD, 2, 'peony', 200)); break;
-        }
         case 'again': { const r = e.r * K; super.handle({ t: 'awaken', x, y }, W); this.words.n = 0; this.blast('finale', x, y, r, { lv: 6, tint: T.gold }); this.wave(x, y, r * 2.6, 0.9, 0.05); this.light(x, y, r * 3, [1, 0.8, 0.4], 1, 1); this.halt(0.09); this.paper(x, y, 60, 2.2); break; }
         case 'roped': for (let i = 0; i < 2; i++) this.spark(x, y, 6, R() * TAU, rnd(30, 90), rnd(60, 160), GOLD, 0.3, 3.6); break;
 
@@ -148,7 +147,15 @@
         case 'gone': for (let i = 0; i < 3; i++) this.blast('land', W.gone.x + rnd(-30, 30), W.gone.y + rnd(-20, 20), 70, { tint: T.dust }); break;
         case 'king': super.handle({ t: 'boss', x, y }, W); break;
         case 'strike': this.strike(e.h, W); break;
-        case 'stun': this.blast('block', x, y, 150, { lv: 5, tint: T.jade }); this.call('w_stun', x, y - 80, 1.1, 0.3); this.wave(x, y, 380, 0.6, 0.03); this.halt(0.06); break;
+
+        /* chests, and the beast that walks with her */
+        case 'chestfall': this.light(x, y, 260, [1, 0.8, 0.4], 0.5, 0.8); for (let i = 0; i < 12 * q; i++) this.spark(x, y, 10, R() * TAU, rnd(40, 200), rnd(120, 340), GOLD, rnd(0.3, 0.6), 4.6); break;
+        case 'chest': { this.blast(e.big ? 'finale' : 'relic', p.x, p.y - 20, e.big ? 150 : 96, { lv: e.big ? 6 : 4, tint: T.gold }); this.light(p.x, p.y, 460, [1, 0.8, 0.4], 0.7, 1); this.squash = 1; this.burst(p.x, p.y, e.big ? 44 : 24, GOLD, 2, 'peony'); if (e.big) { this.wave(p.x, p.y, 520, 0.7, 0.03); this.paper(p.x, p.y, 40, 2); } if (e.got.some((g) => g.kind === 'evolve')) { super.handle({ t: 'awaken', x: p.x, y: p.y }, W); this.words.n = 0; this.word('w_fuse', p.x, p.y - 108, 1.5); } break; }
+        case 'petland': this.blast('land', x, y, e.r * K, { lv: 4, tint: T.gold }); this.wave(x, y, e.r * K * 2, 0.4, 0.016); this.gust(x, y, e.r * K, 120); break;
+        case 'petwave': { const r = e.r * K; this.blast('beat', x, y, r, { lv: 4, tint: T.jade }); this.wave(x, y, r * 2, 0.5, 0.022); this.gust(x, y, r, 220); break; }
+        case 'petcast': for (let i = 0; i < 5 * q; i++) this.spark(x, y - 30, 8, e.a + rnd(-0.5, 0.5), rnd(120, 360), 20, GOLD, 0.25, 4.6); break;
+        case 'petbolt': this.light(x, y - 20, 240, [0.5, 0.85, 1], 0.3, 0.8); break;
+        case 'petshell': if (!e.on) { this.blast('block', x, y, 110, { lv: 4, tint: T.jade }); this.wave(x, y, 300, 0.5, 0.02); } break;
         case 'kingdown': super.handle({ t: 'bossdown', x, y, segs: W.segs }, W); for (let i = 0; i < 16; i++) this.soon(0.2 + i * 0.09, () => { const v = this.view; this.show(v.x, v.y + v.h * 0.35, v.w * 0.9, v.h * 0.7, 0.8); }); break;
         case 'picked': if (e.kind === 'branch' || e.kind === 'active') { super.handle({ t: 'awaken', x: p.x, y: p.y }, W); this.words.n = 0; if (e.kind === 'branch') this.word('w_evolve', p.x, p.y - 108, 1.5); } else if (e.kind !== 'fill') this.blast('relic', p.x, p.y, 74, { tint: e.kind === 'passive' ? T.jade : T.gold }); break;
         case 'fused': case 'awake': super.handle({ t: 'awaken', x: p.x, y: p.y }, W); if (e.t === 'fused') { this.words.n = 0; this.word('w_fuse', p.x, p.y - 108, 1.5); this.blast('finale', p.x, p.y, 170, { lv: 6, tint: T.violet }); } break;
