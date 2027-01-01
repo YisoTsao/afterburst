@@ -37,6 +37,11 @@
 
     // Called out by name
     const t = PN.t3; word('w_cannon', t('w_cannon'), 38, '#fff0b8', '#c3161f'); word('w_ring', t('w_ring'), 48, '#ffe27a', '#c3161f'); word('w_evolve', t('w_evolve'), 40, '#ffe27a', '#1a7a72'); word('w_fuse', t('w_fuse'), 42, '#fff3c4', '#5a23a8'); word('w_chest', t('w_chest'), 36, '#fff0b8', '#a3161f');
+    // Slips of experience: squares of spring paper set on their corner, so nothing else on the street has their shape. Coins are round.
+    const slip = (r, f, deep, heart) => (c) => { poly(c, [[0, -r], [r, 0], [0, r], [-r, 0]], deep); poly(c, [[0, -r * 0.8], [r * 0.8, 0], [0, r * 0.8], [-r * 0.8, 0]], f); poly(c, [[0, -r * 0.8], [r * 0.8, 0], [0, 0], [-r * 0.8, 0]], 'rgba(255,255,255,.26)'); heart(c, r); };
+    cut('gem0', [-19, -19, 38, 38], 2.4, 3, slip(14, '#3fe08a', '#0f7d4d', (c) => poly(c, [[0, -5], [5, 0], [0, 5], [-5, 0]], '#eafff0')), '#fffbe6');
+    cut('gem1', [-25, -25, 50, 50], 2.2, 3.2, slip(20, '#3aa8ff', '#174f9e', (c) => { poly(c, [[0, -8.5], [8.5, 0], [0, 8.5], [-8.5, 0]], '#eaf6ff'); poly(c, [[0, -3.6], [3.6, 0], [0, 3.6], [-3.6, 0]], '#174f9e'); }), '#fffbe6');
+    cut('gem2', [-36, -36, 72, 72], 2.2, 3.6, slip(30, '#e8322e', '#ffc23d', (c) => han(c, '福', 0, 1, 27, '#ffe27a')), '#fffbe6');
     for (const k of ['chest', 'chestbig']) cut(k, [-34, -36, 68, 66], 1.9, 3, PN.draw3[k]);
     // The beast that walks with her, as grown as it is. Painted again when another one comes along, see wear() in view.js
     const M = PN.mate3; if (M) [-1, 0, 1].forEach((s, i) => cut('mate' + i, [-64, -84, 116, 94], 2.2, 3.4, (c) => PN.paintPet(c, M.id, M.form, s), '#35102a'));

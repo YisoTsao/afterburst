@@ -27,7 +27,7 @@
       this.foes = []; this.ids = 0; this.head = new Int32Array(COLS * COLS); this.next = new Int32Array(4096); this.found = [];
       this.sweeps = []; this.discs = []; this.lamps = []; this.links = []; this.gusts = []; this.patches = [];   // see arms.js
       this.pools = []; this.rains = []; this.anvils = []; this.trees = []; this.scoops = []; this.blow = this.charging = null; this.blooms = this.run = this.runT = this.bestRun = 0;   // see smith.js
-      this.shots = []; this.bombs = []; this.bags = []; this.hazards = []; this.whirl = null; this.spare = { foes: [], shots: [] };
+      this.shots = []; this.bombs = []; this.bags = []; this.hazards = []; this.whirl = null; this.spare = { foes: [], shots: [] }; this.initGems();
       this.cd = { dash: 0, cannon: 0, vortex: 0 }; this.dashing = null; this.energy = 0; this.spareDash = this.trained('dash2') ? 1 : 0; this.spareT = 0;
       this.kills = 0; this.bagN = 0; this.score = 0; this.coins = 0; this.streak = 0; this.streakT = 0; this.bestStreak = 0; this.elites = 0; this.dashes = 0; this.dealt = {}; this.took = {}; this.sent = 0; this.skipped = 0; this.firstUp = 0; this.evolvedAt = 0;
       this.king = null; this.giant = null; this.kingDown = false; this.kings = 0; this.kingAt = 0; this.giants = 0;
@@ -58,7 +58,7 @@
     get dashWait() { return D.DASH.cd * this.mods.dash; }
     get guard() { return Math.min(D.MAX_GUARD, this.pass('bell') + (this.main.branch === 'A' && this.inLamp() ? D.LANTERN.guard : 0)); }
     get crit() { return D.CRIT.rate + this.pass('luck') + this.mods.crit; }
-    get reach() { return D.BAG.r + this.pass('cat'); }
+    get reach() { return this.magnet; }
 
     /* ---- the crowd ---- */
     rebuild() { const F = this.foes, H = this.head, N = this.next; H.fill(-1); for (let i = 0; i < F.length; i++) { const e = F[i], c = cell(e.y) * COLS + cell(e.x); N[i] = H[c]; H[c] = i; } }
@@ -180,7 +180,7 @@
     }
     kill(e, by) {
       const T = D.FOES[e.type]; e.dead = true; this.breakClump(e,by); this.felled[e.kind || e.type] = 1; if (e.type !== 'king') this.kills++; if (e.type === 'giant') { this.giant = null; this.giants++; this.dropChest(e, true); if(this.giants<=2)this.goldPending++; this.hazards = this.hazards.filter((h) => h.owner !== e); } this.score += T.score; this.streak++; this.streakT = D.STREAK; if (D.MILESTONES.includes(this.streak)) this.ev('streak', { n: this.streak }); this.bestStreak = Math.max(this.bestStreak, this.streak); if (e.type === 'elite') this.elites++; if (e.chest) this.dropChest(e, false);
-      this.gainEnergy(T.energy * e.part); this.xp += T.xp * e.part * D.GAIN * this.mods.xp; this.ev('kill', { x: e.x, y: e.y, r: e.r, type: e.type, kind: e.kind, id: e.id, by }); if (e === this.king) { this.fellKing(e); return; }
+      this.gainEnergy(T.energy * e.part); this.dropGem(e.x, e.y, T.xp * e.part * D.GAIN * this.mods.xp, e.type === 'nian' || e.type === 'quick' ? 0 : 2); this.ev('kill', { x: e.x, y: e.y, r: e.r, type: e.type, kind: e.kind, id: e.id, by }); if (e === this.king) { this.fellKing(e); return; }
       const luck = this.pass('envelope'); if (luck && this.rng() < luck * e.part) this.heal(2);
       if ((this.bagN += e.part) >= D.BAG.every - 1e-6 && (this.bagN -= D.BAG.every, true)) this.bags.push({ x: clamp(e.x, -D.YARD.w, D.YARD.w), y: clamp(e.y, -D.YARD.h, D.YARD.h), t: 0, n: D.BAG.coins * (1 + this.pass('wealth')) * this.mods.coin });
     }
@@ -307,7 +307,7 @@
     /* Room for further weapons at her level */
     get slots() { return Math.min(this.room - 1, D.SLOTS.filter((l) => this.level >= l).length); }
     get subs() { return this.weapons.length - 1; }
-    levelUp() { this.xp -= D.need(this.level); this.level++; if (!this.firstUp) this.firstUp = this.t; this.phase = 'levelup'; this.deal(); if(!this.helperCard())this.blueOffer(); if(this.luck.rise)this.luckBlast(D.LUCK.up,D.LUCK.damage); this.ev('levelup', { n: this.level }); }
+    levelUp() { this.xp -= D.need(this.level); this.level++; if (!this.firstUp) this.firstUp = this.t; this.pullGems(); this.phase = 'levelup'; this.deal(); if(!this.helperCard())this.blueOffer(); if(this.luck.rise)this.luckBlast(D.LUCK.up,D.LUCK.damage); this.ev('levelup', { n: this.level }); }
     deal() { this.offer = { id: ++this.offers, level: this.level, cards: this.draw([], 3) }; }
     fits(id) { const f = D.PASSIVES[id].fits; return !f || this.weapons.some(w=>PN.recipe3(w.id)===id) || f.some((w) => this.has(w)) || id === D.WEAPONS[this.main.id].recipe; }
     /* Everything that could be on a card now, by kind */
@@ -367,7 +367,7 @@
       if (this.dashing) { const d = this.dashing; d.t = Math.min(1, d.t + dt / D.DASH.time); p.x = PN.lerp(d.x0, d.x, d.t); p.y = PN.lerp(d.y0, d.y, d.t); if (d.t >= 1) this.dashing = null; } else if (p.moving) { p.x = clamp(p.x + i.x * k * this.speed * dt, -D.YARD.w, D.YARD.w); p.y = clamp(p.y + i.y * k * this.speed * dt, -D.YARD.h, D.YARD.h); this.street.keep(p, D.PLAYER.r); }
       p.vx = (p.x - x0) / dt; p.vy = (p.y - y0) / dt; this.stepStood(dt);
       [this.cx, this.cy] = PN.camera3(p.x, p.y, this.view); p.inv = Math.max(0, p.inv - dt); for (const c in this.cd) this.cd[c] = Math.max(0, this.cd[c] - dt); if (this.trained('dash2') && !this.spareDash && this.cd.dash <= 0 && (this.spareT -= dt) <= 0) this.spareDash = 1; this.gainEnergy(D.ULT.idle * dt); if ((this.streakT -= dt) <= 0) this.streak = 0;
-      this.sweep(); this.stepWaves(dt); this.rebuild(); this.stepToys(); this.stepLinks(); this.stepLamps(x0, y0, p.x, p.y); if (this.later.length) { const now = this.later.filter((q) => q.at <= this.t); if (now.length) { this.later = this.later.filter((q) => q.at > this.t); for (const q of now) q.run(); } } this.stepWeapons(dt); this.stepHands(); this.stepPet(dt); this.stepChests(dt); if (this.whirl && (this.whirl.t += dt) >= D.VORTEX.time) this.whirl = null; this.stepFoes(dt); this.stepHazards(dt);
+      this.sweep(); this.stepWaves(dt); this.rebuild(); this.stepToys(); this.stepLinks(); this.stepLamps(x0, y0, p.x, p.y); if (this.later.length) { const now = this.later.filter((q) => q.at <= this.t); if (now.length) { this.later = this.later.filter((q) => q.at > this.t); for (const q of now) q.run(); } } this.stepWeapons(dt); this.stepHands(); this.stepPet(dt); this.stepChests(dt); this.stepGems(dt); if (this.whirl && (this.whirl.t += dt) >= D.VORTEX.time) this.whirl = null; this.stepFoes(dt); this.stepHazards(dt);
       for (const b of this.bags) { b.t += dt; if (b.t > D.BAG.life || (b.t > 0.35 && Math.hypot(b.x - p.x, b.y - p.y) < this.reach)) { b.out = true; this.coins += b.n; this.ev('coin', { x: b.x, y: b.y, n: Math.round(b.n) }); } } this.bags = this.bags.filter((b) => !b.out);
       // Losing comes before winning, and both before a level
       if (p.hp <= 0) this.end('lost'); else if (!this.free && this.kingDown && this.mode !== 'endless') this.end('won'); else if (!this.calm && this.t >= this.restUntil && this.waiting) this.advance();

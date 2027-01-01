@@ -53,7 +53,7 @@
             if(k<T.money){this.coins+=T.coins;this.ev('coin',{x:o.x,y:o.y,n:T.coins});}
             else if(k<T.health)this.heal(T.heal);
             else if(k<T.speed)this.fastUntil=this.tick+T.boost;
-            else this.xp+=T.xp;
+            else this.dropGem(o.x,o.y,T.xp,2,true);
           }
         }
       }

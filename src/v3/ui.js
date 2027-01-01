@@ -26,7 +26,7 @@
   <div class="bar"><div class="l"><b class="lv"></b><div class="life"><i></i><span></span></div></div>
     <div class="m"><div class="when"><span><small class="what"></small><b class="clock"></b></span><small class="next"></small></div><div class="lampset" hidden><i></i><i></i><i></i><b></b></div><div class="kingbar" hidden><b data-w="kingIn"></b><div><i></i></div></div></div>
     <div class="r"><span class="wave"></span><b class="score"></b><button class="hold" data-l="pause"><svg viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg></button></div></div>
-  <div class="xpbar"><i></i></div>
+  <div class="xpbar"><i></i></div><div class="rise" aria-hidden="true"></div>
 </div>
 <div class="ringin" hidden><b></b><span></span></div>
 <div class="boxpop" role="status"></div><div class="note" role="status"></div><div class="tip" role="status"></div><ul class="badges" role="status"></ul><div class="count" hidden></div>
@@ -95,14 +95,14 @@
     was: {}, put(k, el, v) { if (this.was[k] !== v) { this.was[k] = v; el.textContent = v; } }, set(k, v, f) { if (this.was[k] !== v) { this.was[k] = v; f(v); } },
     fresh() { this.was = {}; this.tipT = this.noteT = 0; for (const c of ['.tip', '.note']) $(c).classList.remove('on'); $('.badges').innerHTML = ''; $('.boxpop').innerHTML = ''; $('.boxpop').classList.remove('on'); this.count(0); this.els = null; },
     hud(S, dt) {
-      const E = this.els || (this.els = { lv: $('.lv'), life: $('.life i'), hp: $('.life span'), clock: $('.clock'), what: $('.what'), next: $('.next'), wave: $('.wave'), score: $('.score'), xp: $('.xpbar i'), king: $('.kingbar'), kingI: $('.kingbar i'), lamps: $('.lampset'), dots: [...document.querySelectorAll('#v3 .lampset i')], lampT: $('.lampset b'), ring: $('.ringin'), ringN: $('.ringin b'), ringT: $('.ringin span'), bar: $('.bar'), tip: $('.tip'), note: $('.note'), mv: Object.fromEntries(MOVES.map(([k]) => { const b = $('.move.' + k); return [k, { b, em: b.querySelector('em') }]; })) }), p = S.p, endless = S.mode === 'endless';
+      const E = this.els || (this.els = { lv: $('.lv'), life: $('.life i'), hp: $('.life span'), clock: $('.clock'), what: $('.what'), next: $('.next'), wave: $('.wave'), score: $('.score'), xp: $('.xpbar i'), xpb: $('.xpbar'), king: $('.kingbar'), kingI: $('.kingbar i'), lamps: $('.lampset'), dots: [...document.querySelectorAll('#v3 .lampset i')], lampT: $('.lampset b'), ring: $('.ringin'), ringN: $('.ringin b'), ringT: $('.ringin span'), bar: $('.bar'), tip: $('.tip'), note: $('.note'), mv: Object.fromEntries(MOVES.map(([k]) => { const b = $('.move.' + k); return [k, { b, em: b.querySelector('em') }]; })) }), p = S.p, endless = S.mode === 'endless';
       this.put('lv', E.lv, tx('lv', { n: S.level })); this.put('hp', E.hp, `${Math.ceil(p.hp)}/${p.max}`); this.put('score', E.score, num(S.score)); this.put('wave', E.wave, endless ? tx('wave', { n: S.wave }) : tx('waveOf', { n: Math.min(7, S.wave) }));
       this.put('clock', E.clock, endless || S.wave >= 7 ? clock(S.t - 0.999) : clock(6 * D.WAVE_T - S.t)); this.put('what', E.what, tx(endless || S.wave >= 7 ? 'lasted' : 'kingIn')); this.put('next', E.next, this.ahead(S));
       const kw = S.king ? Math.max(1, Math.ceil(S.king.hp / S.king.max * 200) / 2) : 0; this.set('kw', kw, () => { E.king.hidden = !kw; E.kingI.style.width = kw + '%'; E.king.classList.toggle('half', kw <= 50); E.bar.classList.toggle('kingly', !!kw); });
       const g = S.lampSet, on = !!g && g.status === 'open', left = S.lampLeft; this.set('ls', on ? g.pts.map((q) => +q.lit).join('') : '', (v) => { E.lamps.hidden = !v; if (v) E.dots.forEach((d, i) => d.classList.toggle('lit', v.split('').sort().reverse()[i] === '1')); }); this.put('lt', E.lampT, on ? tx('bonusLeft', { n: Math.ceil(left) }) : ''); this.set('lh', on && left >= 0 && left <= D.LAMP.last, (v) => E.lamps.classList.toggle('hot', v));
       /* Two lamps burn: how many beasts stand in the ring this moment, and how long is left to close it */
       const inn = S.ringNow; this.set('ri', inn, () => { E.ring.hidden = inn < 0; E.ring.classList.toggle('some', inn > 0); }); if (inn >= 0) { this.put('rn', E.ringN, tx('ringIn', { n: inn })); this.put('rt', E.ringT, tx('sec', { n: Math.ceil(left) })); this.set('rh', left >= 0 && left <= D.LAMP.last, (v) => E.ring.classList.toggle('hot', v)); }
-      this.set('w', Math.round(p.hp / p.max * 100), (w) => { E.life.style.width = w + '%'; E.life.classList.toggle('low', w < 35); }); this.set('x', Math.min(100, Math.round(S.xp / D.need(S.level) * 200) / 2), (x) => { E.xp.style.width = x + '%'; });
+      this.set('w', Math.round(p.hp / p.max * 100), (w) => { E.life.style.width = w + '%'; E.life.classList.toggle('low', w < 35); }); this.set('x', Math.min(100, Math.round(S.xp / D.need(S.level) * 200) / 2), (x) => { E.xp.style.width = x + '%'; }); this.set('ate', S.ate, () => { if (this.was.fed !== 1) { this.was.fed = 1; E.xpb.classList.remove('fed'); void E.xpb.offsetWidth; E.xpb.classList.add('fed'); this.fedT = 0.16; } }); if (this.fedT > 0 && (this.fedT -= dt) <= 0) this.was.fed = 0;
       for (const k in E.mv) { const m = E.mv[k], ult = k === 'ult', full = ult ? S.ultCost : S.dashWait, gone = ult ? full - S.energy : S.spareDash ? 0 : S.cd[k], twice = ult ? S.energy >= full * 2 - 0.01 : S.spareDash > 0 && S.cd.dash <= 0; this.set(k + '2', twice, (v) => m.b.classList.toggle('twice', v)); const v = Math.round(Math.max(0, 1 - gone / full) * 60) / 60; this.set(k, v, () => { m.b.style.setProperty('--v', v); m.b.classList.toggle('ready', gone <= 0.001); }); this.put(k + 'n', m.em, gone <= 0.001 ? '' : ult ? Math.floor(S.energy / full * 100) + '%' : gone > 0.95 ? String(Math.ceil(gone)) : gone.toFixed(1)); }
       this.fade(dt);
     },
@@ -112,6 +112,8 @@
       if (S.king) return ''; if (S.giant) return tx('comes', { n: WHO(S.giant.kind) }); const W = S.wave, T = D.WAVE_T, at = (w) => (w <= 7 ? D.WAVES[w - 1] : D.WAVES[(w - 8) % 6]), king = (w) => w === 7 || (w > 7 && (w - 7) % D.ENDLESS.king === 0);
       for (let i = 0; i < 9; i++) { const w = W + i, P = at(w), here = i === 0; if (king(w) && !here) return S.mode === 'endless' ? tx('aheadAt', { n: D.NAMES.king, t: clock(i * T - S.waveT) }) : ''; if (P.giant && !(here && S.gave)) return tx('aheadAt', { n: WHO(P.giant), t: clock(i * T + T / 2 - S.waveT) }); } return '';
     },
+    /* A new level, the instant it is reached: one short flash of the whole street. Left out where motion is turned down. */
+    rise(calm) { if (calm) return; const e = $('.rise'); e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); },
     tip(s, sec) { const e = $('.tip'); e.textContent = s; e.classList.add('on'); this.tipT = sec || 4; },
     note(s) { const e = $('.note'); e.textContent = s; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); this.noteT = 1.5; },
     /* What she just took, for one second. The same thing twice in a row becomes one line. */

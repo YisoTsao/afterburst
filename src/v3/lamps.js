@@ -70,7 +70,7 @@
       let fell = 0; this.ev('lampclose', { set: g, grade: ring.grade, n: inn.length, x: (P[0].x + P[1].x + P[2].x) / 3, y: (P[0].y + P[1].y + P[2].y) / 3, who: inn.map((e) => [e.x, e.y]) });
       for (const e of inn) { by[e.type] = (by[e.type] || 0) + 1; const cut = T.cut[e.type]; if (this.hurtFoe(e, cut >= 1 ? e.hp : e.max * cut * this.ringBonus(g,e), false, 'lamp', true)) fell++; }
       this.onClosed(g,ring,inn);
-      this.xp += T.xp * D.GAIN * this.mods.xp; this.gainEnergy(T.energy); this.score += inn.length * T.score; if (inn.length >= T.many) { this.heal(T.heal); this.ringGift(); }
+      this.dropGem((P[0].x + P[1].x + P[2].x) / 3, (P[0].y + P[1].y + P[2].y) / 3, T.xp * D.GAIN * this.mods.xp, 2, true); this.gainEnergy(T.energy); this.score += inn.length * T.score; if (inn.length >= T.many) { this.heal(T.heal); this.ringGift(); }
       g.caught = inn.length; g.fell = fell; this.rings++; this.bestCatch = Math.max(this.bestCatch, inn.length); this.caught += inn.length; this.ringLuck(inn.length); this.ev('lampdone', { n: inn.length, fell, by });
     },
     /* The king walks in: the lamps go out */

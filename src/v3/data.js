@@ -24,6 +24,10 @@
   /* Chests. at: when in a wave a beast carrying one walks in, hp: on top of an elite's. small, big (a giant's): how many things
      she holds go up when it opens, `step` levels each. It opens by itself and never stops the night. */
   D.CHEST = { at: [10, 28], hp: 2.5, small: 1, big: 2, wait: 0.5, speed: 520, coins: 25 };
+  /* Slips of experience, see gems.js. r: the magnet, 90 points of an 800 by 450 screen (Idris's number, provisional; the lucky cat adds 40 a level).
+     most: how many lie about at once, fold: how close another has to be to take a new one in. sizes: worth this much it is middling, large. elite: an elite's is always large.
+     hop: how far it jumps, wait: before it can be drawn in. back: it steps away first, then pull speeds it up to top. eat: how near is there. run: so long without one ends a run. */
+  D.GEM = { r: 108, most: 320, fold: 46, sizes: [1.5, 6], hop: 13, wait: 0.22, back: -120, pull: 1900, top: 860, eat: 12, run: 0.5 };
   D.SPAWN = { far: 210, lane: 60, edge: 26 };
 
   D.FOES = {
