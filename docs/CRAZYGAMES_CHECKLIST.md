@@ -1,6 +1,6 @@
 # CrazyGames Basic Launch 送審檢查表
 
-檢查日期 2026-12-28，2026-12-30 補上 iframe、打包與素材，同一天拿掉經典局、把音效移到進遊戲後才下載。官方規定讀的是當天的 [Technical](https://docs.crazygames.com/requirements/technical/)、[Gameplay](https://docs.crazygames.com/requirements/gameplay/)、[Intro](https://docs.crazygames.com/requirements/intro/)、[Quality](https://docs.crazygames.com/requirements/quality/) 與 [Game covers](https://docs.crazygames.com/requirements/game-covers/) 頁。沒有接 SDK，沒有廣告，也沒有送審。
+檢查日期 2026-12-28，2026-12-30 補上 iframe、打包與素材，同一天拿掉經典局、把音效移到進遊戲後才下載。2027-01-01 割草優化後重跑頁面測試，檔案是 65 個、共 11.3 MB。官方規定讀的是當天的 [Technical](https://docs.crazygames.com/requirements/technical/)、[Gameplay](https://docs.crazygames.com/requirements/gameplay/)、[Intro](https://docs.crazygames.com/requirements/intro/)、[Quality](https://docs.crazygames.com/requirements/quality/) 與 [Game covers](https://docs.crazygames.com/requirements/game-covers/) 頁。沒有接 SDK，沒有廣告，也沒有送審。
 
 「機器量」是這裡的自動測試，「讀碼」是看程式確認，「未驗證」表示這裡做不到，**不能當作通過**。
 
@@ -55,7 +55,7 @@
 - 三張封面的畫面要一致，只能寫遊戲名稱，不能有外框、「Play」「New」字樣、圖示或商店標誌。
 - 影片第一格要是封面，不能有黑邊、黑畫面、標誌轉場、預設滑鼠游標，也不要自己快轉（平台會稍微加速）。
 - 建議封面主角：戴紅獅面具的小女孩在正中，三盞燈圍出發亮的燈陣，年獸王的臉從後面壓過來。阿鐵不上封面，避免看起來像雙人遊戲。標題用 PILI PA NIAN，書法字「劈哩啪年」可以小小放一旁。
-- 建議影片順序：封面一秒，牽燈引獸四秒，燈陣引爆四秒，融合後滿畫面煙火四秒，年獸王衝撞與倒下四秒。
+- 建議影片順序：封面一秒，滿街年獸與寶箱四秒，法寶進化與加分關引爆四秒，融合後滿畫面煙火四秒，年獸王衝撞與倒下四秒。
 
 ## 送審前還缺
 
