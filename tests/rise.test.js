@@ -27,3 +27,6 @@ test('a crowd comes on as a front: nobody stalls, and no square holds half the s
   for (const e of S.foes) if (a.has(e.id)) assert.ok(a.get(e.id) - Math.hypot(e.x - S.p.x, e.y - S.p.y) > D.FOES[e.type].speed * 2 * 0.6, 'stalled');
   const m = new Map(); for (const e of S.foes) { const k = Math.round(e.x / 40) + ',' + Math.round(e.y / 40); m.set(k, (m.get(k) || 0) + 1); } assert.ok(Math.max(...m.values()) < 26, 'fullest ' + Math.max(...m.values()));
 });
+test('every beast has one name, and the lines about it take it from there', () => {
+for (const lang of ['zh', 'en']) { const W = PN.STR3[lang]; for (const k of ['nian', 'quick', 'elite', 'lion', 'drum', 'wind', 'king']) assert.ok(W.names[k], lang + k); assert.equal(new Set(Object.values(W.names)).size, Object.keys(W.names).length, 'no two share one'); assert.ok(W.ui.tip_lion.includes('{n}') && W.ui.flee.includes('{n}') && W.ui.comes.includes('{n}')); }
+});

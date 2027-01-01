@@ -216,11 +216,11 @@
         audio.tone(784,0.18,'triangle',0.18,740); audio.noise(0.09,0.12,1900,800,'bandpass');
         break;
       }
-      case 'lamplit': block(Math.min(2, e.n - 1)); if (e.n === 1 && S.tutor) U.tip(tx('tipTwo'), 5); if (e.n === 2 && S.tutor) U.tip(tx('tipThird'), 5); break; case 'lampclose': audio.tone(D.LINK.closeHz[e.grade - 1], 0.35, 'triangle', 0.32, 52); buzz(50); if (e.n) U.note(tx('caught', { n: e.n })); break; case 'again': audio.handle({ t: 'awaken' }); U.note(tx('againUp')); buzz(120); break; case 'lampslost': if (!e.quiet) audio.handle({ t: 'lampout' }); break; case 'lamps': if (S.tutor && !tips.lamps) { tips.lamps = 1; U.tip(tx('tipLamps'), 5); } U.note(tx('bonus')); audio.tone(660, 0.2, 'sine', 0.06, 880); break;
+      case 'lamplit': block(Math.min(2, e.n - 1)); if (e.n === 1 && S.tutor) U.tip(tx('tipTwo'), 5); if (e.n === 2 && S.tutor) U.tip(tx('tipThird'), 5); break; case 'lampclose': audio.tone(D.LINK.closeHz[e.grade - 1], 0.35, 'triangle', 0.32, 52); buzz(50); if (e.n) U.note(tx('caught', { n: e.n })); break; case 'again': audio.handle({ t: 'awaken' }); U.note(tx('againUp')); buzz(120); break; case 'lampslost': if (!e.quiet) audio.handle({ t: 'lampout' }); break; case 'lamps': if (!tips.lamps) { tips.lamps = 1; U.tip(tx(S.tutor ? 'tipLamps' : 'tipRing', { n: D.LAMP.many, h: D.LAMP.heal }), S.tutor ? 7 : 4); } U.note(tx('bonus')); audio.tone(660, 0.2, 'sine', 0.06, 880); break;
       case 'streak': U.note(tx('streak', { n: e.n })); break;
       case 'pressed': audio.tone(196, 0.3, 'sawtooth', 0.05, 150); if (S.t - (tips.still || -99) > 25) { tips.still = S.t; U.tip(tx('tipStill'), 3); } break; case 'shield': audio.tone(1046, 0.2, 'sine', 0.05, 1568); break;
       case 'gift': U.tip(tx('tipGift'), 4); break;
-      case 'giant': audio.handle({ t: 'giantwarn' }); U.note(D.NAMES[e.kind]); if (!tips[e.kind]) { tips[e.kind] = 1; U.tip(tx('tip_' + e.kind), 5); } break; case 'flee': U.tip(tx('flee', { n: D.NAMES[e.kind] }), 2.4); break;
+      case 'giant': audio.handle({ t: 'giantwarn' }); U.note(D.NAMES[e.kind]); if (!tips[e.kind]) { tips[e.kind] = 1; U.tip(tx('tip_' + e.kind, { n: D.NAMES[e.kind] }), 5); } break; case 'flee': U.tip(tx('flee', { n: D.NAMES[e.kind] }), 2.4); break;
       case 'king': audio.handle({ t: 'boss' }); U.note(D.NAMES.king); U.tip(tx('tipKing'), 6); buzz(120); break; case 'kingdown': audio.handle({ t: 'bossdown' }); break; case 'warn': if (S.t - (tips.aim || -9) > 0.25) { tips.aim = S.t; if (e.by === 'king') audio.drum(0.6, 70); else audio.handle({ t: 'aim' }); } break; case 'strike': audio.handle({ t: 'land' }); break;
       case 'levelup': U.rise(R.fx.calm); audio.handle({ t: 'levelup' }); break; case 'evolve': audio.handle({ t: 'levelup' }); break; case 'gem': audio.slip(e.n, e.size); break; case 'awake': U.note(tx('awake')); U.tip(D.WEAPONS[e.id].wake[1], 4); audio.handle({ t: 'awaken' }); break; case 'fused': U.note(D.WEAPONS[e.id].fuse[0]); audio.handle({ t: 'awaken' }); break;
       case 'picked': { const W = D.WEAPONS[e.id]; if (e.kind === 'branch') U.note(W.branch[e.k][0]); else if (e.kind !== 'fill') U.badge(((D.HEROES[S.who].moves || {})[e.id] || { icon: e.id }).icon, `${(W || D.PASSIVES[e.id] || (D.HEROES[S.who].moves || {})[e.id] || D.ACTIVE[e.id]).name} Lv ${e.lv}`); break; }
@@ -262,12 +262,12 @@
   function begin() {
     PN.live = 3; document.body.classList.add('v3'); PN.save.load(); PN.lang = PN.pickLang(); P.load(); const d = P.data; audio.levels = d.settings; Object.assign(q, { who: d.who, pick: d.lastWeapon || 'fire', map: d.map, mask: d.masks.worn }); U.build(root); drawn = PN.lang; if (matchMedia('(pointer:coarse)').matches) root.classList.add('touch');
     const fonts = document.fonts ? Promise.race([Promise.all(['700 20px "GoRound TC"', '900 20px "GoRound TC"'].map((f) => document.fonts.load(f, '劈年1敕'))), new Promise((r) => setTimeout(r, 2500))]).catch(() => {}) : Promise.resolve();
-    // The painted sheets are large: wait a moment for them, else open with the art drawn by code and change clothes when they come
-    const art = PN.unbake(); let late = false; Promise.all([fonts, Promise.race([art, new Promise((r) => setTimeout(r, 1500))])]).then(() => { late = !PN.baked;
+    // The painted sheets are large: wait a while for them (the page says so, see index.html), else open with the art drawn by code and change clothes when they come
+    const art = PN.unbake(); let late = false; Promise.all([fonts, Promise.race([art, new Promise((r) => setTimeout(r, 6000))])]).then(() => { late = !PN.baked;
       R = new PN.View3($('#v3c')); layout(); bind(); tune(); if (DEV) workshop(); choosing(); PN.debug3 = { q, start, relang, tick, layout, stress, stats, choosing, pause, talents, jump, full, frames, P, ask, get S() { return S; }, get R() { return R; }, get mode() { return mode; }, get stage() { return stage; }, bot: (k) => { bot = k ? new PN.Bot3(S, k, 3) : null; } }; document.body.classList.add('ready3'); last = performance.now(); if (/[?&]still/.test(location.search)) PN.still = true; else raf = requestAnimationFrame(frame);
       art.then(() => audio.fetchAhead());
       if (late) art.then((got) => { const dress = () => { if (mode === 'play') { setTimeout(dress, 400); return; } R.rebuild(); if (PN.live === 3) relang(); }; if (got) dress(); });
-    }).catch((e) => { console.error(e); const n = document.getElementById('nogl'); n.textContent = PN.t('nogl'); n.hidden = false; document.body.classList.remove('v3'); });
+    }).catch((e) => { console.error(e); if (!/nogl/.test(e && e.message) && globalThis.bootFailed) { globalThis.bootFailed(); return; } const n = document.getElementById('nogl'); n.textContent = PN.t('nogl'); n.hidden = false; document.body.classList.add('failed'); document.body.classList.remove('v3'); });
   }
   begin();
 })();

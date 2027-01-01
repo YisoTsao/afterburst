@@ -14,7 +14,8 @@
     constructor(canvas) {
       super(canvas); this.fx = new PN.Fx3(); this.field = F; this.lead = 0.05; this.plain = true; this.map = ''; this.ids = 0; this.night = this.fresh(); this.crowd = 1;
     }
-    rebuild() { this.who = this.who || { outfit: 'mask_red', pet: 'lion', form: 3, extra: PN.extra3, tall: 3584 }; super.rebuild(); }
+    /* Without the painted sheets everything is drawn by code, and that no longer fits a sheet 2048 wide: the game used to stop on a dark screen when they came late */
+    rebuild() { this.who = this.who || { outfit: 'mask_red', pet: 'lion', form: 3, extra: PN.extra3, tall: 3584, wide: this.gl.g.getParameter(this.gl.g.MAX_TEXTURE_SIZE) >= 4096 ? 4096 : 2048 }; super.rebuild(); }
     wear(mask, who, pet) { const o = (who === 'smith' ? 'smith_' : 'mask_') + mask, M = PN.mate3, form = pet ? (pet.lv >= 5 ? 2 : pet.lv >= 3 ? 1 : 0) : 0, same = !pet || (M && M.id === pet.id && M.form === form); if (!same) PN.mate3 = { id: pet.id, form }; if (same && this.who.outfit === o) return; this.who = Object.assign({}, this.who, { outfit: o }); this.rebuild(); }
     /* The short side always shows the same stretch of street */
     scale(W, H) { return Math.max(0.2, Math.min(W, H) / (D.SHORT * K)); }
@@ -153,7 +154,7 @@
     }
     other(W, k, q, t) {
       if (k === 12) { const lit = q.q.lit, u = lit ? 1 : 0.96 + 0.03 * Math.sin(t * 4 + q.x); this.sp(lit ? 'post1' : 'post0', q.x, q.y + 3, u); }
-      else if (k === 13) { const e = q.owner, w = W.sim.hazards.some((h) => h.owner === e), s = this.S['g_' + q.kind + (q.jolt > 0.5 ? '!' : '')], h = Math.abs(Math.sin(t * 5)), sh = w ? Math.sin(t * 55) * 2.4 : 0, z = 1.02 + 0.02 * Math.sin(t * 4); this.gl.quad(s, q.x + sh, q.y + 4 - (w ? 0 : h * 6), s.w * q.face * z, s.h / z, w ? 0 : Math.sin(t * 5) * 0.05, WHITE, q.jolt > 0.6 ? rgba(1, 0.95, 0.82, (q.jolt - 0.6) * 1.6) : 0); const x = 104, y = q.y - 158, u = Math.max(0, q.hp / q.top); this.box(q.x, y, x + 8, 15, 0, rgba(1, 0.76, 0.26, 1)); this.box(q.x, y, x + 4, 11, 0, rgba(0.16, 0.05, 0.1, 1)); this.box(q.x - x / 2 * (1 - u), y, x * u, 8, 0, rgba(1, 0.3, 0.22, 1)); }
+      else if (k === 13) { const e = q.owner, w = W.sim.hazards.some((h) => h.owner === e), s = this.S['g_' + q.kind + (q.jolt > 0.5 ? '!' : '')], h = Math.abs(Math.sin(t * 5)), sh = w ? Math.sin(t * 55) * 2.4 : 0, z = 1.02 + 0.02 * Math.sin(t * 4); this.gl.quad(s, q.x + sh, q.y + 4 - (w ? 0 : h * 6), s.w * q.face * z, s.h / z, w ? 0 : Math.sin(t * 5) * 0.05, WHITE, q.jolt > 0.6 ? rgba(1, 0.95, 0.82, (q.jolt - 0.6) * 1.6) : 0); }
       else if (k === 16) { const go = q.moving || q.id === 'phoenix', f = go ? [0, 1, 2, 1][(t * (q.id === 'phoenix' ? 9 : 12) | 0) % 4] : 1, n = this.S['mate' + f]; if (!n) return; const z = 0.98 + q.lv * 0.05, hop = go && q.id !== 'phoenix' ? Math.abs(Math.sin(t * 17)) * 3 : 0; this.gl.quad(n, q.x, q.y + 2 - q.z - hop, n.w * z * q.face, n.h * z * (1 + 0.02 * Math.sin(t * 5)), q.tilt, rgba(0.8, 0.78, 0.84, 1), 0); }
       else if (k === 17) { const u = Math.min(1, q.t * 5), h = Math.max(0, 1 - q.t * 2.2), z = (q.big ? 1.25 : 0.9) * (0.5 + 0.5 * u) * (1 + 0.05 * Math.sin(t * 14)); this.sp(q.big ? 'chestbig' : 'chest', q.x, q.y - 22 - Math.sin(h * Math.PI) * 46, z, Math.sin(t * 16) * 0.07); }
       else if (k === 18) this.sp('chest', q.x - q.face * 4, q.y - q.r * 2.5 - Math.abs(Math.sin(q.hop)) * 5, 0.86, Math.sin(q.hop) * 0.12);
@@ -254,6 +255,11 @@
       }
       const inn = S.ringNow; if (inn >= 0) { const P = g.pts; this.digits(inn, (P[0].x + P[1].x + P[2].x) / 3 * K, (P[0].y + P[1].y + P[2].y) / 3 * K, 1.9 * u); }   // the count, in the middle of the ring
       const G0 = S.giant; if (G0) { const x = G0.x * K, y = G0.y * K - 40; if (!this.seen(x, y, 0)) { const dx = x - this.cx, dy = y - this.cy, m = Math.min((this.vw - 44 * u) / (Math.abs(dx) || 1), (this.vh - 70 * u) / (Math.abs(dy) || 1)); this.gl.quad(this.S.disc, this.cx + dx * m, this.cy + dy * m, 56 * u, 56 * u, 0, rgba(0.76, 0.08, 0.13, 0.95), 0); this.sp('arrow', this.cx + dx * m, this.cy + dy * m, 1.15 * u, Math.atan2(dy, dx)); } }
+    }
+    /* The life of every strong beast, drawn last of all: no spark, number or smaller beast ever covers it. An elite's shows from its first wound, one with a chest always. */
+    bars(W) {
+      if (W.state !== 'play') return; const one = (q, w, y, h) => { const u = clamp(q.hp / q.top, 0, 1); if (!this.seen(q.x, y, w / 2)) return; this.box(q.x, y, w + 8, h + 7, 0, INK); this.box(q.x, y, w + 4, h + 3, 0, rgba(1, 0.76, 0.26, 1)); this.box(q.x, y, w, h, 0, rgba(0.16, 0.05, 0.1, 1)); this.box(q.x - w / 2 * (1 - u), y, w * u, h, 0, rgba(1, 0.3, 0.22, 1)); };
+      for (const q of W.foes) if (q.elite && !q.variant && (q.box || q.hp < q.top)) one(q, 54, q.y - 84, 6); for (const q of W.big) one(q, 104, q.y - 158, 9);
     }
     digits(n, x, y, s) { const str = String(n); let l = 0; for (const c of str) l += this.S['t' + c].adv * s; let X = x - l / 2; for (const c of str) { const q = this.S['t' + c], d = q.adv * s; this.sp('t' + c, X + d / 2, y, s); X += d; } }
   };

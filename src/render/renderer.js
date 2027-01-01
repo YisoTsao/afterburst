@@ -330,7 +330,7 @@
       if (S.surrounded && S.state === 'play') { const u = fx.calm ? 1 : (t * 0.9) % 1, w = 2 * ((S.wheel.length ? S.wheel[0].R : 60) + 30 + 50 * S.heat), q = w * (1.35 - 0.35 * u); G.quad(this.S.dash, p.x, p.y - 8, w * 1.02, w * 0.96, -t * 0.5, rgba(0.2, 0.02, 0.08, 0.8), 0); G.quad(this.S.dash, p.x, p.y - 8, w, w * 0.94, -t * 0.5, rgba(1, 0.2, 0.18, 1), 0); G.quad(this.S.ring, p.x, p.y - 8, q, q * 0.94, 0, rgba(1, 0.14, 0.12, 0.3 + 0.5 * u), 0); }
       this.figures(u, false); if (S.pet && alive) this.upright(S, 8, S.pet, t); if (alive) this.hero(S, p, t);
       if (S.state === 'play') { const w = 46, h = PN.clamp(p.hp / p.max, 0, 1), y = p.y + 14; this.box(p.x, y, w + 6, 11, 0, rgba(1, 0.76, 0.26, 1)); this.box(p.x, y, w + 3, 8, 0, rgba(0.16, 0.05, 0.1, 1)); this.box(p.x - w / 2 * (1 - h), y, w * h, 5.5, 0, h > 0.3 ? rgba(0.42, 0.86, 0.36, 1) : rgba(1, 0.3, 0.25, 1)); }
-      this.figures(u, true);
+      this.figures(u, true); if (this.bars) this.bars(S);
       for (let i = 0; i < fx.words.n; i++) { const w = fx.words.a[i], a = Math.min(1, w.t * 7), s = (a < 1 ? 1.9 - 0.9 * a : 1) * u, out = Math.min(1, (w.dur - w.t) * 5); this.sp(w.s, w.x, w.y - w.t * 26 - (S.ultT > 0 ? 48 : 0), s, 0, rgba(1, 1, 1, out)); }
       const b = S.boss; if (b) { const dx = b.x - this.cx, dy = b.y - 40 - this.cy, w = V.w - 34, h = V.h - 92; if (Math.abs(dx) > w + 30 || Math.abs(dy) > h + 60) { const m = Math.min(w / Math.abs(dx), h / Math.abs(dy)), a = Math.atan2(dy, dx); this.gl.quad(this.S.disc, this.cx + dx * m, this.cy + dy * m, 44, 44, 0, rgba(0.76, 0.08, 0.13, 0.95), 0); this.sp('arrow', this.cx + dx * m, this.cy + dy * m, 0.9 + 0.1 * Math.sin(t * 10), a); } }
     }
