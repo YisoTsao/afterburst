@@ -58,7 +58,8 @@
     get dashWait() { return D.DASH.cd * this.mods.dash; }
     get guard() { return Math.min(D.MAX_GUARD, this.pass('bell') + (this.main.branch === 'A' && this.inLamp() ? D.LANTERN.guard : 0)); }
     get crit() { return D.CRIT.rate + this.pass('luck') + this.mods.crit; }
-    get reach() { return this.magnet; }
+    /* Coins keep their own, shorter reach (slips of experience have D.GEM.r, see gems.js): the lion lives on the bags she leaves */
+    get reach() { return D.BAG.r + this.pass('cat'); }
 
     /* ---- the crowd ---- */
     rebuild() { const F = this.foes, H = this.head, N = this.next; H.fill(-1); for (let i = 0; i < F.length; i++) { const e = F[i], c = cell(e.y) * COLS + cell(e.x); N[i] = H[c]; H[c] = i; } }

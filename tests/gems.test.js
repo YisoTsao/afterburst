@@ -13,7 +13,7 @@ test('the magnet: outside it a slip stays for good, inside it flies to her and c
   const S = yard(), p = S.p, out = fell(S, 'nian', p.x + T.r + T.hop + 5, p.y), into = fell(S, 'nian', p.x - T.r + T.hop + 5, p.y), v = into.v; run(S, 3); assert.ok(S.gems.includes(out) && !S.gems.includes(into)); near(S.xp, v); assert.equal(S.ate, 1);
   run(S, 120); assert.ok(S.gems.includes(out), 'two minutes later it still lies there'); p.x += 60; run(S, 2); assert.equal(S.gems.length, 0); near(S.xp, S.fellXp); near(S.gotXp, S.fellXp);
 });
-test('the lucky cat widens the magnet, for slips and coins alike', () => { const S = yard(), was = S.magnet; S.passives.cat = 2; near(S.magnet, was + 2 * D.PASSIVES.cat.each); near(S.reach, S.magnet); });
+test('the lucky cat widens the magnet, for slips and coins alike', () => { const S = yard(), was = S.magnet, coins = S.reach; S.passives.cat = 2; near(S.magnet, was + 2 * D.PASSIVES.cat.each); near(S.reach, coins + 2 * D.PASSIVES.cat.each); });
 test('a full street folds slips together and loses nothing', () => {
   const S = yard(), r = PN.makeRng(3); S.p.x = S.p.y = 0; for (let i = 0; i < 3000; i++) { const a = r() * 6.283, d = 200 + r() * 380; fell(S, i % 40 ? 'nian' : 'elite', Math.cos(a) * d, Math.sin(a) * d, i % 3 ? 0.1 : 0.5); S.foes.length = 0; assert.ok(S.gems.length <= T.most); } near(lies(S), S.fellXp, 1e-6); assert.ok(S.gems.some((g) => g.size === 2)); assert.ok(S.gems.length > T.most * 0.9);
 });
