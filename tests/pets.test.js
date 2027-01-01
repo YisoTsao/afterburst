@@ -12,7 +12,7 @@ test('the words hung on a beast never cover its numbers, in either language', ()
 test('without a beast nothing of it happens', () => { const S = night(null); far(S, 'nian', 60, 60); S.energy = 200; S.ult(); go(S, 2); assert.equal(S.events.filter((e) => /^pet/.test(e.t)).length, 0); assert.equal(S.omened({ id: 1 }), 1); S.p.hp = 1; S.p.inv = 0; S.hurt(50, 'nian'); assert.equal(S.p.hp, 0); });
 
 test('lion: full of coins it brings up a chest, a big one at level 5, and pays a little more for each bag', () => {
-  for (const [lv, big] of [[1, false], [5, true]]) { const S = night('lion', lv), T = D.PETS.lion, n = T.full[lv - 1]; for (let i = 0; i < n; i++) S.bags.push({ x: S.pet.x, y: S.pet.y + 70, t: 1, n: 10 }); S.p.x += 90; go(S, 0.05); const c0 = S.coins; go(S, 1); assert.equal(seen(S, 'petchest'), 1); assert.equal(S.events.find((e) => e.t === 'chestfall').big, big); assert.ok(S.coins + c0 >= n * 10); assert.equal(S.petDid.chest, 1); }
+  for (const [lv, big] of [[1, false], [5, true]]) { const S = night('lion', lv), T = D.PETS.lion, n = T.full[lv - 1]; for (let i = 0; i < n; i++) S.bags.push({ x: S.pet.x, y: S.pet.y + 60, t: 1, n: 10 }); S.p.x += 90; go(S, 0.05); const c0 = S.coins; go(S, 1); assert.equal(seen(S, 'petchest'), 1); assert.equal(S.events.find((e) => e.t === 'chestfall').big, big); assert.ok(S.coins + c0 >= n * 10); assert.equal(S.petDid.chest, 1); }
 });
 test('lion: goes for the beast that carries a chest first, and jumps once, twice, three times', () => {
   const S = night('lion', 1); for (let i = 0; i < 8; i++) far(S, 'nian', S.p.x - 120 + i * 3, S.p.y); const e = far(S, 'elite', S.p.x + 150, S.p.y, { chest: true }); S.spots.at = -1; S.pet.cd = 0; S.step(); assert.equal(Math.round(S.pet.tx), Math.round(e.x));
@@ -28,7 +28,7 @@ test('tortoise: as many shells as its level says, each takes one blow whole and 
   for (const [lv, n] of [[1, 1], [3, 2], [5, 3]]) { const S = night('tortoise', lv), T = D.PETS.tortoise; go(S, 0.1); for (let i = 0; i < n; i++) { S.shellT = 0; S.step(); } S.shellT = 99; assert.equal(S.shell, n); const hp = S.p.hp; for (let i = 0; i < n; i++) { S.p.inv = 0; S.hurt(30, 'nian'); } assert.equal(S.p.hp, hp); assert.equal(S.shell, 0); S.p.inv = 0; S.hurt(30, 'nian'); assert.equal(S.p.hp, hp - 30); S.shellT = Math.min(S.shellT, T.grow[lv - 1]); go(S, T.grow[lv - 1] + 0.1); assert.ok(S.shell >= 1); }
 });
 test('qilin: what it has marked is hurt more by everything, and the king comes first', () => {
-  const S = night('qilin', 5); S.rng = () => 0.99; const e = far(S, 'elite', S.p.x + 60, S.p.y), o = far(S, 'elite', S.p.x - 900, S.p.y); S.mark(e, D.PETS.qilin); S.hurtFoe(e, 100, false, 'fire'); S.hurtFoe(o, 100, false, 'fire'); assert.equal(e.max - e.hp, 140); assert.equal(o.max - o.hp, 100);
+  const S = night('qilin', 5); S.rng = () => 0.99; const e = far(S, 'elite', S.p.x + 60, S.p.y), o = far(S, 'elite', S.p.x - 900, S.p.y); S.mark(e, D.PETS.qilin); S.hurtFoe(e, 100, false, 'fire'); S.hurtFoe(o, 100, false, 'fire'); assert.equal(e.max - e.hp, Math.round(100 * (1 + D.PETS.qilin.omen[4]))); assert.equal(o.max - o.hp, 100);
   const Q = night('qilin', 1); far(Q, 'elite', Q.p.x + 30, Q.p.y); const g = far(Q, 'giant', Q.p.x + 120, Q.p.y, { kind: 'lion', wait: 99, age: 0 }); assert.equal(Q.prey(400)[0], g); Q.omens.set(g.id, Q.t - 1); assert.equal(Q.omened(g), 1, 'a mark runs out');
 });
 test('each does its part in the ultimate of either hero', () => {

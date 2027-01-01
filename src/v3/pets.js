@@ -12,17 +12,17 @@
   /* need: 'night' opens with the nightly list (D.OPENS), a number with that many levels cleared. A list has one value a level. join: the part it takes in her ultimate. */
   D.PETS = {
     /* full: how many bags of coins make a chest, magnet: from how far it takes them, gold: what it adds to each, seek: how far it sees a beast with a chest */
-    lion: { need: 'pet', every: [3, 2.8, 2.5, 2.3, 2], dmg: [36, 54, 80, 116, 165], r: [48, 52, 58, 64, 72], range: 190, leap: 0.36, push: 26, hops: [1, 1, 2, 2, 3],
-      full: [20, 18, 16, 15, 14], magnet: [110, 125, 140, 160, 180], gold: [0.05, 0.08, 0.1, 0.12, 0.15], seek: 300, join: { n: [2, 2, 3, 3, 4], r: 84, dmg: [70, 105, 150, 210, 290], gap: 0.22, far: 330 } },
+    lion: { need: 'pet', every: [3, 2.8, 2.5, 2.3, 2], dmg: [34, 50, 72, 98, 128], r: [48, 52, 58, 64, 72], range: 190, leap: 0.36, push: 26, hops: [1, 1, 2, 2, 3],
+      full: [15, 14, 13, 12, 11], magnet: [85, 92, 100, 110, 120], gold: [0.02, 0.03, 0.04, 0.05, 0.06], seek: 300, join: { n: [2, 2, 3, 3, 4], bags: [1, 1, 1, 2, 2], r: 84, dmg: [70, 100, 140, 185, 240], gap: 0.22, far: 330 } },
     /* ash: the ground it leaves burning. rise: how much health she stands up with, lives: how often. dive: every so many attacks it flies through them itself */
     phoenix: { need: 6, every: [2, 1.9, 1.7, 1.55, 1.4], dmg: [14, 21, 30, 42, 58], n: [2, 3, 3, 4, 5], range: 260, speed: 330, life: 0.9, pierce: 4, fan: 0.2,
-      ash: { r: [34, 36, 38, 41, 45], dps: [16, 23, 32, 45, 62], life: [2.5, 2.5, 3, 3, 3.5], most: 40 }, rise: [0.3, 0.35, 0.4, 0.45, 0.5], lives: [1, 1, 1, 1, 2], blaze: { r: 170, dmg: [60, 90, 130, 180, 250], inv: 2.5, push: 60 },
+      ash: { r: [34, 36, 38, 41, 45], dps: [16, 22, 29, 37, 46], life: [2.5, 2.5, 3, 3, 3.5], most: 40 }, rise: [0.3, 0.35, 0.4, 0.45, 0.5], lives: [1, 1, 1, 1, 2], blaze: { r: 170, dmg: [60, 85, 115, 150, 190], inv: 2.5, push: 60 },
       dive: { from: 3, every: 3, len: 380, w: 62, dmg: [0, 0, 70, 98, 135], time: 0.75, gap: 52 }, join: { n: 10, r: 118, life: 4 } },
     /* shells: how many stand round her, grow: how long one takes to come back. crack: what a breaking one does to those around. dome: how long nothing touches her after an ultimate */
     tortoise: { need: 9, every: [5, 4.7, 4.4, 4.1, 3.6], dmg: [18, 28, 40, 58, 82], r: [88, 94, 102, 110, 120], push: 46, slow: 0.6, slowT: 1.4,
-      shells: [1, 1, 2, 2, 3], grow: [20, 18, 16, 14, 12], crack: { r: 105, push: 60, dmg: [20, 30, 44, 62, 88], stun: [0.7, 0.8, 1, 1.1, 1.3] }, mend: [0, 0, 0, 0, 4], join: { dome: [1.4, 1.7, 2, 2.3, 2.8], r: 170 } },
+      shells: [1, 1, 2, 2, 3], grow: [30, 28, 26, 24, 22], crack: { r: 105, push: 60, dmg: [20, 30, 44, 62, 88], stun: [0.7, 0.8, 1, 1.1, 1.3] }, mend: [0, 0, 0, 0, 2], join: { dome: [1.4, 1.6, 1.8, 2, 2.3], r: 170 } },
     /* bane: how many times harder it hits an elite, a giant or the king. omen: how much more everything hurts one it has marked, and for how long */
-    qilin: { need: 12, every: [1.9, 1.8, 1.65, 1.5, 1.35], dmg: [26, 38, 54, 76, 106], n: [4, 5, 6, 7, 9], range: 260, near: 80, bane: [2, 2.1, 2.2, 2.3, 2.5], omen: [0.15, 0.2, 0.25, 0.3, 0.4], omenT: 6,
+    qilin: { need: 12, every: [1.9, 1.8, 1.65, 1.5, 1.35], dmg: [26, 38, 54, 76, 106], n: [4, 5, 6, 7, 9], range: 260, near: 80, bane: [1.8, 1.9, 2, 2.1, 2.2], omen: [0.15, 0.18, 0.21, 0.25, 0.3], omenT: 6,
       sky: { from: 3, r: 46 }, heads: [1, 1, 1, 1, 3], join: { n: [4, 5, 7, 9, 12], r: 52, k: 1.4, gap: 0.09, far: 420 } }
   };
   D.PET = { cost: [500, 900, 1400, 2000, 2700], back: 30, pace: 7 };
@@ -61,7 +61,7 @@
     },
     lionJoins(q, T, k) {
       const J = T.join, L = this.packed(J.far), took = []; for (let i = 0; i < J.n[k]; i++) { const c = L.find((o) => took.every((w) => Math.hypot(w.x - o.x, w.y - o.y) > J.r)) || L[i % (L.length || 1)] || this.p; took.push(c); }
-      this.ev('petstomps', { at: took.map((c, i) => ({ x: c.x, y: c.y, t: 0.3 + i * J.gap })), r: J.r }); took.forEach((c, i) => this.after(0.3 + i * J.gap, () => { this.petHit(c.x, c.y, J.r, J.dmg[k], T.push); this.bags.push({ x: clamp(c.x, -D.YARD.w, D.YARD.w), y: clamp(c.y, -D.YARD.h, D.YARD.h), t: 0, n: D.BAG.coins * (1 + this.pass('wealth')) * this.mods.coin }); this.ev('petland', { x: c.x, y: c.y, r: J.r, id: 'lion', join: true }); }));
+      this.ev('petstomps', { at: took.map((c, i) => ({ x: c.x, y: c.y, t: 0.3 + i * J.gap })), r: J.r }); took.forEach((c, i) => this.after(0.3 + i * J.gap, () => { this.petHit(c.x, c.y, J.r, J.dmg[k], T.push); if (i < J.bags[k]) this.bags.push({ x: clamp(c.x, -D.YARD.w, D.YARD.w), y: clamp(c.y, -D.YARD.h, D.YARD.h), t: 0, n: D.BAG.coins * (1 + this.pass('wealth')) * this.mods.coin }); this.ev('petland', { x: c.x, y: c.y, r: J.r, id: 'lion', join: true }); }));
     },
 
     /* ---- phoenix ---- */
