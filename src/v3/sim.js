@@ -51,7 +51,7 @@
     get cannonWait() { return D.CANNON.cd * this.wait; }
     /* How many ultimates she can keep ready */
     get ultRoom() { return this.trained('ult2') ? 2 : 1; }
-    spendUlt() { this.energy = this.ultRoom > 1 ? Math.max(0, this.energy - this.ultCost) : 0; }
+    spendUlt() { this.energy = this.ultRoom > 1 ? Math.max(0, this.energy - this.ultCost) : 0; this.petJoin(); }
     gainEnergy(n) { this.energy = Math.min(this.ultCost * this.ultRoom, this.energy + n * this.mods.energy); }
     /* How much harder the street and the endless waves make them */
     get tough() { return this.mods.foeHp * this.street.map.hp * (this.wave > 7 ? Math.pow(D.ENDLESS.hp, this.wave - 7) : 1); }
@@ -173,7 +173,7 @@
     hurtFoe(e, dmg, direct, by, exact, link=false) {
       if (e.dead) return false;
       if (by==='coin' && !link && this.tight && this.inRing(this.tight.pts,e)) e.coinRing=this.tight.id;
-      if (!exact) dmg *= this.mods.power * (by === 'ult' ? this.mods.ult : 1); let big = false; if (direct && this.rng() < this.crit) { dmg *= D.CRIT.times; big = true; }
+      if (!exact) dmg *= this.mods.power * (by === 'ult' ? this.mods.ult : 1) * this.omened(e); let big = false; if (direct && this.rng() < this.crit) { dmg *= D.CRIT.times; big = true; }
       dmg = Math.max(1, Math.round(dmg)); if (this.roped(e, by) && dmg >= e.hp) { dmg = e.hp - 1; if (dmg <= 0) return false; } this.dealt[by] = (this.dealt[by] || 0) + Math.min(dmg, e.hp); e.hp -= dmg;
       if (direct) e.hurt = this.t; this.ev('hit', { x: e.x, y: e.y - e.r, n: dmg, big, soft: !direct, by, link });
       if (e.hp > 0) return false; this.kill(e, by); return true;
@@ -187,7 +187,7 @@
     heal(n) { const p = this.p, was = p.hp; p.hp = Math.min(p.max, p.hp + n); if (p.hp > was) this.ev('heal', { n: p.hp - was }); return n - (p.hp - was); }
     /* how: which of a giant's or the king's moves it was, when it was one */
     hurt(n, by, how) {
-      const p = this.p; if (p.inv > 0 || this.phase !== 'play' || this.safe || this.shelled()) return false; n = Math.max(1, Math.round(n * (1 - this.guard) * this.mods.hurt * (this.novice && this.wave <= D.NOVICE.waves ? D.NOVICE.hurt : 1))); p.hp = Math.max(0, p.hp - n); p.inv = D.PLAYER.inv; this.took[by] = (this.took[by] || 0) + n; if (p.hp <= 0) { this.killer = by; this.fall = { by, how: how || 'touch', crowd: this.around(p.x, p.y, 48).length, still: this.pressed > 0.25, wave: this.wave }; } this.ev('hurt', { n, x: p.x, y: p.y, by }); if (p.hp <= 0) this.standUp(); return true;
+      const p = this.p; if (p.inv > 0 || this.phase !== 'play' || this.safe || this.shelled()) return false; n = Math.max(1, Math.round(n * (1 - this.guard) * this.mods.hurt * (this.novice && this.wave <= D.NOVICE.waves ? D.NOVICE.hurt : 1))); p.hp = Math.max(0, p.hp - n); p.inv = D.PLAYER.inv; this.took[by] = (this.took[by] || 0) + n; if (p.hp <= 0) { this.killer = by; this.fall = { by, how: how || 'touch', crowd: this.around(p.x, p.y, 48).length, still: this.pressed > 0.25, wave: this.wave }; } this.ev('hurt', { n, x: p.x, y: p.y, by }); if (p.hp <= 0 && !this.reborn()) this.standUp(); return true;
     }
 
     /* ---- weapons ---- one timer each. With nobody in sight a weapon waits, loaded. */

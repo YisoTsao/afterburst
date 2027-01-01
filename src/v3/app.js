@@ -196,7 +196,7 @@
       case 'chestfall': audio.tone(660, 0.12, 'triangle', 0.1, 990); break;
       case 'chest': audio.handle({ t: e.big || e.got.some((g) => g.kind === 'evolve') ? 'awaken' : 'levelup' }); U.boxes(e); buzz(40); break;
       case 'ringcard': U.note(tx('ringCard', { n: PN.w3('luck')[e.id][0] })); break;
-      case 'petland': audio.handle({ t: 'land' }); break; case 'petwave': audio.tone(210, 0.3, 'sine', 0.12, 90); break; case 'petcast': audio.tone(740, 0.08, 'triangle', 0.03, 1100); break; case 'petbolt': audio.noise(0.08, 0.06, 5200, 1800, 'bandpass'); break; case 'petshell': if (!e.on) audio.handle({ t: 'shellhit' }); break;
+      case 'petland': case 'petwave': case 'petcast': case 'petbolt': case 'petshell': case 'petchest': case 'petrise': case 'petdive': case 'petsky': case 'petdome': case 'petjoin': PN.petSaid(e, S, audio, U, buzz); break;
       case 'toyHint': U.tip(PN.w3('toys')[e.type],3);break;
       case 'helper': {
         const el=document.createElement('button');el.className='fusion-pop';

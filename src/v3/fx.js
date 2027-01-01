@@ -148,14 +148,9 @@
         case 'king': super.handle({ t: 'boss', x, y }, W); break;
         case 'strike': this.strike(e.h, W); break;
 
-        /* chests, and the beast that walks with her */
+        /* chests. The beast that walks with her has petfx.js. */
         case 'chestfall': this.light(x, y, 260, [1, 0.8, 0.4], 0.5, 0.8); for (let i = 0; i < 12 * q; i++) this.spark(x, y, 10, R() * TAU, rnd(40, 200), rnd(120, 340), GOLD, rnd(0.3, 0.6), 4.6); break;
         case 'chest': { this.blast(e.big ? 'finale' : 'relic', p.x, p.y - 20, e.big ? 150 : 96, { lv: e.big ? 6 : 4, tint: T.gold }); this.light(p.x, p.y, 460, [1, 0.8, 0.4], 0.7, 1); this.squash = 1; this.burst(p.x, p.y, e.big ? 44 : 24, GOLD, 2, 'peony'); if (e.big) { this.wave(p.x, p.y, 520, 0.7, 0.03); this.paper(p.x, p.y, 40, 2); } if (e.got.some((g) => g.kind === 'evolve')) { super.handle({ t: 'awaken', x: p.x, y: p.y }, W); this.words.n = 0; this.word('w_fuse', p.x, p.y - 108, 1.5); } break; }
-        case 'petland': this.blast('land', x, y, e.r * K, { lv: 4, tint: T.gold }); this.wave(x, y, e.r * K * 2, 0.4, 0.016); this.gust(x, y, e.r * K, 120); break;
-        case 'petwave': { const r = e.r * K; this.blast('beat', x, y, r, { lv: 4, tint: T.jade }); this.wave(x, y, r * 2, 0.5, 0.022); this.gust(x, y, r, 220); break; }
-        case 'petcast': for (let i = 0; i < 5 * q; i++) this.spark(x, y - 30, 8, e.a + rnd(-0.5, 0.5), rnd(120, 360), 20, GOLD, 0.25, 4.6); break;
-        case 'petbolt': this.light(x, y - 20, 240, [0.5, 0.85, 1], 0.3, 0.8); break;
-        case 'petshell': if (!e.on) { this.blast('block', x, y, 110, { lv: 4, tint: T.jade }); this.wave(x, y, 300, 0.5, 0.02); } break;
         case 'kingdown': super.handle({ t: 'bossdown', x, y, segs: W.segs }, W); for (let i = 0; i < 16; i++) this.soon(0.2 + i * 0.09, () => { const v = this.view; this.show(v.x, v.y + v.h * 0.35, v.w * 0.9, v.h * 0.7, 0.8); }); break;
         case 'picked': if (e.kind === 'branch' || e.kind === 'active') { super.handle({ t: 'awaken', x: p.x, y: p.y }, W); this.words.n = 0; if (e.kind === 'branch') this.word('w_evolve', p.x, p.y - 108, 1.5); } else if (e.kind !== 'fill') this.blast('relic', p.x, p.y, 74, { tint: e.kind === 'passive' ? T.jade : T.gold }); break;
         case 'fused': case 'awake': super.handle({ t: 'awaken', x: p.x, y: p.y }, W); if (e.t === 'fused') { this.words.n = 0; this.word('w_fuse', p.x, p.y - 108, 1.5); this.blast('finale', p.x, p.y, 170, { lv: 6, tint: T.violet }); } break;
