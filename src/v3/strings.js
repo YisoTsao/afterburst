@@ -179,10 +179,10 @@
       },
       more: { fire: '多一朵火靈', charm: '多一張符', cracker: '多一串鞭炮', coin: '多一枚銅錢', sword: '每次揮劍多一把飛劍', lantern: '多留一盞燈', dragon: '多一條龍', bee: '多兩發火箭', fan: '多一道風刃' },
       pets: {
-        lion: { name: '舞獅', say: '跳進最擠的地方重踩，把年獸踩開' },
-        phoenix: { name: '朱雀', say: '朝獸群射出火羽，穿過去還會燒' },
-        tortoise: { name: '玄武', say: '推開身邊的年獸，還會定時替你擋一下' },
-        qilin: { name: '麒麟', say: '放出閃電，一隻接一隻跳過去' }
+        lion: { name: '舞獅', say: '幫你撿銅錢，吃飽了就吐出一個寶箱。看到背寶箱的年獸會跳過去踩', num: '每 {a} 袋銅錢吐一個寶箱', three: '連跳兩次', five: '連跳三次，吐的是大寶箱', join: '大舞獅從天上踩下來，踩出銅錢', did: '{n}吐出 {c} 個寶箱' },
+        phoenix: { name: '朱雀', say: '你倒下時，牠會讓你站起來。平常射火羽，落地留下一片火', num: '站起來時回復 {a}% 生命', three: '自己衝過獸群，沿路點火', five: '一晚能救你兩次', join: '身邊燒起一圈火', did: '{n}讓你站起來 {c} 次' },
+        tortoise: { name: '玄武', say: '殼繞著你轉，一片擋一下。碎的時候推開身邊的年獸，還讓牠們暈住', num: '{b} 秒長回一片殼', three: '兩片殼', five: '三片殼，碎一片回 {c} 點血', join: '殼全部長回來，{d} 秒內誰都傷不了你', did: '{n}替你擋了 {c} 下' },
+        qilin: { name: '麒麟', say: '專打精英、巨獸和年獸王。被牠盯上的，誰打都更痛', num: '被盯上的多受 {a}% 傷害', three: '天上劈下落雷', five: '一次打三隻', join: '落雷一道接一道', did: '{n}盯上 {c} 隻強敵' }
       },
       opens: {
         drill: { name: '練功', text: '銅錢開始有用了' },
@@ -197,7 +197,7 @@
         fate: { name: '每日一籤', text: '每天規則都不同' },
         boon: { name: '祈福', text: '開打前三選一，有得有捨' },
         fan: { text: '把年獸成片推開' },
-        pet: { name: '神獸舞獅', text: '牠會跟著你一起打' },
+        pet: { name: '神獸舞獅', text: '幫你撿銅錢，還會吐寶箱' },
         dragon: { text: '最華麗的一件' },
         smith: { name: '阿鐵', text: '換一個人，重新玩一次' }
       },
@@ -292,6 +292,10 @@
        
         petRest: '讓牠在家休息',
         petLv: '{n} 級',
+        petChest: '{n}吐出寶箱',
+        petRise: '浴火重生',
+        petUlt: '大招',
+        petDmg: '傷害 {n}',
        
         allDone: '全部練成',
         backCoins: '天賦改成練功了，之前花的 {n} 銅錢全數退回',
@@ -492,10 +496,10 @@
       },
       more: { fire: 'One more fire spirit', charm: 'One more talisman', cracker: 'One more string', coin: 'One more coin', sword: 'A flying sword with every slash', lantern: 'One more lantern', dragon: 'One more dragon', bee: 'Two more rockets', fan: 'One more blade of wind' },
       pets: {
-        lion: { name: 'Dancing Lion', say: 'Jumps into the thickest crowd and stamps it apart' },
-        phoenix: { name: 'Vermilion Bird', say: 'Throws burning feathers through the crowd' },
-        tortoise: { name: 'Black Tortoise', say: 'Pushes the crowd away, and takes a blow for you now and then' },
-        qilin: { name: 'Qilin', say: 'Lightning that leaps from beast to beast' }
+        lion: { name: 'Dancing Lion', say: 'Gathers your coins and coughs up a chest when it is full. Jumps on any beast that carries a chest', num: 'A chest for every {a} bags of coins', three: 'Jumps twice in a row', five: 'Jumps three times, and the chest is a big one', join: 'A giant lion stamps down and shakes out coins', did: '{n}: chests coughed up: {c}' },
+        phoenix: { name: 'Vermilion Bird', say: 'Lifts you up again when you fall. Its feathers leave the ground burning', num: 'You get back up with {a}% health', three: 'Dives through the crowd and sets it alight', five: 'Lifts you up twice a night', join: 'A ring of fire springs up around you', did: '{n}: times it lifted you: {c}' },
+        tortoise: { name: 'Black Tortoise', say: 'Shells circle you and each takes one blow. A breaking shell throws the crowd back and stuns it', num: 'A new shell every {b} s', three: 'Two shells', five: 'Three shells, and each that breaks heals {c}', join: 'All shells return, and nothing can hurt you for {d} s', did: '{n}: blows taken for you: {c}' },
+        qilin: { name: 'Qilin', say: 'Hunts elites, giants and the king. Whoever it marks takes more damage from everything', num: 'Marked beasts take {a}% more damage', three: 'Lightning falls from the sky', five: 'Strikes three at once', join: 'One thunderbolt after another', did: '{n}: strong beasts marked: {c}' }
       },
       opens: {
         drill: { name: 'Practice', text: 'Your coins are good for something now' },
@@ -510,7 +514,7 @@
         fate: { name: 'Stick of the day', text: 'New rules every day' },
         boon: { name: 'Blessings', text: 'One of three before a night. Each gives and takes' },
         fan: { text: 'Blows whole rows of beasts away' },
-        pet: { name: 'The Dancing Lion', text: 'It fights at your side' },
+        pet: { name: 'The Dancing Lion', text: 'Gathers coins and brings you chests' },
         dragon: { text: 'The grandest of them all' },
         smith: { name: 'Ah Tie', text: 'A new hero, a new way to play' }
       },
@@ -605,6 +609,10 @@
        
         petRest: 'Let it rest at home',
         petLv: 'Level {n}',
+        petChest: '{n}: a chest!',
+        petRise: 'Risen from the fire',
+        petUlt: 'Ult',
+        petDmg: 'Damage {n}',
        
         allDone: 'All learned',
         backCoins: 'Talents are now Practice. The {n} coins you had spent are back in your purse',
@@ -968,6 +976,7 @@
   W.en.names.clump="Huddling Nian"; W.en.book.clump={"say": "Break it and you get two. Ring it and you are done", "how": "Meet it on a street of stage 2 or more"};
   W.zh.ui.paste='貼上'; W.en.ui.paste='Paste';
   PN.t3 = (k, p) => { const s = W[lang()].ui[k]; return s === undefined ? k : fill(s, p); };
+  PN.fill3 = fill;   // for a sentence that is not one of the page's
   /* A whole section, in the language that is on */
   PN.w3 = (part) => W[lang()][part];
   /* Hangs the words of one section on the data they belong to, as things to be read and never written */
