@@ -221,7 +221,7 @@
         endless: '無盡', endlessText: '沒有盡頭，隨時結算', endlessNeed: '通過任一條街後開放',
         space: '空白', pause: '暫停', lv: 'Lv {n}', wave: '第 {n} 波', waveOf: '第 {n}/7 波', sec: '{n} 秒', kingIn: '年獸王', lasted: '已撐過', comes: '{n}來了', aheadAt: '{n} {t}',
         by_cannon: '放炮', by_ult: '大招', by_lamp: '燈陣', by_again: '歲歲平安', someBeast: '年獸',
-        levelUp: '升到 {n} 級', from: 'Lv {a} → {b}', isNew: '新', new: '新的', twoEach: '每張卡給 {n} 級，新拿到的也一樣', evolvesFrom: '由{n}進化', lifeIs: '生命上限 {n}', magnetIs: '吸取範圍 {n}', eq: ' ＝ ', join: '；', material: '進化配方', passive: '被動', swapFor: '用一個被動來換', supply: '補給', ban: '封印 {n}', banLabel: '封印{n}，還能封印 {b} 次', again: '重抽', auto: '自動選擇升級：{v}', on: '開', off: '關',
+        levelUp: '升到 {n} 級', from: 'Lv {a} → {b}', isNew: '新', new: '新的', twoEach: '每張卡給 {n} 級，新拿到的也一樣', evolvesFrom: '{n}進化', lifeIs: '生命上限 {n}', magnetIs: '吸取範圍 {n}', eq: ' = ', join: '；', material: '進化配方', passive: '被動', swapFor: '用一個被動來換', supply: '補給', ban: '封印 {n}', banLabel: '封印{n}，還能封印 {b} 次', again: '重抽', auto: '自動選擇升級：{v}', on: '開', off: '關',
         evolve: '選一條路', evolveLead: '{n}滿級了，選一條路，這一局不能再改', evolveTag: '分支', prize: '巨獸的金卡', 
         fuse: '法寶進化', fuseYes: '進化', fuseLater: '稍後再說', fuseKeeps: '被動和「{b}」都保留。{w}，大招變成「{u}」', wakeNow: '進化後立刻覺醒', wakeAt: '升到 {n} 級再覺醒',
         trade: '替換被動', tradeLead: '換成 {n} Lv {l}（{t} {v}）。選一個要放棄的被動', tradeLose: '會失去 {t} {v}', cancel: '取消',
@@ -965,7 +965,7 @@
   /* On cards: what a number is. And on the pause page: where her full health comes from */
   W.zh.gains={dmg:'傷害',n:'數量',size:'範圍',turn:'轉一圈秒數',every:'間隔秒數',fuse:'引爆秒數',stay:'停留秒數',pierce:'穿過',hops:'彈跳',arc:'角度',ball:'鐵球',bag:'每袋銅錢',speed:'速度',reach:'範圍',life:'生命上限',rest:'間隔',crit:'暴擊率',taken:'受到傷害',magnet:'吸取範圍',more:'每輪多',mend:'機率'};
   W.en.gains={dmg:'Damage',n:'Count',size:'Range',turn:'Seconds a turn',every:'Seconds between',fuse:'Fuse seconds',stay:'Seconds it stays',pierce:'Pierces',hops:'Bounces',arc:'Degrees',ball:'Ball size',bag:'Coins a bag',speed:'Speed',reach:'Range',life:'Max health',rest:'Wait',crit:'Critical',taken:'Damage taken',magnet:'Pickup range',more:'More a round',mend:'Chance'};
-  W.zh.health={base:'基礎',drill:'練功',mask:'面具',fate:'每日籤',boon:'祈福',peach:'長壽桃',carp:'燈陣獎勵'};
+  W.zh.health={base:'起始',drill:'練功',mask:'面具',fate:'每日籤',boon:'祈福',peach:'長壽桃',carp:'燈陣獎勵'};
   W.en.health={base:'base',drill:'practice',mask:'mask',fate:'daily stick',boon:'blessing',peach:'peach',carp:'ring bonus'};
   W.zh.helperNames={bee:'滿天星',chain:'雙星錘',bellows:'八方熱風',ladle:'鐵水長河'};
   W.en.helperNames={bee:'Sky of Stars',chain:'Twin Comets',bellows:'Hot Winds',ladle:'River of Iron'};
