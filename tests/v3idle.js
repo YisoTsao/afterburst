@@ -20,8 +20,8 @@ if (isMainThread) {
   parentPort.on('message', (j) => {
     const E = process.env, o = { seed: j.seed, main: j.id, who: (D.WEAPONS[j.id] || {}).hero || 'girl', map, novice: j.fresh, tier: +(E.TIER || 0), fate: E.FATE || null, boon: E.BOON || null }, S = new PN.Sim3(o), B = j.k > 0 ? new PN.Bot3(S, j.k, j.bot) : null; let low = 1, ring = 999, n = 0;
     while (S.t < 600 && S.phase !== 'won' && S.phase !== 'lost' && n++ < 80000) {
-      if (S.phase !== 'play' && !B) { if (S.phase === 'levelup') S.autoPick(); else if (S.phase === 'branch') S.evolve('A', S.offer.id); else if (S.phase === 'fusion') S.fuse(true, S.offer.id); else if (S.phase === 'prize') S.prize(S.offer.keys[0], S.offer.id); else if (S.phase === 'swap') S.swap(Object.keys(S.passives)[0], S.offer.id); continue; }
-      if (B) B.step(); else if (j.k < 0) { S.cannon(); S.vortex(); S.ult(); } S.step(); S.events.length = 0; low = Math.min(low, Math.max(0, S.p.hp) / S.p.max); if (S.rings && ring > 998) ring = S.t;
+      if (S.phase !== 'play' && !B) { if (S.phase === 'levelup') S.autoPick(); else if (S.phase === 'branch') S.evolve('A', S.offer.id); else if (S.phase === 'fusion') S.fuse(true, S.offer.id); else if (S.phase === 'swap') S.swap(Object.keys(S.passives)[0], S.offer.id); continue; }
+      if (B) B.step(); else if (j.k < 0) S.ult(); S.step(); S.events.length = 0; low = Math.min(low, Math.max(0, S.p.hp) / S.p.max); if (S.rings && ring > 998) ring = S.t;
     }
     parentPort.postMessage({ key: [j.fresh, j.id, j.name].join(), won: S.phase === 'won', t: S.t, kills: S.kills, level: S.level, low: low * 100, first: S.firstUp, ring, rings: S.rings, coins: S.coins });
   });

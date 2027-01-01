@@ -67,7 +67,7 @@ test('bee launches exactly four per corner',()=>{
 });
 test('chain hot for four seconds with 18 tick throttle',()=>{
  const s=setup('hammer');s.gain('chain',false);const e=s.spawn('nian',0,-100,{hp:100});s.rebuild();
- const b={x:0,y:-100,r:20};s.heatBall(b);s.heatBall(b);assert.equal(b.hot,240);assert.equal(e.hp,92);
+ const b={x:0,y:-100,r:20};s.heatBall(b);s.heatBall(b);assert.equal(b.hot,240);assert.equal(e.hp,100-PN.D3.LINK.heatHit*s.power(s.has('chain')));
 });
 test('bellows expands each ring once',()=>{
  const s=setup('hammer');s.gain('bellows',false);s.p.x=s.p.y=0;

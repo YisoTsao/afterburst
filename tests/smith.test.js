@@ -28,8 +28,8 @@ test('his limb of the tree is his alone, and each talent does what it says', () 
   const E = night({ talents: { encore: 1 } }); beast(E, 40, 0); run(E, 2.4); assert.equal(of(E, 'slam').length, 2, 'the ground shakes twice'); assert.ok(of(E, 'bloom').length >= 1);
   const W = night({ talents: { steps: 1 } }); W.input.x = 1; run(W, 3); assert.equal(of(W, 'pour').length, 2);
 });
-test('the shared big talents work for him too', () => {
-  const S = night({ talents: { twin: 1, trail: 1 } }); beast(S, 70, 0); run(S, 0.1); assert.ok(S.cannon(0)); run(S, 0.5); assert.equal(of(S, 'splash').length, 2); S.input.x = 1; assert.ok(S.dash()); assert.ok(S.patches.some((q) => q.by === 'trail')); run(S, 2);
+test('practice works for him too', () => {
+  const S = night({ drill: 12 }); assert.equal(S.weapons.length, 2); beast(S, 70, 0); run(S, 0.1); assert.ok(S.cannon(0)); run(S, 0.5); assert.equal(of(S, 'splash').length, 2); S.input.x = 1; assert.ok(S.dash()); run(S, 0.3); assert.ok(S.dash(), 'twice in a row'); run(S, 0.3); assert.equal(S.dash(), false);
 });
 test('each of them is only offered helpers of their own', () => {
   for (const who of ['girl', 'smith']) for (let seed = 1; seed < 25; seed++) { const S = new PN.Sim3({ seed, who, main: 'fire' }); S.safe = true; S.xp = 500; for (let i = 0; i < 900 && S.phase === 'play'; i++) S.step(); assert.equal(S.phase, 'levelup'); for (const c of S.offer.cards) if (c.kind === 'sub' || c.kind === 'main') assert.equal(D.WEAPONS[c.id].hero || 'girl', who, c.id); }

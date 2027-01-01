@@ -1,18 +1,20 @@
 const test=require('node:test'),assert=require('node:assert/strict'),P=require('./v3load');
 const make=()=>new P.Sim3({empty:true,seed:4});
-test('blowing is interrupted, adds time only on completion, once per post',()=>{
- const s=make(),g=s.lampSet={pts:[{x:0,y:0,lit:1},{x:50,y:0},{x:0,y:50}],visited:[0],status:'open',deadline:100};
- const e=s.spawn('nian',0,0);s.setKin(e,'blow');
- for(let i=0;i<119;i++)s.stepKin(e,1/60);s.hurtFoe(e,1,false,'fire');assert.equal(e.blow,0);
- s.tick=61;for(let i=0;i<120;i++)s.stepKin(e,1/60);
- assert.equal(g.deadline,340);assert.equal(g.visited.length,0);assert.equal(s.blown,1);
- g.pts[0].lit=1;assert.equal(s.stepKin(e,1/60),false);
+test('a puffing one marks its road first, then runs down it; whoever steps aside is not hit',()=>{
+ for(const aside of [false,true]){
+  const s=make();s.tier=2;const e=s.spawn('nian',s.p.x+120,s.p.y);s.setKin(e,'blow');
+  assert.equal(s.stepKin(e,1/60),true);assert.equal(s.hazards.length,1);const h=s.hazards[0];assert.equal(h.kind,'lane');assert.equal(h.by,'blow');
+  const hp=s.p.hp;s.stepHazards(h.wait-0.02);assert.equal(s.p.hp,hp,'nothing before the mark is full');
+  if(aside)s.p.y+=h.w;s.stepHazards(0.05);assert.equal(s.p.hp<hp,!aside);assert.ok(e.run);
+ }
 });
-test('tutorial limits jump warnings and suppresses blowers',()=>{
- const s=make();s.novice=true;s.wave=4;
- for(let i=0;i<20;i++)s.kinWave();assert.equal(s.blowQuota,0);
- for(let i=0;i<3;i++){const e=s.spawn('quick',s.p.x+80,s.p.y);s.setKin(e,'jump');s.stepKin(e,1/60);}
- assert.equal(s.foes.filter(e=>e.land).length,1);
+test('each level of a street brings one kind more',()=>{
+ const kinds=tier=>{const s=make();s.tier=tier;s.wave=5;const L=new Set();for(let i=0;i<300;i++){const e=s.variant(s.spawn('nian',300,300));if(e.variant)L.add(e.variant);e.dead=i%2===0;}return [...L].sort().join();};
+ assert.equal(kinds(0),'');assert.equal(kinds(1),'jump');assert.equal(kinds(2),'blow,jump');assert.equal(kinds(3),'blow,clump,jump');
+});
+test('no more jump at once than she can watch',()=>{
+ const s=make();s.tier=1;for(let i=0;i<5;i++){const e=s.spawn('quick',s.p.x+80,s.p.y+i);s.setKin(e,'jump');s.stepKin(e,1/60);}
+ assert.equal(s.foes.filter(e=>e.land).length,P.D3.KIN.jump.busy);
 });
 test('huddle splits unless taken in a ring',()=>{
  for(const by of ['lamp','fire']){
