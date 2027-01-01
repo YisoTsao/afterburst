@@ -46,6 +46,13 @@
    o.connect(g).connect(fx);voices.add(o);o.onended=()=>{voices.delete(o);o.disconnect();g.disconnect()}
    o.start(t);o.stop(t+length+.01)
  }
+ // Slips of experience: each in an unbroken run a step higher on the five-tone scale, up to two octaves and then no further
+ const STEPS=[0,2,4,7,9]
+ function slip(n,size){
+   const i=Math.min(n-1,10),hz=523.25*2**((STEPS[i%5]+12*Math.floor(i/5))/12)
+   if(size===2)ping('slipbig',hz,hz*1.5,.16,'triangle',.09)
+   else ping('slip',hz,hz*1.06,.07,'sine',.045)
+ }
  function festival(e,id){
    const hit=e.t==='hit',weapon=hit?(Object.hasOwn(pitch,e.by)?e.by:id):casts[e.t]
    if(weapon){
@@ -112,7 +119,7 @@
    if(buffers[i])emit();else load(i).then(emit,()=>{})
  }
  const A=PN.audio={
-  festival,
+  festival,slip,
   levels:null,muted:false,calm:true,boss:false,heat:0,
   /* Once the game stands ready: bring the files over in the background, in the order they will be heard */
   async fetchAhead(){for(const f of ['sounds','music0','music1','music2','music3'])try{await fetchFile(f)}catch(e){/* asked for again when needed */}},

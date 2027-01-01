@@ -114,6 +114,7 @@
         case 'hurt': case 'levelup': super.handle(e.t === 'hurt' ? { t: 'hurt', n: e.n, x, y } : { t: 'levelup', x: p.x, y: p.y }, W); break;
         case 'heal': if (e.n > 2.5) super.handle({ t: 'heal', x: p.x, y: p.y }, W); break;
         case 'coin': this.light(x, y, 160, [1, 0.8, 0.4], 0.35, 0.6); for (let i = 0; i < 9 * q + 2; i++) this.spark(x, y, 10, R() * TAU, rnd(40, 160), rnd(120, 320), GOLD, rnd(0.3, 0.6), 4.6); break;
+        case 'gem': if (e.size || e.n % 4 === 1) for (let i = 0; i < (e.size === 2 ? 10 : 2) * q; i++) this.spark(p.x, p.y, 26, R() * TAU, rnd(30, 120), rnd(60, 200), e.size === 2 ? GOLD : e.size ? [0.5, 0.82, 1] : [0.55, 1, 0.7], rnd(0.2, 0.4), 4); break;
         case 'dash': { const dx = e.x1 - e.x, dy = e.y1 - e.y, d = Math.hypot(dx, dy) || 1; super.handle({ t: 'dash', x, y, ax: dx / d, ay: dy / d }, W); for (let i = 1; i < 5; i++) this.soon(i * 0.03, () => this.fire(lerp(x, e.x1 * K, i / 5), lerp(y, e.y1 * K, i / 5), 16, 3)); break; }
         case 'cannon': this.cannon(e); break;
         case 'vortex': super.handle({ t: 'vortex', x, y, r: S.whirlR * K }, W); break;

@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 const root = new URL('..', import.meta.url).pathname;
 const read = (list) => list.map((f) => readFileSync(root + f, 'utf8')).join(''), chars = (s) => new Set(s.replace(/[\x00-\x1f]/g, ''));
-const src = read(['src/data/strings.js', 'src/data/stages.js', 'index.html', 'src/ui/ui.js', 'src/render/atlas.js', 'src/render/figures.js', 'src/render/ground.js', 'src/render/nights.js', 'src/dev/preview.js']);
+const src = read(['src/data/strings.js', 'src/data/stages.js', 'index.html', 'src/ui/ui.js', 'src/render/atlas.js', 'src/render/figures.js', 'src/render/ground.js', 'src/render/nights.js', 'src/dev/preview.js']) + '擇';   // 自動選擇升級: kept in this pair, so that the other one need not change for a single character
 // V3's extra characters go into a second pair of files: the service answers only so many at a time
 const more = read(['data', 'talents', 'art', 'fx', 'ui', 'hall', 'app', 'smith', 'smithart', 'smithfx', 'strings', 'more'].map((f) => `src/v3/${f}.js`));
 const ascii = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('');

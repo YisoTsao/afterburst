@@ -10,8 +10,31 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/v3.css">
+  <!-- Shown from the first byte until the first picture is up (see src/v3/app.js, ready3), and the place where a failed start says so.
+       In here and not in a file of its own, so that it is there even when nothing else has come. -->
+  <style>
+    body { background: #10313b; }
+    #boot { position: fixed; inset: 0; z-index: 9; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; background: #10313b; color: #fff2cf; font: 700 17px/1.5 "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif; text-align: center; }
+    #boot b { font-size: 34px; letter-spacing: .12em; color: #ffc23d; } #boot p { margin: 0; max-width: 30em; }
+    #boot i { display: block; width: 180px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #bd3023 30%, #ffc23d 50%, #bd3023 70%) 0 0 / 300% 100%; animation: boot 1.4s linear infinite; } @keyframes boot { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+    #boot button { padding: 10px 26px; border: 0; border-radius: 10px; background: #bd3023; color: #fff2cf; font: inherit; cursor: pointer; } #boot.bad i, #boot:not(.slow):not(.bad) button { display: none; }
+    @media (prefers-reduced-motion: reduce) { #boot i { animation: none; } }
+    body.v3:not(.ready3) > #boot { display: grid !important; } body.ready3 > #boot, body.failed > #boot { display: none !important; }
+  </style>
 </head>
 <body>
+  <div id="boot" role="status"><b>劈哩啪年</b><i></i><p>載入中 Loading…</p><button type="button">重新載入 Reload</button></div>
+  <script>
+    (function () {
+      var box = document.getElementById('boot'), say = box.querySelector('p'), up = function () { return document.body.classList.contains('ready3') || document.body.classList.contains('failed'); };
+      box.querySelector('button').onclick = function () { location.reload(); };
+      var bad = function () { if (up() || box.className === 'bad') return; box.className = 'bad'; say.innerHTML = '有檔案沒有載到，遊戲開不起來。請檢查網路後重新載入。<br>A file did not arrive. Check the connection and reload.'; };
+      window.bootFailed = bad;
+      // A script that never came, or one that broke before the first picture. The painted sheets may fail: the game has its own drawings for that.
+      addEventListener('error', function (e) { var t = e.target; if (t && t.tagName ? t.tagName === 'SCRIPT' && !/src\/art\//.test(t.src) : !/ResizeObserver/.test(e.message || '')) bad(); }, true);
+      setTimeout(function () { if (up() || box.className) return; box.className = 'slow'; say.innerHTML = '載入比平常久，再等一下，或重新載入。<br>Taking longer than usual. Wait a little, or reload.'; }, 15000);
+    })();
+  </script>
   <main id="v3"></main>
   <p id="nogl" hidden></p>
 
@@ -45,6 +68,7 @@
   <script src="src/v3/evolution.js"></script>
   <script src="src/v3/chests.js"></script>
   <script src="src/v3/toys.js"></script>
+  <script src="src/v3/gems.js"></script>
   <script src="src/v3/kin.js"></script>
   <script src="src/v3/pets.js"></script>
   <script src="src/v3/talents.js"></script>
@@ -52,6 +76,7 @@
   <script src="src/v3/strings.js"></script>
   <script src="src/v3/bot.js"></script>
   <script src="src/v3/profile.js"></script>
+  <script src="src/v3/gains.js"></script>
   <script src="src/v3/art.js"></script>
   <script src="src/v3/fx.js"></script>
   <script src="src/v3/view.js"></script>

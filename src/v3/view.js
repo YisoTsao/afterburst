@@ -6,6 +6,7 @@
   'use strict';
   const PN = globalThis.PN, D = PN.D3, K = PN.K3, F = PN.FIELD3, TAU = Math.PI * 2, rgba = PN.rgba, WHITE = rgba(1, 1, 1, 1), { clamp, lerp } = PN, LOOK = PN.LOOK3, tint = (c, a) => rgba(c[0], c[1], c[2], a);
   const DEEP = [0.6, 0.02, 0.1], FULL = [0.96, 0.12, 0.14], INK = rgba(0.18, 0.01, 0.07, 0.95), EDGE = rgba(1, 0.86, 0.3, 1), CYAN = [0.4, 0.95, 0.95], GOLD = [1, 0.8, 0.34], JADE = [0.5, 1, 0.8], EMBER = [1, 0.6, 0.24];
+  const MINT = [0.3, 1, 0.6], BLUE = [0.3, 0.7, 1], GEMS = ['gem0', 'gem1', 'gem2'], TAIL = [rgba(0.45, 1, 0.66, 0.5), rgba(0.45, 0.78, 1, 0.55), rgba(1, 0.76, 0.3, 0.6)];   // slips of experience by size
   /* How much of the loose decoration is left when so many beasts are in sight. Attacks, lamps and danger marks never thin out. */
   const CAPS = [[100, 1], [300, 0.75], [600, 0.5], [750, 0.3], [1e9, 0.15]];
 
@@ -13,7 +14,8 @@
     constructor(canvas) {
       super(canvas); this.fx = new PN.Fx3(); this.field = F; this.lead = 0.05; this.plain = true; this.map = ''; this.ids = 0; this.night = this.fresh(); this.crowd = 1;
     }
-    rebuild() { this.who = this.who || { outfit: 'mask_red', pet: 'lion', form: 3, extra: PN.extra3, tall: 3584 }; super.rebuild(); }
+    /* Without the painted sheets everything is drawn by code, and that no longer fits a sheet 2048 wide: the game used to stop on a dark screen when they came late */
+    rebuild() { this.who = this.who || { outfit: 'mask_red', pet: 'lion', form: 3, extra: PN.extra3, tall: 3584, wide: this.gl.g.getParameter(this.gl.g.MAX_TEXTURE_SIZE) >= 4096 ? 4096 : 2048 }; super.rebuild(); }
     wear(mask, who, pet) { const o = (who === 'smith' ? 'smith_' : 'mask_') + mask, M = PN.mate3, form = pet ? (pet.lv >= 5 ? 2 : pet.lv >= 3 ? 1 : 0) : 0, same = !pet || (M && M.id === pet.id && M.form === form); if (!same) PN.mate3 = { id: pet.id, form }; if (same && this.who.outfit === o) return; this.who = Object.assign({}, this.who, { outfit: o }); this.rebuild(); }
     /* The short side always shows the same stretch of street */
     scale(W, H) { return Math.max(0.2, Math.min(W, H) / (D.SHORT * K)); }
@@ -103,6 +105,8 @@
         this.sp(s,x,y+24+(this.fx.calm?0:Math.sin(4*t)*4),z);
         if(o.type===2)this.box(x,y+21,46*o.stock/D.TOY.stock,5,0,EDGE);
       }
+      // What fell, lying flat under everyone's feet; what already flies to her is drawn over the crowd, see signs()
+      for (const g of S.gems) if (!g.fly) { const x = g.x * K, y = g.y * K; if (!this.seen(x, y, 30)) continue; const u = Math.min(1, g.t / D.GEM.wait), up = Math.sin(u * Math.PI) * 22; this.sp(GEMS[g.size], x, y - 4 - up, 0.6 + 0.4 * u); }
       // Pair each moving coin with its own curved glint. Never extend the damage area.
       if(!this.fx.calm && this.grade!=='low')for(const c of S.discs){
         if(c.wait>0)continue;
@@ -150,7 +154,7 @@
     }
     other(W, k, q, t) {
       if (k === 12) { const lit = q.q.lit, u = lit ? 1 : 0.96 + 0.03 * Math.sin(t * 4 + q.x); this.sp(lit ? 'post1' : 'post0', q.x, q.y + 3, u); }
-      else if (k === 13) { const e = q.owner, w = W.sim.hazards.some((h) => h.owner === e), s = this.S['g_' + q.kind + (q.jolt > 0.5 ? '!' : '')], h = Math.abs(Math.sin(t * 5)), sh = w ? Math.sin(t * 55) * 2.4 : 0, z = 1.02 + 0.02 * Math.sin(t * 4); this.gl.quad(s, q.x + sh, q.y + 4 - (w ? 0 : h * 6), s.w * q.face * z, s.h / z, w ? 0 : Math.sin(t * 5) * 0.05, WHITE, q.jolt > 0.6 ? rgba(1, 0.95, 0.82, (q.jolt - 0.6) * 1.6) : 0); const x = 104, y = q.y - 158, u = Math.max(0, q.hp / q.top); this.box(q.x, y, x + 8, 15, 0, rgba(1, 0.76, 0.26, 1)); this.box(q.x, y, x + 4, 11, 0, rgba(0.16, 0.05, 0.1, 1)); this.box(q.x - x / 2 * (1 - u), y, x * u, 8, 0, rgba(1, 0.3, 0.22, 1)); }
+      else if (k === 13) { const e = q.owner, w = W.sim.hazards.some((h) => h.owner === e), s = this.S['g_' + q.kind + (q.jolt > 0.5 ? '!' : '')], h = Math.abs(Math.sin(t * 5)), sh = w ? Math.sin(t * 55) * 2.4 : 0, z = 1.02 + 0.02 * Math.sin(t * 4); this.gl.quad(s, q.x + sh, q.y + 4 - (w ? 0 : h * 6), s.w * q.face * z, s.h / z, w ? 0 : Math.sin(t * 5) * 0.05, WHITE, q.jolt > 0.6 ? rgba(1, 0.95, 0.82, (q.jolt - 0.6) * 1.6) : 0); }
       else if (k === 16) { const go = q.moving || q.id === 'phoenix', f = go ? [0, 1, 2, 1][(t * (q.id === 'phoenix' ? 9 : 12) | 0) % 4] : 1, n = this.S['mate' + f]; if (!n) return; const z = 0.98 + q.lv * 0.05, hop = go && q.id !== 'phoenix' ? Math.abs(Math.sin(t * 17)) * 3 : 0; this.gl.quad(n, q.x, q.y + 2 - q.z - hop, n.w * z * q.face, n.h * z * (1 + 0.02 * Math.sin(t * 5)), q.tilt, rgba(0.8, 0.78, 0.84, 1), 0); }
       else if (k === 17) { const u = Math.min(1, q.t * 5), h = Math.max(0, 1 - q.t * 2.2), z = (q.big ? 1.25 : 0.9) * (0.5 + 0.5 * u) * (1 + 0.05 * Math.sin(t * 14)); this.sp(q.big ? 'chestbig' : 'chest', q.x, q.y - 22 - Math.sin(h * Math.PI) * 46, z, Math.sin(t * 16) * 0.07); }
       else if (k === 18) this.sp('chest', q.x - q.face * 4, q.y - q.r * 2.5 - Math.abs(Math.sin(q.hop)) * 5, 0.86, Math.sin(q.hop) * 0.12);
@@ -179,6 +183,7 @@
       const S = W.sim, G = this.gl, g = S.lampSet, T = this.pts; if (g && g.status === 'open') for (const q of g.pts) { const x = q.x * K, y = q.y * K - 73; if (!this.seen(x, y, 90)) continue; if (q.lit) { this.add('glow', x, y, 190, 190, 0, [1, 0.62, 0.22], 0.62); this.add('flare', x, y, 120 + 10 * Math.sin(t * 9), 120, t * 0.6, [1, 0.86, 0.5], 0.55); } else this.add('glow', x, y, 120, 120, 0, CYAN, 0.26 + 0.1 * Math.sin(t * 5 + q.x)); }
       for (const l of W.zones3) { const a = Math.min(1, l.t * 5, (l.life - l.t) * 2); this.add('glow', l.x, l.y - 40, 150, 150, 0, [1, 0.6, 0.26], 0.5 * a); this.add('ring', l.x, l.y, l.r * 2, l.r * 1.9, 0, [1, 0.6, 0.24], (0.25 + 0.15 * Math.sin(t * 6)) * a); }
       for (const [x0, y0, x1, y1] of W.links) for (const [w, a] of [[34, 0.4], [10, 0.95]]) { T[0] = x0; T[1] = y0 - 30; for (let i = 1; i < 6; i++) { T[i * 2] = lerp(x0, x1, i / 6) + Math.sin(t * 13 + i * 2) * 5; T[i * 2 + 1] = lerp(y0, y1, i / 6) - 30 + Math.cos(t * 17 + i) * 5; } T[12] = x1; T[13] = y1 - 30; G.ribbon(T, 7, w, 1, 0.74, 0.36, a, true); }
+      for (const g of S.gems) if (this.seen(g.x * K, g.y * K, 50)) { if (g.size === 2) this.add('glow', g.x * K, g.y * K, 130 + 14 * Math.sin(t * 5 + g.x), 112, 0, GOLD, 0.55); else this.add('glow', g.x * K, g.y * K - 4, 58 + 18 * g.size, 50 + 16 * g.size, 0, g.size ? BLUE : MINT, 0.5); }
       for (const c of S.chests) this.add('glow', c.x * K, c.y * K - 24, c.big ? 190 : 130, c.big ? 190 : 130, 0, GOLD, 0.75); for (const v of W.foes) if (v.box && this.seen(v.x, v.y, 60)) this.add('glow', v.x, v.y - v.r * 2.5, 110 + 16 * Math.sin(t * 6), 110, 0, GOLD, 0.7);
       if (W.mate) { const q = W.mate, c = { lion: GOLD, phoenix: EMBER, tortoise: JADE, qilin: [0.55, 0.85, 1] }[q.id]; this.add('glow', q.x, q.y - q.z - 4, 90 + q.lv * 16, 60 + q.lv * 10, 0, c, 0.08 + 0.035 * q.lv); }
       for (const q of S.linkRays) if (q.cold) for (const [w, a] of [[30, 0.5], [9, 1]]) { const x0 = q.x * K, y0 = q.y * K - 16, x1 = q.tx * K, y1 = q.ty * K - 16; T[0] = x0; T[1] = y0; for (let i = 1; i < 5; i++) { T[i * 2] = lerp(x0, x1, i / 5) + Math.sin(t * 31 + i * 2.3 + x0) * 9; T[i * 2 + 1] = lerp(y0, y1, i / 5) + Math.cos(t * 27 + i * 1.7) * 9; } T[10] = x1; T[11] = y1; G.ribbon(T, 6, w, 0.5, 0.86, 1, a, true); }
@@ -211,7 +216,8 @@
       vfx(); for (const g of W.gusts) { const a = Math.min(1, g.t * 5, (g.life - g.t) * 4); for (let i = 0; i < 3; i++) { const w = g.r * 2 * (1 - i * 0.24), y = g.y - i * 26; this.sign('brush1', g.x + Math.sin(t * 7 + i) * 5, y, w, w * 0.5, -t * (6 + i * 2), JADE, a * 0.9, 4); } }
       for (const b of W.drops) if (b.t > 0) { const u = b.t / b.dur, w = b.r * 2; this.sign('petals', b.x, b.y, w, w * 0.94, t, GOLD, 0.4 + 0.6 * u, 4); }
       for (const s of W.darts) if (s.kind === 'wave' || s.kind === 'blade') { const w = s.r * 5.4, x = s.x - Math.cos(s.a) * w * 0.34, y = s.y - 12 - Math.sin(s.a) * w * 0.34; this.sign('sweep', x, y, w, w, s.a, s.kind === 'wave' ? GOLD : JADE, 1, 4); G.quad(this.X.sweep, x, y, w * 0.8, w * 0.72, s.a, rgba(1, 1, 0.9, 0.95), 0); }
-      own(); if (lane) { const u = lane.t / 0.34, a = Math.min(1, (1 - u) * 2), c = Math.cos(lane.a), s = Math.sin(lane.a), at = (d, o) => [lane.x + c * d - s * o, lane.y + s * d + c * o]; for (const o of [-0.5, 0.5]) { const [x0, y0] = at(20, o * lane.W), [x1, y1] = at(lane.L, o * lane.W); this.stroke(x0, y0, x1, y1, 6, GOLD, a); } for (let i = 0; i < 4; i++) { const [x, y] = at(lane.L * (0.2 + 0.24 * i + 0.1 * u), 0); this.sp('arrow', x, y, 2.6, lane.a, rgba(0.2, 0.03, 0.08, a * 0.8)); this.sp('arrow', x, y, 2, lane.a, rgba(1, 0.9, 0.5, a)); } }
+      own(); for (const g of W.sim.gems) if (g.fly) { const x = g.x * K, y = g.y * K - 8; if (!this.seen(x, y, 30)) continue; const dx = W.p.x - x, dy = W.p.y - 20 - y, d = Math.hypot(dx, dy) || 1, v = Math.max(0, g.speed) * 0.075; if (v > 6) this.seg(x - dx / d * v, y - dy / d * v, x, y, 7 + 3 * g.size, TAIL[g.size]); this.sp(GEMS[g.size], x, y, 0.9); }
+      if (lane) { const u = lane.t / 0.34, a = Math.min(1, (1 - u) * 2), c = Math.cos(lane.a), s = Math.sin(lane.a), at = (d, o) => [lane.x + c * d - s * o, lane.y + s * d + c * o]; for (const o of [-0.5, 0.5]) { const [x0, y0] = at(20, o * lane.W), [x1, y1] = at(lane.L, o * lane.W); this.stroke(x0, y0, x1, y1, 6, GOLD, a); } for (let i = 0; i < 4; i++) { const [x, y] = at(lane.L * (0.2 + 0.24 * i + 0.1 * u), 0); this.sp('arrow', x, y, 2.6, lane.a, rgba(0.2, 0.03, 0.08, a * 0.8)); this.sp('arrow', x, y, 2, lane.a, rgba(1, 0.9, 0.5, a)); } }
       for (const c of fx.arcs) if (c.t >= 0) this.crescent(c, W.p);
       for (const q of W.wheel) { const f = q.a + Math.PI / 2; this.sp('foxfire', q.x, q.y - 8, 1.32 + 0.08 * Math.sin(t * 23 + q.a), Math.sin(f) * 0.25); }
       for (const s of W.darts) { const x = s.x, y = s.y - 14, a = s.a + Math.PI / 2; if (s.kind === 'charm') this.sp('talis', x, y, 1.25, a); else if (s.kind === 'slip') this.sp('talis', x, y, 0.8, a + t * 9); else if (s.kind === 'feather') this.sp('foxfire', x, y, 0.72, a); else if (s.kind === 'sword') this.sp('woodsword', x, y, 0.72, a); else if (s.kind === 'frag') this.sp('cracker', x, y, 0.8, t * 21 + s.x); }
@@ -249,6 +255,11 @@
       }
       const inn = S.ringNow; if (inn >= 0) { const P = g.pts; this.digits(inn, (P[0].x + P[1].x + P[2].x) / 3 * K, (P[0].y + P[1].y + P[2].y) / 3 * K, 1.9 * u); }   // the count, in the middle of the ring
       const G0 = S.giant; if (G0) { const x = G0.x * K, y = G0.y * K - 40; if (!this.seen(x, y, 0)) { const dx = x - this.cx, dy = y - this.cy, m = Math.min((this.vw - 44 * u) / (Math.abs(dx) || 1), (this.vh - 70 * u) / (Math.abs(dy) || 1)); this.gl.quad(this.S.disc, this.cx + dx * m, this.cy + dy * m, 56 * u, 56 * u, 0, rgba(0.76, 0.08, 0.13, 0.95), 0); this.sp('arrow', this.cx + dx * m, this.cy + dy * m, 1.15 * u, Math.atan2(dy, dx)); } }
+    }
+    /* The life of every strong beast, drawn last of all: no spark, number or smaller beast ever covers it. An elite's shows from its first wound, one with a chest always. */
+    bars(W) {
+      if (W.state !== 'play') return; const one = (q, w, y, h) => { const u = clamp(q.hp / q.top, 0, 1); if (!this.seen(q.x, y, w / 2)) return; this.box(q.x, y, w + 8, h + 7, 0, INK); this.box(q.x, y, w + 4, h + 3, 0, rgba(1, 0.76, 0.26, 1)); this.box(q.x, y, w, h, 0, rgba(0.16, 0.05, 0.1, 1)); this.box(q.x - w / 2 * (1 - u), y, w * u, h, 0, rgba(1, 0.3, 0.22, 1)); };
+      for (const q of W.foes) if (q.elite && !q.variant && (q.box || q.hp < q.top)) one(q, 54, q.y - 84, 6); for (const q of W.big) one(q, 104, q.y - 158, 9);
     }
     digits(n, x, y, s) { const str = String(n); let l = 0; for (const c of str) l += this.S['t' + c].adv * s; let X = x - l / 2; for (const c of str) { const q = this.S['t' + c], d = q.adv * s; this.sp('t' + c, X + d / 2, y, s); X += d; } }
   };
