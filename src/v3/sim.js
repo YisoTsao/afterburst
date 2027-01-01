@@ -32,7 +32,7 @@
       this.kills = 0; this.bagN = 0; this.score = 0; this.coins = 0; this.streak = 0; this.streakT = 0; this.bestStreak = 0; this.elites = 0; this.dashes = 0; this.dealt = {}; this.took = {}; this.sent = 0; this.skipped = 0; this.firstUp = 0; this.evolvedAt = 0;
       this.king = null; this.giant = null; this.kingDown = false; this.kings = 0; this.kingAt = 0; this.giants = 0;
       this.fields=[];this.embers = []; this.shockReady=0; this.linkKills=0; this.signals={}; this.linkRays=[]; this.trails=[]; this.lampSet = null; this.lampId = 0; this.lampNext = D.LAMP.at[0] * 60; this.lampSafe = 0; this.met = {}; this.felled = {}; this.fall = null; this.rings = 0; this.bestCatch = 0; this.caught = 0; this.noLamps = !!(opt.noLamps || opt.empty);
-      this.wave = 0; this.waves = 0; this.spots = { at: -1, list: [] }; this.free = !!opt.empty; [this.cx, this.cy] = PN.camera3(this.p.x, this.p.y, this.view);   // empty: a yard for tests
+      this.wave = 0; this.waves = 0; this.gifted = false; this.spots = { at: -1, list: [] }; this.free = !!opt.empty; [this.cx, this.cy] = PN.camera3(this.p.x, this.p.y, this.view);   // empty: a yard for tests
       this.gain(this.kin.main || opt.main || 'fire', true); this.main.lv = this.trained('lv3') ? 3 : this.trained('lv2') ? 2 : 1; this.startTwo(); this.energy = this.trained('half') ? this.ultCost / 2 : 0; this.initPet(opt.pet); if (!this.free) this.nextWave(); this.rebuild();
     }
     ev(t, o) { if (this.events.length < 600) { o = o || {}; o.t = t; this.events.push(o); } }
@@ -106,10 +106,10 @@
       const w = this.plan, r = this.rng, V = this.view, X = V.w + D.SPAWN.edge, Y = V.h + D.SPAWN.edge, land = V.w >= V.h, o = {}; let x, y;
       const side = (s, h) => { x = s * (X + r() * 34); y = this.p.y - this.cy + (r() * 2 - 1) * h; }, end = (s, h) => { y = s * (Y + r() * 30); x = this.p.x - this.cx + (r() * 2 - 1) * h; }, flank = (s, h) => (this.street.id === 'river' && !land ? end(s, h) : side(s, h));
       switch (w.shape) {
-        case 'gate': end(-1, 190); break;                                                                    // one side only: the temple gate
-        case 'turns': { const k = (i / 16) | 0; flank(k % 2 ? 1 : -1, 80); if (land) y += k % 4 < 2 ? -90 : 90; else y += k % 4 < 2 ? -140 : 140; break; }
+        case 'gate': end(-1, D.FRONT.gate); break;                                                                    // one side only: the temple gate
+        case 'turns': { const k = (i / 16) | 0; flank(k % 2 ? 1 : -1, D.FRONT.turns); if (land) y += k % 4 < 2 ? -90 : 90; else y += k % 4 < 2 ? -140 : 140; break; }
         case 'arc': { const k = Math.floor(this.waveT / 12), a = k * 2.2 + (r() - 0.5) * Math.PI; x = Math.cos(a) * (X + 30); y = Math.sin(a) * (Y + 30); if (Math.abs(x) < X && Math.abs(y) < Y) { if (Math.abs(x) / X > Math.abs(y) / Y) x = Math.sign(x) * X; else y = Math.sign(y) * Y; } break; }
-        case 'cross': { const s = ((i / 8) | 0) % 2 ? 1 : -1; if (land) { end(-1, 70); x += s * Math.min(V.w * 0.7, 330); o.mx = -s * 0.72; o.my = 0.7; } else { side(s, 60); y -= 210; o.mx = -s * 0.75; o.my = 0.66; } o.march = 6; break; }
+        case 'cross': { const s = ((i / 8) | 0) % 2 ? 1 : -1; if (land) { end(-1, D.FRONT.cross); x += s * Math.min(V.w * 0.7, 330); o.mx = -s * 0.72; o.my = 0.7; } else { side(s, D.FRONT.file); y -= 210; o.mx = -s * 0.75; o.my = 0.66; } o.march = 6; break; }
         case 'tide': { const a = r() * TAU, c = Math.cos(a), n = Math.sin(a), k = Math.min(X / (Math.abs(c) || 1e-6), Y / (Math.abs(n) || 1e-6)); x = c * k + (r() - 0.5) * 30; y = n * k + (r() - 0.5) * 30; if (Math.abs(x) < X && Math.abs(y) < Y) x < 0 ? x -= 30 : x += 30; break; }
         default: flank(i % 2 ? 1 : -1, 170);
       }
@@ -126,19 +126,26 @@
       this.sent++; if (this.foes.length >= D.MAX_FOES) { this.skipped++; return null; } const [x, y, o] = this.place(i); o.part = kind === 'elite' ? 1 / this.mods.elite : 1 / herd; return this.variant(this.spawn(kind, x, y, o));
     }
     stepWaves(dt) {
-      if (this.free) return; if (this.waveT >= D.WAVE_T - 1e-9 && (this.wave < 7 || this.mode === 'endless')) this.nextWave(); const w = this.plan; this.waveT += dt; if (w.giant && !this.gave && this.waveT >= D.WAVE_T / 2) { this.gave = true; this.callGiant(w.giant); }
+      if (this.free) return; if (this.waveT >= D.WAVE_T - 1e-9 && (this.wave < 7 || this.mode === 'endless')) this.nextWave(); const w = this.plan; this.waveT += dt; if (w.giant && !this.gifted && this.waveT >= D.WAVE_T / 2 - D.GIFT.before) this.giveGift(); if (w.giant && !this.gave && this.waveT >= D.WAVE_T / 2) { this.gave = true; this.callGiant(w.giant); }
       if (this.wave === 7 && this.t >= D.KING.late) return; this.acc += w.rate * w.herd * this.mods.herd * dt; while (this.acc >= 1 - 1e-9) { this.acc--; this.enter(); } this.stepCrowd(dt);
     }
+    /* The tide at this moment: a straight line from the middle of one wave to the middle of the next. The king's wave and the endless run keep to their own number. */
+    tide(list) {
+      const i = this.wave <= 7 ? this.wave - 1 : Math.min(5, (this.wave - 8) % 6 + 2), u = this.waveT / D.WAVE_T - 0.5; if (this.wave >= 7) return list[i];
+      const o = !i && u < 0 ? list[0] * D.CROWD.start : list[clamp(i + (u < 0 ? -1 : 1), 0, 5)]; return list[i] + (o - list[i]) * Math.min(0.5, Math.abs(u));
+    }
+    /* Before the first giant: a chest that falls beside her, towards the middle of the yard */
+    giveGift() { this.gifted = true; const p = this.p, G = D.GIFT, a = Math.hypot(p.x, p.y) > 60 ? Math.atan2(-p.y, -p.x) : -Math.PI / 2; this.ev('gift', {}); for (let i = 0; i < G.n; i++) this.dropChest({ x: p.x + Math.cos(a) * G.away, y: p.y + Math.sin(a) * G.away }, false); }
     /* The tide: never fewer than the wave's least, as fast as its rate allows. And the two beasts with a chest. */
     stepCrowd(dt) {
-      const T = D.CROWD, i = this.wave <= 7 ? this.wave - 1 : Math.min(5, (this.wave - 8) % 6 + 2), C = D.CHEST;
+      const T = D.CROWD, C = D.CHEST;
       if (!this.kingWave && this.chestN < C.at.length && this.waveT >= C.at[this.chestN]) { this.chestN++; const [x, y] = this.place(this.quota), e = this.spawn('elite', x, y); e.hp = e.max = Math.round(e.max * C.hp); e.chest = true; }
-      if (this.alive >= Math.min(D.MAX_FOES, T.least[i] * this.mods.herd)) { this.crowdAcc = 0; return; }
-      this.crowdAcc += T.rate[i] * dt; while (this.crowdAcc >= 1) { this.crowdAcc--; const e = this.enter(); if (e) e.part *= T.part; }
+      if (this.alive >= Math.min(D.MAX_FOES, this.tide(T.least) * this.mods.herd)) { this.crowdAcc = 0; return; }
+      this.crowdAcc += this.tide(T.rate) * dt; while (this.crowdAcc >= 1) { this.crowdAcc--; const e = this.enter(); if (e) e.part *= T.part; }
     }
 
     stepFoes(dt) {
-      const F = this.foes, p = this.p, N = this.next, H = this.head, W = this.whirl, K = this.king, S = this.street, pace = this.pace * this.mods.foeSpeed, rush = 1 + D.REST.speed * this.pressed, bite = 1 + D.REST.hit * this.pressed, wr = W ? W.r : 0, rope = this.tight; this.stepKing(dt);
+      const F = this.foes, p = this.p, N = this.next, H = this.head, W = this.whirl, K = this.king, S = this.street, pace = this.pace * this.mods.foeSpeed, rush = 1 + D.REST.speed * this.pressed, bite = 1 + D.REST.hit * this.pressed, wr = W ? W.r : 0, rope = this.tight, A = D.FRONT; this.stepKing(dt);
       for (let i = 0; i < F.length; i++) {
         const e = F[i]; if (e.dead) continue; const T = D.FOES[e.type];
         if (e.burn > 0) { e.burn -= dt; if (this.t >= e.burnAt) { e.burnAt += 0.5; this.hurtFoe(e, e.burnD * 0.5, false, e.burnBy); if (e.dead) continue; } }
@@ -146,6 +153,8 @@
         if(e.variant && e.rootUntil<=this.tick && this.stepKin(e,dt))continue;
         let tx = p.x - e.x, ty = p.y - e.y; const near = tx * tx + ty * ty;
         if (e.march > 0) { e.march -= dt; if (e.mx || e.my) { tx = e.mx; ty = e.my; if (near < 8100) e.march = 0; } if (e.march <= 0) e.mx = e.my = 0; } else if (!S.open) { if (this.tick >= e.wayAt) { e.wayAt = this.tick + 10 + (e.id % 7); e.way = S.toward(e, p); } if (e.way) { tx = e.way[0] - e.x; ty = e.way[1] - e.y; if (tx * tx + ty * ty < 36) e.wayAt = 0; } }
+        /* A front and not a queue: from afar each heads for its own place beside her, and only the last steps lead to her */
+        else if (near > A.near2) { const l = Math.sqrt(near), o = ((e.id * 0.618) % 1 - 0.5) * A.wide * Math.min(1, (l - A.near) / A.over); const ux = tx / l, uy = ty / l; tx -= uy * o; ty += ux * o; }
         if (e.slow > 0) e.slow -= dt;
         if (rope && PN.within3(rope.pts, e.x, e.y)) this.slow(e, D.LAMP.hold, 0.1);
         const d = Math.sqrt(tx * tx + ty * ty) || 1, v = e.still || this.tick < e.rootUntil ? 0 : (e.slow > 0 ? e.slowBy : 1) * Math.min(D.ENDLESS.top, (e.variant?D.KIN[e.variant].speed:T.speed) * pace) * (near > 6400 ? rush : 1); let mx = tx / d * v * dt, my = ty / d * v * dt;
@@ -158,7 +167,7 @@
             if (j === i) continue; const o = F[j], ox = e.x - o.x, oy = e.y - o.y, m = (e.r + o.r) * 0.92, q2 = ox * ox + oy * oy; if (q2 >= m * m || o.dead) continue;
             const od = Math.sqrt(q2) || 0.01, s = (m - od) / m * (o.r / e.r); sx += (q2 ? ox / od : (e.id & 1 ? 1 : -1)) * s; sy += (q2 ? oy / od : 0.3) * s;
           }
-          const l = Math.sqrt(sx * sx + sy * sy); if (l > 0) { const s = Math.min(1.5, l * 2.4) / l; mx += sx * s; my += sy * s; }
+          const l = Math.sqrt(sx * sx + sy * sy); if (l > 0) { const s = Math.min(A.room, l * A.part) / l; mx += sx * s; my += sy * s; }
         }
         e.x += mx; e.y += my; if (!S.open) S.keep(e, e.r * 0.7); if (K && this.inKing(e.x, e.y, e.r)) { const R = D.FOES.king, ux = (e.x - K.x) / (R.rx + e.r), uy = (e.y - K.y) / (R.ry + e.r), l = Math.hypot(ux, uy) || 1, s = Math.min(1, dt * 6) * (1 / l - 1); e.x += (e.x - K.x || 1) * s; e.y += (e.y - K.y) * s; }   // the crowd parts around him
         // Against her: it stops at her edge and bites

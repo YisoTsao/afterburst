@@ -17,8 +17,10 @@
   D.NOVICE = { map: 'temple', waves: 2, hurt: 0.5, rest: 0.4 };
   D.MAX_FOES = 750;
   /* The tide. least: how many stand on the street in each wave at the very least; whoever clears faster is sent more, up to `rate` a second.
-     part: what a beast sent this way is worth, so that a fast hand gets a fuller street and not a card every few seconds. */
-  D.CROWD = { least: [110, 200, 300, 420, 540, 650, 500], rate: [14, 26, 40, 55, 70, 80, 40], part: 0.35 };
+     A number stands for the middle of its wave, and between two middles the tide climbs in a straight line, so no wave starts with a wall
+     of beasts (Idris asked for it before the first giant). part: what a beast sent this way is worth, so that a fast hand gets a fuller
+     street and not a card every few seconds. */
+  D.CROWD = { least: [110, 200, 300, 420, 540, 650, 500], rate: [14, 26, 40, 55, 70, 80, 40], part: 0.35, start: 0.7 };
   /* The two moves that go off by themselves: how many beasts have to stand within how far of her */
   D.AUTO = { cannon: { n: 5, r: 120 }, vortex: { n: 9, r: 160 } };
   /* Chests. at: when in a wave a beast carrying one walks in, hp: on top of an elite's. small, big (a giant's): how many things
@@ -28,8 +30,14 @@
      most: how many lie about at once, fold: how close another has to be to take a new one in. sizes: worth this much it is middling, large. elite: an elite's is always large.
      hop: how far it jumps, wait: before it can be drawn in. back: it steps away first, then pull speeds it up to top. eat: how near is there. run: so long without one ends a run. */
   D.GEM = { r: 108, most: 320, fold: 46, sizes: [1.5, 6], hop: 13, wait: 0.22, back: -120, pull: 1900, top: 860, eat: 12, run: 0.5 };
+  /* A present before the first giant of the night: so many seconds ahead of it a chest falls beside her and opens by itself, `n` things
+     she holds go up two levels (an evolution that is ready goes first). Provisional, for Idris's "one clear moment of growing stronger". */
+  D.GIFT = { before: 12, n: 1, away: 150 };
   D.SPAWN = { far: 210, lane: 60, edge: 26 };
 
+  /* How a crowd keeps its shape. wide: from far away they head for places this far apart beside her, which closes over `over` units down to `near`.
+     part, room: how hard and how far at most two that touch make room for each other in a step. gate, turns, cross: how broad a wave comes in. */
+  D.FRONT = { near: 110, near2: 110 * 110, over: 200, wide: 200, part: 4, room: 2.4, gate: 230, turns: 110, cross: 100, file: 85 };
   D.FOES = {
     nian: { r: 8, speed: 32, hit: 8, hp: 1, score: 10, xp: 1, knock: 1, energy: 0.2 },
     quick: { r: 8, speed: 58, hit: 8, hp: 1, score: 15, xp: 1, knock: 1, energy: 0.2 },
@@ -40,11 +48,11 @@
   D.HP_UP = 8;                            // the spec says 3; see `herd` below and docs/V3_SPEC.md
   D.foeHp = (wave) => 12 + D.HP_UP * (wave - 1);
 
-  /* The three giants. rest: the lion's wait between charges is ours; the others' beats are the spec's. */
+  /* The three giants, each harder than the one before. pace: of D.FOES.giant.speed (the first one is slower and softer since Idris's pass, provisional). rest: the lion's wait between charges is ours; the others' beats are the spec's. */
   D.GIANTS = {
-    lion: { hp: 550, first: 2.2, every: 4, wait: 1, len: 260, w: 54, dmg: 15, run: 0.38 },
-    drum: { hp: 1100, first: 2.5, every: 5, wait: 1.2, r: 120, r0: 58, gap: 75 * Math.PI / 180, dmg: 15 },   // hollow: r0 is ours
-    wind: { hp: 1800, first: 2.5, every: 6, wait: 1, r: 40, n: 3, beat: 0.5, dmg: 15 },
+    lion: { hp: 380, pace: 0.8, first: 2.2, every: 4, wait: 1, len: 260, w: 54, dmg: 15, run: 0.38 },
+    drum: { hp: 1100, pace: 1, first: 2.5, every: 5, wait: 1.2, r: 120, r0: 58, gap: 75 * Math.PI / 180, dmg: 15 },   // hollow: r0 is ours
+    wind: { hp: 1900, pace: 1.1, first: 2.5, every: 6, wait: 1, r: 40, n: 3, beat: 0.5, dmg: 15 },
     stay: 30, flee: 190
   };
   D.KING = {

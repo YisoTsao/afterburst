@@ -72,7 +72,7 @@ test('six waves hold 3,240 places, every 25th a strong one from the second on, a
   assert.equal(n['2giant'] + n['4giant'] + n['6giant'], 3); assert.equal(boxes, 12);
 });
 test('the faster she fells them the more come: the street is filled up to the wave\'s least, and those are worth a third', () => {
-  const S = new PN.Sim3({ seed: 2, noLamps: true }); S.calm = S.safe = true; S.stepWeapons = () => {}; run(S, 14); assert.ok(S.alive >= D.CROWD.least[0] - 2, 'alive ' + S.alive); const was = S.alive, own = S.sent; S.foes.length = 0; run(S, 4); assert.ok(S.alive > D.CROWD.rate[0] * 4 * 0.9, 'after a sweep ' + S.alive); assert.ok(was < D.CROWD.least[0] * 1.6); assert.ok(own > 0);
+  const S = new PN.Sim3({ seed: 2, noLamps: true }); S.calm = S.safe = true; S.stepWeapons = () => {}; run(S, 20); assert.ok(S.alive >= D.CROWD.least[0] - 2, 'alive ' + S.alive); const was = S.alive, own = S.sent; S.foes.length = 0; run(S, 4); assert.ok(S.alive > D.CROWD.rate[0] * 4 * 0.9, 'after a sweep ' + S.alive); assert.ok(was < D.CROWD.least[0] * 1.6); assert.ok(own > 0);
   const light = S.foes.filter((e) => Math.abs(e.part - D.CROWD.part / D.WAVES[0].herd) < 1e-9); assert.ok(light.length > 20, 'light ones ' + light.length); for (let i = 1; i < 6; i++) assert.ok(D.CROWD.least[i] > D.CROWD.least[i - 1] && D.CROWD.rate[i] > D.CROWD.rate[i - 1]);
 });
 test('the cannon and the whirl go off by themselves once enough beasts stand close, and wait while they do not', () => {
