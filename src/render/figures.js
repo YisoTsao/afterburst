@@ -177,6 +177,8 @@
   };
   /* Loose pieces that hang on a thing and move: [sprite, dx, dy, how, scale].
      sway: leans with the wind. spin: turns with it. nod: rides up and down a little. */
+  /* These carry writing, so they are never turned over: written characters would read backwards. tests/marks.test.js keeps the list whole. */
+  PN.LETTERED = new Set(['gate', 'censer', 'rabbitlamp', 'booth', 'crate', 'pole', 'flag', 'stage', 'screen', 'riddlepost', 'rockets', 'noodle', 'doll', 'shutter', 'float', 'dinner', 'boat', 'hut', 'altar', 'wardrum', 'jar']);
   PN.MOVING = {
     oldplum: [['bloom', -46, -120, 'nod', 0.9], ['bloom', 48, -114, 'nod', 0.95], ['bloom', 8, -146, 'nod', 1], ['bloom', 2, -108, 'nod', 0.72]],
     rack: [['vane', -22, -100, 'spin', 1], ['vane', 22, -100, 'spin', 0.9], ['vane', 0, -58, 'spin', 1.1], ['vane', -26, -54, 'spin', 0.8], ['vane', 26, -54, 'spin', 0.85]],

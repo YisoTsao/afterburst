@@ -73,15 +73,17 @@
 
   /* ---- the boy himself ---- the spear rests on his shoulder, runs out along a thrust, and goes all the way round in a sweep */
   V.lance = function (p, fl, h) {
-    const s = this.S.spear; if (!s) return; const run = p.moving > 0.15, bob = run ? Math.abs(Math.sin(this.t * 20)) * 3 : 0, X = p.x + (fl && fl.ox || 0), Y = p.y - 24 - bob + (fl && fl.oy || 0); let x = X + p.face * 6, y = Y + 4, a = p.face > 0 ? -0.62 : Math.PI + 0.62, k = 1;
+    const s = this.S.spear; if (!s) return; const z = h ? 1 : this.grown(), run = p.moving > 0.15, bob = run ? Math.abs(Math.sin(this.t * 20)) * 3 : 0, X = p.x + (fl && fl.ox || 0), Y = p.y - 24 * z - bob + (fl && fl.oy || 0); let x = X + p.face * 6 * z, y = Y + 4 * z, a = p.face > 0 ? -0.62 : Math.PI + 0.62, k = z;
     if (h && h.kind === 'thrust') { const u = h.t / h.dur, o = u < 0.35 ? u / 0.35 : 1 - (u - 0.35) / 0.65, reach = Math.max(0, h.r - 82) * o; a = h.a; x = X + Math.cos(a) * (6 + reach); y = Y + 8 + Math.sin(a) * (6 + reach); k = 1.12; }
     else if (h) { const u = Math.min(1, h.t / h.dur * 1.5), e = u * (2 - u); a = h.a + (h.back ? -1 : 1) * e * TAU; k = clamp(h.r / 74, 1, 1.9); x = X + Math.cos(a) * 8; y = Y + 8 + Math.sin(a) * 8; } else a += Math.sin(this.t * (run ? 20 : 3)) * 0.04;
     this.gl.quad(s, x, y, s.w * k, s.h * k * (Math.cos(a) < 0 ? -1 : 1), a, WHITE, fl ? fl.c : 0);
   };
   const frame = (S, t, run, h, air) => (air ? 'j0' : h ? (h.kind === 'thrust' ? 'c0' : h.t / h.dur < 0.3 ? 'c1' : 'c2') : run ? 'r' + ((t * 15 | 0) % 8) : (t % 3.4) < 0.13 ? 's3' : 's' + [0, 1, 0, 2][(t * 2.6 | 0) % 4]);
+  /* On a small screen he is drawn no smaller than the girl. His reach stays what the rules say, so only the spear at rest grows with him. */
+  V.grown = function () { return Math.max(1, D.READ.hero / (PN.BOY_BOX[3] * this.k)); };
   V.girl = function (W, p, t, col, fl) {
-    if (!mine(W.sim) || !this.S['hero~c0']) { girl.call(this, W, p, t, col, fl); return; } const h = this.fx.hit, run = p.moving > 0.15, n = this.S['hero~' + frame(W.sim, t, run, h, W.sim.dashing)], face = h && Math.abs(Math.cos(h.a)) > 0.2 ? Math.sign(Math.cos(h.a + (h.kind === 'whirl' ? h.t / h.dur * TAU : 0))) || 1 : p.face, k = this.fx.squash, sq = 1 + 0.16 * k * Math.cos((1 - k) * 9), front = h && (h.kind === 'whirl' || Math.sin(h.a) > -0.3);
-    if (!front) this.lance(p, fl, h); this.gl.quad(n, p.x + (fl && fl.ox || 0), p.y + 3 + (fl && fl.oy || 0), n.w * face * sq, n.h / sq, 0, col, fl ? fl.c : 0); if (front) this.lance(p, fl, h);
+    if (!mine(W.sim) || !this.S['hero~c0']) { girl.call(this, W, p, t, col, fl); return; } const h = this.fx.hit, run = p.moving > 0.15, n = this.S['hero~' + frame(W.sim, t, run, h, W.sim.dashing)], face = h && Math.abs(Math.cos(h.a)) > 0.2 ? Math.sign(Math.cos(h.a + (h.kind === 'whirl' ? h.t / h.dur * TAU : 0))) || 1 : p.face, k = this.fx.squash, sq = 1 + 0.16 * k * Math.cos((1 - k) * 9), front = h && (h.kind === 'whirl' || Math.sin(h.a) > -0.3), z = this.grown();
+    if (!front) this.lance(p, fl, h); this.gl.quad(n, p.x + (fl && fl.ox || 0), p.y + 3 + (fl && fl.oy || 0), n.w * z * face * sq, n.h * z / sq, 0, col, fl ? fl.c : 0); if (front) this.lance(p, fl, h);
   };
 
   V.hero = function (W, p, t) { if (!mine(W.sim)) { hero.call(this, W, p, t); return; } if (this.demo) this.signs(W, t); const add = this.add; this.add = () => {}; hero.call(this, W, p, t); this.add = add; };   // no sparkler in his hand

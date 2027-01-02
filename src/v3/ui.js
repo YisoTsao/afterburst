@@ -118,7 +118,7 @@
     /* What is coming, and when */
     ahead(S) {
       if (S.king) return ''; if (S.giant) return tx('comes', { n: WHO(S.giant.kind) }); const W = S.wave, T = D.WAVE_T, at = (w) => (w <= 7 ? D.WAVES[w - 1] : D.WAVES[(w - 8) % 6]), king = (w) => w === 7 || (w > 7 && (w - 7) % D.ENDLESS.king === 0);
-      for (let i = 0; i < 9; i++) { const w = W + i, P = at(w), here = i === 0; if (king(w) && !here) return S.mode === 'endless' ? tx('aheadAt', { n: D.NAMES.king, t: clock(i * T - S.waveT) }) : ''; if (P.giant && !(here && S.gave)) return tx('aheadAt', { n: WHO(P.giant), t: clock(i * T + T / 2 - S.waveT) }); } return '';
+      for (let i = 0; i < 9; i++) { const w = W + i, P = at(w), here = i === 0; if (king(w) && !here) return S.mode === 'endless' ? tx('aheadAt', { n: D.NAMES.king, t: clock(i * T - S.waveT) }) : ''; if (P.giant && !(here && S.gave)) return tx('aheadAt', { n: WHO(S.giantOf(P.giant)), t: clock(i * T + T / 2 - S.waveT) }); } return '';
     },
     /* A new level, the instant it is reached: one short flash of the whole street. Left out where motion is turned down. */
     rise(calm) { if (calm) return; const e = $('.rise'); e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); },

@@ -179,7 +179,7 @@
   D.STREAK = 2; D.MILESTONES = [50, 100, 200, 300, 500, 800, 1200, 2000];
 
   // Readability budget, seconds and picture units.
-  D.READ = { bucket: 0.3, large: 100, mobile: 6, desktop: 10, haloX: 38, haloY: 13, segments: 32, small: 0.71 };
+  D.READ = { bucket: 0.3, large: 100, mobile: 6, desktop: 10, haloX: 38, haloY: 13, segments: 32, small: 0.71, hero: 48, show: 70 };   // hero: the least height of a hero on the screen in points, show: of the girl on the opening page. On a phone the beasts are 23 tall, so 48 is twice a beast; on a computer she is 1.7 times one.
   // Ring afterglow in 60 Hz simulation ticks. Presentation never consumes gameplay RNG.
   D.LINK = {
     // Timers in ticks. Damage is scaled by the equipped weapon at the point of impact.

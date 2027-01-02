@@ -276,7 +276,7 @@
         const a = Math.min(1, q.age * 6), y = q.y - 6 - Math.abs(Math.sin(Math.min(1, q.age * 2) * Math.PI)) * 18; if (q.kind === 'coin') this.sp('coin', q.x, y, a * (q.v > 8 ? 1.7 : 1.05), 0, WHITE, 0, Math.max(0.2, Math.abs(Math.cos(t * 3 + q.x)))); else this.sp('peach', q.x, y - Math.sin(t * 4) * 3, a * 1.35);
       } else if (k === 6) this.sp('lantern', q[0], q[1] - 42, 1.05, Math.sin(t * 1.4 + q[0]) * 0.07);
       else if (k === 9) {
-        const f = q[3] || 1, M = PN.MOVING[q[0]], w = this.fx.windX / 24, hung = q[0] === 'garland'; this.sp(q[0], q[1], q[2], 1, hung ? Math.sin(t * 0.9 + q[1]) * 0.012 * w : 0, WHITE, 0, f); if (!M) return;
+        const f = PN.LETTERED.has(q[0]) ? 1 : q[3] || 1, M = PN.MOVING[q[0]], w = this.fx.windX / 24, hung = q[0] === 'garland'; this.sp(q[0], q[1], q[2], 1, hung ? Math.sin(t * 0.9 + q[1]) * 0.012 * w : 0, WHITE, 0, f); if (!M) return;
         for (let i = 0; i < M.length; i++) { const m = M[i], s = Math.sin(t * (1.1 + i * 0.13) + q[1] + i * 1.7); this.sp(m[0], q[1] + m[1] * f + (m[3] === 'nod' ? s * 2.2 * w : 0), q[2] + m[2] + (m[3] === 'nod' ? s * 1.4 : 0), m[4], m[3] === 'spin' ? t * (2 + i * 0.4) * w * f : m[3] === 'sway' ? (-0.05 * w + s * 0.05 * w) : s * 0.03 * w, WHITE, 0, f); }
       }
       else if (k === 11) this.prop(S, q, t); else if (k > 11) this.other(S, k, q, t);
