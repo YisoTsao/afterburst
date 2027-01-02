@@ -55,7 +55,7 @@
   function resume() { if (mode !== 'pause') return; hold('player', false); play(); count = 3; U.count(3); last = performance.now(); }
   function finish() { mode = 'end'; P.settle(S, PN.today3()); if (S.t > 45 && !P.data.taught) { P.data.taught = true; P.write(); } U.result(S, P, foe); warn($('.end .sheet')); release(); }
   function talents() { if (mode !== 'choose' && mode !== 'end') return; from = mode; mode = 'talents'; U.talents(P, q.who); release(); }
-  function back() { if (mode === 'code' || mode === 'book') { mode = 'choose'; U.choose(P, q, at, peek); } else if (mode === 'boon') choosing(); else if (mode === 'talents' || mode === 'options') { if (from === 'end') { mode = 'end'; U.show('end'); } else { mode = 'choose'; if (!stage) choosing(); else U.choose(P, q, at, peek); } } else if (mode === 'leave') { mode = 'pause'; U.paused(S, P); } }
+  function back() { if (mode === 'code' || mode === 'book') { mode = 'choose'; U.choose(P, q, at, peek); } else if (mode === 'boon') choosing(); else if (mode === 'talents' || mode === 'options') { if (from === 'end') { mode = 'end'; U.result(S, P, foe); warn($('.end .sheet')); U.readyAt = 0; } else { mode = 'choose'; if (!stage) choosing(); else U.choose(P, q, at, peek); } } else if (mode === 'leave') { mode = 'pause'; U.paused(S, P); } }
   /* Leaving a night from its pause page: asked once, paid, and shown on the result page. Never silently. */
   let why = ''; function asks(w) { why = w; mode = 'leave'; U.leaving(S, w); }
   function cash() { if (!S || !['pause', 'leave'].includes(mode)) return; hold('player', false); if (!S.settle()) S.end('left'); heard(); if (why === 'retry') { leave(); why = ''; start(special); } else finish(); }
@@ -88,11 +88,12 @@
     sheet.className='picksheet';root.append(sheet);
 menu.addEventListener('click', (e) => { if (!e.target.closest('[data-sheet]')) return; audio.ui(); sheet.innerHTML = U.sheet(P, q); sheet.showModal(); const on = sheet.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest' }); });
     sheet.addEventListener('click', (e) => { const b = e.target.closest('button'); if (e.target === sheet || (b && (b.classList.contains('shut3') || !b.classList.contains('shut')))) sheet.close(); });
-    menu.addEventListener('touchstart',e=>{
-      swipe=e.target.closest('button,.deck,dialog')?null:e.touches[0].clientX;
+    // A swipe over the picture shows the other hero. Heard on the root: the page lets touches through to the picture
+    root.addEventListener('touchstart',e=>{
+      swipe=mode!=='choose'||e.touches.length>1||e.target.closest('button,.deck,dialog')?null:e.touches[0].clientX;
     },{passive:true});
-    menu.addEventListener('touchend',e=>{
-      if(swipe!==null && Math.abs(e.changedTouches[0].clientX-swipe)>55) $('.heroes button:not(.on)')?.click();
+    root.addEventListener('touchend',e=>{
+      if(mode==='choose' && swipe!=null && Math.abs(e.changedTouches[0].clientX-swipe)>55) $('.heroes button:not(.on)')?.click();
       swipe=null;
     });
     $('.paste-code').onclick=async()=>{
@@ -115,8 +116,9 @@ menu.addEventListener('click', (e) => { if (!e.target.closest('[data-sheet]')) r
     on('pointercancel', (e) => { if (e.pointerId === stick.id) letGo(); });
     on('touchend', (e) => { if (!e.touches.length && stick.id !== null) letGo(); });   // a finger the browser lost track of must never keep her running
     root.addEventListener('contextmenu', (e) => e.preventDefault());
-    for (const n of ['touchstart', 'touchmove']) root.addEventListener(n, (e) => { if (e.cancelable && (e.touches.length > 1 || e.target === cv || (e.target.closest && e.target.closest('.move')))) e.preventDefault(); }, { passive: false }); let tapped = 0;
-    root.addEventListener('touchend', (e) => { const quick = e.timeStamp - tapped < 350; tapped = e.timeStamp; if (!quick || !e.cancelable) return; const b = e.target.closest && e.target.closest('button:not(.move)'); if (b || !e.target.closest('.dev')) { e.preventDefault(); if (b) b.click(); } }, { passive: false });   // no zoom on a double tap
+    for (const n of ['touchstart', 'touchmove']) root.addEventListener(n, (e) => { if (e.cancelable && (e.touches.length > 1 || e.target === cv || (e.target.closest && e.target.closest('.move')))) e.preventDefault(); }, { passive: false }); let tapped = 0, down = null; root.addEventListener('touchstart', (e) => { down = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+    root.addEventListener('touchend', (e) => { const o = e.changedTouches[0], swiped = !down || Math.hypot(o.clientX - down[0], o.clientY - down[1]) > 12; if (swiped) { tapped = 0; return; }   /* two flicks down a list are not two taps: they used to press, or buy, whatever lay under the finger */
+      const quick = e.timeStamp - tapped < 350; tapped = e.timeStamp; if (!quick || !e.cancelable) return; const b = e.target.closest && e.target.closest('button:not(.move)'); if (b || !e.target.closest('.dev')) { e.preventDefault(); if (b) b.click(); } }, { passive: false });   // no zoom on a double tap
     root.addEventListener('click', click); $('.code input').addEventListener('input', () => U.codeLook()); $('.code input').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') $('.code .go').click(); else if (e.key === 'Escape') back(); }); root.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse' || mode !== 'choose') return; const b = e.target.closest('.arm:not(.shut)'); if (b && b.dataset.show && b.dataset.show !== q.show) { q.show = b.dataset.show; look(); } else if (b && b.dataset.pick && b.dataset.pick !== (at || q.pick)) { at = b.dataset.pick; peek = null; look(); } else if (!b && at && at !== q.pick && !e.target.closest('.arms')) { at = null; look(); } });
     on('keydown', keydown); addEventListener('keyup', (e) => keys.delete(e.code)); on('resize', layout); on('blur', () => { if (!document.hasFocus()) { release(); pause(); } }); on('orientationchange', () => { release(); pause(); });
     document.addEventListener('visibilitychange', live(() => { hold('hidden', document.hidden); if (document.hidden) { release(); pause(); } audio.suspend(document.hidden); last = performance.now(); }));

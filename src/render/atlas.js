@@ -88,16 +88,25 @@
      baked: pictures made beforehand, see baked.js. Where it has one of a name, that one is used and nothing is painted;
      their normals go into a second sheet, half as large, laid out in the same way. */
   PN.buildAtlas = function (who) {
-    who = who || {}; const TALL = who.tall || 2560, SIZE = who.wide || 2048, B = who.baked;
-    const cv = el(SIZE, TALL), A = cv.getContext('2d'), S = {}, bump = B && el(SIZE / 2, TALL / 2), N = B && bump.getContext('2d'); let px = 2, py = 2, row = 0; if (B) { N.fillStyle = '#808000'; N.fillRect(0, 0, bump.width, bump.height); }
+    who = who || {}; const MOST = who.tall || 2560, SIZE = who.wide || 2048, B = who.baked;
+    // Nothing is placed until every picture is known: then the tallest go first, so the rows pack well and the sheet is only as tall as it must be.
+    const S = {}, list = [], words = [];
     const put = (name, c, w, h, ax, ay, q) => {
       if (PN.pics && name in PN.pics && !q) PN.pics[name] = c;   // the book shows a few of them as they are
-      if (px + c.width + 2 > SIZE) { px = 2; py += row + 3; row = 0; }
-      if (py + c.height > TALL) throw new Error('atlas full at ' + name);
-      if (q) { A.drawImage(q.sheet, q.x, q.y, q.width, q.height, px, py, q.width, q.height); N.drawImage(q.bump, q.x / 2, q.y / 2, q.width / 2, q.height / 2, px / 2, py / 2, q.width / 2, q.height / 2); } else A.drawImage(c, px, py); S[name] = PN.spot(px / SIZE, py / TALL, (px + c.width) / SIZE, (py + c.height) / TALL, w, h, ax, ay);
-      px += c.width + 3; row = Math.max(row, c.height);
+      list.push({ name, c, q, w: c.width, h: c.height, s: S[name] = PN.spot(0, 0, 0, 0, w, h, ax, ay) });
     };
-    const bake = (name, from) => { const q = B.spot(from || name), b = q.box; if (PN.pics && name in PN.pics) PN.pics[name] = B.picture(from || name); put(name, q, b[2], b[3], -b[0] / b[2], -b[1] / b[3], q); const m = B.words[name]; if (m) { const s = S[name], k = q.width / b[2]; A.font = `900 ${m[3] * k}px "GoRound TC",sans-serif`; A.textAlign = 'center'; A.textBaseline = 'middle'; A.fillStyle = m[4]; A.fillText(m[0], s.u0 * SIZE + (m[1] - b[0]) * k, s.v0 * TALL + (m[2] - b[1]) * k); } };
+    const bake = (name, from) => { const q = B.spot(from || name), b = q.box; if (PN.pics && name in PN.pics) PN.pics[name] = B.picture(from || name); put(name, q, b[2], b[3], -b[0] / b[2], -b[1] / b[3], q); const m = B.words[name]; if (m) words.push([list[list.length - 1], m]); };
+    const pack = () => { let x = 2, y = 2, row = 0; for (const o of list.slice().sort((a, b) => b.h - a.h)) { if (x + o.w + 2 > SIZE) { x = 2; y += row + 3; row = 0; } o.x = x; o.y = y; x += o.w + 3; row = Math.max(row, o.h); } return y + row; };
+    const paint = () => {
+      const used = pack(), tall = Math.min(MOST, Math.ceil((used + 2) / 64) * 64), cv = el(SIZE, tall), A = cv.getContext('2d'), bump = B && el(SIZE / 2, tall / 2), N = B && bump.getContext('2d'); if (B) { N.fillStyle = '#808000'; N.fillRect(0, 0, bump.width, bump.height); }
+      for (const o of list) {
+        const { c, q, x, y, s } = o; if (y + o.h > tall) { console.error('atlas full at ' + o.name); continue; }   // one picture missing; the night goes on
+        if (q) { A.drawImage(q.sheet, q.x, q.y, q.width, q.height, x, y, q.width, q.height); N.drawImage(q.bump, q.x / 2, q.y / 2, q.width / 2, q.height / 2, x / 2, y / 2, q.width / 2, q.height / 2); } else A.drawImage(c, x, y);
+        const m = o.name === 'px' ? 2.5 : 0; Object.assign(s, PN.spot((x + m) / SIZE, (y + m) / tall, (x + o.w - m) / SIZE, (y + o.h - m) / tall, s.w, s.h, s.ax, s.ay));
+      }
+      for (const [o, m] of words) { const b = o.q.box, k = o.q.width / b[2]; A.font = `900 ${m[3] * k}px "GoRound TC",sans-serif`; A.textAlign = 'center'; A.textBaseline = 'middle'; A.fillStyle = m[4]; A.fillText(m[0], o.x + (m[1] - b[0]) * k, o.y + (m[2] - b[1]) * k); }
+      return { canvas: cv, bump, S, used };
+    };
     if (B) B.dress(who, bake, S);
     const cut = (name, box, k, edge, fn, tint) => S[name] || put(name, cutout(box, k, edge, fn, tint), box[2], box[3], -box[0] / box[2], -box[1] / box[3]);
     // Little ones change colour and grow meaner every four levels
@@ -151,7 +160,7 @@
     soft('ring', 256, 256, (x, y) => { const d = Math.hypot(x, y); return Math.max(0, 1 - Math.abs(d - 0.93) / 0.06) + (d < 0.93 ? Math.pow(d / 0.93, 7) * 0.4 : 0); });
     soft('dash', 256, 256, (x, y) => { const d = Math.hypot(x, y), a = Math.atan2(y, x) / TAU * 28; return Math.min(1, (0.05 - Math.abs(d - 0.93)) * 60) * ((a - Math.floor(a)) < 0.58 ? 1 : 0); });
     soft('flare', 128, 128, (x, y) => { const ax = Math.abs(x), ay = Math.abs(y); return Math.max(0, 1 - ax) * Math.max(0, 1 - ay * 16) + Math.max(0, 1 - ay) * Math.max(0, 1 - ax * 16) + Math.pow(Math.max(0, 1 - Math.hypot(x, y) * 2.4), 2); });
-    { const c = el(8, 8), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 8, 8); put('px', c, 1, 1, 0.5, 0.5); const s = S.px, m = 2.5 / SIZE, n = 2.5 / TALL; S.px = PN.spot(s.u0 + m, s.v0 + n, s.u1 - m, s.v1 - n, 1, 1, 0.5, 0.5); }
+    { const c = el(8, 8), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 8, 8); put('px', c, 1, 1, 0.5, 0.5); }
     cut('arrow', [-16, -16, 32, 32], 2, 0, (c) => poly(c, [[-10, -12], [12, 0], [-10, 12], [-4, 0]], '#fff'));
 
     // Lettering: digits for the running count, praise for a good string
@@ -161,6 +170,6 @@
     // Her four moves are called by name, each in the colour of its own signs
     word('w_string', PN.t('mid'), 38, '#ffd9c2', '#c3161f'); word('w_dash', PN.t('dash'), 38, '#fff0b8', '#c4560a'); word('w_vortex', PN.t('whirl'), 38, '#f3e2ff', '#5a23a8'); word('w_ult', PN.t('big'), 50, '#fff3c4', '#b3541e');
     if (who.extra) who.extra({ cut, word, nian });   // V3 adds its own pictures
-    return { canvas: cv, bump, S, used: py + row };
+    return paint();
   };
 })();

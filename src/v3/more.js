@@ -22,7 +22,7 @@
     gift: (g) => (g.title ? tx('giftTitle', { n: w3('titles')[g.title] }) : tx('giftCoins', { n: g.coins })),
 
     /* A line on the choosing page itself, for a gift or a save that works again */
-    word(s) { const e = $('.days'); if ($('.today').hidden) { $('.today').hidden = false; $('.today').innerHTML = `<p class="days"></p>`; } ($('.days') || e).innerHTML = `<mark>${s}</mark>`; },
+    word(s) { const e = $('.days'); if ($('.today').hidden) { $('.today').hidden = false; $('.today').innerHTML = `<p class="days"></p>`; } ($('.days') || e).innerHTML = `<mark>${s}</mark>`; $('.toast').textContent = s; $('.toast').classList.remove('on'); void $('.toast').offsetWidth; $('.toast').classList.add('on'); },
     /* Where to look: the row she came back to change */
     point(row) { const e = $(row); e.classList.remove('look'); void e.offsetWidth; e.classList.add('look'); if (e.scrollIntoView) e.scrollIntoView({ block: 'nearest' }); const b = e.querySelector('.on') || e.querySelector('button'); if (b) b.focus({ preventScroll: true }); },
 
