@@ -21,7 +21,7 @@
     scale(W, H) { return Math.max(0.2, Math.min(W, H) / (D.SHORT * K)); }
     /* Half of what the screen shows, in units of the rules */
     half() { const v = this.view(); return { w: v.w / K, h: v.h / K }; }
-    start(S) { this.night = this.fresh(); this.ids++; this.street(S.map, S.scene); this.wear(S.mask, S.who, S.pet); this.fx.clear(); const v = this.view(); [this.cam.x, this.cam.y] = PN.camera3(S.p.x, S.p.y, { w: v.w / K, h: v.h / K }).map((q) => q * K); this.cam.y += 14; }
+    start(S) { this.night = this.fresh(); this.ids++; this.street(S.map, S.scene); this.wear(S.mask, S.who, S.pet); this.fx.clear(); const v = this.view(); [this.cam.x, this.cam.y] = PN.camera3(S.p.x, S.p.y, { w: v.w / K, h: v.h / K }).map((q) => q * K); this.cam.y += 14; this.sync(S, 0); }   // drawn at once: a night held still before its first step (the phone turned, the page left) had nobody to draw and threw
     grade3(grade, spare) { this.pick = [grade, spare]; this.level(grade, spare * this.crowd); this.fx.nums.max = this.W < 700 || navigator.maxTouchPoints > 0 ? D.READ.mobile : D.READ.desktop; }
 
     fresh() {
