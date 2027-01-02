@@ -120,7 +120,7 @@
 
   D.HOLD = { first: 3, most: 5 };        // how many weapons there is room for: on the first night, and once both further places are open
 
-  /* The eight talismans she can set out with. Whatever she picks up later is just as strong. lines[i] is what level i + 1 brings.
+  /* The talismans. Two of them she can set out with (D.STARTERS), the rest she finds on the way, and those are just as strong. lines[i] is what level i + 1 brings.
      branch: chosen once, at level 10 with a full weapon. fuse: once branched and holding its recipe. wake: from level 20 once fused. */
   D.WEAPONS = {
     fire: { recipe: 'wheel' },
@@ -131,22 +131,22 @@
     lantern: { recipe: 'knot' },
     dragon: { recipe: 'heart' },
     bee: { sub: true },
-    fan: { recipe: 'glass' }
+    fan: { recipe: 'glass' }   // his spear joins them in boy.js
   };
-  D.FIRE = { n: [2, 3, 3, 3, 3], turn: [1.8, 1.8, 1.8, 1.2, 1.2], R: [74, 82, 82, 82, 82], far: 110, swing: 3, r: 12, dmg: [13, 20, 20, 20, 20], again: 0.4, burn: 5, burnT: 2, shove: 12, patch: { every: 0.4, life: 2, r: 22, dps: 12 }, pull: 20, pullR: 80 };
-  D.CHARM = { n: [1, 3, 3, 5, 5], every: 0.55, dmg: 18, fan: 12 * Math.PI / 180, pierce: [0, 0, 2, 2, 2], speed: 300, life: 1.4, split: 8, r: 5, rain: 8, gain: 0.08, most: 0.4 };
+  D.FIRE = { n: [3, 3, 4, 4, 4], turn: [1.8, 1.8, 1.8, 1.2, 1.2], R: [74, 82, 82, 82, 82], far: 110, swing: 3, r: 12, dmg: [16, 24, 24, 24, 24], again: 0.36, burn: 5, burnT: 2, shove: 12, patch: { every: 0.4, life: 2, r: 22, dps: 12 }, pull: 20, pullR: 80 };
+  D.CHARM = { n: [1, 3, 3, 5, 5], every: 0.55, dmg: 21, fan: 12 * Math.PI / 180, pierce: [0, 0, 2, 2, 2], speed: 300, life: 1.4, split: 8, r: 5, rain: 8, gain: 0.08, most: 0.4 };
   D.CRACKER = { n: [1, 2, 2, 2, 2], every: 1.3, range: 200, delay: [0.55, 0.55, 0.55, 0.3, 0.3], r: 48, dmg: 24, frags: 4, frag: 6, chance: 0.2, r2: 32, dmg2: 13, chanceA: 0.4, big: { r: 88, dmg: 100 }, mini: { n: 3, dmg: 13 } };
-  D.COIN = { n: [1, 1, 2, 2, 2], hops: [2, 4, 4, 4, 4], every: 0.8, dmg: 16, near: 90, range: 300, speed: 420, gain: 0.1, most: 0.5, back: 10, r: 8, dmgA: 24, moreB: 2 };
+  D.COIN = { n: [1, 1, 2, 2, 2], hops: [3, 5, 5, 5, 5], every: 0.7, dmg: 24, near: 90, range: 300, speed: 420, gain: 0.1, most: 0.5, back: 10, r: 8, dmgA: 34, moreB: 2 };
   D.SWORD = { every: [0.7, 0.7, 0.7, 0.5, 0.5], reach: [78, 98, 98, 98, 98], arc: 100 * Math.PI / 180, dmg: 38, back: 14, wave: 40, waveR: 16, speed: 420, life: 0.7, pierce: 3, timesA: 1.6, six: 24, fan: 0.21 };
-  D.LANTERN = { every: 3, life: [6, 6, 6, 9, 9], max: [2, 2, 2, 3, 3], r: [60, 75, 75, 75, 75], tick: 0.6, dmg: 13, slow: 0.8, link: 180, linkW: 12, linkDps: 20, guard: 0.15, pull: 12 };
-  D.DRAGON = { every: [1.5, 1.5, 1.5, 1.1, 1.1], w: [30, 42, 42, 42, 42], len: 200, more: 100, range: 300, dmg: 24, back: 12, time: 0.5, burn: 8, burnT: 3, orbit: { R: 55, r: 15, turn: 1.6, again: 0.5, dmg: 12 } };
+  D.LANTERN = { every: 2.4, life: [6, 6, 6, 9, 9], max: [2, 2, 2, 3, 3], r: [60, 75, 75, 75, 75], tick: 0.5, dmg: 17, slow: 0.8, link: 180, linkW: 12, linkDps: 32, guard: 0.15, pull: 12 };
+  D.DRAGON = { every: [1.25, 1.25, 1.25, 0.95, 0.95], w: [36, 46, 46, 46, 46], len: 200, more: 100, range: 300, dmg: 30, back: 15, time: 0.5, burn: 8, burnT: 3, orbit: { R: 55, r: 15, turn: 1.6, again: 0.5, dmg: 12 } };
   D.BEE = { n: [3, 5, 5, 7, 7], dmg: [10, 10, 14, 14, 18], every: 1.4, arc: 45 * Math.PI / 180, pierce: [0, 0, 0, 0, 1], speed: 300, life: 1.4, r: 6, range: 420 };
-  D.FAN = { every: 1, arc: [90, 120, 120, 120, 120].map((a) => a * Math.PI / 180), reach: [125, 125, 155, 155, 155], dmg: 20, push: 24, blade: 16, gust: { r: 40, life: 2, long: 3, dps: 20 } };
+  D.FAN = { every: 1, arc: [90, 120, 120, 120, 120].map((a) => a * Math.PI / 180), reach: [125, 125, 155, 155, 155], dmg: 26, push: 32, blade: 20, gust: { r: 44, life: 2, long: 3, dps: 26 } };
   D.AWAKE = { fire: { w: 160, len: 760, dmg: 220, time: 0.7 }, charm: { r: 150, dmg: 260, wait: 0.35 }, cracker: { n: 5, r: 70, dmg: 80, gap: 0.3 }, coin: { n: 8, len: 250, w: 36, dmg: 80, time: 0.9 }, sword: { n: 8, r: 42, dmg: 50, gap: 0.1, spread: 60 }, lantern: { dmg: 150, slow: 0.5, time: 2 }, dragon: { w: 120, len: 760, dmg: 170, time: 1.3 }, fan: { reach: 280, dmg: 240, push: 60 } };
   /* Stars, bought for good: one wider reach, two and four one more at a time, three evolves a level sooner, five shines.
      more: where one more would be too little. half: how strong the extra slash and gust are. */
   D.STAR = { cost: [200, 400, 700, 1000, 1300], reach: 1.15, ripe: 4, more: { bee: 2 }, wave: 16, blade: 14, stay: 3, fan: 0.42 };
-  D.STARRED = ['fire', 'charm', 'cracker', 'coin', 'sword', 'lantern', 'dragon', 'bee', 'fan'];
+  D.STARRED = ['fire', 'charm', 'spear', 'cracker', 'coin', 'sword', 'lantern', 'dragon', 'bee', 'fan'];
 
   /* each: what one level gives. fits: main or helper weapons it works with; without it, any. */
   D.PASSIVES = {
@@ -174,7 +174,8 @@
   D.ULT = { cost: 100, idle: 2, r: 150, dmg: 120, push: 45 };
   D.BAG = { every: 20, coins: 3.6, r: 60, life: 10 };
   D.ACTIVE = { max: 3, dash: { each: 12 }, vortex: { each: 10 }, cannon: { each: 15 }, ult: { each: -5 } };
-  D.FIRST_THREE = ['fire', 'charm', 'cracker'];
+  /* What she can set out with: two, and no more (Yiso, 2027-01-02). Everything else is found on the cards of a night, once it has opened. */
+  D.STARTERS = ['fire', 'charm'];
   D.STREAK = 2; D.MILESTONES = [50, 100, 200, 300, 500, 800, 1200, 2000];
 
   // Readability budget, seconds and picture units.
@@ -189,22 +190,21 @@
     coins:12, coinHit:48, coinRange:160,
     bladeWidth:26, blade:48, shove:30, lightScale:1.4, lightGap:36, lightHit:20,
     halfTrail:22, trailTicks:120, dragonDps:14, wind:96, windBonus:0.3, rockets:4,
-    heat:240, heatGap:18, heatHit:12, windRange:220, expand:40, windHit:30, poolGap:0.09,
     touch:14, duration:180, period:30, burn:15,
     ticks: 300, flash: 60, mid: 12, high: 30, freeze: 0.1,
     grades: [2,4,6], shells: [4,9,16], notes: [523,659,880], closeHz: [196,147,98] };
   // Ultimate motifs. The collision geometry itself comes from the active attack.
-  D.SHOW3 = { small:0.75, segments:32, times:{fire:0.7,dragon:1.3,coin:0.9,lantern:2,sword:1,charm:0.55,cracker:1.5,fan:0.65,hammer:1.1},
-    inks:{fire:[1,0.35,0.07],charm:[1,0.17,0.12],cracker:[1,0.66,0.1],coin:[1,0.83,0.34],sword:[1,0.7,0.86],lantern:[1,0.55,0.16],dragon:[1,0.92,0.31],fan:[0.3,1,0.84],hammer:[0.55,0.8,1]},
+  D.SHOW3 = { small:0.75, segments:32, times:{fire:0.7,dragon:1.3,coin:0.9,lantern:2,sword:1,charm:0.55,cracker:1.5,fan:0.65,spear:1.1},
+    inks:{fire:[1,0.35,0.07],charm:[1,0.17,0.12],cracker:[1,0.66,0.1],coin:[1,0.83,0.34],sword:[1,0.7,0.86],lantern:[1,0.55,0.16],dragon:[1,0.92,0.31],fan:[0.3,1,0.84],spear:[0.36,0.92,1]},
     icons:{fire:'bird',charm:'edict',cracker:'barrel',coin:'coin',sword:'sword',lantern:'lantern',dragon:'dragon',fan:'leaf'} };
   // Luck uses its own stream. All durations below are ticks except cooldown refund.
   // blue, gold: on cards. ring: nine that only work with lamps; a good ring gives one of them by itself.
   D.LUCK={blue:['swift','broad'],gold:['pair','rise','feast','table'],ring:['rest','stride','net','joy','stop','guard','long','carp','late'],
     weapon:1.2,swift:0.08,broad:0.1,table:0.05,min:4,chance:0.25,heal:2,refund:5,guard:110,hit:30,fast:120,pause:60,cap:20,fish:10,extra:45,up:130,damage:60,
-    boost:{fire:300,charm:1.5,cracker:12,coin:18,hammer:75,bee:6,dragon:180,chain:360,bellows:60}};
+    boost:{fire:300,charm:1.5,cracker:12,coin:18,spear:75,bee:6,dragon:180}};
   // Helper evolutions and extra effects of completed recipes.
-  D.EVO={recipes:{bee:'luck',chain:'wheel',bellows:'knot',ladle:'glass'},speed:240,star:8,range:90,bolt:14,bag:60,
-    growth:0.06,cap:0.5,suction:30,life:120,every:30,width:9,heat:12};
+  D.EVO={recipes:{bee:'luck'},speed:240,star:8,range:90,bolt:14,bag:60,
+    growth:0.06,cap:0.5,suction:30};
   // Pickups. Timers in ticks, wave schedule and string delays in seconds.
   D.TOY={at:[4,16,28],boss:[8],min:140,far:300,away:70,touch:30,max:4,life:2100,tries:32,
     delay:0.35,gap:0.1,count:5,radius:50,spacing:30,meal:5,stock:20,table:34,stun:120,

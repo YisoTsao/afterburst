@@ -25,7 +25,7 @@
     return S[phase > 3.27 ? 'hero~s3' : phase > 1.42 && phase < 1.82 ? 'hero~s2' : 'hero~s0'];
   }
   wrap('girl', function (W, q, t, col, fl) {
-    const hd = PN.baked.girlHD && this.who.outfit === 'mask_red';
+    const hd = PN.baked.girlHD && /^mask_/.test(this.who.outfit);
     const S = this.S, run = q.moving > 0.15, fx = this.fx, cast = S['hero~c0'] && (fx.castT > 0 || W.ultT > 0), idle = (t % 3.4) < 0.13 ? 3 : [0, 1, 0, 2][(t * 2.6 | 0) % 4], n = hd ? girlFrame(S, t, run, cast, fx) : cast ? S['hero~c0'] : run ? S['hero~r' + (t * 15 | 0) % 8] : S['hero~s' + idle], k = fx.squash, sq = 1 + 0.2 * k * Math.cos((1 - k) * 9), z = hd ? Math.max(1.12,70/(n.h*this.k)) : 1.12, tilt = W.dashT > 0 ? 0.3 * q.face : run ? q.vx * 0.0004 : 0;
     this.gl.quad(n, q.x + (fl && fl.ox || 0), q.y + 3 + (fl && fl.oy || 0), n.w * z * q.face * sq, n.h * z / sq, tilt, col, fl ? fl.c : 0);
   });
@@ -119,7 +119,9 @@
   /* Faces on the cards, from the same figures */
   const unbake = PN.unbake; let faces = null; PN.unbake = () => faces || (faces = unbake().then((B) => {
     if (!B) return null; const bust = (n, bg, k, up) => (c) => { const p = B.picture(n), b = B.spot(n).box; c.save(); c.beginPath(); c.arc(0, 0, 31, 0, TAU); c.clip(); c.fillStyle = bg; c.fillRect(-32, -32, 64, 64); c.drawImage(p, b[0] * k, (b[1] + up) * k, b[2] * k, b[3] * k); c.restore(); };
-    Object.assign(PN.draw3, { hero_girl: bust('mask_red~s0', '#fbd77e', 1.25, 46), hero_smith: bust('smith_red~s0', '#9fb6d4', 1.3, 54), mask_red: bust('mask_red~s0', '#ffe6b0', 1.25, 46), mask_blue: bust('mask_blue~s0', '#cfeaff', 1.25, 46), mask_gold: bust('mask_gold~s0', '#ffe9a8', 1.25, 46) }); PN.lost3();
+    /* A mask by itself: the lion's head off her own picture, and no face under it, so that nobody takes it for another girl */
+    const mask = (n, bg) => (c) => { const p = B.picture(n), b = B.spot(n).box, k = 1.72; c.save(); c.beginPath(); c.arc(0, 0, 31, 0, TAU); c.clip(); c.fillStyle = bg; c.fillRect(-32, -32, 64, 64); const u = p.height / b[3], h = 27 * u; c.drawImage(p, 9 * u, 0, 54 * u, h, -27 * k * 0.66, -14 * k * 0.66 - 2, 54 * k * 0.66, 27 * k * 0.66 * 1.06); c.restore(); };
+    Object.assign(PN.draw3, { hero_girl: bust('mask_red~s0', '#fbd77e', 1.25, 46), mask_red: mask('mask_red~s0', '#ffe6b0'), mask_blue: mask('mask_blue~s0', '#cfeaff'), mask_gold: mask('mask_gold~s0', '#ffe9a8') }); PN.lost3();
     return B;
   }));
 })();

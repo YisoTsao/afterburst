@@ -31,16 +31,24 @@
     if (L.tile === 'fan') for (let j = 0, b = -EY; b < EY + 80; b += 36, j++) for (let a = -EX - (j % 2) * 40; a < EX + 80; a += 80) { const f = r.pick(L.base); D.circ(x, a, b, 41, L.seam); D.circ(x, a, b, 38.5, f); x.strokeStyle = L.edge; x.globalAlpha = 0.2; x.lineWidth = 2; for (const q of [28, 17]) { x.beginPath(); x.arc(a, b, q, 0, TAU); x.stroke(); } x.globalAlpha = 1; }
     // Linked coins, the pattern on every money pouch
     if (L.tile === 'cash') { for (let b = -EY; b < EY + 60; b += 60) for (let a = -EX; a < EX + 60; a += 60) { x.fillStyle = r.pick(L.base); x.fillRect(a, b, 60, 60); } x.strokeStyle = L.seam; x.lineWidth = 4; x.globalAlpha = 0.8; for (let b = -EY; b < EY + 60; b += 60) for (let a = -EX; a < EX + 60; a += 60) { x.beginPath(); x.arc(a, b, 42, 0, TAU); x.stroke(); } x.strokeStyle = L.edge; x.globalAlpha = 0.22; x.lineWidth = 2; for (let b = -EY; b < EY + 60; b += 60) for (let a = -EX; a < EX + 60; a += 60) { x.beginPath(); x.arc(a, b, 39, 0, TAU); x.stroke(); D.rr(x, a + 24, b + 24, 12, 12, 2, L.edge); } x.globalAlpha = 1; }
-    // Two processional ways of small square setts between kerbs, crossing under the medallion
+    // Boards, as on a quay or a stage; each row breaks somewhere else
+    if (L.tile === 'plank') for (let j = 0, b = -EY; b < EY; b += 30, j++) for (let a = -EX - r() * 150; a < EX;) { const w = 130 + r() * 120; D.rr(x, a + 1, b + 1, w - 2, 28, 3, r.pick(L.base)); x.globalAlpha = 0.28; D.rr(x, a + 3, b + 2.5, w - 6, 2, 1, L.edge); D.rr(x, a + 3, b + 24, w - 6, 3, 1, L.seam); x.globalAlpha = 0.24; D.curve(x, [a + 12, b + 15, a + w / 2, b + 9 + r() * 10, a + w - 12, b + 15], 1.6, L.seam); x.globalAlpha = 0.5; for (const o of [7, w - 7]) D.circ(x, a + o, b + 14, 1.8, L.seam); x.globalAlpha = 1; a += w; }
+    // Soft ground without a pattern of its own: snow, sand, mud, grass. Broad patches, then what lies on it
+    if (L.tile === 'soft') {
+      x.fillStyle = L.base[0]; x.fillRect(-EX, -EY, EX * 2, EY * 2); for (let i = 0; i < 300; i++) { x.globalAlpha = 0.34; D.ell(x, (r() - 0.5) * 2 * EX, (r() - 0.5) * 2 * EY, 50 + r() * 150, 26 + r() * 60, r.pick(L.base), (r() - 0.5) * 0.6); } x.globalAlpha = 1;
+      for (let i = 0; i < 1500; i++) { const a = (r() - 0.5) * 2 * EX, b = (r() - 0.5) * 2 * EY; x.globalAlpha = 0.3 + r() * 0.3; if (L.tuft) { for (const o of [-4, 0, 4]) D.line(x, [[a + o * 0.5, b], [a + o * 1.5, b - 7 - r() * 7]], 2, r() < 0.5 ? L.edge : L.seam); } else if (i % 3) D.ell(x, a, b, 2 + r() * 4, 1.2 + r() * 2, r() < 0.55 ? L.edge : L.seam); else D.curve(x, [a, b, a + 16, b - 5, a + 34, b], 2, L.seam); } x.globalAlpha = 1;
+    }
+    if (!L.bare) { // Two processional ways of small square setts between kerbs, crossing under the medallion
     for (let s = 0; s < 2; s++) { x.save(); x.rotate(s * Math.PI / 2); const W = 78, E = far(s); x.fillStyle = L.seam; x.fillRect(-W - 9, -E, W * 2 + 18, E * 2); for (let b = -E; b < E; b += 26) for (let i = 0; i < 6; i++) { const a = -W + i * 26; D.rr(x, a + 1, b + 1, 24, 23.5, 3, r.pick(L.base)); x.globalAlpha = 0.22; D.rr(x, a + 3, b + 2, 20, 1.6, 0.8, L.edge); x.globalAlpha = 1; } for (const o of [-1, 1]) for (let b = -E; b < E; b += 52) { D.rr(x, o * (W + 5) - 5, b + 1, 10, 50, 2, L.base[1]); x.globalAlpha = 0.3; D.rr(x, o * (W + 5) - 4, b + 2, 2, 47, 1, L.edge); x.globalAlpha = 1; } x.restore(); }
     // Four carved plaques, plum-blossom shaped like a garden window
     for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
       x.save(); x.translate(a * 390, b * 390); const lobe = (q, f) => { x.fillStyle = f; x.beginPath(); for (let i = 0; i < 5; i++) { const g = i / 5 * TAU - 1.57; x.moveTo(Math.cos(g) * q + q * 0.72, Math.sin(g) * q); x.arc(Math.cos(g) * q, Math.sin(g) * q, q * 0.72, 0, TAU); } x.fill(); };
       lobe(66, L.seam); lobe(62, L.base[3]); lobe(56, L.base[2]); x.globalAlpha = 0.3; x.strokeStyle = L.mark; x.lineWidth = 3; for (let i = 0; i < 5; i++) { x.save(); x.rotate(i / 5 * TAU); x.beginPath(); x.arc(0, -46, 21, 0, TAU); x.moveTo(8, -46); x.arc(0, -46, 8, 0, TAU); x.moveTo(0, -25); x.lineTo(0, -10); x.stroke(); x.restore(); } x.beginPath(); x.arc(0, 0, 10, 0, TAU); x.stroke(); x.restore();
     }
+    }
     // Wear: broad soft patches where many feet have passed or damp has crept in
     for (let i = 0; i < 26; i++) { const a = r.range ? r.range(-EX, EX) : (r() - 0.5) * 2 * EX, b = (r() - 0.5) * 2 * EY, q = 90 + r() * 170, g = x.createRadialGradient(a, b, 0, a, b, q), d = i % 2; g.addColorStop(0, d ? L.seam : L.edge); g.addColorStop(1, 'rgba(0,0,0,0)'); x.globalAlpha = d ? 0.3 : 0.1; x.fillStyle = g; x.fillRect(a - q, b - q, q * 2, q * 2); } x.globalAlpha = 1;
-    // Lucky clouds drift across the paving
+    if (!L.bare) { // Lucky clouds drift across the paving
     const cloud = (a, b, s, f) => { x.save(); x.translate(a, b); x.scale(s * f, s); x.strokeStyle = L.mark; x.lineWidth = 6; x.lineCap = 'round'; x.beginPath(); x.moveTo(-86, 22); x.lineTo(70, 22); x.moveTo(-52, 22); x.arc(-40, 4, 18, 1.9, 7.2); x.moveTo(-26, -8); x.arc(0, -16, 27, 2.8, 7.4); x.moveTo(30, -4); x.arc(44, 4, 17, 3.9, 8); x.moveTo(8, -14); x.arc(0, -14, 8, 0, 4.6); x.moveTo(-34, 6); x.arc(-40, 6, 6, 0, 4.6); x.stroke(); x.restore(); };
     x.globalAlpha = 0.22; for (const [a, b, s, f] of [[-560, -190, 1.2, 1], [570, -210, 1.1, -1], [-570, 200, 1.1, -1], [560, 180, 1.25, 1], [-210, -560, 0.95, 1], [220, 570, 0.95, -1]]) cloud(a, b, s, f);
     // A paper-cut medallion set into the middle
@@ -49,6 +57,7 @@
     for (const q of [236, 214]) { x.beginPath(); x.arc(0, 0, q, 0, TAU); x.stroke(); }
     for (let i = 0; i < 16; i++) { x.save(); x.rotate(i / 16 * TAU); x.beginPath(); x.moveTo(0, -198); x.quadraticCurveTo(34, -166, 0, -120); x.quadraticCurveTo(-34, -166, 0, -198); x.moveTo(0, -180); x.quadraticCurveTo(-13, -160, 0, -142); x.quadraticCurveTo(13, -160, 0, -180); x.fill('evenodd'); x.beginPath(); x.arc(0, -107, 5, 0, TAU); x.fill(); x.restore(); }
     x.lineWidth = 4; x.beginPath(); x.arc(0, 0, 94, 0, TAU); x.stroke(); x.font = '900 128px "GoRound TC",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(L.glyph, 0, 6);
+    }
     // Key-fret border
     x.lineWidth = 5; for (let s = 0; s < 4; s++) { const K = wide(s) - 44, Q = far(s) - 44; x.save(); x.rotate(s * Math.PI / 2); x.beginPath(); for (let a = -K; a < K - 30; a += 44) { x.moveTo(a, -Q); x.lineTo(a + 34, -Q); x.lineTo(a + 34, -Q + 20); x.lineTo(a + 12, -Q + 20); x.lineTo(a + 12, -Q + 10); x.lineTo(a + 23, -Q + 10); } x.stroke(); x.restore(); }
     // Shade that never moves: the walls lean over the edges, blossom dapples the corners

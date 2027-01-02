@@ -1,5 +1,5 @@
 /* 劈哩啪年 V3: the practice hall, where coins go. Four shelves: twelve steps of practice, stars for weapons, the beasts that walk along,
-   and the smith's limb. And the line on the result page that says what has just opened. Rules and prices are in profile.js and data. */
+   and the boy's limb. And the line on the result page that says what has just opened. Rules and prices are in profile.js and data. */
 (function () {
   'use strict';
   const PN = globalThis.PN, D = PN.D3, U = PN.ui3, tx = PN.t3, w3 = PN.w3, $ = (s) => document.querySelector('#v3 ' + s), num = (n) => Math.round(n).toLocaleString('en-US'), icon = (id) => PN.icon3(id);
@@ -7,18 +7,18 @@
   const sum = (T, n) => { const v = T.each * n; return (n && T.minus ? '−' : '+') + (T.unit === '%' ? Math.round(v * 100) + '%' : +v.toFixed(1) + T.unit); };
   /* The picture of each step */
   const PIC = { card: 'luck', hp1: 'peach', lv2: 'power', twin: 'twin', dash2: 'dash', hp2: 'heal', lv3: 'crit', whirl: 'vortex', half: 'energy', again: 'again', two: 'two', ult2: 'ult2' };
-  const OPEN = { drill: 'power', lamps: 'lamp', slot4: 'slot4', slot5: 'slot5', stars: 'star', fate: 'luck', boon: 'envelope', pet: 'pet_lion', smith: 'hero_smith' };
+  const OPEN = { drill: 'power', lamps: 'lamp', slot4: 'slot4', slot5: 'slot5', stars: 'star', fate: 'luck', boon: 'envelope', pet: 'pet_lion', forms: 'hero_boy' };
   const price = (n, has, key) => `<span>${tx(key, { n: num(n) })}</span>${has < n ? `<small>${tx('short', { n: num(n - has) })}</small>` : ''}`;
 
   Object.assign(U, {
-    /* at: the shelf, star and pet: what is looked at, node: the smith's talent */
+    /* at: the shelf, star and pet: what is looked at, node: the boy's talent */
     shelf: { at: 'drill', star: 'fire', pet: 'lion', node: 'coal' },
-    tabsOf(P) { return ['drill', P.has('stars') && 'stars', (P.has('pet') || Object.keys(P.data.pets).length) && 'pets', P.has('smith') && 'smith'].filter(Boolean); },
+    tabsOf(P) { return ['drill', P.has('stars') && 'stars', (P.has('pet') || Object.keys(P.data.pets).length) && 'pets', P.has('forms') && 'forms'].filter(Boolean); },
     /* How many things her coins would buy, as a red dot */
     ripe(where, n) { const e = $(where + ' .ripe'); if (e) { e.hidden = !n; e.textContent = n; } },
     /* lit: what was just bought, which gets to shine */
     talents(P, who, lit) {
-      const H = this.shelf, fresh = $('.talents').hidden, tabs = this.tabsOf(P), ripe = P.ripeTabs('smith'); if (!tabs.includes(H.at)) H.at = 'drill'; if ($('.talents').hidden) { this.show('talents'); const r = ripe.find((k) => tabs.includes(k)); if (r && !ripe.includes(H.at)) H.at = r; }
+      const H = this.shelf, fresh = $('.talents').hidden, tabs = this.tabsOf(P), ripe = P.ripeTabs('boy'); if (!tabs.includes(H.at)) H.at = 'drill'; if ($('.talents').hidden) { this.show('talents'); const r = ripe.find((k) => tabs.includes(k)); if (r && !ripe.includes(H.at)) H.at = r; }
       $('.court .coins').innerHTML = `<img src="${icon('cash')}" alt="${tx('coins')}">${num(P.data.coins)}`;
       $('.tabs').innerHTML = tabs.map((k) => `<button role="tab" class="${k === H.at ? 'on' : ''}" aria-selected="${k === H.at}" data-tab="${k}">${tx('tab_' + k)}${ripe.includes(k) ? '<i class="ripe">!</i>' : ''}</button>`).join(''); $('.tabs').hidden = tabs.length < 2;
       const box = $('.hall'), back = $('.repaid'); box.dataset.shelf = H.at; box.innerHTML = this['hall_' + H.at](P, lit);
@@ -47,9 +47,9 @@
     },
     /* The numbers of a beast that its page names. n: damage, a to d: what its own sentence asks for */
     petNums(id, lv) { const T = D.PETS[id], k = lv - 1, pc = (v) => Math.round(v * 100); return Object.assign({ n: T.dmg[k] }, { lion: () => ({ a: T.full[k] }), phoenix: () => ({ a: pc(T.rise[k]) }), tortoise: () => ({ b: T.grow[k], c: T.mend[k], d: T.join.dome[k] }), qilin: () => ({ a: pc(T.omen[k]) }) }[id]()); },
-    /* What is left of the tree: the smith's own limb */
-    hall_smith(P, lit) {
-      const T = D.TALENTS, X = PN.tree3, have = P.data.talents, H = this.shelf, l = 'smith', ids = X.of(l), full = (k) => X.level(have, k) >= X.max(k), row = (r) => 100 - (r + 0.5) * 25;
+    /* What is left of the tree: the boy's own limb */
+    hall_forms(P, lit) {
+      const T = D.TALENTS, X = PN.tree3, have = P.data.talents, H = this.shelf, l = 'boy', ids = X.of(l), full = (k) => X.level(have, k) >= X.max(k), row = (r) => 100 - (r + 0.5) * 25;
       const node = (k) => { const t = T[k], lv = X.level(have, k), why = P.barred(k), big = !!t.not; return `<button class="node ${why || 'ripe'}${lv ? ' lit' : ''}${big ? ' big' : ''}${H.node === k ? ' on' : ''}${lit === k ? ' new' : ''}" data-node="${k}" style="left:${t.x * 100}%;top:${row(t.row)}%" aria-pressed="${H.node === k}" aria-label="${tx('nodeLabel', { n: t.name, a: lv, b: X.max(k) })}"><span class="disc"><img src="${icon(k)}" alt=""></span><b>${t.name}</b>${big ? '' : `<small>${lv}/${X.max(k)}</small>`}</button>`; };
       const twig = (x0, y0, x1, y1, on) => `<path class="${on ? 'on' : ''}" d="M${x0} ${y0}C${x0} ${(y0 + y1) / 2} ${x1} ${(y0 + y1) / 2} ${x1} ${y1}"/>`;
       const wood = `<div class="limb" style="--k:${D.LIMBS[l].color}"><svg class="twigs" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${ids.flatMap((k) => (T[k].from || []).map((f) => twig(T[f].x * 100, row(T[f].row), T[k].x * 100, row(T[k].row), full(f) && have[k]))).join('')}</svg>${ids.map(node).join('')}</div>`;

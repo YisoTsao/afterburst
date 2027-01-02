@@ -76,7 +76,7 @@
       for (const s of this.sweeps) {
         s.t += dt; const both = s.back > 0, u = Math.min(1, s.t / s.time), v = both ? (u < 0.5 ? u * 2 : 2 - u * 2) : u, u0 = s.u, u1 = v * s.len; if (both && u >= 0.5 && !s.home) { s.home = true; s.seen.clear(); } s.u = u1; const c = Math.cos(s.a), n = Math.sin(s.a), lo = Math.min(u0, u1), hi = Math.max(u0, u1), m = (lo + hi) / 2; s.hx = s.x + c * u1; s.hy = s.y + n * u1;
         if(s.fiery)this.dragonTrail(s,s.x+c*u0,s.y+n*u0);
-        for (const e of this.around(s.x + c * m, s.y + n * m, (hi - lo) / 2 + s.w / 2 + 4).slice()) { if (s.seen.has(e.id)) continue; const dx = e.x - s.x, dy = e.y - s.y, q = dx * c + dy * n, m = this.half(e, c, n) + 4; if (q < lo - m || q > hi + m || Math.abs(dy * c - dx * n) > s.w / 2 + this.half(e, -n, c)) continue; s.seen.add(e.id); if (!this.hurtFoe(e, s.home ? s.back : s.dmg, true, s.by) && s.burn) this.ignite(e, s.burn, D.DRAGON.burnT, s.by); }
+        for (const e of this.around(s.x + c * m, s.y + n * m, (hi - lo) / 2 + s.w / 2 + 4).slice()) { if (s.seen.has(e.id)) continue; const dx = e.x - s.x, dy = e.y - s.y, q = dx * c + dy * n, m = this.half(e, c, n) + 4; if (q < lo - m || q > hi + m || Math.abs(dy * c - dx * n) > s.w / 2 + this.half(e, -n, c)) continue; s.seen.add(e.id); if (this.hurtFoe(e, s.home ? s.back : s.dmg, true, s.by)) continue; if (s.burn) this.ignite(e, s.burn, D.DRAGON.burnT, s.by); if (s.mark) this.brand(e); }
         if (u >= 1) s.out = true;
       }
       this.sweeps = this.sweeps.filter((s) => !s.out);

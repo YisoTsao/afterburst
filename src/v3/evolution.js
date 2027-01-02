@@ -39,20 +39,5 @@
         this.coins+=b.n;this.ev('coin',{x:b.x,y:b.y,n:Math.round(b.n)});return false;
       });
     },
-    forgeFields(){
-      for(const f of this.fields){
-        if(this.tick<f.next)continue;
-        f.next+=T.every;
-        for(const e of this.foes)if(!e.dead && Math.abs(Math.hypot(e.x-f.x,e.y-f.y)-f.r)<T.width+e.r)
-          this.hurtFoe(e,T.heat*this.power(this.has('bellows')),false,'bellows');
-      }
-      if(this.fields.length)this.fields=this.fields.filter(f=>f.until>this.tick);
-    },
-    river(points){
-      for(let i=1;i<points.length;i++){
-        const a=points[i-1],b=points[i],n=Math.ceil(Math.hypot(a.x-b.x,a.y-b.y)/D.POOL.r);
-        for(let j=1;j<n;j++)this.pour(P.lerp(a.x,b.x,j/n),P.lerp(a.y,b.y,j/n),'ladle');
-      }
-    }
   },'evolution.js');
 })();

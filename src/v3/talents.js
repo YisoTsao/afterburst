@@ -1,6 +1,7 @@
 /* 劈哩啪年 V3: what coins buy for good, apart from stars and beasts (D.STAR, D.PETS).
    Practice is one road of twelve steps, walked in order and by both heroes; every step can be seen in a night.
-   The smith keeps a limb of his own from the tree there used to be: seven nodes, two big ones of which only one can hang at a time.
+   The boy has a limb of his own, the drill book: seven nodes, two big ones of which only one can hang at a time. (It was the smith's before
+   2027-01-02; the names of the nodes are still his, so that saves keep what was bought.)
    To give another character a limb, add it to D.LIMBS and hang its nodes in D.TALENTS; the page needs no change. */
 (function () {
   'use strict';
@@ -13,20 +14,20 @@
   ].map((s, i) => Object.assign(s, { cost: 300 + 200 * i }));
   const STEP = Object.fromEntries(D.DRILL.map((s, i) => [s.id, i]));
 
-  D.LIMBS = { smith: { color: '#7fb4ff', who: 'smith' } };
+  D.LIMBS = { boy: { color: '#7fb4ff', who: 'boy' } };
   /* limb, x (0 to 1 across the limb), row (0 is lowest), cost: one price a level, from: any one of these full opens it,
      not: the other big one. each, text, unit, minus: a number that grows. say: a rule that is there or not. */
   const LOW = [60, 90, 120], MID = [120, 180, 240], HIGH = [250, 350], BIG = [600], L = 0.24, R = 0.76, C = 0.5;
   D.TALENTS = {
-    coal: { limb: 'smith', x: C, row: 0, cost: LOW, each: 0.8 },
-    steel: { limb: 'smith', x: L, row: 1, from: ['coal'], cost: MID, each: 0.05, unit: '%' },
-    spark: { limb: 'smith', x: R, row: 1, from: ['coal'], cost: MID, each: 0.08, unit: '%' },
-    tempo: { limb: 'smith', x: L, row: 2, from: ['steel'], cost: HIGH, each: 0.03, unit: '%', minus: true },
-    daze: { limb: 'smith', x: R, row: 2, from: ['spark'], cost: HIGH, each: 0.3 },
-    encore: { limb: 'smith', x: L, row: 3, from: ['tempo'], not: 'steps', cost: BIG, big: true },
-    steps: { limb: 'smith', x: R, row: 3, from: ['daze'], not: 'encore', cost: BIG, big: true }
+    coal: { limb: 'boy', x: C, row: 0, cost: LOW, each: 0.06, unit: '%' },
+    steel: { limb: 'boy', x: L, row: 1, from: ['coal'], cost: MID, each: 0.05, unit: '%' },
+    spark: { limb: 'boy', x: R, row: 1, from: ['coal'], cost: MID, each: 0.08, unit: '%' },
+    tempo: { limb: 'boy', x: L, row: 2, from: ['steel'], cost: HIGH, each: 0.03, unit: '%', minus: true },
+    daze: { limb: 'boy', x: R, row: 2, from: ['spark'], cost: HIGH, each: 0.3 },
+    encore: { limb: 'boy', x: L, row: 3, from: ['tempo'], not: 'steps', cost: BIG, big: true },
+    steps: { limb: 'boy', x: R, row: 3, from: ['daze'], not: 'encore', cost: BIG, big: true }
   };
-  D.PERK = { twin: { wait: 0.24, k: 0.6 }, again: { hp: 0.4, inv: 2, r: 150, dmg: 60, push: 70 }, encore: { wait: 0.32, k: 0.6 }, steps: { every: 1.2 } };
+  D.PERK = { twin: { wait: 0.24, k: 0.6 }, again: { hp: 0.4, inv: 2, r: 150, dmg: 60, push: 70 }, encore: { wait: 0.32, k: 0.6 }, steps: { every: 1.2, r: 46 } };
   const T = D.TALENTS;
 
   /* ---- the rules of buying ---- `have` is { id: level }; nothing here keeps anything */
@@ -47,7 +48,7 @@
   };
   /* The nine talents of the first V3 and of V2, for giving their price back */
   tree.OLD = ['power', 'crit', 'king', 'peach', 'guard', 'mend', 'pace', 'reach', 'dash']; tree.OLD_COST = [100, 200, 300, 500, 800];
-  /* And what the tree that came after them cost, all of it but the smith's limb */
+  /* And what the tree that came after them cost, all of it but the limb of the second hero */
   tree.GONE = { root: [50] };
   for (const [ids, cost] of [[['power', 'wick', 'peach', 'bless'], LOW], [['gun', 'crit', 'oil', 'heat', 'guard', 'pace', 'quick', 'helper'], MID], [['king', 'heavy', 'far', 'spin', 'mend', 'dash', 'early', 'redraw'], HIGH], [['twin', 'bloom', 'kindle', 'echo', 'again', 'trail', 'dawn', 'bees'], BIG]]) for (const k of ids) tree.GONE[k] = cost;
 
@@ -64,7 +65,7 @@
     after(sec, run) { this.later.push({ at: this.t + sec, run }); },
     /* Two weapons from the start: the second is any of those she could find on the way */
     startTwo() {
-      if (!this.trained('two')) return; const L = Object.keys(D.WEAPONS).filter((k) => k !== this.main.id && (D.WEAPONS[k].hero || 'girl') === this.who && (!this.owned || D.WEAPONS[k].hero || this.owned.includes(k))); if (L.length) this.gain(L[this.rngDraw.int(L.length)]);
+      if (!this.trained('two')) return; const L = Object.keys(D.WEAPONS).filter((k) => k !== this.main.id && D.mayHold(this.who, k) && (!this.owned || this.owned.includes(k))); if (L.length) this.gain(L[this.rngDraw.int(L.length)]);
     },
     /* 歲歲平安: once a night she stands up again */
     standUp() {

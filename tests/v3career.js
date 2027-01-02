@@ -18,7 +18,7 @@ if (isMainThread) {
 } else {
   const PN = require('./v3load.js'), D = PN.D3;
   parentPort.on('message', (id) => {
-    const mem = {}, P = PN.profile3; P.load({ getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } }); const main = D.FIRST_THREE[id % 3], out = { log: {}, most: 0, dry: 0 }, each = [], own = ['fire', 'charm', 'cracker', 'coin', 'sword']; let quiet = 0; let daily = 0, won = 0, night = 0;
+    const mem = {}, P = PN.profile3; P.load({ getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } }); const main = D.STARTERS[id % 2], out = { log: {}, most: 0, dry: 0 }, each = [], own = ['fire', 'charm', 'cracker', 'coin', 'sword']; let quiet = 0; let daily = 0, won = 0, night = 0;
     const add = (c, from) => c.slice(from || 0).reduce((a, b) => a + b, 0), left = () => add(D.DRILL.map((s) => s.cost), P.data.drill) + D.STARRED.reduce((n, k) => n + add(D.STAR.cost, P.star(k)), 0) + Object.keys(D.PETS).reduce((n, k) => n + add(D.PET.cost, k === 'lion' ? Math.max(1, P.petLv(k)) : P.petLv(k)), 0);
     for (let day = 1; day <= +days; day++) {
       const date = PN.today3(new Date(2027, 0, day + id, 12)); let today = 0; const G = P.visit(date); if (G && G.coins) today += G.coins;

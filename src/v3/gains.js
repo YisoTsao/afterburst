@@ -14,10 +14,7 @@
     dragon: (k, h) => ({ dmg: D.DRAGON.dmg * h.pow, size: D.DRAGON.w[k] * h.wide, every: D.DRAGON.every[k] * h.wait * (k >= 4 ? 0.5 : 1) }),
     bee: (k, h) => ({ dmg: D.BEE.dmg[k] * h.pow, n: D.BEE.n[k] + h.star * D.STAR.more.bee, pierce: D.BEE.pierce[k], every: D.BEE.every * h.wait }),
     fan: (k, h) => ({ dmg: D.FAN.dmg * h.pow, size: D.FAN.reach[k] * h.wide, arc: deg(D.FAN.arc[k]), every: D.FAN.every * h.wait }),
-    hammer: (k, h) => ({ dmg: D.HAMMER.slamDmg * h.pow, size: D.HAMMER.slam[k] * h.wide, every: D.HAMMER.every[k] * h.wait }),
-    chain: (k, h) => ({ dmg: D.CHAIN.most * h.pow, size: D.CHAIN.len[k] * h.wide, ball: D.CHAIN.r[k] * h.wide, every: D.CHAIN.every[k] * h.wait }),
-    bellows: (k, h) => ({ dmg: D.BELLOWS.dmg * h.pow, size: D.BELLOWS.r[k] * h.wide, every: D.BELLOWS.every[k] * h.wait }),
-    ladle: (k, h) => ({ dmg: D.LADLE.dmg[k] * h.pow, n: D.LADLE.n[k], every: D.LADLE.every[k] * h.wait })
+    spear: (k, h) => ({ dmg: D.SPEAR.dmg * h.pow, size: D.SPEAR.len[k] * h.wide, sweep: D.SPEAR.sweep[k] * h.wide, every: D.SPEAR.every[k] * h.wait })
   };
   /* What a passive moves, read off her as she stands */
   const PASSES = {

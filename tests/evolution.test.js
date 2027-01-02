@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),PN=require('./v3load'),D=PN.D3;
 const own=(id)=>D.WEAPONS[id].hero||'girl';
-for (const id of Object.keys(D.WEAPONS).filter(k=>k!=='hammer'))test('recipe '+id,()=>{
+for (const id of Object.keys(D.WEAPONS).filter(k=>k!=='spear'))test('recipe '+id,()=>{
  const s=new PN.Sim3({seed:1,empty:true,who:own(id),main:id==='fire'?'charm':'fire'});
  const w=s.gain(id,false),recipe=PN.recipe3(id);
  assert.ok(s.fits(recipe));w.lv=5;s.passives[recipe]=1;s.level=8;s.levelUp();

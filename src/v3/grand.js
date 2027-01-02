@@ -1,4 +1,4 @@
-/* 劈哩啪年 V3: the grand layer. Her three moves and the ultimate (and 阿鐵's) get pieces far larger than any picture sheet could
+/* 劈哩啪年 V3: the grand layer. Her three moves and the ultimate (and 小龍's) get pieces far larger than any picture sheet could
    hold, each computed by the graphics card in one quad (`ART` kinds 8 to 12 in render/gl.js):
      8 chrysanthemum shell   9 whirl of fire   10 dragon's breath   11 galaxy   12 shafts of light
    They are added to what fx.js already sets off and change no rule. Where a move really hits is still told by the crisp edge
@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   const PN = globalThis.PN, D = PN.D3, K = PN.K3, TAU = Math.PI * 2, F = PN.Fx3.prototype, V = PN.View3.prototype, { clamp, lerp } = PN, R = Math.random, rnd = (a, b) => a + (b - a) * R();
-  const pair = (t) => [t.hot, t.mid], T = PN.TINTS, VIOLET = [[0.86, 0.66, 1], [0.36, 0.3, 1]], GOLD = [[1, 0.86, 0.42], [1, 0.36, 0.12]], STEEL = [[0.8, 0.92, 1], [0.3, 0.55, 1]], IRON = [[1, 0.8, 0.34], [1, 0.34, 0.06]];
+  const pair = (t) => [t.hot, t.mid], T = PN.TINTS, VIOLET = [[0.86, 0.66, 1], [0.36, 0.3, 1]], GOLD = [[1, 0.86, 0.42], [1, 0.36, 0.12]], STEEL = [[0.8, 0.92, 1], [0.3, 0.55, 1]], IRON = [[1, 0.8, 0.34], [1, 0.34, 0.06]], SEA = [[0.66, 1, 0.94], [0.12, 0.62, 0.8]];
   const FIRE = [[1, 0.6, 0.1], [0.86, 0.12, 0.03]], MANY = [GOLD, [[1, 0.5, 0.62], [1, 0.16, 0.3]], [[0.5, 1, 0.82], [0.1, 0.72, 0.6]], VIOLET, [[0.55, 0.85, 1], [0.2, 0.42, 1]], [[1, 0.7, 0.3], [1, 0.3, 0.55]]];
   const SHELL = 8, WHIRL = 9, BREATH = 10, GALAXY = 11, SHAFTS = 12;
 
@@ -31,8 +31,8 @@
     this.soon(1.25, () => { this.mum(x, y, far * 0.95, GOLD, 0, 1.6); this.wave(x, y, r * 4, 0.8, 0.034); this.light(x, y, r * 5, [1, 0.85, 0.55], 0.7, 1); this.jolt(0.35, 0.65); for (let i = 0; i < 5; i++) this.show(x, y, v.w * 0.8, v.h * 0.6, 1); });
   };
   const start = F.clear, step = F.step, cannon = F.cannon, ultimate = F.ultimate, handle = F.handle3;
-  F.clear = function () { start.call(this); this.grand = []; this.theme = null; this.bird = this.maul = null; };
-  F.step = function (dt) { step.call(this, dt); if (!(dt > 0)) return; for (const g of this.grand) g.t += dt; this.grand = this.grand.filter((g) => g.t < g.dur); for (const k of ['bird', 'maul', 'theme']) if (this[k] && (this[k].t += dt) > this[k].dur) this[k] = null; };
+  F.clear = function () { start.call(this); this.grand = []; this.theme = null; this.bird = null; };
+  F.step = function (dt) { step.call(this, dt); if (!(dt > 0)) return; for (const g of this.grand) g.t += dt; this.grand = this.grand.filter((g) => g.t < g.dur); for (const k of ['bird', 'theme']) if (this[k] && (this[k].t += dt) > this[k].dur) this[k] = null; };
   // Keep each effect tied to its simulation object. Decorations expire independently.
   F.ultimate = function(e,S,W) {
     this.theme={id:e.id,x:e.x*K,y:e.y*K,r:e.r*K,awake:e.awake,a:e.a||0,t:0,
@@ -64,8 +64,8 @@
       nodes.forEach((p,i)=>this.seg(...p,...nodes[(i+1)%nodes.length],4,hot));
     }
     if(q.awake)for(const b of S.bombs)if(b.by==='ult'&&b.t>=0)arc(b.x*K,b.y*K,b.r*K);
-    if(q.id==='hammer'){
-      for(const b of S.trees||[]) if(b.t>=0)arc(b.x*K,b.y*K,b.r*K);
+    if(q.id==='spear'){
+      for(const b of S.falls||[]) if(b.t>=0)arc(b.x*K,b.y*K,b.r*K);
       for(let i=0;i<9;i++)ray(q.x,q.y,12,i*TAU/9,q.r*u,4,i%2?ink:hot);
     }else if(q.id==='lantern'){
       for(let i=0;i<8;i++){
@@ -89,7 +89,7 @@
         this.box(x+r*Math.cos(angle),y+r*Math.sin(angle),2*r,5,angle+Math.PI/2,ink);
       }
     }
-    if(!q.awake && q.id!=='hammer'){
+    if(!q.awake && q.id!=='spear'){
       const name=D.SHOW3.icons[q.id];
       for(let i=0;i<5;i++){
         const b=i*TAU/5+(this.fx.calm?0:u),r=q.r*0.74;
@@ -115,13 +115,12 @@
       const r = S.whirlR * K, life = D.VORTEX.time; this.piece(GALAXY, x, y, r * 2, r * 1.86, life + 0.1, VIOLET, 0.95, { under: true, glow: 0.35 }); this.piece(SHAFTS, x, y, r * 2.3, r * 2.1, life, VIOLET, this.calm ? 0.25 : 0.55, { under: true, glow: 0.2 }); this.mum(x, y, r * 1.7, VIOLET, 0, 0.9); this.wave(x, y, r * 3.2, 0.7, -0.034);
       for (let i = 0; i < 9; i++) this.soon(0.15 + i * 0.2, () => { const g = i * 2.4, h = g + 1.9; this.zap([x + Math.cos(g) * r * 1.25, y + Math.sin(g) * r * 1.15, x + Math.cos(h) * r * 0.3, y + Math.sin(h) * r * 0.3], 2, 0.22, true, false); });
       this.soon(life, () => { this.mum(x, y, r * 2.2, VIOLET, 0, 1.2); this.mum(x, y, r * 1.3, MANY[4], 0.08, 1); this.blast('gong', x, y, r * 1.15, { lv: 6, tint: T.violet }); this.wave(x, y, r * 3.6, 0.7, 0.045); this.light(x, y, r * 4, [0.75, 0.6, 1], 0.6, 1); this.forks(x, y, r * 1.5, 6, 0); this.jolt(0.35, 0.65); });
-    } else if (e.t === 'splash') {
-      const r = e.r * K; for (const [i, o] of [-0.4, 0.4, 0].entries()) { const a = e.a + o * e.arc * 0.72, w = o ? 52 : 74; this.piece(BREATH, x + Math.cos(a) * r * 0.56, y + Math.sin(a) * r * 0.56, r * 0.58, w, 0.72, IRON, 1, { rot: a, z: r * 0.58 / w, wait: 0.02 * i, glow: 0.45 }); this.mum(x + Math.cos(a) * r * 0.95, y + Math.sin(a) * r * 0.95, o ? 120 : 190, IRON, 0.14 + 0.05 * i, 0.95); } this.soon(0.16, () => { this.wave(x + Math.cos(e.a) * r * 0.8, y + Math.sin(e.a) * r * 0.8, 380, 0.5, 0.028); this.jolt(0.22, 0.6); });
     } else if (e.t === 'clang') {
       const r = e.r * K; this.piece(SHAFTS, x, y, r * 2.5, r * 2.3, 1.1, STEEL, this.calm ? 0.3 : 0.8, { under: true, glow: 0.25 }); this.mum(x, y, r * 2.2, STEEL, 0, 1.1); this.mum(x, y, r * 1.4, IRON, 0.08, 1); this.forks(x, y, r * 1.6, 8, 0.03); this.ringOfFire(x, y, r, this.grade === 'low' ? 5 : 9, 44, 82, IRON, 0.05, 0.8);
-    } else if (e.t === 'charge') {
-      const X = e.x1 * K, Y = e.y1 * K, L = Math.hypot(X - x, Y - y) || 1, a = Math.atan2(Y - y, X - x); this.piece(BREATH, lerp(x, X, 0.42), lerp(y, Y, 0.42) - 8, L * 0.74, 82, 0.6, IRON, 1, { rot: a, z: L * 0.74 / 82, glow: 0.45, under: true }); this.mum(x, y, 110, STEEL, 0, 0.6); this.mum(X, Y, 225, IRON, 0.14, 0.9); this.soon(0.15, () => { this.forks(X, Y, 130, 4, 0); this.wave(X, Y, 280, 0.4, 0.024); });
-    } else if (e.t === 'iron') { const r = e.awake ? D.IRON.r * K : e.r * K; this.theme={id:'hammer',x,y,r,awake:e.awake,t:0,dur:D.SHOW3.times.hammer}; this.maul = { x, y, t: 0, dur: 0.75 }; }
+    } else if (e.t === 'cloudstep') {
+      const X = e.x1 * K, Y = e.y1 * K, L = Math.hypot(X - x, Y - y) || 1, a = Math.atan2(Y - y, X - x); this.piece(BREATH, lerp(x, X, 0.42), lerp(y, Y, 0.42) - 8, L * 0.74, 82, 0.6, SEA, 1, { rot: a, z: L * 0.74 / 82, glow: 0.45, under: true }); this.mum(X, Y, 215, SEA, 0.14, 0.9);
+    } else if (e.t === 'whirl' && S.main.fused && !e.again) { this.piece(SHAFTS, x, y, e.r * K * 2.4, e.r * K * 2.2, 0.5, SEA, this.calm ? 0.2 : 0.5, { under: true, glow: 0.2 });
+    } else if (e.t === 'dragons') { const r = e.r * K; this.theme = { id: 'spear', x, y, r, awake: e.awake, t: 0, dur: D.SHOW3.times.spear }; this.mum(x, y, r * 2.2, GOLD, 0.05, 1.2); this.piece(SHAFTS, x, y, r * 2.5, r * 2.3, 1.2, GOLD, this.calm ? 0.3 : 0.8, { under: true, glow: 0.25 }); this.ringOfFire(x, y, r, this.grade === 'low' ? 5 : 9, 44, 82, GOLD, 0.08, 0.8); }
   };
 
   /* ---- the picture ---- */
@@ -131,10 +130,8 @@
   V.effects = function (W, t) { effects.call(this, W, t); this.nightW = W; for (const g of this.fx.grand) if (!g.under) draw(this, g, 1); };
   V.magic = function (W, t) { magic.call(this, W, t); if (this.grade === 'low') return; this.nightW = W; for (const g of this.fx.grand) if (g.glow) draw(this, g, g.glow); };
   V.signs = function (W, t) {
-    this.themeEdges(W,t); signs.call(this, W, t); const G = this.gl, fx = this.fx, S = this.S, b = fx.bird, m = fx.maul;
+    this.themeEdges(W,t); signs.call(this, W, t); const G = this.gl, fx = this.fx, S = this.S, b = fx.bird;
     // A phoenix flies once and a half round the rim, larger as it climbs
     if (b) { const u = b.t / b.dur, e = u * (2 - u) * 0.5 + u * 0.5, a = b.a + e * TAU * 1.45, r = b.r * (0.85 + 0.35 * u), x = b.x + Math.cos(a) * r * 1.12, y = b.y + Math.sin(a) * r * 0.8 - 20, q = S['bird~' + ((t * 11 | 0) & 3)] || S.bird, h = 170 + 90 * u, k = h / q.h, dx = -Math.sin(a) * 1.12, dy = Math.cos(a) * 0.8, flip = dx < 0 ? -1 : 1, fade = Math.min(1, u * 8, (1 - u) * 4); G.quad(q, x, y + h * 0.4, q.w * k * flip, h, Math.atan2(dy, Math.abs(dx)) * flip * 0.7, PN.rgba(1, 1, 1, fade), 0); if (R() < 0.9) fx.fire(x, y, 40, 2); if (R() < 0.5) fx.light(x, y, 300, [1, 0.7, 0.3], 0.3, 0.7); }
-    // His own hammer, as large as a house, comes down once
-    if (m) { const u = m.t / m.dur, f = clamp(u / 0.2, 0, 1), q = S.hammer, k = 4.6, g = lerp(-2.1, 0.15, f * f), a = Math.min(1, (1 - u) * 3); if (q) G.quad(q, m.x - 150 + 60 * f, m.y + 34, q.w * k, q.h * k, g + 0.5, PN.rgba(1, 0.92, 0.74, a * 0.92), 0); }
   };
 })();

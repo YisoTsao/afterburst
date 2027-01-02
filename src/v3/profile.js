@@ -12,6 +12,9 @@
        tiers: how many volumes of a street have been cleared. arms: nights and beasts for each weapon. dates: the days played, the last of them. */
     topStreak: 0, fast: {}, far: {}, tiers: {}, seen: {}, fused: {}, arms: {}, days: 0, dates: [], gifts: [], fateDays: [], titles: [], title: '', settledRunIds: [], legacy: {}, movedV2: false,
     settings: { music: 0.7, sfx: 0.8, calm: false, numbers: true, vfx: 'auto', auto: false, leftHand: false, shake: true } });
+  /* The second hero was the smith 阿鐵 until 2027-01-02. What was bought for him is the boy's now, under the same names; what his hammer did counts for the spear. */
+  const WAS = { smith: 'forms', hammer: 'spear', f_hammer: 'f_spear' };
+  const GONE = ['hammer', 'chain', 'bellows', 'ladle'];
   const num = (v) => (typeof v === 'number' && isFinite(v) ? v : 0);
   /* How weapons opened before the nightly list, and how nights and beasts made a weapon's old three stars */
   const OLD_NEED = { coin: ['kills', 500], sword: ['dashes', 20], lantern: ['wave', 4], dragon: ['king', 1], fan: ['elites', 30] }, OLD_STARS = [[3, 15000], [10, 60000], [25, 150000]], OLD_TIERS = 3;
@@ -30,10 +33,10 @@
     },
     migrate(o) {
       if (!o || typeof o !== 'object' || o.schemaVersion !== SCHEMA) throw new Error('unknown profile'); const f = fresh(), whole = (v) => Math.max(0, num(v));
-      f.coins = whole(o.coins); for (const k in f.counters) f.counters[k] = whole(o.counters && o.counters[k]); for (const k of ['best', 'bestCatch', 'endless', 'topStreak', 'days']) f[k] = whole(o[k]); f.taught = !!o.taught; f.movedV2 = !!o.movedV2; f.unlocks = Array.isArray(o.unlocks) ? o.unlocks.filter((k) => D.OPENS.includes(k)) : []; if (o.tree === 1) { f.talents = PN.tree3.sound(o.talents); f.refund = whole(o.refund); } else this.payBack(o.talents, f);
-      const words = (v, ok) => (Array.isArray(v) ? v.filter((q) => typeof q === 'string' && (!ok || ok(q))) : []), marks = (v) => { const q = {}; for (const k in v || {}) if (v[k]) q[k] = 1; return q; }; for (const k of ['fast', 'far', 'tiers']) for (const m in D.MAPS) if (o[k] && whole(o[k][m])) f[k][m] = whole(o[k][m]); f.seen = marks(o.seen); f.fused = marks(o.fused); f.dates = words(o.dates).slice(-KEEP); f.fateDays = words(o.fateDays).slice(-KEEP); f.gifts = Array.isArray(o.gifts) ? o.gifts.filter((n) => typeof n === 'number') : []; f.titles = words(o.titles, (k) => D.TITLES.includes(k)); f.title = f.titles.includes(o.title) ? o.title : '';
+      f.coins = whole(o.coins); for (const k in f.counters) f.counters[k] = whole(o.counters && o.counters[k]); for (const k of ['best', 'bestCatch', 'endless', 'topStreak', 'days']) f[k] = whole(o[k]); f.taught = !!o.taught; f.movedV2 = !!o.movedV2; f.unlocks = Array.isArray(o.unlocks) ? o.unlocks.map((k) => WAS[k] || k).filter((k) => D.OPENS.includes(k)) : []; if (o.tree === 1) { f.talents = PN.tree3.sound(o.talents); f.refund = whole(o.refund); } else this.payBack(o.talents, f);
+      const words = (v, ok) => (Array.isArray(v) ? v.filter((q) => typeof q === 'string' && (!ok || ok(q))) : []), marks = (v) => { const q = {}; for (const k in v || {}) if (v[k]) q[k] = 1; return q; }; for (const k of ['fast', 'far', 'tiers']) for (const m in D.MAPS) if (o[k] && whole(o[k][m])) f[k][m] = whole(o[k][m]); const heir = (q) => { if (q.hammer) { q.spear = 1; for (const k of GONE) delete q[k]; } return q; }; f.seen = heir(marks(o.seen)); f.fused = heir(marks(o.fused)); if (o.arms && o.arms.hammer && !o.arms.spear) o.arms.spear = o.arms.hammer; f.dates = words(o.dates).slice(-KEEP); f.fateDays = words(o.fateDays).slice(-KEEP); f.gifts = Array.isArray(o.gifts) ? o.gifts.filter((n) => typeof n === 'number') : []; f.titles = words(o.titles, (k) => D.TITLES.includes(k)); f.title = f.titles.includes(o.title) ? o.title : '';
       for (const k in D.WEAPONS) if (o.arms && o.arms[k]) f.arms[k] = { runs: whole(o.arms[k].runs), kills: whole(o.arms[k].kills) };
-      for (const k in D.MAPS) if (o.cleared && o.cleared[k]) f.cleared[k] = whole(o.cleared[k]) || 1; f.map = D.MAPS[o.map] ? o.map : 'temple'; f.masks.worn = o.masks && D.MASKS[o.masks.worn] ? o.masks.worn : 'red'; f.who = D.HEROES[o.who] ? o.who : 'girl'; f.lastWeapon = D.WEAPONS[o.lastWeapon] && !D.WEAPONS[o.lastWeapon].sub && !D.WEAPONS[o.lastWeapon].hero ? o.lastWeapon : null; f.settledRunIds = Array.isArray(o.settledRunIds) ? o.settledRunIds.slice(-KEEP) : []; if (o.legacy && typeof o.legacy === 'object') f.legacy = o.legacy;
+      for (const k in D.MAPS) if (o.cleared && o.cleared[k]) f.cleared[k] = whole(o.cleared[k]) || 1; f.map = D.MAPS[o.map] ? o.map : 'temple'; f.masks.worn = o.masks && D.MASKS[o.masks.worn] ? o.masks.worn : 'red'; f.who = D.HEROES[o.who] ? o.who : WAS[o.who] ? 'boy' : 'girl'; f.lastWeapon = D.STARTERS.includes(o.lastWeapon) ? o.lastWeapon : null; f.settledRunIds = Array.isArray(o.settledRunIds) ? o.settledRunIds.slice(-KEEP) : []; if (o.legacy && typeof o.legacy === 'object') f.legacy = o.legacy;
       for (const k in f.settings) if (o.settings && typeof o.settings[k] === typeof f.settings[k]) f.settings[k] = o.settings[k]; if (!o.seen) this.infer(f);
       if (o.plan === 2) {
         const cap = (v, n) => Math.min(n, Math.floor(whole(v))); f.drill = cap(o.drill, D.DRILL.length); for (const k of D.STARRED) if (o.stars && cap(o.stars[k], 5)) f.stars[k] = cap(o.stars[k], 5); for (const k in D.PETS) if (o.pets && cap(o.pets[k], 5)) f.pets[k] = cap(o.pets[k], 5); f.pet = f.pets[o.pet] ? o.pet : ''; for (const k in D.MAPS) if (o.held && whole(o.held[k])) f.held[k] = cap(o.held[k], OLD_TIERS - 1); f.row = whole(o.row); f.ringed = !!o.ringed;
@@ -50,7 +53,7 @@
       for (const k of D.STARRED) { const a = f.arms[k]; if (!a) continue; const n = OLD_STARS.filter(([runs, kills]) => a.runs >= runs || a.kills >= kills).length; if (n) f.stars[k] = n; } if (Object.keys(f.stars).length && !f.unlocks.includes('stars')) f.unlocks.push('stars'); this.welcome(f);
     },
     /* Whoever has played before keeps every weapon the old rules gave, both heroes, the stick and the blessings */
-    keepOpen(f) { for (const k of ['drill', 'lamps', 'bee', 'fate', 'boon', 'smith']) if (!f.unlocks.includes(k)) f.unlocks.push(k); for (const k in OLD_NEED) if (!f.unlocks.includes(k) && f.counters[OLD_NEED[k][0]] >= OLD_NEED[k][1]) f.unlocks.push(k); },
+    keepOpen(f) { for (const k of ['drill', 'lamps', 'bee', 'fate', 'boon', 'forms']) if (!f.unlocks.includes(k)) f.unlocks.push(k); for (const k in OLD_NEED) if (!f.unlocks.includes(k) && f.counters[OLD_NEED[k][0]] >= OLD_NEED[k][1]) f.unlocks.push(k); },
     /* The lion comes by itself, once, and walks along at once */
     welcome(f) { if (this.has('pet', f) && !f.pets.lion) { f.pets.lion = 1; if (!f.pet) f.pet = 'lion'; return true; } return false; },
     /* A save from before the book of beasts: what its counters prove it has met */
@@ -79,7 +82,7 @@
     get tomorrow() { return D.OPENS.find((k) => !this.has(k)) || ''; },
     open(id) { return !D.OPENS.includes(id) || this.has(id); },
     get room() { return D.HOLD.first + (this.has('slot4') ? 1 : 0) + (this.has('slot5') ? 1 : 0); },
-    heroOpen(who) { return who !== 'smith' || this.has('smith'); },
+    heroOpen(who) { return !!D.HEROES[who]; },   // both from the first night on (2027-01-02)
     /* A street or a mask opens when the one before it has been cleared */
     mapOpen(id) { const n = D.MAPS[id].need; return !n || !!this.data.cleared[n]; },
     maskOpen(id) { const n = D.MASKS[id].need; return !n || !!this.data.cleared[n]; },
@@ -102,11 +105,11 @@
     /* What walks along tonight, as the rules want it */
     get petNow() { const k = this.data.pet; return k && this.petLv(k) ? { id: k, lv: this.petLv(k) } : null; },
 
-    /* ---- the smith's limb ---- the rules are PN.tree3's; here they meet the purse */
+    /* ---- the boy's limb ---- the rules are PN.tree3's; here they meet the purse */
     level(id) { return this.data.talents[id] || 0; },
     barred(id) { return PN.tree3.barred(this.data.talents, id, this.data.coins); },
     /* Which shelves of the practice hall hold something she can pay for now */
-    ripeTabs(who) { const c = this.data.coins, out = [], L = PN.tree3.limbs(who); if (this.has('drill') && this.drillCost && this.drillCost <= c) out.push('drill'); if (this.has('stars') && D.STARRED.some((k) => this.open(k) && this.starCost(k) && this.starCost(k) <= c)) out.push('stars'); if (Object.keys(D.PETS).some((k) => this.petOpen(k) && this.petCost(k) && this.petCost(k) <= c)) out.push('pets'); if (Object.keys(D.TALENTS).some((k) => L.includes(D.TALENTS[k].limb) && !this.barred(k))) out.push('smith'); return out; },
+    ripeTabs(who) { const c = this.data.coins, out = [], L = PN.tree3.limbs(who); if (this.has('drill') && this.drillCost && this.drillCost <= c) out.push('drill'); if (this.has('stars') && D.STARRED.some((k) => this.open(k) && this.starCost(k) && this.starCost(k) <= c)) out.push('stars'); if (Object.keys(D.PETS).some((k) => this.petOpen(k) && this.petCost(k) && this.petCost(k) <= c)) out.push('pets'); if (Object.keys(D.TALENTS).some((k) => L.includes(D.TALENTS[k].limb) && !this.barred(k))) out.push('forms'); return out; },
     ripe(who) { return this.ripeTabs(who).length; },
     /* Every tap is checked on its own, so a burst of taps can never spend what is not there */
     buy(id) { if (!D.TALENTS[id] || this.barred(id)) return false; this.data.coins -= D.TALENTS[id].cost[this.level(id)]; this.data.talents[id] = this.level(id) + 1; this.write(); return true; },

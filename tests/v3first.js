@@ -6,9 +6,9 @@
    READ=3 makes the bot do what the number is for: touch the third lamp as soon as that many are inside. That is a guess about
    people, not a measurement of them. */
 const { fork } = require('node:child_process'), { writeFileSync } = require('node:fs'), { join, resolve } = require('node:path');
-const NIGHTS = []; for (const who of ['girl', 'smith']) for (const lamps of [true, false]) for (const seed of [100, 107, 114]) NIGHTS.push({ who, lamps, seed });
+const NIGHTS = []; for (const who of ['girl', 'boy']) for (const lamps of [true, false]) for (const seed of [100, 107, 114]) NIGHTS.push({ who, lamps, seed });
 function night(PN, { who, lamps, seed }) {
-  const S = new PN.Sim3({ seed, who, main: who === 'smith' ? 'hammer' : 'fire', map: 'temple', novice: true, tutor: true }), B = new PN.Bot3(S, 0.6, seed + 11, lamps), rings = [], read = +process.env.READ; if (read) B.lure = (g, q) => { let n = 0; for (const e of S.foes) if (!e.dead && PN.within3(g.pts, e.x, e.y)) n++; if (n >= read || (S.lampLeft >= 0 && S.lampLeft < 2)) return q; const dx = S.p.x - q.x, dy = S.p.y - q.y, d = Math.hypot(dx, dy) || 1; return { x: q.x + dx / d * 58, y: q.y + dy / d * 58 }; }; let peak = 0;
+  const S = new PN.Sim3({ seed, who, main: who === 'boy' ? 'spear' : 'fire', map: 'temple', novice: true, tutor: true }), B = new PN.Bot3(S, 0.6, seed + 11, lamps), rings = [], read = +process.env.READ; if (read) B.lure = (g, q) => { let n = 0; for (const e of S.foes) if (!e.dead && PN.within3(g.pts, e.x, e.y)) n++; if (n >= read || (S.lampLeft >= 0 && S.lampLeft < 2)) return q; const dx = S.p.x - q.x, dy = S.p.y - q.y, d = Math.hypot(dx, dy) || 1; return { x: q.x + dx / d * 58, y: q.y + dy / d * 58 }; }; let peak = 0;
   while (S.phase !== 'won' && S.phase !== 'lost' && S.t < 900) { B.step(); S.step(); for (const e of S.events) if (e.t === 'lampdone') rings.push([+S.t.toFixed(2), e.n]); S.events.length = 0; peak = Math.max(peak, S.foes.length); }
   return { who, lamps, seed, won: S.phase === 'won', time: +S.t.toFixed(1), firstUp: +S.firstUp.toFixed(2), first: rings[0] || null, second: rings[1] || null, rings: S.rings, caught: S.caught, hurt: Object.values(S.took).reduce((a, b) => a + b, 0), coins: S.coins, peak };
 }
