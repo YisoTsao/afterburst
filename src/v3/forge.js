@@ -26,7 +26,7 @@
   }
   wrap('girl', function (W, q, t, col, fl) {
     const hd = PN.baked.girlHD && /^mask_/.test(this.who.outfit);
-    const S = this.S, run = q.moving > 0.15, fx = this.fx, cast = S['hero~c0'] && (fx.castT > 0 || W.ultT > 0), idle = (t % 3.4) < 0.13 ? 3 : [0, 1, 0, 2][(t * 2.6 | 0) % 4], n = hd ? girlFrame(S, t, run, cast, fx) : cast ? S['hero~c0'] : run ? S['hero~r' + (t * 15 | 0) % 8] : S['hero~s' + idle], k = fx.squash, sq = 1 + 0.2 * k * Math.cos((1 - k) * 9), z = hd ? Math.max(1.12,70/(n.h*this.k)) : 1.12, tilt = W.dashT > 0 ? 0.3 * q.face : run ? q.vx * 0.0004 : 0;
+    const S = this.S, run = q.moving > 0.15, fx = this.fx, cast = S['hero~c0'] && (fx.castT > 0 || W.ultT > 0), idle = (t % 3.4) < 0.13 ? 3 : [0, 1, 0, 2][(t * 2.6 | 0) % 4], n = hd ? girlFrame(S, t, run, cast, fx) : cast ? S['hero~c0'] : run ? S['hero~r' + (t * 15 | 0) % 8] : S['hero~s' + idle], k = fx.squash, sq = 1 + 0.2 * k * Math.cos((1 - k) * 9), z = hd ? Math.max(1.12, (this.demo ? PN.D3.READ.show : PN.D3.READ.hero) / (n.h * this.k)) : 1.12, tilt = W.dashT > 0 ? 0.3 * q.face : run ? q.vx * 0.0004 : 0;
     this.gl.quad(n, q.x + (fl && fl.ox || 0), q.y + 3 + (fl && fl.oy || 0), n.w * z * q.face * sq, n.h * z / sq, tilt, col, fl ? fl.c : 0);
   });
   wrap('upright', function (W, k, q, t) {
