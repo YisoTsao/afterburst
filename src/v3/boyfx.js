@@ -29,26 +29,21 @@
     cloudstep(e, x, y) { const a = Math.atan2(e.y1 - e.y, e.x1 - e.x); this.call('w_cloud', x, y, 0.6, 0.4); this.squash = 1; this.push(Math.cos(a), Math.sin(a), 150); this.rush = { x0: x, y0: y, a, t: 0 }; this.blast('clouds', x, y, 74, { lv: 4 }); this.wave(x, y, 190, 0.35, 0.016); this.light(x, y, 300, JADE, 0.4, 0.8); },
     landed(e, x, y) { this.blast('clouds', x, y, 62, { lv: 3 }); this.blast('whirl2', x, y, 60, { lv: 3 }); },
     inkstep(e, x, y) { this.blast('sealpop', x, y, e.r * K, { lv: 2 }); },
-    dragons(e, x, y) { const r = e.r * K; this.call('w_dragons', x, y, 1.1, 1.5); this.squash = 1; this.halt(0.1); this.jolt(0.6, 0.85); this.punch(0.08); this.wave(x, y, r * 3, 0.9, 0.05); this.coil = { x, y, r: r * 0.86, t: 0, dur: e.awake ? 1.5 : 1, n: e.awake ? 3 : 1 }; this.blast('finale', x, y, r * 0.7, { lv: 6, tint: T.dragon }); this.art(3, x, y, r * 1.3, r * 1.15, 1.3, [1, 0.88, 0.46], [1, 0.46, 0.1], 0.7, true); this.light(x, y, r * 4, [1, 0.84, 0.5], 0.9, 1); },
     fall(e, x, y) { const r = e.r * K; this.blast('bomb', x, y, r * 0.86, { lv: 6, tint: T.dragon }); this.blast('clang', x, y, r * 0.7, { lv: 5, tint: T.dragon }); this.jolt(0.2, 0.7); this.wave(x, y, r * 2, 0.5, 0.024); this.light(x, y, r * 3, [1, 0.8, 0.4], 0.4, 0.9); }
   };
   const clear = F.clear, handle = F.handle3, burn = F.burn3, step = F.step;
-  F.clear = function () { clear.call(this); this.quakes = []; this.jabs = []; this.pops = []; this.hit = this.rush = this.coil = null; this.at = { x: 0, y: 0 }; };
+  F.clear = function () { clear.call(this); this.quakes = []; this.jabs = []; this.pops = []; this.hit = this.rush = null; this.at = { x: 0, y: 0 }; };
   F.handle3 = function (e, S, W) { const f = mine(S) && SEE[e.t]; if (f) { this.at = W.p; f.call(this, e, e.x * K, e.y * K, S); } else handle.call(this, e, S, W); };
   F.burn3 = function (S, W, dt) {
     burn.call(this, S, W, dt); if (!mine(S) || dt <= 0) return; const each = dt * 60;
     for (const s of W.sweeps) if (s.kind === 'pearl' && R() < 1.4 * each) this.spark(s.x + rnd(-10, 10), s.y + rnd(-10, 10), 12, R() * TAU, rnd(20, 90), rnd(20, 90), R() < 0.6 ? JADE : GOLD, rnd(0.25, 0.45), 5);
     for (const q of S.falls) if (q.t > 0) { const u = q.t / q.wait; this.fire(q.x * K, q.y * K - 380 * (1 - u * u), 30, 3, T.dragon); } if (this.rush && S.dashing && R() < each) this.blast('clouds', W.p.x, W.p.y + 6, 40, { lv: 2 });
-    const c = this.coil; if (c && R() < 0.7 * each) for (const d of W.dragons) if (d.coil) this.spark(d.x, d.y, 16, R() * TAU, rnd(20, 120), rnd(40, 160), GOLD, rnd(0.3, 0.6), 6);
   };
-  F.step = function (dt) { step.call(this, dt); if (!(dt > 0)) return; for (const k of ['quakes', 'jabs', 'pops']) { for (const o of this[k]) o.t += dt; this[k] = this[k].filter((o) => o.t < (o.dur || 0.4)); } for (const k of ['hit', 'coil']) if (this[k] && (this[k].t += dt) > this[k].dur) this[k] = null; if (this.rush && (this.rush.t += dt) > 0.36) this.rush = null; };
+  F.step = function (dt) { step.call(this, dt); if (!(dt > 0)) return; for (const k of ['quakes', 'jabs', 'pops']) { for (const o of this[k]) o.t += dt; this[k] = this[k].filter((o) => o.t < (o.dur || 0.4)); } if (this.hit && (this.hit.t += dt) > this.hit.dur) this.hit = null; if (this.rush && (this.rush.t += dt) > 0.36) this.rush = null; };
 
   /* ---- the picture ---- */
   const sync = V.sync, light = V.propLight, glow = V.propGlow, signs = V.signs, girl = V.girl, hero = V.hero, draw3 = V.draw3, string = V.string;
-  /* The golden dragon of the ultimate flies round him on the rim of its reach; once it has wakened there are three */
-  V.sync = function (S, dt) {
-    const W = sync.call(this, S, dt); if (!mine(S)) return W; W.dashT = 0; const c = this.fx.coil; if (c) for (let i = 0; i < c.n; i++) { const u = c.t / c.dur, a = i / c.n * TAU + u * TAU * 1.5 - 1.2, tail = [], p = W.p; for (let j = 0; j < 44; j++) { const b = a - j * 0.07, r = c.r * (1 + 0.05 * Math.sin(j * 0.5 + c.t * 9)); tail.push({ x: p.x + Math.cos(b) * r, y: p.y + Math.sin(b) * r * 0.92 }); } W.dragons.push({ x: tail[0].x, y: tail[0].y, r: 30, tail, coil: true }); } return W;
-  };
+  V.sync = function (S, dt) { const W = sync.call(this, S, dt); if (mine(S)) W.dashT = 0; return W; };
   V.string = function (W, f) { string.call(this, W, f); const S = W.sim; if (!mine(S)) return; const G = this.gl, t = this.t; for (const q of S.pillars) { const x = q.x * K, y = q.y * K, w = q.r * K * 2; this.gl.quad(this.S.dash, x, y, w, w * 0.94, t, tint(SKY, 0.9), 0); } for (const q of S.falls) if (q.t > 0) { const w = q.r * K * 2, u = q.t / q.wait; G.quad(this.S.disc, q.x * K, q.y * K, w * u, w * 0.94 * u, 0, tint(GOLD, 0.3), 0); G.quad(this.S.dash, q.x * K, q.y * K, w, w * 0.94, -t, tint(GOLD, 0.9), 0); } };
   V.propLight = function (W, lamp, t) { light.call(this, W, lamp, t); const S = W.sim; if (!mine(S)) return; for (const q of S.pillars) lamp(q.x * K, q.y * K, q.r * K * 1.8, SKY, 0.6); };
   V.propGlow = function (W, t) {
@@ -67,7 +62,6 @@
     for (const q of fx.quakes) { const u = q.t / 0.4, e = 1 - Math.pow(1 - u, 3), w = q.r * 2 * (0.4 + 0.6 * e); this.sign('jag', q.x, q.y, w, w * 0.92, q.a, SKY, Math.min(1, (1 - u) * 2.2), 5); } G.bind(this.atlas);
     for (const s of W.sweeps) if (s.kind === 'pearl') this.sp('pearl', s.x, s.y - 12, s.w / 46, t * 11);
     for (const s of W.darts) if (s.kind === 'crest') { const w = s.r * 2.6; this.crescent({ x: s.x - Math.cos(s.a) * w * 0.6, y: s.y, a: s.a, arc: 2.2, r: w, t: 0.1, dur: 1, c: SKY }, p); }
-    for (const q of S.falls) if (q.t > 0) { const u = q.t / q.wait, d = q0.dragon, y = q.y * K - 400 * (1 - u * u); if (d) G.quad(d, q.x * K, y, d.w * 1.25, d.h * 1.25, Math.PI / 2, WHITE, 0); }
     for (const q of S.pillars) { const x = q.x * K, y = q.y * K, left = q.wait + 0.9 - q.t, u = clamp(q.t / q.wait, 0, 1), k = q.down && q.t - q.wait < 0.12 ? 0.86 : 1, s = q0.pillar; if (s) G.quad(s, x, y + 12 - (1 - u * u) * 480, s.w * 1.25 * (2 - k), s.h * 1.25 * k, 0, rgba(1, 1, 1, Math.min(1, left * 4)), 0); }
   };
 

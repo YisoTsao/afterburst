@@ -4,6 +4,8 @@
 
 One little girl against a street full of beasts. Her talismans fire by themselves; you steer, dash and call the ultimate. Pick upgrades, open chests and evolve what you carry. Lucky money from each night buys practice, stars for weapons, and a mythical beast that fights beside her.
 
+每位主角有自己的法術：小女孩帶仙女棒是鳳火、帶驅邪符是雷符，小龍是喚龍。當晚升到 Lv3、6、9 各學會一招，自動施放；大招在 Lv6、Lv14 各變強一段。數字見 `docs/HORDE.md`「法術系統與三段大招」。
+
 ## 玩法 / The game
 
 五分鐘一局，六波年獸，最後打年獸王。打得越快，怪補得越快。一局最多帶五件法寶，每一件升滿再配上它的配方都能進化；放炮和漩渦會自己出手。一晚有三次「三燈陣」加分關，點亮三盞燈就把圈裡的年獸一起炸掉，不理它也能過關。前十五晚每晚開一樣新東西，三條街各五級，一共十五關，之後還有鞭炮十串。

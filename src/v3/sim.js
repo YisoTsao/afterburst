@@ -22,7 +22,7 @@
       this.tier = opt.tier || 0; this.fate = opt.fate || null; this.fateDate = opt.fateDate || ''; this.boon = opt.boon || null; this.novice = !!opt.novice; this.mods = PN.mods3(this); this.still = { x: 0, y: 0, t: 0 };
       const hp = Math.round((D.PLAYER.hp + (this.kin.hp || 0) + this.trained('hp1') + this.trained('hp2') + (D.MASKS[this.mask].hp || 0)) * this.mods.hp), [sx, sy] = this.street.map.start; this.phase = 'play'; this.t = 0; this.tick = 0; this.events = []; this.later = [];
       this.p = { x: sx, y: sy, vx: 0, vy: 0, hp, max: hp, inv: 0, face: 1, ax: 0, ay: -1, moving: false };
-      this.input = { x: 0, y: 0 }; this.aim = { x: 0, y: -1 }; this.active = { dash: 1, cannon: 1, vortex: 1, ult: 1 }; this.startLuck(); this.initToys();this.initKin();this.chests = []; this.opened = 0; this.crowdAcc = 0;this.noToys=!!opt.noToys; this.initPlace(); this.noPlace = !!opt.noPlace;
+      this.input = { x: 0, y: 0 }; this.aim = { x: 0, y: -1 }; this.active = { dash: 1, cannon: 1, vortex: 1, ult: 1 }; this.startLuck(); this.initSpells(opt); this.initToys();this.initKin();this.chests = []; this.opened = 0; this.crowdAcc = 0;this.noToys=!!opt.noToys; this.initPlace(); this.noPlace = !!opt.noPlace;
       this.weapons = []; this.passives = {}; this.level = 1; this.xp = 0; this.restUntil = 0; this.offer = null; this.offers = 0; this.again = D.DRAW.again; this.openCards = this.trained('card') ? 1 : 0; this.bans = D.DRAW.bans; this.banned = {};
       this.foes = []; this.ids = 0; this.head = new Int32Array(COLS * COLS); this.next = new Int32Array(4096); this.found = [];
       this.sweeps = []; this.discs = []; this.lamps = []; this.links = []; this.gusts = []; this.patches = [];   // see arms.js
@@ -289,10 +289,8 @@
       if (at) { const d = Math.hypot(at.x, at.y) || 1, k = Math.min(1, T.range / d); x = p.x + at.x * k; y = p.y + at.y * k; } else { const c = this.packed(T.range)[0]; if (!c) return false; x = c.x; y = c.y; }
       [x, y] = [clamp(x, -D.YARD.w, D.YARD.w), clamp(y, -D.YARD.h, D.YARD.h)]; if (this.who === 'boy') return this.pillar(x, y); this.whirl = { x, y, r: this.whirlR, t: 0 }; this.cd.vortex = this.netWait(x,y); this.ev('vortex', { x, y }); return true;
     }
-    ult() {
-      if (!this.can('ult')) return false; if (this.who === 'boy') return this.dragons(); if (this.main.awake) return this.wakened(); const p = this.p, T = D.ULT, list = this.around(p.x, p.y, T.r).slice(); if (!list.length) return false; this.spendUlt(); this.ev('ult', { x: p.x, y: p.y, r: T.r, id: this.main.id });
-      for (const e of list) if (!this.hurtFoe(e, T.dmg, true, 'ult')) this.push(e, e.x - p.x, e.y - p.y, T.push); return true;
-    }
+    /* Her school's own, in three stages (see spells.js); a weapon that has no school keeps the ultimate it wakens to */
+    ult() { if (!this.can('ult')) return false; return this.main.awake && !D.SCHOOLS.includes(this.main.id) ? this.wakened() : this.grand(); }
 
     /* ---- levels ---- the night stands still while a card is chosen */
     /* What comes next, in the order that never changes: a giant's gold card, the card she sets out with, levels, evolve, fuse, wake */
@@ -380,7 +378,7 @@
       if (this.dashing) { const d = this.dashing; d.t = Math.min(1, d.t + dt / D.DASH.time); p.x = PN.lerp(d.x0, d.x, d.t); p.y = PN.lerp(d.y0, d.y, d.t); if (d.t >= 1) this.dashing = null; } else if (p.moving) { p.x = clamp(p.x + i.x * k * this.speed * dt, -D.YARD.w, D.YARD.w); p.y = clamp(p.y + i.y * k * this.speed * dt, -D.YARD.h, D.YARD.h); this.street.keep(p, D.PLAYER.r); }
       p.vx = (p.x - x0) / dt; p.vy = (p.y - y0) / dt; this.stepStood(dt);
       [this.cx, this.cy] = PN.camera3(p.x, p.y, this.view); p.inv = Math.max(0, p.inv - dt); for (const c in this.cd) this.cd[c] = Math.max(0, this.cd[c] - dt); if (this.trained('dash2') && !this.spareDash && this.cd.dash <= 0 && (this.spareT -= dt) <= 0) this.spareDash = 1; this.gainEnergy(D.ULT.idle * dt); if ((this.streakT -= dt) <= 0) this.streak = 0;
-      this.sweep(); this.stepWaves(dt); this.rebuild(); this.stepToys(); if (!this.noPlace) this.stepPlace(1 / 60); this.stepLinks(); this.stepLamps(x0, y0, p.x, p.y); if (this.later.length) { const now = this.later.filter((q) => q.at <= this.t); if (now.length) { this.later = this.later.filter((q) => q.at > this.t); for (const q of now) q.run(); } } this.stepWeapons(dt); this.stepHands(); this.stepPet(dt); this.stepChests(dt); this.stepGems(dt); if (this.whirl && (this.whirl.t += dt) >= D.VORTEX.time) this.whirl = null; this.stepFoes(dt); this.stepHazards(dt);
+      this.sweep(); this.stepWaves(dt); this.rebuild(); this.stepToys(); if (!this.noPlace) this.stepPlace(1 / 60); this.stepLinks(); this.stepLamps(x0, y0, p.x, p.y); if (this.later.length) { const now = this.later.filter((q) => q.at <= this.t); if (now.length) { this.later = this.later.filter((q) => q.at > this.t); for (const q of now) q.run(); } } this.stepWeapons(dt); this.stepHands(); this.stepSpells(dt); this.stepPet(dt); this.stepChests(dt); this.stepGems(dt); if (this.whirl && (this.whirl.t += dt) >= D.VORTEX.time) this.whirl = null; this.stepFoes(dt); this.stepHazards(dt);
       for (const b of this.bags) { b.t += dt; if (b.t > D.BAG.life || (b.t > 0.35 && Math.hypot(b.x - p.x, b.y - p.y) < this.reach)) { b.out = true; this.coins += b.n; this.ev('coin', { x: b.x, y: b.y, n: Math.round(b.n) }); } } this.bags = this.bags.filter((b) => !b.out);
       // Losing comes before winning, and both before a level
       if (p.hp <= 0) this.end('lost'); else if (!this.free && this.kingDown && this.mode !== 'endless') this.end('won'); else if (!this.calm && this.t >= this.restUntil && this.waiting) this.advance();

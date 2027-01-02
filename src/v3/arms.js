@@ -1,4 +1,4 @@
-/* 劈哩啪年 V3: the other talismans, the string rockets, what fusing adds, and the eight wakened ultimates.
+/* 劈哩啪年 V3: the other talismans, the string rockets, what fusing adds, and the wakened ultimates of the weapons that have no school of spells.
    They extend the rules in sim.js and keep to the same promises: one source of chance, no page, no pictures. */
 (function () {
   'use strict';
@@ -107,10 +107,8 @@
     /* ---- the wakened ultimates ---- with nobody to hit, none of them goes off or costs anything */
     wakened() {
       const id = this.main.id, T = D.AWAKE[id], p = this.p, e = this.nearest(600); if (!e) return false; const a = this.aimAt(e.x, e.y), c = Math.cos(a), s = Math.sin(a), hit = (q, dmg) => this.hurtFoe(q, dmg, true, 'ult');
-      if (id === 'fire') this.travel({ kind: 'bird', x: p.x - c * 200, y: p.y - s * 200, a, len: T.len, w: T.w, dmg: T.dmg, time: T.time, by: 'ult' });
-      else if (id === 'dragon') this.travel({ kind: 'dragon', x: p.x - c * T.len / 2, y: p.y - s * T.len / 2, a, len: T.len, w: T.w, dmg: T.dmg, back: T.dmg, time: T.time, by: 'ult', gold: true, big: true });
+      if (id === 'dragon') this.travel({ kind: 'dragon', x: p.x - c * T.len / 2, y: p.y - s * T.len / 2, a, len: T.len, w: T.w, dmg: T.dmg, back: T.dmg, time: T.time, by: 'ult', gold: true, big: true });
       else if (id === 'coin') for (let i = 0; i < T.n; i++) this.travel({ kind: 'coin', x: p.x, y: p.y, a: a + i / T.n * TAU, len: T.len, w: T.w, dmg: T.dmg, back: T.dmg, time: T.time, by: 'ult' });
-      else if (id === 'charm') { const q = this.packed(400)[0] || e; this.bombs.push({ kind: 'edict', x0: q.x, y0: q.y - 260, x: q.x, y: q.y, t: 0, wait: T.wait, r: T.r, dmg: T.dmg, by: 'ult' }); }
       else if (id === 'cracker') { const list = this.packed(400), took = []; for (let i = 0; i < T.n; i++) { const q = list.find((z) => took.every((o) => Math.hypot(o.x - z.x, o.y - z.y) > T.r)) || list[i % list.length] || e; took.push(q); this.bombs.push({ kind: 'feast', x0: q.x, y0: q.y - 240, x: q.x, y: q.y, t: -i * T.gap, wait: 0.3, r: T.r, dmg: T.dmg, by: 'ult' }); } }
       else if (id === 'sword') { const q = this.nearest(600, 'elite') || e, z = this.rng() * TAU; for (let i = 0; i < T.n; i++) { const d = i ? T.spread * Math.sqrt(i / T.n) : 0, x = q.x + Math.cos(z + i * 2.4) * d, y = q.y + Math.sin(z + i * 2.4) * d; this.bombs.push({ kind: 'drop', x0: x, y0: y - 240, x, y, t: -i * T.gap, wait: 0.25, r: T.r, dmg: T.dmg, by: 'ult' }); } }
       else if (id === 'lantern') for (const q of this.foes.slice()) { if (q.dead) continue; this.slow(q, T.slow, T.time); hit(q, T.dmg); }
