@@ -1,8 +1,8 @@
-/* 劈哩啪年 V3: the grand layer. Her three moves and the ultimate (and 小龍's) get pieces far larger than any picture sheet could
+/* 劈哩啪年 V3: the grand layer. Her three moves (and 小龍's) get pieces far larger than any picture sheet could
    hold, each computed by the graphics card in one quad (`ART` kinds 8 to 12 in render/gl.js):
      8 chrysanthemum shell   9 whirl of fire   10 dragon's breath   11 galaxy   12 shafts of light
    They are added to what fx.js already sets off and change no rule. Where a move really hits is still told by the crisp edge
-   of the older drawing, and by the whirls of fire of the ultimate, which stand on the very rim of its reach.
+   of the older drawing. The ultimates of the three schools are in spellfx.js.
    A piece lies under everybody's feet, or stands over them; those that stand over leave her in sight. */
 (function () {
   'use strict';
@@ -19,17 +19,6 @@
   F.forks = function (x, y, r, n, wait) { for (let i = 0; i < n; i++) this.soon(wait + i * 0.05, () => { const g = i * 2.4 + 0.3; this.zap([x + Math.cos(g) * 30, y + Math.sin(g) * 26, x + Math.cos(g) * r, y + Math.sin(g) * r * 0.92], 2, 0.3, true, false); this.light(x + Math.cos(g) * r, y + Math.sin(g) * r * 0.92, 200, [0.7, 0.85, 1], 0.25, 0.9); }); };
   F.rainOfGold = function (x, y, w, h, n, wait, c) { for (let i = 0; i < n * this.quality; i++) this.soon(wait + R() * 0.9, () => { const p = this.spark(x + rnd(-w, w), y + rnd(-h, h * 0.6), rnd(160, 320), R() * TAU, rnd(4, 40), -rnd(20, 80), c || GOLD[0], rnd(0.7, 1.3), rnd(4, 7), 130, 1); if (p) p.tw = true; }); };
 
-  /* ---- the ultimate ---- r: how far it hits. The show goes on to more than twice that. */
-  F.spectacle = function (x, y, r, c, o) {
-    const low = this.grade === 'low', v = this.view, far = Math.min(r * 2.5, Math.max(v.w, v.h) * 1.05);
-    this.piece(SHAFTS, x, y, far * 1.15, far * 1.08, 2.3, [c[0], c[1]], this.calm ? 0.35 : 0.8, { under: true, follow: true, glow: 0.25 }); this.art(3, x, y, r * 1.95, r * 1.75, 2.1, c[0], c[1], 0.55, true);
-    this.mum(x, y, far, c, 0, 1.5); this.mum(x, y, far * 0.62, MANY[(R() * 6) | 0], 0.12, 1.3);
-    if (o.rim) this.ringOfFire(x, y, r, low ? 8 : 14, 62, 118, FIRE, 0.1, 1.25);
-    this.forks(x, y, r * 1.35, low ? 4 : 9, 0.16);
-    const n = low ? 3 : 7; for (let i = 0; i < n; i++) { const g = i / n * TAU + 0.5, d = r * (1.45 + 0.35 * (i % 2)); this.mum(x + Math.cos(g) * d * 1.25, y + Math.sin(g) * d * 0.8, rnd(150, 220), MANY[i % 6], 0.42 + i * 0.11, 1.15); this.soon(0.42 + i * 0.11, () => this.light(x + Math.cos(g) * d * 1.25, y + Math.sin(g) * d * 0.8, 420, MANY[i % 6][0], 0.5, 0.8)); }
-    this.soon(0.5, () => { this.wave(x, y, r * 4.4, 0.9, 0.03); this.jolt(0.3, 0.6); }); this.rainOfGold(x, y, v.w * 0.9, v.h * 0.8, 130, 0.5, c[0]);
-    this.soon(1.25, () => { this.mum(x, y, far * 0.95, GOLD, 0, 1.6); this.wave(x, y, r * 4, 0.8, 0.034); this.light(x, y, r * 5, [1, 0.85, 0.55], 0.7, 1); this.jolt(0.35, 0.65); for (let i = 0; i < 5; i++) this.show(x, y, v.w * 0.8, v.h * 0.6, 1); });
-  };
   const start = F.clear, step = F.step, cannon = F.cannon, ultimate = F.ultimate, handle = F.handle3;
   F.clear = function () { start.call(this); this.grand = []; this.theme = null; this.bird = null; };
   F.step = function (dt) { step.call(this, dt); if (!(dt > 0)) return; for (const g of this.grand) g.t += dt; this.grand = this.grand.filter((g) => g.t < g.dur); for (const k of ['bird', 'theme']) if (this[k] && (this[k].t += dt) > this[k].dur) this[k] = null; };
@@ -64,10 +53,7 @@
       nodes.forEach((p,i)=>this.seg(...p,...nodes[(i+1)%nodes.length],4,hot));
     }
     if(q.awake)for(const b of S.bombs)if(b.by==='ult'&&b.t>=0)arc(b.x*K,b.y*K,b.r*K);
-    if(q.id==='spear'){
-      for(const b of S.falls||[]) if(b.t>=0)arc(b.x*K,b.y*K,b.r*K);
-      for(let i=0;i<9;i++)ray(q.x,q.y,12,i*TAU/9,q.r*u,4,i%2?ink:hot);
-    }else if(q.id==='lantern'){
+    if(q.id==='lantern'){
       for(let i=0;i<8;i++){
         const b=i*TAU/8;
         for(let j=0;j<3;j++){
@@ -81,15 +67,8 @@
       for(let i=-6;i<=6;i++)ray(q.x,q.y,14,a+i*Math.PI/12,q.r*(0.8+0.1*Math.cos(i)),i%2?4:8,i%2?ink:hot);
     }else if(q.id==='sword'){
       if(!this.fx.calm)for(let i=0;i<4;i++)ray(q.x,q.y,0,i*Math.PI/2+0.65,q.r*1.6,4,ink);
-    }else if(q.id==='charm'){
-      const b=S.bombs.find(b=>b.kind==='edict');
-      const x=b?b.x*K:q.x,y=b?b.y*K:q.y;
-      for(let i=1;i<=3;i++)for(let j=0;j<4;j++){
-        const r=q.r*i/5,angle=j*Math.PI/2;
-        this.box(x+r*Math.cos(angle),y+r*Math.sin(angle),2*r,5,angle+Math.PI/2,ink);
-      }
     }
-    if(!q.awake && q.id!=='spear'){
+    if(!q.awake){
       const name=D.SHOW3.icons[q.id];
       for(let i=0;i<5;i++){
         const b=i*TAU/5+(this.fx.calm?0:u),r=q.r*0.74;
@@ -120,7 +99,7 @@
     } else if (e.t === 'cloudstep') {
       const X = e.x1 * K, Y = e.y1 * K, L = Math.hypot(X - x, Y - y) || 1, a = Math.atan2(Y - y, X - x); this.piece(BREATH, lerp(x, X, 0.42), lerp(y, Y, 0.42) - 8, L * 0.74, 82, 0.6, SEA, 1, { rot: a, z: L * 0.74 / 82, glow: 0.45, under: true }); this.mum(X, Y, 215, SEA, 0.14, 0.9);
     } else if (e.t === 'whirl' && S.main.fused && !e.again) { this.piece(SHAFTS, x, y, e.r * K * 2.4, e.r * K * 2.2, 0.5, SEA, this.calm ? 0.2 : 0.5, { under: true, glow: 0.2 });
-    } else if (e.t === 'dragons') { const r = e.r * K; this.theme = { id: 'spear', x, y, r, awake: e.awake, t: 0, dur: D.SHOW3.times.spear }; this.mum(x, y, r * 2.2, GOLD, 0.05, 1.2); this.piece(SHAFTS, x, y, r * 2.5, r * 2.3, 1.2, GOLD, this.calm ? 0.3 : 0.8, { under: true, glow: 0.25 }); this.ringOfFire(x, y, r, this.grade === 'low' ? 5 : 9, 44, 82, GOLD, 0.08, 0.8); }
+    }
   };
 
   /* ---- the picture ---- */

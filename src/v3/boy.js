@@ -24,7 +24,7 @@
   D.PEARL = { len: 230, w: 46, time: 0.95, back: 0.7 };
   D.PILLAR = { wait: 0.5, dmg: 90, stun: 1.2 };
   D.CLOUD = { r: 26, dmg: 30, push: 30 };
-  D.DRAGONS = { r: 155, dmg: 120, push: 30 }; D.AWAKE.spear = { n: 8, R: 128, r: 88, dmg: 115, gap: 0.1, wait: 0.3 };
+  D.AWAKE.spear = { n: 8 };   // the nine that come down; the rest of his ultimate is in spells.js
 
   PN.mix3({
     /* ---- seals ---- */
@@ -66,12 +66,6 @@
     pearl(a, k) { const p = this.p, T = D.PEARL; this.aim.x = Math.cos(a); this.aim.y = Math.sin(a); this.ev('pearl', { x: p.x, y: p.y, a }); this.travel({ kind: 'pearl', x: p.x, y: p.y, a, len: T.len, w: T.w * this.wide, dmg: this.cannonDmg * k, back: this.cannonDmg * k * T.back, time: T.time, by: 'pearl', mark: true }); },
     pillar(x, y) { this.pillars.push({ x, y, r: this.whirlR, t: 0, wait: D.PILLAR.wait, down: false }); this.cd.vortex = this.netWait(x, y); this.ev('pillar', { x, y, r: this.whirlR }); return true; },
     cloudstep() { this.riding = { seen: new Set(), x: this.p.x, y: this.p.y, a: Math.atan2(this.p.ay, this.p.ax) }; },
-    dragons() {
-      const p = this.p, awake = this.main.awake, T = D.DRAGONS, A = D.AWAKE.spear; if (!this.nearest(awake ? 600 : T.r + 20)) return false; this.spendUlt(); this.ev('dragons', { x: p.x, y: p.y, r: awake ? A.R + A.r : T.r, awake });
-      if (awake) { for (let i = 0; i <= A.n; i++) { const a = i / A.n * TAU - Math.PI / 2, d = i < A.n ? A.R : 0; this.falls.push({ x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d, r: A.r, t: -i * A.gap, wait: A.wait }); } } else for (const e of this.around(p.x, p.y, T.r).slice()) if (!this.hurtFoe(e, T.dmg, true, 'ult')) { this.brand(e); this.push(e, e.x - p.x, e.y - p.y, T.push); }
-      this.after(0.35, () => { for (const e of this.foes) if (!e.dead && e.mark > this.t) this.pop(e, Math.hypot(e.x - this.p.x, e.y - this.p.y) * 0.0012); }); return true;
-    },
-
     stepBoy(dt) {
       const p = this.p; if (this.perk('steps') && p.moving && (this.stepT = (this.stepT || 0) + dt) >= D.PERK.steps.every) { this.stepT = 0; for (const e of this.around(p.x, p.y, D.PERK.steps.r).slice()) this.brand(e); this.ev('inkstep', { x: p.x, y: p.y, r: D.PERK.steps.r }); }
       const c = this.riding; if (c) {

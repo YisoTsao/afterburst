@@ -142,7 +142,7 @@
   D.DRAGON = { every: [1.25, 1.25, 1.25, 0.95, 0.95], w: [36, 46, 46, 46, 46], len: 200, more: 100, range: 300, dmg: 30, back: 15, time: 0.5, burn: 8, burnT: 3, orbit: { R: 55, r: 15, turn: 1.6, again: 0.5, dmg: 12 } };
   D.BEE = { n: [3, 5, 5, 7, 7], dmg: [10, 10, 14, 14, 18], every: 1.4, arc: 45 * Math.PI / 180, pierce: [0, 0, 0, 0, 1], speed: 300, life: 1.4, r: 6, range: 420 };
   D.FAN = { every: 1, arc: [90, 120, 120, 120, 120].map((a) => a * Math.PI / 180), reach: [125, 125, 155, 155, 155], dmg: 26, push: 32, blade: 20, gust: { r: 44, life: 2, long: 3, dps: 26 } };
-  D.AWAKE = { fire: { w: 160, len: 760, dmg: 220, time: 0.7 }, charm: { r: 150, dmg: 260, wait: 0.35 }, cracker: { n: 5, r: 70, dmg: 80, gap: 0.3 }, coin: { n: 8, len: 250, w: 36, dmg: 80, time: 0.9 }, sword: { n: 8, r: 42, dmg: 50, gap: 0.1, spread: 60 }, lantern: { dmg: 150, slow: 0.5, time: 2 }, dragon: { w: 120, len: 760, dmg: 170, time: 1.3 }, fan: { reach: 280, dmg: 240, push: 60 } };
+  D.AWAKE = { cracker: { n: 5, r: 70, dmg: 80, gap: 0.3 }, coin: { n: 8, len: 250, w: 36, dmg: 80, time: 0.9 }, sword: { n: 8, r: 42, dmg: 50, gap: 0.1, spread: 60 }, lantern: { dmg: 150, slow: 0.5, time: 2 }, dragon: { w: 120, len: 760, dmg: 170, time: 1.3 }, fan: { reach: 280, dmg: 240, push: 60 } };
   /* Stars, bought for good: one wider reach, two and four one more at a time, three evolves a level sooner, five shines.
      more: where one more would be too little. half: how strong the extra slash and gust are. */
   D.STAR = { cost: [200, 400, 700, 1000, 1300], reach: 1.15, ripe: 4, more: { bee: 2 }, wave: 16, blade: 14, stay: 3, fan: 0.42 };
@@ -171,7 +171,7 @@
   D.DASH = { cd: 3, len: 95, time: 0.16, inv: 0.25 };
   D.CANNON = { cd: 6, len: 220, w: 60, dmg: 60, push: 60 };
   D.VORTEX = { cd: 12, range: 160, r: 85, time: 2, pull: 55 };
-  D.ULT = { cost: 100, idle: 2, r: 150, dmg: 120, push: 45 };
+  D.ULT = { cost: 100, idle: 2 };   // how hard and how far: D.GRAND in spells.js
   D.BAG = { every: 20, coins: 3.6, r: 60, life: 10 };
   D.ACTIVE = { max: 3, dash: { each: 12 }, vortex: { each: 10 }, cannon: { each: 15 }, ult: { each: -5 } };
   /* What she can set out with: two, and no more (Yiso, 2027-01-02). Everything else is found on the cards of a night, once it has opened. */
@@ -179,7 +179,7 @@
   D.STREAK = 2; D.MILESTONES = [50, 100, 200, 300, 500, 800, 1200, 2000];
 
   // Readability budget, seconds and picture units.
-  D.READ = { bucket: 0.3, large: 100, mobile: 6, desktop: 10, haloX: 38, haloY: 13, segments: 32, small: 0.71, hero: 48, show: 70 };   // hero: the least height of a hero on the screen in points, show: of the girl on the opening page. On a phone the beasts are 23 tall, so 48 is twice a beast; on a computer she is 1.7 times one.
+  D.READ = { bucket: 0.3, large: 100, mobile: 6, desktop: 10, haloX: 38, haloY: 13, segments: 32, small: 0.71, hero: 48, show: 44, home: 0.86 };   // hero: the least height of a hero on the screen in points, show: of the girl on the opening page, home: her least scale there (1.12 in the night), so that she is not larger than the boy beside her name. On a phone the beasts are 23 tall, so 48 is twice a beast; on a computer she is 1.7 times one.
   // Ring afterglow in 60 Hz simulation ticks. Presentation never consumes gameplay RNG.
   D.LINK = {
     // Timers in ticks. Damage is scaled by the equipped weapon at the point of impact.
