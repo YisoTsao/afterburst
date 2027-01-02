@@ -8,7 +8,7 @@
   const W = PN.STR3 = {
     zh: {
       weapons: {
-        fire: { name: '仙女棒', lines: ['三朵火靈繞身，碰到就燒', '傷害 16 → 24，圈子變大', '多一朵火靈，命中後再灼燒二秒', '轉一圈 1.8 → 1.2 秒', '火圈每三秒向外擴張到 110'], branch: { A: ['焚天火輪', '火靈命中時把年獸推開'], B: ['地獄業火', '沿路留下火焰，持續燒二秒'] }, fuse: ['火焰龍捲', '火圈擴張時把圈外年獸拉近'], wake: ['鳳舞九天', '大招升到第三段：鳳凰沖天，煙火鋪滿全場'] },
+        fire: { name: '仙女棒', lines: ['三朵火靈繞身，碰到就燒，還會吐火星打遠處', '傷害 20 → 30，圈子變大', '多一朵火靈和一顆火星，命中後再灼燒二秒', '轉一圈 1.8 → 1.2 秒', '火圈每三秒向外擴張到 110，火星再多一顆'], branch: { A: ['焚天火輪', '火靈命中時把年獸推開'], B: ['地獄業火', '沿路留下火焰，持續燒二秒'] }, fuse: ['火焰龍捲', '火圈擴張時把圈外年獸拉近'], wake: ['鳳舞九天', '大招升到第三段：鳳凰沖天，煙火鋪滿全場'] },
         charm: { name: '驅邪符', lines: ['朝最近的年獸射出一張符', '一次 1 → 3 張', '每張可再穿過二隻', '一次 3 → 5 張', '最後一擊再分成二張'], branch: { A: ['萬符歸宗', '所有符集中射向精英'], B: ['天女散花', '同時朝八個方向射出'] }, fuse: ['萬符穿心', '每穿過一隻，傷害增加 8%'], wake: ['天雷敕令', '大招升到第三段：巨符壓頂，滿天落雷'] },
         cracker: { name: '大龍炮', lines: ['丟向最擠的地方，炸開一片', '一次 1 → 2 串，分開落下', '每串再噴出四片碎片', '引爆 0.55 → 0.3 秒', '炸倒的年獸有 20% 機會再爆一次'], branch: { A: ['萬響齊鳴', '再爆一次的機會提高到 40%'], B: ['轟天雷', '二串合成一顆，範圍與傷害大增'] }, fuse: ['百連爆竹', '每輪再補三個小爆炸'], wake: ['年夜盛宴', '大招：連續轟炸五個地方'] },
         coin: { name: '五帝錢', lines: ['銅錢命中後再彈跳三次', '彈跳 3 → 5 次', '一次 1 → 2 枚', '每次彈跳傷害增加 10%', '最後飛回來，沿路再打一次'], branch: { A: ['聚財', '優先追精英，每跳傷害更高'], B: ['散財', '每次多丟二枚'] }, fuse: ['金幣風暴', '飛回來的傷害加倍'], wake: ['八方來財', '大招：八枚巨錢射出再折返'] },
@@ -193,10 +193,17 @@
         fan: { text: '把年獸成片推開' },
         pet: { name: '神獸舞獅', text: '幫你撿銅錢，還會吐寶箱' },
         dragon: { text: '最華麗的一件' },
-        forms: { name: '小龍的槍譜', text: '小龍多了七項可以練' }
+        forms: { name: '兩人的絕活', text: '小梅和小龍各多七項可以練' }
       },
-      limbs: { boy: { name: '槍譜' } },
+      limbs: { boy: { name: '槍譜' }, girl: { name: '花火譜' } },
       talents: {
+        petal: { name: '大花火', text: '衝刺與漩渦爆炸的範圍' },
+        sleeve: { name: '水袖', text: '法術範圍' },
+        powder: { name: '足料火藥', text: '法術傷害' },
+        chant: { name: '順口溜', text: '出招間隔' },
+        hush: { name: '嚇一跳', text: '漩渦炸開後的暈眩', unit: ' 秒' },
+        double: { name: '好事成雙', say: '每個法術放完，馬上再放一次，有 60% 傷害' },
+        sparks: { name: '步步生花', say: '走動時，每 1.2 秒在腳邊炸開一圈小煙火' },
         coal: { name: '大印', text: '龍印炸開的範圍' },
         steel: { name: '長桿', text: '橫掃範圍' },
         spark: { name: '點睛', text: '龍印傷害' },
@@ -206,7 +213,7 @@
         steps: { name: '步步留印', say: '走動時，每 1.2 秒替身邊的年獸蓋上龍印' }
       },
       heroes: {
-        girl: { name: '小女孩', tag: '煙火法寶，遠近皆宜' },
+        girl: { name: '小梅', tag: '煙火法寶，遠近皆宜' },
         boy: { name: '小龍', tag: '舞龍少年，近身長槍', moves: { cannon: { name: '吐珠', text: '龍珠傷害' }, vortex: { name: '盤龍柱', text: '龍柱範圍' }, dash: { name: '踏雲步', text: '衝刺距離' }, ult: { name: '大招', text: '大招所需能量' } }, by: { mark: '龍印', pearl: '吐珠', pillar: '盤龍柱', cloudstep: '踏雲步' }, lesson: { nian: '被圍住時先用踏雲步穿出去，穿過的都會蓋上龍印，回頭一掃就清光', quick: '綠色快獸跑得快，繞著圈走，讓牠們追成一排再刺', elite: '精英年獸血厚，讓牠身邊有小怪，龍印連著炸最痛' }, show: { spear: ['游龍槍', '自動攻擊，三拍一輪：刺、刺、橫掃一圈。刺中的蓋上龍印，一掃全部炸開'], pearl: ['吐珠', '年獸靠近就自動吐出龍珠，飛出去再飛回來，碰到的都蓋上龍印'], pillar: ['盤龍柱', '年獸多了自動落下，石柱從天而降，砸暈年獸，也引爆底下的龍印'], cloudstep: ['踏雲步', '踩著雲穿過獸群，撞到的全部蓋上龍印'], dragons: ['龍騰四海', '大招：金龍繞身一圈，場上所有龍印一起炸開'] } }
       },
       ui: {
@@ -214,7 +221,7 @@
         pickArm: '選一件出門，其他的升級時會出現', pickMove: '點招式看示範', afterMap: '通過{n}後開放', recipeIs: '{t}。進化配方：{n}', stillUsing: '現在帶的是{n}',
         endless: '無盡', endlessText: '沒有盡頭，隨時結算', endlessNeed: '通過任一條街後開放',
         space: '空白', pause: '暫停', lv: 'Lv {n}', wave: '第 {n} 波', waveOf: '第 {n}/7 波', sec: '{n} 秒', kingIn: '年獸王', lasted: '已撐過', comes: '{n}來了', aheadAt: '{n} {t}',
-        by_cannon: '放炮', by_ult: '大招', by_lamp: '燈陣', by_again: '歲歲平安', someBeast: '年獸',
+        by_cannon: '放炮', by_dash: '衝刺', by_vortex: '漩渦', by_ult: '大招', by_lamp: '燈陣', by_again: '歲歲平安', someBeast: '年獸',
         levelUp: '升到 {n} 級', from: 'Lv {a} → {b}', isNew: '新', new: '新的', twoEach: '每張卡給 {n} 級，新拿到的也一樣', evolvesFrom: '{n}進化', lifeIs: '生命上限 {n}', magnetIs: '吸取範圍 {n}', eq: ' = ', join: '；', material: '進化配方', passive: '被動', swapFor: '用一個被動來換', supply: '補給', ban: '封印 {n}', banLabel: '封印{n}，還能封印 {b} 次', again: '重抽', auto: '自動選擇升級：{v}', on: '開', off: '關',
         evolve: '選一條路', evolveLead: '{n}滿級了，選一條路，這一局不能再改', evolveTag: '分支', prize: '巨獸的金卡', 
         fuse: '法寶進化', fuseYes: '進化', fuseLater: '稍後再說', fuseKeeps: '被動和「{b}」都保留。{w}，大招變成「{u}」', wakeNow: '進化後立刻覺醒', wakeAt: '升到 {n} 級再覺醒',
@@ -276,7 +283,7 @@
         tab_drill: '練功',
         tab_stars: '法寶升星',
         tab_pets: '神獸',
-        tab_forms: '槍譜',
+        tab_forms: '絕活',
         drillLead: '一步一步來，每一步都看得見',
         stepN: '第 {n} 步',
        
@@ -321,7 +328,7 @@
     },
     en: {
       weapons: {
-        fire: { name: 'Sparkler', lines: ['Three fire spirits circle you and burn what they touch', 'Damage 16 → 24, wider circle', 'One more spirit, and hits burn for 2 seconds', 'One turn 1.8 → 1.2 seconds', 'Every 3 seconds the circle swings out to 110'], branch: { A: ['Blazing Wheel', 'Fire spirits knock beasts back'], B: ['Hellfire', 'Leaves flames behind that burn for 2 seconds'] }, fuse: ['Fire Tornado', 'As the circle swings out it pulls nearby beasts in'], wake: ['Phoenix Dance', 'Ultimate at stage three: a phoenix rises and fireworks fill the street'] },
+        fire: { name: 'Sparkler', lines: ['Three circling fire spirits burn and spit sparks', 'Damage 20 → 30, wider circle', 'One more spirit and spark, hits burn for 2 seconds', 'One turn 1.8 → 1.2 seconds', 'Circle swings out to 110, one more spark'], branch: { A: ['Blazing Wheel', 'Fire spirits knock beasts back'], B: ['Hellfire', 'Leaves flames behind that burn for 2 seconds'] }, fuse: ['Fire Tornado', 'As the circle swings out it pulls nearby beasts in'], wake: ['Phoenix Dance', 'Ultimate at stage three: a phoenix rises and fireworks fill the street'] },
         charm: { name: 'Talisman', lines: ['Throws a talisman at the nearest beast', 'Talismans per throw 1 → 3', 'Each one pierces 2 more', 'Talismans per throw 3 → 5', 'The last hit splits in two'], branch: { A: ['All as One', 'Every talisman aims for the elite'], B: ['Petal Storm', 'Throws in eight directions at once'] }, fuse: ['Heartpiercer', '+8% damage for each beast pierced'], wake: ['Thunder Edict', 'Ultimate at stage three: a giant talisman falls and lightning strikes everywhere'] },
         cracker: { name: 'Big Banger', lines: ['Thrown where it is most crowded, blows up an area', 'Strings per throw 1 → 2, landing apart', 'Each string also throws 4 shards', 'Fuse 0.55 → 0.3 seconds', 'Felled beasts have a 20% chance to blow up again'], branch: { A: ['Ten Thousand Bangs', 'Chance to blow up again rises to 40%'], B: ['Thunderclap', 'Two strings become one, far bigger and stronger'] }, fuse: ['Endless Crackers', 'Three more small blasts every throw'], wake: ['New Year’s Feast', 'Ultimate: bombards five places in a row'] },
         coin: { name: 'Lucky Coins', lines: ['Coins bounce to 3 more beasts', 'Bounces 3 → 5', 'Coins per throw 1 → 2', 'Each bounce hits 10% harder', 'Flies back at the end, hitting everything on the way'], branch: { A: ['Gather Wealth', 'Seeks elites first, each bounce hits harder'], B: ['Scatter Wealth', 'Throws 2 more coins'] }, fuse: ['Coin Storm', 'Double damage on the way back'], wake: ['Riches from All Sides', 'Ultimate: eight huge coins fly out and back'] },
@@ -506,10 +513,17 @@
         fan: { text: 'Blows whole rows of beasts away' },
         pet: { name: 'The Dancing Lion', text: 'Gathers coins and brings you chests' },
         dragon: { text: 'The grandest of them all' },
-        forms: { name: 'Spear Forms', text: 'Seven new things for Xiao Long to learn' }
+        forms: { name: 'Hero Skills', text: 'Seven new things to learn for each hero' }
       },
-      limbs: { boy: { name: 'Spear Forms' } },
+      limbs: { boy: { name: 'Spear Forms' }, girl: { name: 'Firework Forms' } },
       talents: {
+        petal: { name: 'Big Bloom', text: 'Blast area of Dash and Whirl' },
+        sleeve: { name: 'Long Sleeves', text: 'Spell area' },
+        powder: { name: 'Full Powder', text: 'Spell damage' },
+        chant: { name: 'Quick Rhyme', text: 'Attack interval' },
+        hush: { name: 'Startle', text: 'Stun after the Whirl', unit: 's' },
+        double: { name: 'Double Luck', say: 'Every spell is cast again at once, with 60% damage' },
+        sparks: { name: 'Blooming Steps', say: 'Every 1.2 seconds as you walk, a small firework goes off around you' },
         coal: { name: 'Big Seal', text: 'Seal burst area' },
         steel: { name: 'Long Pole', text: 'Sweep area' },
         spark: { name: 'Dotted Eye', text: 'Seal damage' },
@@ -519,7 +533,7 @@
         steps: { name: 'Sealing Steps', say: 'Every 1.2 seconds as you walk, the beasts around you are marked with a seal' }
       },
       heroes: {
-        girl: { name: 'Little Girl', tag: 'Fireworks at any range' },
+        girl: { name: 'Xiao Mei', tag: 'Fireworks at any range' },
         boy: { name: 'Xiao Long', tag: 'Dragon dancer, long spear', moves: { cannon: { name: 'Pearl', text: 'Pearl damage' }, vortex: { name: 'Dragon Pillar', text: 'Pillar radius' }, dash: { name: 'Cloud Step', text: 'Dash distance' }, ult: { name: 'Ultimate', text: 'Ultimate energy needed' } }, by: { mark: 'Dragon seals', pearl: 'Pearl', pillar: 'Dragon Pillar', cloudstep: 'Cloud Step' }, lesson: { nian: 'When the crowd surrounds you, Cloud Step through it. Everyone you pass is marked, and one sweep clears them', quick: 'Quick Nian are fast. Walk in circles until they line up, then thrust', elite: 'Elites are tough. Fight them among small beasts, so that the seals set each other off' }, show: { spear: ['Spear', 'Attacks by itself in a beat of three: thrust, thrust, full sweep. Thrusts leave seals and the sweep bursts them all'], pearl: ['Pearl', 'By itself when beasts come near: a pearl flies out and back and marks everything it touches'], pillar: ['Pillar', 'By itself when the crowd is thick: a stone pillar falls, stuns beasts and bursts the seals under it'], cloudstep: ['Cloud Step', 'Runs through the crowd on a cloud and marks everyone he passes'], dragons: ['Four Seas', 'Ultimate: a golden dragon circles him and every seal on the street bursts'] } }
       },
       ui: {
@@ -527,7 +541,7 @@
         pickArm: 'Pick one to start. The rest turn up as you level', pickMove: 'Tap a move to see it', afterMap: 'Clear {n} first', recipeIs: '{t}. Evolves with {n}', stillUsing: 'You are carrying {n}',
         endless: 'Endless', endlessText: 'No end. Cash out any time', endlessNeed: 'Clear any street first',
         space: 'Space', pause: 'Pause', lv: 'Lv {n}', wave: 'Wave {n}', waveOf: 'Wave {n}/7', sec: '{n}s', kingIn: 'Nian King', lasted: 'Time', comes: '{n} is here', aheadAt: '{n} {t}',
-        by_cannon: 'Cannon', by_ult: 'Ultimate', by_lamp: 'Lamp rings', by_again: 'Safe & Sound', someBeast: 'Nian',
+        by_cannon: 'Cannon', by_dash: 'Dash', by_vortex: 'Whirl', by_ult: 'Ultimate', by_lamp: 'Lamp rings', by_again: 'Safe & Sound', someBeast: 'Nian',
         levelUp: 'Level {n}', from: 'Lv {a} → {b}', isNew: 'NEW', new: 'New', twoEach: 'Each card gives {n} levels, new items too', evolvesFrom: 'Evolves from {n}', lifeIs: 'Max health {n}', magnetIs: 'Pickup range {n}', eq: ' = ', join: '; ', material: 'Recipe', passive: 'Passive', swapFor: 'Trade a passive for it', supply: 'Supplies', ban: 'Seal {n}', banLabel: 'Seal {n}. {b} seals left', again: 'Reroll', auto: 'Auto-pick: {v}', on: 'On', off: 'Off',
         evolve: 'Choose a Path', evolveLead: '{n} is maxed. Choose a path. It cannot be changed this run', evolveTag: 'Path', prize: 'Giant’s Gold Card', 
         fuse: 'Weapon Evolves', fuseYes: 'Evolve', fuseLater: 'Not now', fuseKeeps: 'You keep the passive and {b}. {w}, and your ultimate becomes {u}', wakeNow: 'Awakens at once', wakeAt: 'Awakens at level {n}',
@@ -589,7 +603,7 @@
         tab_drill: 'Practice',
         tab_stars: 'Weapon Stars',
         tab_pets: 'Beasts',
-        tab_forms: 'Forms',
+        tab_forms: 'Skills',
         drillLead: 'One step at a time, and every step shows',
         stepN: 'Step {n}',
        

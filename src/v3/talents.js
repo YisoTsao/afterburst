@@ -1,6 +1,6 @@
 /* 劈哩啪年 V3: what coins buy for good, apart from stars and beasts (D.STAR, D.PETS).
    Practice is one road of twelve steps, walked in order and by both heroes; every step can be seen in a night.
-   The boy has a limb of his own, the drill book: seven nodes, two big ones of which only one can hang at a time. (It was the smith's before
+   Each hero has a limb of their own; hers is in mei.js. His is the drill book: seven nodes, two big ones of which only one can hang at a time. (It was the smith's before
    2027-01-02; the names of the nodes are still his, so that saves keep what was bought.)
    To give another character a limb, add it to D.LIMBS and hang its nodes in D.TALENTS; the page needs no change. */
 (function () {
@@ -36,6 +36,7 @@
     level: (have, id) => have[id] || 0,
     limbs: (who) => Object.keys(D.LIMBS).filter((k) => !D.LIMBS[k].who || D.LIMBS[k].who === who),
     of: (limb) => Object.keys(T).filter((k) => T[k].limb === limb),
+    only: (have, limb) => Object.fromEntries(Object.keys(have).filter((k) => T[k] && T[k].limb === limb).map((k) => [k, have[k]])),
     parents: (id) => T[id].from || [],
     opened(have, id) { const up = this.parents(id); return !up.length || up.some((k) => (have[k] || 0) >= this.max(k)); },
     /* '' when it can be bought now, otherwise what is in the way: max, shut, other (the other big one hangs), poor */

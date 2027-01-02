@@ -133,7 +133,7 @@
     bee: { sub: true },
     fan: { recipe: 'glass' }   // his spear joins them in boy.js
   };
-  D.FIRE = { n: [3, 3, 4, 4, 4], turn: [1.8, 1.8, 1.8, 1.2, 1.2], R: [74, 82, 82, 82, 82], far: 110, swing: 3, r: 12, dmg: [16, 24, 24, 24, 24], again: 0.36, burn: 5, burnT: 2, shove: 12, patch: { every: 0.4, life: 2, r: 22, dps: 12 }, pull: 20, pullR: 80 };
+  D.FIRE = { n: [3, 3, 4, 4, 4], turn: [1.8, 1.8, 1.8, 1.2, 1.2], R: [74, 82, 82, 82, 82], far: 110, swing: 3, r: 12, dmg: [20, 30, 30, 30, 30], again: 0.36, burn: 6, burnT: 2, nudge: 5, star: { n: [1, 1, 2, 2, 3], every: 1, range: 280, speed: 380, dmg: 30, r: 6 }, shove: 12, patch: { every: 0.4, life: 2, r: 22, dps: 12 }, pull: 20, pullR: 80 };
   D.CHARM = { n: [1, 3, 3, 5, 5], every: 0.55, dmg: 21, fan: 12 * Math.PI / 180, pierce: [0, 0, 2, 2, 2], speed: 300, life: 1.4, split: 8, r: 5, rain: 8, gain: 0.08, most: 0.4 };
   D.CRACKER = { n: [1, 2, 2, 2, 2], every: 1.3, range: 200, delay: [0.55, 0.55, 0.55, 0.3, 0.3], r: 48, dmg: 24, frags: 4, frag: 6, chance: 0.2, r2: 32, dmg2: 13, chanceA: 0.4, big: { r: 88, dmg: 100 }, mini: { n: 3, dmg: 13 } };
   D.COIN = { n: [1, 1, 2, 2, 2], hops: [3, 5, 5, 5, 5], every: 0.7, dmg: 24, near: 90, range: 300, speed: 420, gain: 0.1, most: 0.5, back: 10, r: 8, dmgA: 34, moreB: 2 };

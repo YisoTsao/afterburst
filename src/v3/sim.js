@@ -40,7 +40,7 @@
     pass(id) { return (this.passives[id] || 0) * D.PASSIVES[id].each; }
     /* How far everything reaches. `turn` is the weapon at work this moment: its first star widens only that one. */
     get wide() { return (1 + this.pass('knot') + (this.luck.broad ? D.LUCK.broad : 0)) * this.mods.wide * (this.turn && this.turn.stars ? D.STAR.reach : 1); }
-    get wait() { return Math.max(D.MIN_WAIT, (1 - this.pass('glass') - this.gift('tempo') - (this.luck.swift ? D.LUCK.swift : 0)) * this.mods.wait); }
+    get wait() { return Math.max(D.MIN_WAIT, (1 - this.pass('glass') - this.gift('tempo') - this.gift('chant') - (this.luck.swift ? D.LUCK.swift : 0)) * this.mods.wait); }
     get speed() { return this.footing3 * (this.tick<this.fastUntil?D.TOY.mult:1)*D.PLAYER.speed * (1 + this.pass('wheel') + (this.kin.speed || 0) + (D.MASKS[this.mask].speed || 0)) * this.mods.speed; }
     /* The four moves: what the giants' chests have made of them */
     act(id) { return (this.active[id] - 1) * D.ACTIVE[id].each; }
@@ -210,16 +210,18 @@
     power(w) { return (this.luck[w.id] ? D.LUCK.weapon : 1) * (this.luck.table ? 1 + D.LUCK.table * this.weapons.length : 1); }
     stepWeapons(dt) {
       for (const w of this.weapons) { this.turn = w; if (w.id === 'fire') { this.stepFire(w, dt); continue; } w.cd -= dt; if (w.cd <= 0) { if (this[w.id](w)) { w.cd += this.every(w); if(w.main && this.luck.pair && ++this.twins%3===0)this[w.id](w); } else w.cd = 0; } this.keep(w, dt); } this.turn = null;
-      this.stepShots(dt); this.stepBombs(dt); this.stepArms(dt); if (this.who === 'boy') this.stepBoy(dt);
+      this.stepShots(dt); this.stepBombs(dt); this.stepArms(dt); if (this.who === 'boy') this.stepBoy(dt); else this.stepGirl(dt);
     }
     stepFire(w, dt) {
       const T = D.FIRE, k = w.lv - 1, n = T.n[k]+(w.main && this.luck.pair?1:0)+w.more, p = this.p, r = T.r * this.wide; w.t += dt; w.a += TAU / (T.turn[k] * this.wait) * dt;
       const R = (w.lv >= 5 ? PN.lerp(T.R[k], T.far, 0.5 - 0.5 * Math.cos(w.t / T.swing * TAU)) : T.R[k]) * this.wide; w.orbs.length = n;
       for (let i = 0; i < n; i++) {
         const a = w.a + i / n * TAU, o = w.orbs[i] || (w.orbs[i] = {}); o.a = a; o.R = R; o.x = p.x + Math.cos(a) * R; o.y = p.y + Math.sin(a) * R; const list = this.around(o.x, o.y, r);
-        for (let j = 0; j < list.length; j++) { const e = list[j]; if (this.t - e.touched < T.again) continue; e.touched = this.t; if (!this.hurtFoe(e, T.dmg[k] * this.power(w), true, 'fire')) { if (w.lv >= 3) this.ignite(e, T.burn * this.power(w), T.burnT, 'fire'); if (w.branch === 'A') this.push(e, e.x - p.x, e.y - p.y, T.shove); } this.ev('singe', { x: e.x, y: e.y }); }
+        for (let j = 0; j < list.length; j++) { const e = list[j]; if (this.t - e.touched < T.again) continue; e.touched = this.t; if (!this.hurtFoe(e, T.dmg[k] * this.power(w), true, 'fire')) { if (w.lv >= 3) this.ignite(e, T.burn * this.power(w), T.burnT, 'fire'); this.push(e, e.x - p.x, e.y - p.y, w.branch === 'A' ? T.shove : T.nudge); } this.ev('singe', { x: e.x, y: e.y }); }
       }
       if (w.branch === 'B' && (w.pt = (w.pt || 0) - dt) <= 0) { w.pt = T.patch.every; const o = w.orbs[w.n++ % n]; this.patches.push({ x: o.x, y: o.y, t: 0, r: T.patch.r * this.wide }); }
+      // And one after another they spit a star at whoever is out of their reach, the strong ones first
+      if ((w.st = (w.st || 0) - dt) <= 0) { const Q = T.star, e = this.nearest(Q.range, 'elite') || this.nearest(Q.range); w.st = 0; if (e) { w.st = Q.every * this.wait; const m = Q.n[k] + w.more; for (let i = 0; i < m; i++) { const o = w.orbs[i % n]; this.shoot('bee', o.x, o.y, Math.atan2(e.y - o.y, e.x - o.x), Q.speed, Q.range / Q.speed + 0.25, Q.dmg * this.power(w), 0, Q.r * this.wide, 'fire'); } } }
       // Each time the ring starts to open, whatever stands just outside is drawn in
       if (w.fused) { const k = Math.floor(w.t / T.swing); if (k !== w.beat) { w.beat = k; this.ev('draw', { x: p.x, y: p.y, r: R + T.pullR }); for (const e of this.around(p.x, p.y, R + T.pullR)) if (Math.hypot(e.x - p.x, e.y - p.y) > R) this.push(e, p.x - e.x, p.y - e.y, T.pull); } }
     }
@@ -375,10 +377,10 @@
     step() {
       if (this.phase !== 'play') return; const dt = DT, p = this.p, i = this.input; this.tick++; this.t = this.tick * dt; const x0 = p.x, y0 = p.y;
       const l = Math.hypot(i.x, i.y), k = l > 1 ? 1 / l : 1; p.moving = l > 0.08; if (p.moving) { p.ax = i.x / l; p.ay = i.y / l; if (Math.abs(p.ax) > 0.2) p.face = p.ax < 0 ? -1 : 1; }
-      if (this.dashing) { const d = this.dashing; d.t = Math.min(1, d.t + dt / D.DASH.time); p.x = PN.lerp(d.x0, d.x, d.t); p.y = PN.lerp(d.y0, d.y, d.t); if (d.t >= 1) this.dashing = null; } else if (p.moving) { p.x = clamp(p.x + i.x * k * this.speed * dt, -D.YARD.w, D.YARD.w); p.y = clamp(p.y + i.y * k * this.speed * dt, -D.YARD.h, D.YARD.h); this.street.keep(p, D.PLAYER.r); }
+      if (this.dashing) { const d = this.dashing; d.t = Math.min(1, d.t + dt / D.DASH.time); p.x = PN.lerp(d.x0, d.x, d.t); p.y = PN.lerp(d.y0, d.y, d.t); if (d.t >= 1) { this.dashing = null; if (this.who === 'girl') this.landed = true; } } else if (p.moving) { p.x = clamp(p.x + i.x * k * this.speed * dt, -D.YARD.w, D.YARD.w); p.y = clamp(p.y + i.y * k * this.speed * dt, -D.YARD.h, D.YARD.h); this.street.keep(p, D.PLAYER.r); }
       p.vx = (p.x - x0) / dt; p.vy = (p.y - y0) / dt; this.stepStood(dt);
       [this.cx, this.cy] = PN.camera3(p.x, p.y, this.view); p.inv = Math.max(0, p.inv - dt); for (const c in this.cd) this.cd[c] = Math.max(0, this.cd[c] - dt); if (this.trained('dash2') && !this.spareDash && this.cd.dash <= 0 && (this.spareT -= dt) <= 0) this.spareDash = 1; this.gainEnergy(D.ULT.idle * dt); if ((this.streakT -= dt) <= 0) this.streak = 0;
-      this.sweep(); this.stepWaves(dt); this.rebuild(); this.stepToys(); if (!this.noPlace) this.stepPlace(1 / 60); this.stepLinks(); this.stepLamps(x0, y0, p.x, p.y); if (this.later.length) { const now = this.later.filter((q) => q.at <= this.t); if (now.length) { this.later = this.later.filter((q) => q.at > this.t); for (const q of now) q.run(); } } this.stepWeapons(dt); this.stepHands(); this.stepSpells(dt); this.stepPet(dt); this.stepChests(dt); this.stepGems(dt); if (this.whirl && (this.whirl.t += dt) >= D.VORTEX.time) this.whirl = null; this.stepFoes(dt); this.stepHazards(dt);
+      this.sweep(); this.stepWaves(dt); this.rebuild(); this.stepToys(); if (!this.noPlace) this.stepPlace(1 / 60); this.stepLinks(); this.stepLamps(x0, y0, p.x, p.y); if (this.later.length) { const now = this.later.filter((q) => q.at <= this.t); if (now.length) { this.later = this.later.filter((q) => q.at > this.t); for (const q of now) q.run(); } } if (this.landed) { this.landed = false; this.landGirl(); } this.stepWeapons(dt); this.stepHands(); this.stepSpells(dt); this.stepPet(dt); this.stepChests(dt); this.stepGems(dt); if (this.whirl && (this.whirl.t += dt) >= D.VORTEX.time) { const w = this.whirl; this.whirl = null; this.endWhirl(w); } this.stepFoes(dt); this.stepHazards(dt);
       for (const b of this.bags) { b.t += dt; if (b.t > D.BAG.life || (b.t > 0.35 && Math.hypot(b.x - p.x, b.y - p.y) < this.reach)) { b.out = true; this.coins += b.n; this.ev('coin', { x: b.x, y: b.y, n: Math.round(b.n) }); } } this.bags = this.bags.filter((b) => !b.out);
       // Losing comes before winning, and both before a level
       if (p.hp <= 0) this.end('lost'); else if (!this.free && this.kingDown && this.mode !== 'endless') this.end('won'); else if (!this.calm && this.t >= this.restUntil && this.waiting) this.advance();

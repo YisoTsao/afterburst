@@ -20,7 +20,7 @@
       else{w.evolved=true;this.ev('helper',{id:w.id});}
     },
     fusedHit(s,e){
-      if(s.kind==='bee' && this.has('bee')?.evolved){
+      if(s.kind==='bee' && s.by==='bee' && this.has('bee')?.evolved){
         for(const delta of [-0.45,0.45]){
           const star=this.shoot('frag',s.x,s.y,s.a+delta,T.speed,0.36,T.star*this.power(this.has('bee')),0,4,'bee');
           star.seen.push(e.id);

@@ -53,7 +53,7 @@
     knows(T) { return this.level >= T.lv; },
     get ultStage() { return this.main.awake ? 3 : D.SPELL.stages.filter((l) => this.level >= l).length; },
     spellWait(T) { return T.cd * this.wait; },
-    might(T) { return Math.min(D.SPELL.most, 1 + D.SPELL.grow * Math.max(0, this.level - T.lv)) * (this.luck.table ? 1 + D.LUCK.table * this.weapons.length : 1); },
+    might(T) { return Math.min(D.SPELL.most, 1 + D.SPELL.grow * Math.max(0, this.level - T.lv)) * (this.luck.table ? 1 + D.LUCK.table * this.weapons.length : 1) * (1 + this.gift('powder')); },
 
     stepSpells(dt) {
       if (this.strikes.length) this.stepStrikes(); if (this.spouts.length) this.stepSpouts(dt); if (this.bagua) this.stepBagua(dt); if (this.noSpells) return;
@@ -61,9 +61,9 @@
       for (let i = 0; i < this.learned; i++) { const T = B[i]; if ((this.spellCd[T.id] -= dt) > 0) continue; this.spellCd[T.id] = this.castSpell(T.id) ? this.spellWait(T) : 0; }
     },
     /* Goes off if there is anybody to hit; says whether it did */
-    castSpell(id) {
-      const T = this.spellbook.find((q) => q.id === id), p = this.p; if (!T || !this.nearest(T.range || T.r || 340)) return false; const k = this.might(T), W = this.wide; this.casts[id] = (this.casts[id] || 0) + 1;
-      const e = { id, x: p.x, y: p.y }; if (!this[id](T, k, W, e)) return false; this.ev('spell', e); return true;
+    castSpell(id, weak) {
+      const T = this.spellbook.find((q) => q.id === id), p = this.p; if (!T || !this.nearest(T.range || T.r || 340)) return false; const k = this.might(T) * (weak || 1), W = this.wide * (1 + this.gift('sleeve')); this.casts[id] = (this.casts[id] || 0) + 1;
+      const e = { id, x: p.x, y: p.y }; if (!this[id](T, k, W, e)) return false; this.ev('spell', e); if (!weak && this.perk('double')) this.after(D.PERK.double.wait, () => this.castSpell(id, D.PERK.double.k)); return true;
     },
     /* One blow to come: at seconds from now. lead: it is announced so long before, for something falling to be seen. pick: where it lands is chosen only when it does. */
     comes(at, o) { o.at = this.t + at + (o.lead || 0); this.strikes.push(o); },
@@ -89,7 +89,7 @@
 
     /* ---- 雷符 ---- */
     s_five(T, k, W) { const took = []; for (let i = 0; i < T.n; i++) this.comes(i * T.gap, { k: 'bolt', pick: T.range, took, r: T.r * W, dmg: T.dmg * k, by: T.id, stun: T.stun, i }); return true; },
-    s_bagua(T, k, W, e) { this.bagua = { t: 0, tk: 0, r: T.r * W, dmg: T.dmg * k, life: T.life, tick: T.tick, slow: T.slow }; e.r = this.bagua.r; return true; },
+    s_bagua(T, k, W, e) { if (this.bagua && this.bagua.dmg > T.dmg * k) { this.bagua.life += T.life * D.PERK.double.k; e.r = this.bagua.r; return true; } this.bagua = { t: 0, tk: 0, r: T.r * W, dmg: T.dmg * k, life: T.life, tick: T.tick, slow: T.slow }; e.r = this.bagua.r; return true; },
     stepBagua(dt) { const q = this.bagua, p = this.p; q.t += dt; if (q.t >= q.life) { this.bagua = null; return; } if ((q.tk -= dt) > 0) return; q.tk += q.tick; for (const e of this.around(p.x, p.y, q.r).slice()) { this.slow(e, q.slow, q.tick + 0.1); this.hurtFoe(e, q.dmg, false, 's_bagua'); } },
     s_scroll(T, k, W) { const z = this.rngSpell() * TAU; for (let i = 0; i < T.n; i++) this.after(i * T.gap, () => this.shoot('charm', this.p.x, this.p.y, z + i / T.n * TAU * 2, T.speed, T.life, T.dmg * k, T.pierce, T.r * W, 's_scroll')); return true; },
 

@@ -105,18 +105,18 @@
     /* What walks along tonight, as the rules want it */
     get petNow() { const k = this.data.pet; return k && this.petLv(k) ? { id: k, lv: this.petLv(k) } : null; },
 
-    /* ---- the boy's limb ---- the rules are PN.tree3's; here they meet the purse */
+    /* ---- the heroes' limbs ---- the rules are PN.tree3's; here they meet the purse */
     level(id) { return this.data.talents[id] || 0; },
     barred(id) { return PN.tree3.barred(this.data.talents, id, this.data.coins); },
     /* Which shelves of the practice hall hold something she can pay for now */
-    ripeTabs(who) { const c = this.data.coins, out = [], L = PN.tree3.limbs(who); if (this.has('drill') && this.drillCost && this.drillCost <= c) out.push('drill'); if (this.has('stars') && D.STARRED.some((k) => this.open(k) && this.starCost(k) && this.starCost(k) <= c)) out.push('stars'); if (Object.keys(D.PETS).some((k) => this.petOpen(k) && this.petCost(k) && this.petCost(k) <= c)) out.push('pets'); if (Object.keys(D.TALENTS).some((k) => L.includes(D.TALENTS[k].limb) && !this.barred(k))) out.push('forms'); return out; },
+    ripeTabs(who) { const c = this.data.coins, out = [], L = who ? PN.tree3.limbs(who) : Object.keys(D.LIMBS); if (this.has('drill') && this.drillCost && this.drillCost <= c) out.push('drill'); if (this.has('stars') && D.STARRED.some((k) => this.open(k) && this.starCost(k) && this.starCost(k) <= c)) out.push('stars'); if (Object.keys(D.PETS).some((k) => this.petOpen(k) && this.petCost(k) && this.petCost(k) <= c)) out.push('pets'); if (this.has('forms') && Object.keys(D.TALENTS).some((k) => L.includes(D.TALENTS[k].limb) && !this.barred(k))) out.push('forms'); return out; },
     ripe(who) { return this.ripeTabs(who).length; },
     /* Every tap is checked on its own, so a burst of taps can never spend what is not there */
     buy(id) { if (!D.TALENTS[id] || this.barred(id)) return false; this.data.coins -= D.TALENTS[id].cost[this.level(id)]; this.data.talents[id] = this.level(id) + 1; this.write(); return true; },
     /* The two big ones of a limb cost the same: changing one for the other is free */
     trade(id) { const T = D.TALENTS[id]; if (!T || this.barred(id) !== 'other') return false; delete this.data.talents[T.not]; this.data.talents[id] = 1; this.write(); return true; },
-    /* Everything taken down, every coin back */
-    regrow() { const n = PN.tree3.spent(this.data.talents); if (!n) return 0; this.data.coins += n; this.data.talents = {}; this.write(); return n; },
+    /* Everything taken down, or all of one limb, and every coin back */
+    regrow(limb) { const d = this.data, off = limb ? PN.tree3.only(d.talents, limb) : d.talents, n = PN.tree3.spent(off); if (!n) return 0; d.coins += n; d.talents = Object.fromEntries(Object.entries(d.talents).filter(([k]) => !(k in off))); this.write(); return n; },
 
     /* ---- days ---- only ever counted up. Being away costs nothing, and nothing is ever taken back. */
     visit(date) {
