@@ -19,7 +19,7 @@
     },
     stepHazards(dt) {
       if (!this.hazards.length) return; const p = this.p;
-      for (const h of this.hazards) { h.t += dt; if (h.t < h.wait) continue; h.out = true; this.ev('strike', { h }); if (this.inMark(h, p.x, p.y) && !(h.one && h.one.hit)) { this.hurt(h.dmg, h.by, h.own ? 'own' : h.claw ? 'claws' : h.slam ? 'slam' : h.charge ? 'charge' : 'mark'); if (h.one) h.one.hit = true; } if (h.then) h.then(); }
+      for (const h of this.hazards) { h.t += dt; if (h.t < h.wait) continue; h.out = true; this.ev('strike', { h }); if (h.dmg && this.inMark(h, p.x, p.y) && !(h.one && h.one.hit)) { this.hurt(h.dmg, h.by, h.own ? 'own' : h.claw ? 'claws' : h.slam ? 'slam' : h.charge ? 'charge' : 'mark'); if (h.one) h.one.hit = true; } if (h.then) h.then(); }
       this.hazards = this.hazards.filter((h) => !h.out);
     },
     /* Slides a big one along the road it has just struck */
@@ -60,16 +60,18 @@
       } else if (k.beat === 1) { k.wait = T.claws.rest; k.beat = 2; mood('walk'); } else if (k.beat === 2) {
         if (!on) { k.wait = 0.15; return; } const B = T.slam, q = Math.min(1, B.far / d); this.warn(Object.assign({}, base, { kind: 'circle', x: k.x + dx * q, y: k.y + dy * q, r: B.r, wait: B.wait, dmg: B.dmg + up, slam: true })); k.wait = B.wait; k.beat = 3; mood('slam');
       } else if (k.beat === 3) { k.wait = T.slam.rest; k.beat = this.novice ? (k.hp * 2 <= k.max ? 4 : 0) : 6; mood('walk'); } else if (k.beat === 6) {
-        if (!on) { k.wait = 0.15; return; } const O = T.own[this.map]; this.ownMove(k, O, a, base, up); k.wait = O.wait + (O.beat || 0) * (O.n || 0); k.beat = 7; mood('slam');
-      } else if (k.beat === 7) { k.wait = T.own[this.map].rest; k.beat = k.hp * 2 <= k.max ? 4 : 0; mood('walk'); } else if (k.beat === 4) {
+        if (!on) { k.wait = 0.15; return; } const O = T.own[this.kingOwn]; this.ownMove(k, O, a, base, up); k.wait = O.wait + (O.beat || 0) * (O.n || 0); k.beat = 7; mood('slam');
+      } else if (k.beat === 7) { k.wait = T.own[this.kingOwn].rest; k.beat = k.hp * 2 <= k.max ? 4 : 0; mood('walk'); } else if (k.beat === 4) {
         if (!on) { k.wait = 0.15; return; } const C = T.charge; this.warn(Object.assign({}, base, { kind: 'lane', x: k.x, y: k.y, a, len: C.len, w: C.w, wait: C.wait, dmg: C.dmg + up, charge: true, then: () => { if (k.dead) return; this.slide(k, a, C.len, C.run); } })); k.wait = C.wait; k.beat = 5; mood('charge');
       } else { k.wait = T.charge.rest; k.beat = 0; mood('walk'); }
     },
+    /* Which of the three moves of his own he has here */
+    get kingOwn() { return this.scene.own || this.map; },
     /* What he only does on this street */
     ownMove(k, O, a, base, up) {
-      const p = this.p, more = (o) => this.warn(Object.assign({}, base, { own: this.map, wait: O.wait, dmg: O.dmg + up }, o));
-      if (this.map === 'temple') more({ kind: 'ring', x: k.x, y: k.y, r0: O.r0, r: O.r, gap: O.gap, a: this.rng() * TAU });                       // the yard jumps: in through the gap, or stay away
-      else if (this.map === 'river') for (let i = 0; i < O.n; i++) more({ kind: 'lane', x: k.x, y: k.y, a: a + (i - (O.n - 1) / 2) * O.fan, len: O.len, w: O.w });   // three roads of water, dry between them
+      const p = this.p, more = (o) => this.warn(Object.assign({}, base, { own: this.kingOwn, wait: O.wait, dmg: O.dmg + up }, o));
+      if (this.kingOwn === 'temple') more({ kind: 'ring', x: k.x, y: k.y, r0: O.r0, r: O.r, gap: O.gap, a: this.rng() * TAU });                       // the yard jumps: in through the gap, or stay away
+      else if (this.kingOwn === 'river') for (let i = 0; i < O.n; i++) more({ kind: 'lane', x: k.x, y: k.y, a: a + (i - (O.n - 1) / 2) * O.fan, len: O.len, w: O.w });   // three roads of water, dry between them
       else for (let i = 0; i < O.n; i++) { const b = this.rng() * TAU, d = i ? 30 + this.rng() * (O.far - 30) : 0; this.later.push({ at: this.t + i * O.beat, run: () => { if (!k.dead) more({ kind: 'circle', x: p.x + Math.cos(b) * d, y: p.y + Math.sin(b) * d, r: O.r, falls: true }); } }); }   // stalls out of the air
     },
     fellKing(k) { this.king = null; this.kingDown = true; this.hazards = this.hazards.filter((h) => !h.king); this.ev('kingdown', { x: k.x, y: k.y }); }

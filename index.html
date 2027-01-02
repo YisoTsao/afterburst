@@ -3,13 +3,15 @@
 <head>
   <meta charset="utf-8">
   <title>劈哩啪年</title>
-  <meta name="claude:search" content="Pili Pa Nian (劈哩啪年) is a browser survivors-style action game set at Lunar New Year. Weapons fire by themselves while hundreds of Nian beasts pour in; you steer, dash and call the ultimate, open chests, evolve up to five weapons and raise a mythical beast that fights beside you. Play as a little girl with firework weapons, or as Ah Tie (阿鐵), a blacksmith who fights up close with a hammer and bursts molten iron into flowers of sparks. Seven waves, three giants, then the Nian King, in about five minutes a night, over three streets and fifteen levels. Keyboard, mouse or touch. Painted paper look, in Traditional Chinese and English.">
+  <meta name="claude:search" content="Pili Pa Nian (劈哩啪年) is a browser survivors-style action game set at Lunar New Year. Weapons fire by themselves while hundreds of Nian beasts pour in; you steer, dash and call the ultimate, open chests, evolve up to five weapons and raise a mythical beast that fights beside you. Play as a little girl with firework weapons, or as Xiao Long (小龍), a dragon-dance boy who fights up close with a long spear and bursts dragon seals. Seven waves, three giants, then the Nian King, in about five minutes a night, over three streets and fifteen levels. Keyboard, mouse or touch. Painted paper look, in Traditional Chinese and English.">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#10313b">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/v3.css">
+  <link rel="stylesheet" href="css/choose.css">
+  <link rel="stylesheet" href="css/phone.css">
   <!-- Shown from the first byte until the first picture is up (see src/v3/app.js, ready3), and the place where a failed start says so.
        In here and not in a file of its own, so that it is there even when nothing else has come. -->
   <style>
@@ -58,6 +60,7 @@
   <script src="src/render/boss.js"></script>
   <script src="src/v3/data.js"></script>
   <script src="src/v3/keep.js"></script>
+  <script src="src/v3/scenes.js"></script>
   <script src="src/v3/street.js"></script>
   <script src="src/v3/sim.js"></script>
   <script src="src/v3/arms.js"></script>
@@ -69,10 +72,11 @@
   <script src="src/v3/chests.js"></script>
   <script src="src/v3/toys.js"></script>
   <script src="src/v3/gems.js"></script>
+  <script src="src/v3/places.js"></script>
   <script src="src/v3/kin.js"></script>
   <script src="src/v3/pets.js"></script>
   <script src="src/v3/talents.js"></script>
-  <script src="src/v3/smith.js"></script>
+  <script src="src/v3/boy.js"></script>
   <script src="src/v3/strings.js"></script>
   <script src="src/v3/bot.js"></script>
   <script src="src/v3/profile.js"></script>
@@ -81,10 +85,13 @@
   <script src="src/v3/fx.js"></script>
   <script src="src/v3/view.js"></script>
   <script src="src/v3/forge.js"></script>
-  <script src="src/v3/smithart.js"></script>
-  <script src="src/v3/smithfx.js"></script>
+  <script src="src/v3/boyfig.js"></script>
+  <script src="src/v3/boyart.js"></script>
+  <script src="src/v3/boyfx.js"></script>
   <script src="src/v3/grand.js"></script>
   <script src="src/v3/petfx.js"></script>
+  <script src="src/v3/sceneprops.js"></script>
+  <script src="src/v3/sceneart.js"></script>
   <script src="src/v3/ui.js"></script>
   <script src="src/v3/hall.js"></script>
   <script src="src/v3/more.js"></script>

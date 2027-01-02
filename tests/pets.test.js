@@ -32,7 +32,7 @@ test('qilin: what it has marked is hurt more by everything, and the king comes f
   const Q = night('qilin', 1); far(Q, 'elite', Q.p.x + 30, Q.p.y); const g = far(Q, 'giant', Q.p.x + 120, Q.p.y, { kind: 'lion', wait: 99, age: 0 }); assert.equal(Q.prey(400)[0], g); Q.omens.set(g.id, Q.t - 1); assert.equal(Q.omened(g), 1, 'a mark runs out');
 });
 test('each does its part in the ultimate of either hero', () => {
-  for (const who of ['girl', 'smith']) for (const id of IDS) { const S = night(id, 5, { who, main: who === 'smith' ? 'hammer' : 'fire' }); for (let i = 0; i < 12; i++) far(S, 'nian', S.p.x + 60 + i * 2, S.p.y + i); S.energy = 200; assert.ok(S.ult(), who + id); go(S, 0.7); assert.equal(seen(S, 'petjoin'), 1); assert.ok(seen(S, { lion: 'petland', phoenix: 'petash', tortoise: 'petdome', qilin: 'petsky' }[id]) > 0, who + id); }
+  for (const who of ['girl', 'boy']) for (const id of IDS) { const S = night(id, 5, { who, main: who === 'boy' ? 'spear' : 'fire' }); for (let i = 0; i < 12; i++) far(S, 'nian', S.p.x + 60 + i * 2, S.p.y + i); S.energy = 200; assert.ok(S.ult(), who + id); go(S, 0.7); assert.equal(seen(S, 'petjoin'), 1); assert.ok(seen(S, { lion: 'petland', phoenix: 'petash', tortoise: 'petdome', qilin: 'petsky' }[id]) > 0, who + id); }
   const S = night('tortoise', 1); far(S, 'nian', S.p.x + 60, S.p.y); S.energy = 200; S.ult(); const hp = S.p.hp; for (let i = 0; i < 20; i++) { S.p.inv = 0; S.hurt(20, 'nian'); } assert.equal(S.p.hp, hp); assert.equal(S.shell, 1, 'nothing breaks under the dome');
 });
 test('the same seed gives the same night with each of them', () => {

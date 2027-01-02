@@ -61,7 +61,7 @@
     why(S) {
       const f = S.fall, his = (D.HEROES[S.who].lesson || {}); if (!f) return ['', tx('wave_' + Math.min(7, Math.max(1, S.wave)))]; const small = f.by === 'nian' || f.by === 'quick' || f.by === 'elite', name = D.NAMES[f.by] || tx('someBeast');
       if (small && f.still) return [tx('fellTo', { n: name }), tx('lesson_still')]; if (small && f.crowd >= 6) return [tx('fellCrowd'), his.nian || tx('lesson_crowd')];
-      if (f.by === 'king') return [tx('fellHow', { n: name, m: tx('how_' + f.how) }), his['king_' + f.how] || tx(f.how === 'charge' || f.how === 'mark' ? 'lesson_king' : f.how === 'own' ? 'lesson_king_own' : 'lesson_king_' + f.how)]; if (!D.NAMES[f.by]) return ['', tx('wave_' + Math.min(7, Math.max(1, S.wave)))];
+      if (f.by === 'king') return [tx('fellHow', { n: name, m: tx('how_' + f.how) }), his['king_' + f.how] || tx(f.how === 'charge' || f.how === 'mark' ? 'lesson_king' : f.how === 'own' ? 'lesson_king_own' : 'lesson_king_' + f.how)]; if (f.by === 'place') return [tx('killedByPlace'), PN.w3('scenes')[S.scene.id].text]; if (!D.NAMES[f.by]) return ['', tx('wave_' + Math.min(7, Math.max(1, S.wave)))];
       return [small ? tx('fellTo', { n: name }) : tx('fellHow', { n: name, m: tx('how_' + f.how) }), his[f.by] || tx('lesson_' + f.by)];
     },
     /* How this night was different */

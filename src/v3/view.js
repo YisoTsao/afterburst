@@ -16,14 +16,12 @@
     }
     /* Without the painted sheets everything is drawn by code, and that no longer fits a sheet 2048 wide: the game used to stop on a dark screen when they came late */
     rebuild() { this.who = this.who || { outfit: 'mask_red', pet: 'lion', form: 3, extra: PN.extra3, tall: 3584, wide: this.gl.g.getParameter(this.gl.g.MAX_TEXTURE_SIZE) >= 4096 ? 4096 : 2048 }; super.rebuild(); }
-    wear(mask, who, pet) { const o = (who === 'smith' ? 'smith_' : 'mask_') + mask, M = PN.mate3, form = pet ? (pet.lv >= 5 ? 2 : pet.lv >= 3 ? 1 : 0) : 0, same = !pet || (M && M.id === pet.id && M.form === form); if (!same) PN.mate3 = { id: pet.id, form }; if (same && this.who.outfit === o) return; this.who = Object.assign({}, this.who, { outfit: o }); this.rebuild(); }
+    wear(mask, who, pet) { const o = (who === 'boy' ? 'boy_' : 'mask_') + mask, M = PN.mate3, form = pet ? (pet.lv >= 5 ? 2 : pet.lv >= 3 ? 1 : 0) : 0, same = !pet || (M && M.id === pet.id && M.form === form); if (!same) PN.mate3 = { id: pet.id, form }; if (same && this.who.outfit === o && !this.stale) return; this.stale = false; PN.wornBoy = who === 'boy' ? o : ''; this.who = Object.assign({}, this.who, { outfit: o }); this.rebuild(); }
     /* The short side always shows the same stretch of street */
     scale(W, H) { return Math.max(0.2, Math.min(W, H) / (D.SHORT * K)); }
-    paint(i, res) { return PN.ground3(this.map, res); }
-    street(map) { if (this.map !== map) { this.map = map; this.look = -1; this.scenery = PN.scenery3(map); this.lamps = PN.lamps3(map); } this.setLook(D.MAPS[map].look); }
     /* Half of what the screen shows, in units of the rules */
     half() { const v = this.view(); return { w: v.w / K, h: v.h / K }; }
-    start(S) { this.night = this.fresh(); this.ids++; this.street(S.map); this.wear(S.mask, S.who, S.pet); this.fx.clear(); const v = this.view(); [this.cam.x, this.cam.y] = PN.camera3(S.p.x, S.p.y, { w: v.w / K, h: v.h / K }).map((q) => q * K); this.cam.y += 14; }
+    start(S) { this.night = this.fresh(); this.ids++; this.street(S.map, S.scene); this.wear(S.mask, S.who, S.pet); this.fx.clear(); const v = this.view(); [this.cam.x, this.cam.y] = PN.camera3(S.p.x, S.p.y, { w: v.w / K, h: v.h / K }).map((q) => q * K); this.cam.y += 14; }
     grade3(grade, spare) { this.pick = [grade, spare]; this.level(grade, spare * this.crowd); this.fx.nums.max = this.W < 700 || navigator.maxTouchPoints > 0 ? D.READ.mobile : D.READ.desktop; }
 
     fresh() {
@@ -120,7 +118,6 @@
           this.box(h.x*K+Math.cos(a)*r,h.y*K+Math.sin(a)*r,12,5,a+1,rgba(.92,.59,.11,.86));
         }
       }
-      for(const f of S.fields) G.quad(this.S.dash,f.x*K,f.y*K,f.r*K*2,f.r*K*2,t,rgba(1,0.36,0.04,0.86),0);
       for (const q of S.trails) this.seg(q.x*K,q.y*K,q.b.x*K,q.b.y*K,D.LINK.halfTrail*(S.luck.dragon?3:2)*K,rgba(1,0.28,0.04,0.36*(q.end-S.tick)/D.LINK.trailTicks));
       for (const q of S.linkRays) if (!q.cold) this.seg(q.x*K,q.y*K,q.tx*K,q.ty*K,4,EDGE);
       for (const ring of S.embers) {

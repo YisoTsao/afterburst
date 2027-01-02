@@ -1,0 +1,48 @@
+/* Every other page on a phone. Loaded last, so that what stands here is what a phone shows.
+   The rule throughout: what has to be pressed is always on the screen, and what is long scrolls behind it. */
+#v3.tall .scr { padding-top: calc(var(--st) + 10px); padding-bottom: calc(var(--sb) + 10px); } #v3.low .scr { padding-top: calc(var(--st) + 8px); padding-bottom: calc(var(--sb) + 8px); }
+#v3 .court .share { justify-self: end; text-align: right; }
+
+/* ---- the cards of a new level: three, what each is, and its seal inside its own corner ---- */
+#v3.tall .ban, #v3.low .ban { position: absolute; margin: 0; width: auto; min-width: 62px; height: 40px; padding: 0 10px; font-size: 13px; color: #6d4a34; z-index: 2; } #v3.tall .ban { inset: auto 6px 4px auto; } #v3.low .ban { inset: 3px auto auto 5px; } #v3.tall .ban::before, #v3.low .ban::before { content: ""; position: absolute; inset: 7px 2px; border-radius: 9px; box-shadow: inset 0 0 0 1.5px #b98f5a; background: #fff3; }
+#v3.tall .up .cards { gap: 13px; margin-bottom: 4px; grid-auto-rows: auto; } #v3.tall .up .col { gap: 11px; } #v3.tall .up .take { min-height: 104px; } #v3.tall .up .take .pairs { padding-right: 62px; } #v3 .pairs { white-space: nowrap; } #v3.tall .up .card:has(.ban):not(:has(.pairs)) .take > span:last-child { padding-right: 62px; }
+#v3.low .up { padding-top: calc(var(--st) + 8px); } #v3.low .up .cards { margin-bottom: 2px; gap: 14px; } #v3.low .up .col { gap: 8px; } #v3.low .up .take { padding: 6px 10px 8px; } #v3.low .up .take .medal { margin-top: -18px; }
+#v3.low .up h2 { font-size: 19px; } #v3.low .up h2 span { padding-block: 3px; } #v3.low .up .lead { font-size: 13px; line-height: 1.2; }
+@media (max-height: 640px) and (orientation: portrait) { #v3.tall .up .take { min-height: 86px; } #v3.tall .up .cards { gap: 11px; } #v3.tall .up .take .medal { width: 50px; height: 50px; } }
+
+/* ---- a blessing ---- */
+#v3.tall .boon .cards { gap: 14px; } #v3.tall .boon .take { padding: 11px 18px; row-gap: 5px; } #v3.tall .boon .take strong, #v3.tall .boon .take .give2 { grid-column: 1; } #v3 .boon .take .give2 { display: flex; align-items: center; gap: 8px; line-height: 1.2; } #v3 .boon .take .give2 em { display: grid; flex: none; margin: 0; height: 24px; min-width: 24px; } #v3.low .boon .take { gap: 8px; min-height: 138px; } #v3.low .boon .col { gap: 10px; } #v3.low .boon .cards { gap: 14px; }
+
+/* ---- the practice room ---- */
+#v3.low .talents .sheet { grid-template: auto auto minmax(0, 1fr) / auto minmax(0, 1fr) auto; gap: 7px 10px; padding: 9px 14px; } #v3.low .talents .court { display: contents; } #v3.low .talents .court h2 { display: none; } #v3.low .talents .court .flat { grid-area: 1 / 1; } #v3.low .talents .tabs { grid-area: 1 / 2; } #v3.low .talents .court .coins { grid-area: 1 / 3; align-self: center; font-size: 17px; } #v3.low .talents .court .coins img { height: 24px; } #v3.low .talents .repaid { grid-area: 2 / 1 / 3 / 4; } #v3.low .talents .hall { grid-area: 3 / 1 / 4 / 4; }
+#v3.low .hall { height: 100%; } #v3.low .hall .about.about { height: 100%; box-sizing: border-box; align-self: stretch; overflow-y: auto; touch-action: pan-y; display: flex; flex-flow: row wrap; align-content: flex-start; gap: 5px 8px; padding: 8px 11px; } #v3.low .hall .about > * { flex: 1 1 100%; } #v3.low .hall .about > .go, #v3.low .hall .about > .flat { flex: 1 1 40%; width: auto; min-width: 0; min-height: 44px; position: sticky; bottom: 0; margin-top: auto; order: 9; font-size: 16px; padding: 0 6px; } #v3.low .hall .about > .flat { font-size: 13px; line-height: 1.2; } #v3.low .hall .about .medal { width: 42px; height: 42px; } #v3.low .hall .about .medal img { width: 32px; height: auto; } #v3.low .hall .about p { min-height: 0; font-size: 14px; } #v3.low .hall .about .bar2:empty, #v3.low .hall .about .lead2 { display: none; } #v3.low .hall .five { font-size: 13px; line-height: 1.25; gap: 1px; }
+#v3.low .hall[data-shelf=pets] { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); } #v3.low .hall[data-shelf=pets] .about > .five { display: grid; grid-template-columns: 1fr; } #v3.low .pets4 .tile { min-height: 82px; gap: 0; padding: 4px 4px 6px; } #v3.low .pets4 .tile img { height: 40px; } #v3.low .hall .tiles { padding: 4px; }
+#v3.tall .tiles.pets4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 4px; } #v3.tall .pets4 .tile { min-height: 92px; padding: 6px 2px; } #v3.tall .pets4 .tile img { height: 46px; } #v3.tall .pets4 .tile b { font-size: 14px; } #v3.tall .pets4 .tile small { font-size: 11px; line-height: 1.15; text-align: center; }
+#v3.tall .hall[data-shelf=pets] > :first-child { flex: none; } #v3.tall .hall[data-shelf=pets] .about { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; align-content: start; grid-auto-rows: max-content; } #v3.tall .hall[data-shelf=pets] .about > .go, #v3.tall .hall[data-shelf=pets] .about > .flat { position: sticky; bottom: 0; min-height: 48px; } #v3.tall .hall .five { grid-template-columns: 1fr; line-height: 1.3; }
+#v3.tall .hall[data-shelf=stars] .five { grid-template-columns: 1fr 1fr; }
+#v3.tall .tile b { text-align: center; line-height: 1.15; }
+
+/* ---- pause, the result, the settings: the lists scroll, the buttons do not ---- */
+#v3.tall .pause .sheet, #v3.tall .end .sheet, #v3.tall .options .sheet { max-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 9px; padding: 12px; } #v3.tall .pause .sheet > *, #v3.tall .end .sheet > *, #v3.tall .options .sheet > * { flex: none; } #v3.tall .pause .sheet .body, #v3.tall .end .sheet .body, #v3.tall .options .sheet .body { flex: 0 1 auto; min-height: 60px; }
+#v3.tall .pause .foot, #v3.tall .end .foot { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; gap: 7px; } #v3.tall .pause .foot .flat, #v3.tall .end .foot .flat { padding: 0 4px; font-size: 14px; line-height: 1.15; } #v3.tall .pause .go, #v3.tall .end .go, #v3.tall .options .go { min-height: 50px; } #v3.tall .end .news { max-height: 30%; overflow-y: auto; touch-action: pan-y; }
+#v3.low .pause .sheet, #v3.low .end .sheet, #v3.low .options .sheet { height: 100%; box-sizing: border-box; padding: 9px 14px; gap: 6px 10px; } #v3.low .pause h2, #v3.low .options h2, #v3.low .end h2 { font-size: 18px; } #v3.low .pause h2 span, #v3.low .options h2 span, #v3.low .end h2 span { padding-block: 3px; }
+#v3.low .options .sheet .body { grid-template-columns: minmax(150px, 210px) minmax(0, 1fr); align-items: start; } #v3.low .options .sets { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; } #v3.low .options .sets > strong { display: none; } #v3.low .options .keys { font-size: 13px; } #v3.low .options .keys div { grid-template-columns: 4em 1fr; } #v3.low .options .setopt { padding: 0 9px; font-size: 13px; line-height: 1.15; text-align: left; }
+#v3.low .end .news { max-height: 96px; overflow-y: auto; touch-action: pan-y; } #v3.low .pause .foot, #v3.low .end .foot { gap: 6px; flex-wrap: nowrap; } #v3.low .pause .foot .flat { padding: 0 12px; font-size: 14px; }
+@media (max-height: 640px) and (orientation: portrait) { #v3.tall .options .sets > strong { display: none; } #v3.tall .keys { font-size: 14px; gap: 1px; margin-bottom: 6px; } }
+
+/* ---- a friend's challenge ---- */
+#v3.low .code .sheet.sheet { align-items: center; gap: 9px; padding: 12px 20px; } #v3.low .code .paste-code { align-self: center; width: auto; } #v3.code .shows:empty { min-height: 0; }
+
+/* ---- the book ---- */
+#v3.low .book .sheet { padding: 9px 14px; gap: 7px; } #v3.low .book .tale { align-self: start; max-height: 100%; overflow-y: auto; touch-action: pan-y; } #v3.tall .leaves section > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); justify-items: center; } #v3.tall .leaf { width: 100%; max-width: 56px; }
+
+/* ---- a word of advice while playing: one thin line, clear of the thumbs and of the middle ---- */
+#v3.touch.tall .tip { bottom: calc(var(--sb) + 176px); padding: 5px 12px; font-size: 14.5px; line-height: 1.3; max-width: calc(100% - 24px); text-wrap: wrap; box-sizing: border-box; } #v3.touch.low .tip { font-size: 14px; padding: 5px 12px; max-width: min(50%, 420px); text-wrap: wrap; }
+
+/* ---- the top of a night on its side: the lamps and the wave must not stand on each other ---- */
+@media (max-width: 760px) { #v3.low .hud .wave { display: none; } #v3.low .lampset b { font-size: 12px; } }
+#v3.low .boxpop { top: calc(var(--st) + 128px); }
+#v3 .end .on3 { padding: 0 22px; line-height: 1.15; } #v3.tall .end .on3 { width: 100%; font-size: 20px; } #v3.low .end .on3 { font-size: 17px; }
+
+/* ---- a weapon ripens: both answers side by side on a phone on its side ---- */
+#v3.low .fuse .col { display: grid; grid-template-columns: auto auto; justify-content: center; justify-items: center; gap: 7px 12px; } #v3.low .fuse .col > h2, #v3.low .fuse .pairup, #v3.low .fuse .made { grid-column: 1 / -1; } #v3.low .fuse .flat { align-self: center; }

@@ -29,10 +29,10 @@
  }
  function ramp(node,v,t=.028){node.gain.setTargetAtTime(v,ctx.currentTime,t)}
  // Each voice shares the existing mixer, limiter, visibility and mute controls.
- const pitch={fire:784,charm:523,cracker:128,sword:1175,coin:1568,dragon:196,fan:392,lantern:659,hammer:98}
- const casts={singe:'fire',charm:'charm',toss:'cracker',slash:'sword',coins:'coin',dragon:'dragon',gust:'fan',lamp:'lantern',swing:'hammer'}
+ const pitch={fire:784,charm:523,cracker:128,sword:1175,coin:1568,dragon:196,fan:392,lantern:659,spear:294}
+ const casts={singe:'fire',charm:'charm',toss:'cracker',slash:'sword',coins:'coin',dragon:'dragon',gust:'fan',lamp:'lantern',thrust:'spear'}
  const cues={bees:880,chainrun:210,puff:312,pour:264,dash:430,cannon:103,vortex:233,ult:740,
-   anvil:82,bloom:494,tree:311,skid:145,link:587,lampclose:1047,helper:932,slam:73,king:65,kingdown:330,
+   pillar:262,bloom:494,fall:311,pearl:880,link:587,lampclose:1047,helper:932,clang:82,king:65,kingdown:330,
    evolve:988,awake:1319,fused:1109,picked:698,blowing:414,giant:123}
  function ping(key,hz,end,length,type='sine',volume=.095){
    if(!ctx||paused||A.muted||voices.size>=8||!hz)return
@@ -56,7 +56,7 @@
  function festival(e,id){
    const hit=e.t==='hit',weapon=hit?(Object.hasOwn(pitch,e.by)?e.by:id):casts[e.t]
    if(weapon){
-     const f=pitch[weapon],sharp=['sword','cracker','hammer'].includes(weapon)
+     const f=pitch[weapon],sharp=['sword','cracker','spear'].includes(weapon)
      ping((hit?'hit':'cast')+weapon,hit?f*.76:f,hit?f*.28:f*(sharp?.45:1.48),hit?.085:.19,sharp?'triangle':'sine',hit?.065:.12)
      return
    }

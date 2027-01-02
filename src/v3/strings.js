@@ -8,19 +8,16 @@
   const W = PN.STR3 = {
     zh: {
       weapons: {
-        fire: { name: '仙女棒', lines: ['二朵火靈繞身，碰到就燒', '多一朵火靈，傷害 13 → 20，圈子變大', '命中後灼燒二秒，每秒 5', '轉一圈 1.8 → 1.2 秒', '火圈每三秒向外擴張到 110'], branch: { A: ['焚天火輪', '火靈命中時把年獸推開'], B: ['地獄業火', '沿路留下火焰，持續燒二秒'] }, fuse: ['火焰龍捲', '火圈擴張時把圈外年獸拉近'], wake: ['朱雀橫掃', '大招：朱雀掃過前方一整條寬路'] },
+        fire: { name: '仙女棒', lines: ['三朵火靈繞身，碰到就燒', '傷害 16 → 24，圈子變大', '多一朵火靈，命中後再灼燒二秒', '轉一圈 1.8 → 1.2 秒', '火圈每三秒向外擴張到 110'], branch: { A: ['焚天火輪', '火靈命中時把年獸推開'], B: ['地獄業火', '沿路留下火焰，持續燒二秒'] }, fuse: ['火焰龍捲', '火圈擴張時把圈外年獸拉近'], wake: ['朱雀橫掃', '大招：朱雀掃過前方一整條寬路'] },
         charm: { name: '驅邪符', lines: ['朝最近的年獸射出一張符', '一次 1 → 3 張', '每張可再穿過二隻', '一次 3 → 5 張', '最後一擊再分成二張'], branch: { A: ['萬符歸宗', '所有符集中射向精英'], B: ['天女散花', '同時朝八個方向射出'] }, fuse: ['萬符穿心', '每穿過一隻，傷害增加 8%'], wake: ['天師敕令', '大招：巨符壓在最擠的地方'] },
         cracker: { name: '大龍炮', lines: ['丟向最擠的地方，炸開一片', '一次 1 → 2 串，分開落下', '每串再噴出四片碎片', '引爆 0.55 → 0.3 秒', '炸倒的年獸有 20% 機會再爆一次'], branch: { A: ['萬響齊鳴', '再爆一次的機會提高到 40%'], B: ['轟天雷', '二串合成一顆，範圍與傷害大增'] }, fuse: ['百連爆竹', '每輪再補三個小爆炸'], wake: ['年夜盛宴', '大招：連續轟炸五個地方'] },
-        coin: { name: '五帝錢', lines: ['銅錢命中後再彈跳二次', '彈跳 2 → 4 次', '一次 1 → 2 枚', '每次彈跳傷害增加 10%', '最後飛回來，沿路再打一次'], branch: { A: ['聚財', '優先追精英，每跳傷害更高'], B: ['散財', '每次多丟二枚'] }, fuse: ['金幣風暴', '飛回來的傷害加倍'], wake: ['八方來財', '大招：八枚巨錢射出再折返'] },
+        coin: { name: '五帝錢', lines: ['銅錢命中後再彈跳三次', '彈跳 3 → 5 次', '一次 1 → 2 枚', '每次彈跳傷害增加 10%', '最後飛回來，沿路再打一次'], branch: { A: ['聚財', '優先追精英，每跳傷害更高'], B: ['散財', '每次多丟二枚'] }, fuse: ['金幣風暴', '飛回來的傷害加倍'], wake: ['八方來財', '大招：八枚巨錢射出再折返'] },
         sword: { name: '桃木劍', lines: ['朝移動方向揮出大範圍斬擊', '斬擊距離 78 → 98', '身後追加一道反斬', '揮劍間隔 0.7 → 0.5 秒', '每三斬射出一道穿透劍氣'], branch: { A: ['破軍', '正面斬擊傷害增加 60%'], B: ['回雪', '反斬擴大到整個後方'] }, fuse: ['御劍術', '每第三斬改為六劍齊射'], wake: ['劍雨', '大招：八把劍落在精英身邊'] },
         lantern: { name: '鎮魂燈', lines: ['在腳下留燈，燈光內持續傷害', '燈光半徑 60 → 75', '燈光內年獸慢 20%', '燈留得更久，最多三盞', '相近的燈連成傷害線'], branch: { A: ['鎮守', '站在燈光裡，受傷減少 15%'], B: ['引魂', '燈會慢慢把年獸吸過去'] }, fuse: ['八卦燈陣', '燈與燈的連線傷害加倍'], wake: ['滿城燈火', '大招：打中所有年獸並讓牠們變慢'] },
-        dragon: { name: '小神龍', lines: ['神龍穿過最近的獸群', '神龍寬度 30 → 42', '飛回來時再打一次', '出擊間隔 1.5 → 1.1 秒', '第二條龍輪流出擊'], branch: { A: ['游龍', '穿行距離大幅增加'], B: ['護主', '第二條龍改為繞著你轉'] }, fuse: ['金龍降世', '龍擊後持續灼燒三秒'], wake: ['金龍穿場', '大招：金龍來回穿過全場'] },
+        dragon: { name: '小神龍', lines: ['神龍穿過最近的獸群', '神龍寬度 36 → 46', '飛回來時再打一次', '出擊間隔 1.25 → 0.95 秒', '第二條龍輪流出擊'], branch: { A: ['游龍', '穿行距離大幅增加'], B: ['護主', '第二條龍改為繞著你轉'] }, fuse: ['金龍降世', '龍擊後持續灼燒三秒'], wake: ['金龍穿場', '大招：金龍來回穿過全場'] },
         bee: { name: '蜂炮', lines: ['朝最擠的方向齊射三發', '一次 3 → 5 發', '每發傷害 10 → 14', '一次 5 → 7 發', '傷害 14 → 18，再穿過一隻'] },
         fan: { name: '芭蕉扇', lines: ['朝最擠的方向颳出強風', '扇形 90° → 120°', '風距 125 → 155', '追加一道風刃', '每三次颳出一個小旋風'], branch: { A: ['破陣', '擊退距離加倍'], B: ['逆風', '擊退改為聚攏'] }, fuse: ['無盡狂風', '小旋風停留更久'], wake: ['風神令', '大招：前方半圓全部吹飛'] },
-        hammer: { name: '鐵花錘', lines: ['左掃、右掃、第三錘砸地。砸到鐵水就炸開鐵花', '砸地範圍 58 → 74', '鐵花會引爆旁邊的鐵水，一路炸下去', '出錘間隔 0.72 → 0.54 秒', '砸地再震出一圈，把外圍年獸推開'], branch: { A: ['開山錘', '砸地範圍更大，傷害增加 60%'], B: ['流火錘', '左掃右掃也會甩出鐵水'] }, fuse: ['萬點金', '鐵花炸開後落下鐵雨，持續灼燒'], wake: ['火樹銀花', '大招：七棵鐵花樹圍著你升起，最後一起炸開'] },
-        chain: { name: '鐵鍊球', lines: ['拖著一顆鐵球，甩到誰就打誰', '鍊子 62 → 80', '鐵球變大一圈', '甩球間隔 1.8 → 1.2 秒', '鐵球燒紅，碰到鐵水就炸開鐵花'] },
-        bellows: { name: '大風箱', lines: ['每三秒鼓出熱風，把年獸推開', '熱風範圍 90 → 115', '熱風讓年獸灼燒二秒', '鼓風間隔 3 → 2.2 秒', '吹過的鐵水變大，也留得更久'] },
-        ladle: { name: '鐵水瓢', lines: ['朝最擠的地方潑一瓢，留下鐵水', '一次 1 → 2 瓢', '落地傷害 18 → 28', '間隔 2.4 → 1.8 秒', '鐵水的灼燒傷害加倍'] }
+        spear: { name: '游龍槍', lines: ['往前連刺兩下，刺中的蓋上龍印；第三下橫掃一圈，龍印全部炸開', '刺擊變長 112 → 128，橫掃範圍 76 → 94', '龍印炸開時，旁邊的年獸也會被蓋上龍印', '出槍間隔 0.6 → 0.45 秒', '橫掃時往前甩出一道龍捲浪'], branch: { A: ['破陣槍', '刺得更遠，刺擊傷害增加 50%'], B: ['纏龍槍', '刺一下就橫掃，龍印炸得更勤'] }, fuse: ['雙龍出海', '每次橫掃，前後各飛出一條金龍'], wake: ['九龍歸位', '大招：九條龍接連從天而降，所有龍印一起炸開'] }
       },
       passives: {
         wealth: { name: '財神祝福', text: '擊倒掉落的銅錢' },
@@ -125,9 +122,6 @@
         river: '燈會鎮年師'
       },
       book: {
-        chain: { say: '鐵球跟著阿鐵轉身，甩開追上來的年獸。', how: '用阿鐵拿到鐵鍊球。' },
-        bellows: { say: '每三秒吹出熱風，推開身邊的年獸。', how: '用阿鐵拿到大風箱。' },
-        ladle: { say: '往年獸最擠的地方潑鐵水，讓地面持續灼燒。', how: '用阿鐵拿到鐵水瓢。' },
         nian: { say: '平常怕紅也怕吵，成群結隊就忘了怕', how: '在任何一條街上遇到' },
         quick: { say: '綠毛的年獸趕著回家，誰擋路就撞誰', how: '第 3 波起出沒' },
         elite: { say: '吃過三年的年夜飯沒付錢，所以長得特別壯', how: '第 2 波起出沒' },
@@ -152,8 +146,8 @@
         fan: { say: '芭蕉葉做的，夏天搧涼，過年搧獸', how: '第 12 晚後開放' },
         f_fan: { say: '搧一下，風自己會轉彎回來', how: '讓芭蕉扇進化一次' },
         bee: { say: '鹽水來的朋友，站遠一點', how: '第 7 晚後開放' },
-        hammer: { say: '打了三十年鐵，過年還是閒不下來', how: '用阿鐵出門一次' },
-        f_hammer: { say: '一錘下去，滿天都是花', how: '讓鐵花錘進化一次' },
+        spear: { say: '舞龍隊最小的那個，偏要拿最長的那支', how: '用小龍出門一次' },
+        f_spear: { say: '他說龍是自己飛出來的，不是他甩的', how: '讓游龍槍進化一次' },
         red: { say: '最老的一頂，獅頭紅得最正', how: '出門一次' },
         blue: { say: '脾氣急，跑起來不等人', how: '通過廟埕' },
         gold: { say: '見過大場面，箱子一看就知道裝什麼', how: '通過老街夜市' },
@@ -177,7 +171,7 @@
         two: { name: '左右開弓', text: '帶兩件法寶開場' },
         ult2: { name: '連放兩次', text: '大招可以存兩次，連著放' }
       },
-      more: { fire: '多一朵火靈', charm: '多一張符', cracker: '多一串鞭炮', coin: '多一枚銅錢', sword: '每次揮劍多一把飛劍', lantern: '多留一盞燈', dragon: '多一條龍', bee: '多兩發火箭', fan: '多一道風刃' },
+      more: { fire: '多一朵火靈', charm: '多一張符', cracker: '多一串鞭炮', coin: '多一枚銅錢', sword: '每次揮劍多一把飛劍', lantern: '多留一盞燈', dragon: '多一條龍', bee: '多兩發火箭', fan: '多一道風刃', spear: '每次刺擊多一槍' },
       pets: {
         lion: { name: '舞獅', say: '幫你撿銅錢，吃飽了就吐出一個寶箱。看到背寶箱的年獸會跳過去踩', num: '每 {a} 袋銅錢吐一個寶箱', three: '連跳兩次', five: '連跳三次，吐的是大寶箱', ult: '大舞獅從天上踩下來，踩出銅錢', did: '{n}吐出 {c} 個寶箱' },
         phoenix: { name: '朱雀', say: '你倒下時，牠會讓你站起來。平常射火羽，落地留下一片火', num: '站起來時回復 {a}% 生命', three: '自己衝過獸群，沿路點火', five: '一晚能救你兩次', ult: '身邊燒起一圈火', did: '{n}讓你站起來 {c} 次' },
@@ -199,25 +193,25 @@
         fan: { text: '把年獸成片推開' },
         pet: { name: '神獸舞獅', text: '幫你撿銅錢，還會吐寶箱' },
         dragon: { text: '最華麗的一件' },
-        smith: { name: '阿鐵', text: '換一個人，重新玩一次' }
+        forms: { name: '小龍的槍譜', text: '小龍多了七項可以練' }
       },
-      limbs: { smith: { name: '打鐵' } },
+      limbs: { boy: { name: '槍譜' } },
       talents: {
-        coal: { name: '旺爐', text: '鐵水停留時間', unit: ' 秒' },
-        steel: { name: '百鍊鋼', text: '砸地範圍' },
-        spark: { name: '火候', text: '鐵花傷害' },
-        tempo: { name: '趁熱打鐵', text: '出招間隔' },
-        daze: { name: '千斤砧', text: '落鐵砧暈眩', unit: ' 秒' },
-        encore: { name: '回馬錘', say: '第三錘砸地後，同一塊地馬上再震一次，有 60% 傷害，剛留下的鐵水也會炸開' },
-        steps: { name: '步步生花', say: '走動時，腳下每 1.2 秒滴下一灘鐵水' }
+        coal: { name: '大印', text: '龍印炸開的範圍' },
+        steel: { name: '長桿', text: '橫掃範圍' },
+        spark: { name: '點睛', text: '龍印傷害' },
+        tempo: { name: '快手', text: '出招間隔' },
+        daze: { name: '定海', text: '盤龍柱暈眩', unit: ' 秒' },
+        encore: { name: '回馬槍', say: '橫掃之後，馬上反手再掃一圈，有 60% 傷害' },
+        steps: { name: '步步留印', say: '走動時，每 1.2 秒替身邊的年獸蓋上龍印' }
       },
       heroes: {
         girl: { name: '小女孩', tag: '煙火法寶，遠近皆宜' },
-        smith: { name: '阿鐵', tag: '鐵花師傅，近身重錘', moves: { cannon: { name: '潑鐵水', text: '潑鐵傷害' }, vortex: { name: '落鐵砧', text: '鐵砧範圍' }, dash: { name: '鐵肩撞', text: '衝撞距離' }, ult: { name: '大招', text: '大招所需能量' } }, by: { flower: '鐵花', pool: '鐵水', splash: '潑鐵水', anvil: '落鐵砧', charge: '鐵肩撞' }, lesson: { nian: '被一般年獸圍住時，先用鐵肩撞撞開一條路，再回頭一錘砸下去', quick: '綠色快獸跑得快，繞著圈走，讓牠們追成一團再砸', elite: '精英年獸血厚，把牠引到鐵水上再砸' }, show: { hammer: ['鐵花錘', '自動攻擊，三拍一輪：左掃、右掃、砸地。砸到鐵水就炸開鐵花'], splash: ['潑鐵水', '年獸靠近就自動潑出一片鐵水，留下六灘，等著被砸開'], anvil: ['落鐵砧', '年獸多了自動落下，鐵砧從天而降，砸暈年獸，也砸開底下的鐵水'], charge: ['鐵肩撞', '撞開擋路的年獸，沿路滴下鐵水'], iron: ['滿地開花', '大招：重錘震地，場上的鐵水全部炸成鐵花'] } }
+        boy: { name: '小龍', tag: '舞龍少年，近身長槍', moves: { cannon: { name: '吐珠', text: '龍珠傷害' }, vortex: { name: '盤龍柱', text: '龍柱範圍' }, dash: { name: '踏雲步', text: '衝刺距離' }, ult: { name: '大招', text: '大招所需能量' } }, by: { mark: '龍印', pearl: '吐珠', pillar: '盤龍柱', cloudstep: '踏雲步' }, lesson: { nian: '被圍住時先用踏雲步穿出去，穿過的都會蓋上龍印，回頭一掃就清光', quick: '綠色快獸跑得快，繞著圈走，讓牠們追成一排再刺', elite: '精英年獸血厚，讓牠身邊有小怪，龍印連著炸最痛' }, show: { spear: ['游龍槍', '自動攻擊，三拍一輪：刺、刺、橫掃一圈。刺中的蓋上龍印，一掃全部炸開'], pearl: ['吐珠', '年獸靠近就自動吐出龍珠，飛出去再飛回來，碰到的都蓋上龍印'], pillar: ['盤龍柱', '年獸多了自動落下，石柱從天而降，砸暈年獸，也引爆底下的龍印'], cloudstep: ['踏雲步', '踩著雲穿過獸群，撞到的全部蓋上龍印'], dragons: ['龍騰四海', '大招：金龍繞身一圈，場上所有龍印一起炸開'] } }
       },
       ui: {
         title: '劈哩啪年', brand: 'PILI PA NIAN', tagline: '滿街年獸，一路炸開', coins: '銅錢', talents: '練功', settings: '設定', heroes: '角色', streets: '街道', masks: '面具', go: '出發', langName: '中文', lang: '語言',
-        pickArm: '選第一件法寶', pickMove: '點招式看示範', afterMap: '通過{n}後開放', recipeIs: '{t}。進化配方：{n}', stillUsing: '現在帶的是{n}',
+        pickArm: '選一件出門，其他的升級時會出現', pickMove: '點招式看示範', afterMap: '通過{n}後開放', recipeIs: '{t}。進化配方：{n}', stillUsing: '現在帶的是{n}',
         endless: '無盡', endlessText: '沒有盡頭，隨時結算', endlessNeed: '通過任一條街後開放',
         space: '空白', pause: '暫停', lv: 'Lv {n}', wave: '第 {n} 波', waveOf: '第 {n}/7 波', sec: '{n} 秒', kingIn: '年獸王', lasted: '已撐過', comes: '{n}來了', aheadAt: '{n} {t}',
         by_cannon: '放炮', by_ult: '大招', by_lamp: '燈陣', by_again: '歲歲平安', someBeast: '年獸',
@@ -235,13 +229,13 @@
         score: '分數', mostRing: '加分關最多一次圈住', beasts: '{n} 隻', noRing: '還沒圈過', survived: '存活', including: '含{t}', clearPay: '過關 {n}', kingPay: '首勝年獸王 {n}', wallet: '錢包 {a} → {b}', shares: '傷害來源', nextTry: '下次試試', nextTryText: '{w}升滿、選好分支，再拿到{p}，就進化成「{f}」', opened: '新開放', o_maps: '街道「{t}」', o_masks: '面具「{t}」', playAgain: '再玩一次', 
         lesson_nian: '被圍住時先衝刺離開，再繞著圈走，讓法寶清出一條路', lesson_quick: '綠色快獸跑得快，往空的地方繞大圈，別直直跑', lesson_elite: '精英年獸血厚，邊退邊打，別讓牠貼身', lesson_lion: '石獅會沿紅色長條直衝，往旁邊走就能躲開', lesson_drum: '鼓獸的紅環有綠色缺口，從缺口走進中心最安全', lesson_wind: '風獸連丟三個紅圈，一直走不要停', 
         tipTwo: '再碰兩盞，圈住年獸', tipThird: '虛線內的年獸會被牽住，等圈內夠多再碰第三盞', caught: '圈住 {n} 隻', ringIn: '圈內 {n} 隻', againUp: '歲歲平安', tipLamps: '加分關：碰亮三盞燈，把年獸圈起來炸。圈到 {n} 隻就補血、送寶箱和一張加強卡，不理它也沒關係', tipRing: '三盞燈圈到 {n} 隻以上：補 {h} 血、一個寶箱、一張加強卡', felled: '打倒', streak: '連殺 {n}', tip_lion: '{n}會沿紅色長條直衝，往旁邊躲', tip_drum: '紅環有綠色缺口，從缺口走進去', tip_wind: '紅圈會連丟三次，一直走不要停', flee: '{n}要跑了', tipKing: '王的每一招都會先在地上畫紅色，離開紅色就安全', awake: '大招覺醒',
-        tipOutKeys: '被圍住就按空白鍵{n}脫身', tipOutTouch: '被圍住就按「{n}」脫身', waveNote: '第 {n} 波　{t}', tipMoveKeys: 'WASD 移動，或用滑鼠帶路；法寶會自己打', tipMoveTouch: '拖曳左邊移動，法寶會自己打', tipIron: '地上的鐵水別浪費：站近一點，第三錘砸下去就炸開', flowerRun: '連環鐵花 {n}',
+        tipOutKeys: '被圍住就按空白鍵{n}脫身', tipOutTouch: '被圍住就按「{n}」脫身', waveNote: '第 {n} 波　{t}', tipMoveKeys: 'WASD 移動，或用滑鼠帶路；法寶會自己打', tipMoveTouch: '拖曳左邊移動，法寶會自己打', tipSeal: '頭上有龍印的年獸，被橫掃一碰就炸開', sealRun: '龍印連爆 {n}',
         tipStill: '別站著不動！年獸越圍越兇，走開就沒事', novice: '新手保護：前 {n} 波傷害減半，通過廟埕後恢復',
-        goals: '再差一點', g_book: '年獸圖鑑', g_endless: '無盡模式撐到第 {n} 波', fellHow: '倒在{n}的{m}', fellCrowd: '被年獸團團圍住', how_claws: '雙爪', how_slam: '重踏', how_charge: '衝撞', how_touch: '近身碰撞', how_mark: '招式', lesson_crowd: '圍上來時先按衝刺脫身，大招留到最擠的時候放', lesson_still: '站著不動會讓年獸越來越兇。繞著圈走，法寶會自己打', lesson_king_claws: '兩道爪痕中間是安全的，站到正中間', lesson_king_slam: '紅圈出現就往外走，不要往牠身上靠', lesson_king_touch: '年獸王碰到就痛，和牠保持一個身位', wave_1: '第一波先學走位：繞著圈走，法寶會自己打', wave_2: '石獅直衝時往旁邊躲，打倒牠會掉大寶箱', wave_3: '法寶先升滿一件，再補別的', wave_4: '留著衝刺，專門用來穿出鼓獸的紅環', wave_5: '卡片上寫著進化配方，湊齊就進化', wave_6: '大招留到最擠的時候再放', wave_7: '看準地上的紅色，留著大招打王', otherArm: '換法寶再戰', otherHero: '換英雄再戰', fastest: '過關時間', bestIs: '最佳 {n}', toBest: '最佳 {n}，差 {d}', newBest: '新紀錄', streakBest: '最長連殺', killsN: '擊倒', fateToday: '今日一籤', fateGo: '應籤出發', fateDone: '已應驗', fatePay: '應驗送 {n} 銅錢', goalClear: '通過任一條街', goalWave: '撐到第 {n} 波', fateIs: '籤：{n}', boonIs: '祈福：{n}', fateCame: '今日一籤 {n}', days: '第 {n} 天回來過年', dayGift: '第 {n} 天：{t}', giftCoins: '{n} 銅錢', giftTitle: '稱號「{n}」', nextGift: '第 {n} 天送 {t}', boon: '祈福', boonLead: '選一個，這一局有得也有捨', boonSkip: '不求，直接開打', up: '得', down: '捨', book: '圖鑑', bookShare: '完成 {n}%', b_beasts: '年獸', b_arms: '法寶', b_fused: '進化', b_masks: '面具', b_maps: '街道', unknown: '還沒遇到', b_titles: '稱號', wear: '掛上稱號', code: '挑戰碼', codeCopy: '複製挑戰碼', codeCopied: '已複製', codeLead: '貼上朋友的挑戰碼，用一樣的街道、角色、法寶和年獸比分數。分數只寫在碼裡，沒有排行榜', codeGo: '接受挑戰', codeBad: '這組碼讀不出來，請確認有沒有少複製', codeShows: '{m}・{t}・{h}・{w}　要超過 {s} 分', codeIs: '挑戰目標 {n} 分', codeWon: '你贏了！對方 {a} 分，你 {b} 分', codeLost: '還差 {d} 分。對方 {a} 分，你 {b} 分', codePlace: '貼上挑戰碼', noSave: '瀏覽器不讓遊戲存檔，這次的進度關掉就會消失', saveAgain: '再試一次', saveOk: '存檔恢復正常', badSave: '舊存檔讀不出來，已另外保留，沒有刪除',
+        goals: '再差一點', g_book: '年獸圖鑑', g_endless: '無盡模式撐到第 {n} 波', fellHow: '倒在{n}的{m}', fellCrowd: '被年獸團團圍住', how_claws: '雙爪', how_slam: '重踏', how_charge: '衝撞', how_touch: '近身碰撞', how_mark: '招式', lesson_crowd: '圍上來時先按衝刺脫身，大招留到最擠的時候放', lesson_still: '站著不動會讓年獸越來越兇。繞著圈走，法寶會自己打', lesson_king_claws: '兩道爪痕中間是安全的，站到正中間', lesson_king_slam: '紅圈出現就往外走，不要往牠身上靠', lesson_king_touch: '年獸王碰到就痛，和牠保持一個身位', wave_1: '第一波先學走位：繞著圈走，法寶會自己打', wave_2: '石獅直衝時往旁邊躲，打倒牠會掉大寶箱', wave_3: '法寶先升滿一件，再補別的', wave_4: '留著衝刺，專門用來穿出鼓獸的紅環', wave_5: '卡片上寫著進化配方，湊齊就進化', wave_6: '大招留到最擠的時候再放', wave_7: '看準地上的紅色，留著大招打王', fastest: '過關時間', bestIs: '最佳 {n}', toBest: '最佳 {n}，差 {d}', newBest: '新紀錄', streakBest: '最長連殺', killsN: '擊倒', fateToday: '今日一籤', fateGo: '應籤出發', fateDone: '已應驗', fatePay: '應驗送 {n} 銅錢', goalClear: '通過任一條街', goalWave: '撐到第 {n} 波', fateIs: '籤：{n}', boonIs: '祈福：{n}', fateCame: '今日一籤 {n}', days: '第 {n} 天回來過年', dayGift: '第 {n} 天：{t}', giftCoins: '{n} 銅錢', giftTitle: '稱號「{n}」', nextGift: '第 {n} 天送 {t}', boon: '祈福', boonLead: '選一個，這一局有得也有捨', boonSkip: '不求，直接開打', up: '得', down: '捨', book: '圖鑑', bookShare: '完成 {n}%', b_beasts: '年獸', b_arms: '法寶', b_fused: '進化', b_masks: '面具', b_maps: '街道', unknown: '還沒遇到', b_titles: '稱號', wear: '掛上稱號', code: '挑戰碼', codeCopy: '複製挑戰碼', codeCopied: '已複製', codeLead: '貼上朋友的挑戰碼，用一樣的街道、角色、法寶和年獸比分數。分數只寫在碼裡，沒有排行榜', codeGo: '接受挑戰', codeBad: '這組碼讀不出來，請確認有沒有少複製', codeShows: '{m}・{t}・{h}・{w}　要超過 {s} 分', codeIs: '挑戰目標 {n} 分', codeWon: '你贏了！對方 {a} 分，你 {b} 分', codeLost: '還差 {d} 分。對方 {a} 分，你 {b} 分', codePlace: '貼上挑戰碼', noSave: '瀏覽器不讓遊戲存檔，這次的進度關掉就會消失', saveAgain: '再試一次', saveOk: '存檔恢復正常', badSave: '舊存檔讀不出來，已另外保留，沒有刪除',
         endlessShort: '先通過一條街',
         endlessNew: '撐多久算多久',
         then: '，', onlyKing: '只差年獸王',
-        w_cannon: '放炮', w_ring: '劈哩啪啦', w_evolve: '選定了', w_fuse: '法寶進化', w_splash: '潑鐵水', w_anvil: '落鐵砧', w_charge: '鐵肩撞', w_iron: '鐵花',
+        w_cannon: '放炮', w_ring: '劈哩啪啦', w_evolve: '選定了', w_fuse: '法寶進化', w_pearl: '吐珠', w_pillar: '盤龍柱', w_cloud: '踏雲', w_dragons: '龍騰四海',
         arm: '法寶',
         evolveNow: '進化',
         p_dash: '空白鍵、Shift 或左鍵', pairWith: '進化配方', easeTag: '年獸手下留情',
@@ -282,7 +276,7 @@
         tab_drill: '練功',
         tab_stars: '法寶升星',
         tab_pets: '神獸',
-        tab_smith: '打鐵',
+        tab_forms: '槍譜',
         drillLead: '一步一步來，每一步都看得見',
         stepN: '第 {n} 步',
        
@@ -327,19 +321,16 @@
     },
     en: {
       weapons: {
-        fire: { name: 'Sparkler', lines: ['Two fire spirits circle you and burn what they touch', 'One more spirit, damage 13 → 20, wider circle', 'Hits burn for 2 seconds, 5 a second', 'One turn 1.8 → 1.2 seconds', 'Every 3 seconds the circle swings out to 110'], branch: { A: ['Blazing Wheel', 'Fire spirits knock beasts back'], B: ['Hellfire', 'Leaves flames behind that burn for 2 seconds'] }, fuse: ['Fire Tornado', 'As the circle swings out it pulls nearby beasts in'], wake: ['Vermilion Sweep', 'Ultimate: a firebird sweeps the whole road ahead'] },
+        fire: { name: 'Sparkler', lines: ['Three fire spirits circle you and burn what they touch', 'Damage 16 → 24, wider circle', 'One more spirit, and hits burn for 2 seconds', 'One turn 1.8 → 1.2 seconds', 'Every 3 seconds the circle swings out to 110'], branch: { A: ['Blazing Wheel', 'Fire spirits knock beasts back'], B: ['Hellfire', 'Leaves flames behind that burn for 2 seconds'] }, fuse: ['Fire Tornado', 'As the circle swings out it pulls nearby beasts in'], wake: ['Vermilion Sweep', 'Ultimate: a firebird sweeps the whole road ahead'] },
         charm: { name: 'Talisman', lines: ['Throws a talisman at the nearest beast', 'Talismans per throw 1 → 3', 'Each one pierces 2 more', 'Talismans per throw 3 → 5', 'The last hit splits in two'], branch: { A: ['All as One', 'Every talisman aims for the elite'], B: ['Petal Storm', 'Throws in eight directions at once'] }, fuse: ['Heartpiercer', '+8% damage for each beast pierced'], wake: ['Heaven’s Edict', 'Ultimate: a giant talisman lands where it is most crowded'] },
         cracker: { name: 'Big Banger', lines: ['Thrown where it is most crowded, blows up an area', 'Strings per throw 1 → 2, landing apart', 'Each string also throws 4 shards', 'Fuse 0.55 → 0.3 seconds', 'Felled beasts have a 20% chance to blow up again'], branch: { A: ['Ten Thousand Bangs', 'Chance to blow up again rises to 40%'], B: ['Thunderclap', 'Two strings become one, far bigger and stronger'] }, fuse: ['Endless Crackers', 'Three more small blasts every throw'], wake: ['New Year’s Feast', 'Ultimate: bombards five places in a row'] },
-        coin: { name: 'Lucky Coins', lines: ['Coins bounce to 2 more beasts', 'Bounces 2 → 4', 'Coins per throw 1 → 2', 'Each bounce hits 10% harder', 'Flies back at the end, hitting everything on the way'], branch: { A: ['Gather Wealth', 'Seeks elites first, each bounce hits harder'], B: ['Scatter Wealth', 'Throws 2 more coins'] }, fuse: ['Coin Storm', 'Double damage on the way back'], wake: ['Riches from All Sides', 'Ultimate: eight huge coins fly out and back'] },
+        coin: { name: 'Lucky Coins', lines: ['Coins bounce to 3 more beasts', 'Bounces 3 → 5', 'Coins per throw 1 → 2', 'Each bounce hits 10% harder', 'Flies back at the end, hitting everything on the way'], branch: { A: ['Gather Wealth', 'Seeks elites first, each bounce hits harder'], B: ['Scatter Wealth', 'Throws 2 more coins'] }, fuse: ['Coin Storm', 'Double damage on the way back'], wake: ['Riches from All Sides', 'Ultimate: eight huge coins fly out and back'] },
         sword: { name: 'Peachwood Sword', lines: ['A wide slash the way you move', 'Slash reach 78 → 98', 'Adds a second slash behind you', 'Slash every 0.7 → 0.5 seconds', 'Every third slash sends out a piercing wave'], branch: { A: ['Army Breaker', 'Front slash hits 60% harder'], B: ['Swirling Snow', 'The back slash covers everything behind you'] }, fuse: ['Flying Swords', 'Every third slash becomes six flying swords'], wake: ['Sword Rain', 'Ultimate: eight swords fall around an elite'] },
         lantern: { name: 'Spirit Lantern', lines: ['Leaves a lantern that hurts beasts in its light', 'Light radius 60 → 75', 'Beasts in the light are 20% slower', 'Lanterns last longer, up to three', 'Lanterns close together link into a line that hurts'], branch: { A: ['Stand Guard', 'Take 15% less damage in the light'], B: ['Soul Call', 'Lanterns slowly draw beasts in'] }, fuse: ['Eight Trigrams', 'The lines between lanterns hurt twice as much'], wake: ['City of Lights', 'Ultimate: hits and slows every beast'] },
-        dragon: { name: 'Little Dragon', lines: ['A dragon flies through the nearest pack', 'Dragon width 30 → 42', 'Hits again on the way back', 'Flies every 1.5 → 1.1 seconds', 'A second dragon takes turns'], branch: { A: ['Roaming Dragon', 'Flies much further'], B: ['Guardian', 'The second dragon circles you instead'] }, fuse: ['Golden Dragon', 'Dragon hits burn for 3 seconds'], wake: ['Dragon’s Passage', 'Ultimate: a golden dragon crosses the whole field and back'] },
+        dragon: { name: 'Little Dragon', lines: ['A dragon flies through the nearest pack', 'Dragon width 36 → 46', 'Hits again on the way back', 'Flies every 1.25 → 0.95 seconds', 'A second dragon takes turns'], branch: { A: ['Roaming Dragon', 'Flies much further'], B: ['Guardian', 'The second dragon circles you instead'] }, fuse: ['Golden Dragon', 'Dragon hits burn for 3 seconds'], wake: ['Dragon’s Passage', 'Ultimate: a golden dragon crosses the whole field and back'] },
         bee: { name: 'Beehive', lines: ['Fires 3 rockets where it is most crowded', 'Rockets 3 → 5', 'Rocket damage 10 → 14', 'Rockets 5 → 7', 'Damage 14 → 18, and pierces 1 more'] },
         fan: { name: 'Palm Fan', lines: ['A strong gust where it is most crowded', 'Gust width 90° → 120°', 'Gust reach 125 → 155', 'Adds a blade of wind', 'Every third gust leaves a small whirlwind'], branch: { A: ['Line Breaker', 'Pushes twice as far'], B: ['Headwind', 'Pulls together instead of pushing'] }, fuse: ['Endless Gale', 'Whirlwinds stay longer'], wake: ['Wind God’s Order', 'Ultimate: blows away everything in front of you'] },
-        hammer: { name: 'Iron-Flower Hammer', lines: ['Swing, swing, slam. Slamming molten iron bursts it into flowers', 'Slam radius 58 → 74', 'Iron flowers set off the pools next to them', 'Swing every 0.72 → 0.54 seconds', 'Slams send out a ring that pushes beasts away'], branch: { A: ['Mountain Splitter', 'Bigger slam, 60% more damage'], B: ['Molten Hammer', 'Swings throw molten iron too'] }, fuse: ['Shower of Gold', 'Iron flowers rain burning iron'], wake: ['Trees of Fire', 'Ultimate: seven iron trees rise around you and burst together'] },
-        chain: { name: 'Chain Ball', lines: ['Drags an iron ball that hits whatever it swings into', 'Chain 62 → 80', 'A bigger ball', 'Swings every 1.8 → 1.2 seconds', 'The ball glows red and bursts molten iron'] },
-        bellows: { name: 'Great Bellows', lines: ['Every 3 seconds hot air pushes beasts away', 'Hot air radius 90 → 115', 'Hot air burns beasts for 2 seconds', 'Blows every 3 → 2.2 seconds', 'Molten iron it reaches grows and lasts longer'] },
-        ladle: { name: 'Iron Ladle', lines: ['Pours molten iron where it is most crowded', 'Ladles 1 → 2', 'Landing damage 18 → 28', 'Pours every 2.4 → 1.8 seconds', 'Molten iron burns twice as hard'] }
+        spear: { name: 'Dragon Spear', lines: ['Two thrusts mark what they hit with a dragon seal, then a full sweep bursts every seal', 'Thrust 112 → 128 long, sweep radius 76 → 94', 'A bursting seal marks the beasts around it', 'Strikes every 0.6 → 0.45 seconds', 'Sweeps throw a rolling wave forward'], branch: { A: ['Line Breaker', 'Longer thrusts, 50% more thrust damage'], B: ['Coiling Spear', 'Sweeps after every thrust, so seals burst more often'] }, fuse: ['Twin Dragons', 'Every sweep sends a golden dragon out in front and behind'], wake: ['Nine Dragons', 'Ultimate: nine dragons fall from the sky one by one and every seal bursts'] }
       },
       passives: {
         wealth: { name: 'Wealth Blessing', text: 'Coins from beasts' },
@@ -444,9 +435,6 @@
         river: 'Keeper of the Lantern River'
       },
       book: {
-        chain: { say: 'The iron ball swings behind Ah Tie and strikes pursuing beasts.', how: 'Pick up the Chain Ball as Ah Tie.' },
-        bellows: { say: 'A gust of hot air pushes beasts back every three seconds.', how: 'Pick up the Bellows as Ah Tie.' },
-        ladle: { say: 'Molten iron splashes into the densest crowd and burns the ground.', how: 'Pick up the Ladle as Ah Tie.' },
         nian: { say: 'Afraid of red and of noise, until enough of them come together', how: 'Meet one on any street' },
         quick: { say: 'The green ones are late for home and stop for nobody', how: 'Comes from wave 3' },
         elite: { say: 'Three New Year dinners, never paid for. That is why it is so big', how: 'Comes from wave 2' },
@@ -471,8 +459,8 @@
         fan: { say: 'Banana leaf. For the heat in summer and for beasts in winter', how: 'Opens after night 12' },
         f_fan: { say: 'One wave, and the wind finds its own way back', how: 'Evolve the Palm Fan' },
         bee: { say: 'A friend from Yanshui. Stand well back', how: 'Opens after night 7' },
-        hammer: { say: 'Thirty years at the anvil, and still no New Year off', how: 'Play a night as Ah Tie' },
-        f_hammer: { say: 'One blow, and the whole sky blooms', how: 'Evolve the Iron-Flower Hammer' },
+        spear: { say: 'The smallest of the troupe insists on the longest pole', how: 'Play a night as Xiao Long' },
+        f_spear: { say: 'He swears the dragons fly out by themselves', how: 'Evolve the Dragon Spear' },
         red: { say: 'The oldest one, and the truest red', how: 'Play one night' },
         blue: { say: 'Short of temper and never waits', how: 'Clear Temple Yard' },
         gold: { say: 'Has seen it all, and knows what is in every chest', how: 'Clear Night Market' },
@@ -496,7 +484,7 @@
         two: { name: 'Both Hands', text: 'Start with two weapons' },
         ult2: { name: 'Twice Over', text: 'Keep two ultimates and fire them in a row' }
       },
-      more: { fire: 'One more fire spirit', charm: 'One more talisman', cracker: 'One more string', coin: 'One more coin', sword: 'A flying sword with every slash', lantern: 'One more lantern', dragon: 'One more dragon', bee: 'Two more rockets', fan: 'One more blade of wind' },
+      more: { fire: 'One more fire spirit', charm: 'One more talisman', cracker: 'One more string', coin: 'One more coin', sword: 'A flying sword with every slash', lantern: 'One more lantern', dragon: 'One more dragon', bee: 'Two more rockets', fan: 'One more blade of wind', spear: 'One more thrust to the side' },
       pets: {
         lion: { name: 'Dancing Lion', say: 'Gathers your coins and coughs up a chest when it is full. Jumps on any beast that carries a chest', num: 'A chest for every {a} bags of coins', three: 'Jumps twice in a row', five: 'Jumps three times, and the chest is a big one', ult: 'A giant lion stamps down and shakes out coins', did: '{n}: chests coughed up: {c}' },
         phoenix: { name: 'Vermilion Bird', say: 'Lifts you up again when you fall. Its feathers leave the ground burning', num: 'You get back up with {a}% health', three: 'Dives through the crowd and sets it alight', five: 'Lifts you up twice a night', ult: 'A ring of fire springs up around you', did: '{n}: times it lifted you: {c}' },
@@ -518,25 +506,25 @@
         fan: { text: 'Blows whole rows of beasts away' },
         pet: { name: 'The Dancing Lion', text: 'Gathers coins and brings you chests' },
         dragon: { text: 'The grandest of them all' },
-        smith: { name: 'Ah Tie', text: 'A new hero, a new way to play' }
+        forms: { name: 'Spear Forms', text: 'Seven new things for Xiao Long to learn' }
       },
-      limbs: { smith: { name: 'Forge' } },
+      limbs: { boy: { name: 'Spear Forms' } },
       talents: {
-        coal: { name: 'Hot Furnace', text: 'Molten iron lasts', unit: 's' },
-        steel: { name: 'Fine Steel', text: 'Slam area' },
-        spark: { name: 'Right Heat', text: 'Iron flower damage' },
-        tempo: { name: 'Strike Hot', text: 'Attack interval' },
-        daze: { name: 'Heavy Anvil', text: 'Anvil stun', unit: 's' },
-        encore: { name: 'Back Swing', say: 'After the third-beat slam the same ground shakes again with 60% damage, and the fresh molten iron bursts too' },
-        steps: { name: 'Iron Steps', say: 'A pool of molten iron drops at your feet every 1.2 seconds as you walk' }
+        coal: { name: 'Big Seal', text: 'Seal burst area' },
+        steel: { name: 'Long Pole', text: 'Sweep area' },
+        spark: { name: 'Dotted Eye', text: 'Seal damage' },
+        tempo: { name: 'Quick Hands', text: 'Attack interval' },
+        daze: { name: 'Anchor', text: 'Pillar stun', unit: 's' },
+        encore: { name: 'Back Sweep', say: 'After a sweep he turns and sweeps once more, with 60% damage' },
+        steps: { name: 'Sealing Steps', say: 'Every 1.2 seconds as you walk, the beasts around you are marked with a seal' }
       },
       heroes: {
         girl: { name: 'Little Girl', tag: 'Fireworks at any range' },
-        smith: { name: 'Ah Tie', tag: 'Blacksmith, heavy hammer', moves: { cannon: { name: 'Iron Splash', text: 'Splash damage' }, vortex: { name: 'Anvil Drop', text: 'Anvil radius' }, dash: { name: 'Iron Charge', text: 'Charge distance' }, ult: { name: 'Ultimate', text: 'Ultimate energy needed' } }, by: { flower: 'Iron flowers', pool: 'Molten iron', splash: 'Iron Splash', anvil: 'Anvil Drop', charge: 'Iron Charge' }, lesson: { nian: 'When the crowd surrounds you, break out with Iron Charge, then turn and slam', quick: 'Quick Nian are fast. Walk in circles until they bunch up, then slam', elite: 'Elites are tough. Lead them onto molten iron, then slam it' }, show: { hammer: ['Hammer', 'Attacks by itself in a beat of three: swing, swing, slam. Slamming molten iron bursts it into flowers'], splash: ['Iron Splash', 'By itself when beasts come near: throws molten iron and leaves six pools, ready to be burst'], anvil: ['Anvil Drop', 'By itself when the crowd is thick: an anvil falls from the sky, stuns beasts and bursts the iron under it'], charge: ['Iron Charge', 'Shoves beasts out of the way and drips molten iron'], iron: ['Full Bloom', 'Ultimate: shakes the ground and bursts all molten iron into flowers'] } }
+        boy: { name: 'Xiao Long', tag: 'Dragon dancer, long spear', moves: { cannon: { name: 'Pearl', text: 'Pearl damage' }, vortex: { name: 'Dragon Pillar', text: 'Pillar radius' }, dash: { name: 'Cloud Step', text: 'Dash distance' }, ult: { name: 'Ultimate', text: 'Ultimate energy needed' } }, by: { mark: 'Dragon seals', pearl: 'Pearl', pillar: 'Dragon Pillar', cloudstep: 'Cloud Step' }, lesson: { nian: 'When the crowd surrounds you, Cloud Step through it. Everyone you pass is marked, and one sweep clears them', quick: 'Quick Nian are fast. Walk in circles until they line up, then thrust', elite: 'Elites are tough. Fight them among small beasts, so that the seals set each other off' }, show: { spear: ['Spear', 'Attacks by itself in a beat of three: thrust, thrust, full sweep. Thrusts leave seals and the sweep bursts them all'], pearl: ['Pearl', 'By itself when beasts come near: a pearl flies out and back and marks everything it touches'], pillar: ['Pillar', 'By itself when the crowd is thick: a stone pillar falls, stuns beasts and bursts the seals under it'], cloudstep: ['Cloud Step', 'Runs through the crowd on a cloud and marks everyone he passes'], dragons: ['Four Seas', 'Ultimate: a golden dragon circles him and every seal on the street bursts'] } }
       },
       ui: {
         title: 'Pili Pa Nian', brand: 'PILI PA NIAN', tagline: 'A street full of beasts. Light it up', coins: 'Coins', talents: 'Practice', settings: 'Settings', heroes: 'Hero', streets: 'Street', masks: 'Mask', go: 'Play', langName: 'English', lang: 'Language',
-        pickArm: 'Choose your first weapon', pickMove: 'Tap a move to see it', afterMap: 'Clear {n} first', recipeIs: '{t}. Evolves with {n}', stillUsing: 'You are carrying {n}',
+        pickArm: 'Pick one to start. The rest turn up as you level', pickMove: 'Tap a move to see it', afterMap: 'Clear {n} first', recipeIs: '{t}. Evolves with {n}', stillUsing: 'You are carrying {n}',
         endless: 'Endless', endlessText: 'No end. Cash out any time', endlessNeed: 'Clear any street first',
         space: 'Space', pause: 'Pause', lv: 'Lv {n}', wave: 'Wave {n}', waveOf: 'Wave {n}/7', sec: '{n}s', kingIn: 'Nian King', lasted: 'Time', comes: '{n} is here', aheadAt: '{n} {t}',
         by_cannon: 'Cannon', by_ult: 'Ultimate', by_lamp: 'Lamp rings', by_again: 'Safe & Sound', someBeast: 'Nian',
@@ -554,13 +542,13 @@
         score: 'Score', mostRing: 'Most in one lamp ring', beasts: '{n}', noRing: 'None yet', survived: 'Survived', including: 'incl. {t}', clearPay: 'clear {n}', kingPay: 'first king {n}', wallet: 'Purse {a} → {b}', shares: 'Damage by', nextTry: 'Try next', nextTryText: 'Max out {w}, choose a path, add {p}, and it evolves into {f}', opened: 'New', o_maps: 'Street: {t}', o_masks: 'Mask: {t}', playAgain: 'Play again', 
         lesson_nian: 'When the crowd surrounds you, dash out first, then walk in circles and let your weapons clear a way', lesson_quick: 'Quick Nian are fast. Run wide circles through open ground', lesson_elite: 'Elites are tough. Fight while backing away', lesson_lion: 'The Stone Lion charges along the red strip. Step to the side', lesson_drum: 'The Drum Beast’s red ring has a green gap. Walk in through it, the middle is safe', lesson_wind: 'The Wind Beast throws three red circles in a row. Keep walking', 
         tipTwo: 'Touch two more lamps to ring the beasts', tipThird: 'The dashed ring holds beasts that walk in. Get plenty, then touch the third lamp', caught: '{n} caught!', ringIn: '{n} in the ring', againUp: 'Safe & Sound', tipLamps: 'Bonus: light three lamps to ring the beasts and blow them up. Ring {n} for health, a chest and a power card, or skip it', tipRing: 'Ring {n} or more with three lamps: +{h} HP, a chest and a power card', felled: 'Felled', streak: 'Streak {n}', tip_lion: 'The {n} charges along the red strip. Step aside', tip_drum: 'The red ring has a green gap. Walk in through it', tip_wind: 'Three red circles in a row. Keep walking', flee: '{n} is leaving', tipKing: 'The king marks every blow in red first. Off the red you are safe', awake: 'Ultimate Awakened',
-        tipOutKeys: 'Surrounded? Press Space: {n}', tipOutTouch: 'Surrounded? Tap {n}', waveNote: 'Wave {n}: {t}', tipMoveKeys: 'Move with WASD or the mouse. Your weapons attack by themselves', tipMoveTouch: 'Drag on the left to move. Your weapons attack by themselves', tipIron: 'Use the molten iron: stand close and the third blow bursts it', flowerRun: 'Iron flowers ×{n}',
+        tipOutKeys: 'Surrounded? Press Space: {n}', tipOutTouch: 'Surrounded? Tap {n}', waveNote: 'Wave {n}: {t}', tipMoveKeys: 'Move with WASD or the mouse. Your weapons attack by themselves', tipMoveTouch: 'Drag on the left to move. Your weapons attack by themselves', tipSeal: 'Beasts with a dragon seal burst when his sweep touches them', sealRun: 'Seals ×{n}',
         tipStill: 'Keep moving! Beasts get bolder when you stand still', novice: 'Beginner shield: half damage in the first {n} waves, until you clear Temple Yard',
-        goals: 'Almost there', g_book: 'Book of New Year', g_endless: 'Endless: reach wave {n}', fellHow: 'Felled by {n}: {m}', fellCrowd: 'Surrounded by beasts', how_claws: 'claws', how_slam: 'stomp', how_charge: 'charge', how_touch: 'touch', how_mark: 'attack', lesson_crowd: 'Dash out first, and keep your ultimate for the thickest crowd', lesson_still: 'Standing still makes the beasts bolder. Walk in circles and let your weapon work', lesson_king_claws: 'The gap between the two claw marks is safe. Stand in the middle', lesson_king_slam: 'When the red circle shows, walk away from him', lesson_king_touch: 'Even his touch hurts. Keep one step away', wave_1: 'Wave 1 is for walking: circle around and let your weapons work', wave_2: 'Step aside when the lion charges. It leaves a big chest', wave_3: 'Max out one weapon first, then build the others', wave_4: 'Save your dash for the drum’s red ring', wave_5: 'Cards say what evolves a weapon. Get both halves', wave_6: 'Keep your ultimate for the thickest crowd', wave_7: 'Watch the red on the ground and save your ultimate for the king', otherArm: 'Change weapon', otherHero: 'Change hero', fastest: 'Clear time', bestIs: 'best {n}', toBest: 'best {n}, {d} short', newBest: 'New best', streakBest: 'Best streak', killsN: 'Beasts cleared', fateToday: 'Stick of the day', fateGo: 'Take it', fateDone: 'Come true', fatePay: 'reward {n} coins', goalClear: 'Clear any street', goalWave: 'Reach wave {n}', fateIs: 'Stick: {n}', boonIs: 'Blessing: {n}', fateCame: 'stick of the day {n}', days: 'Day {n} of your New Year', dayGift: 'Day {n}: {t}', giftCoins: '{n} coins', giftTitle: 'title: {n}', nextGift: 'Day {n} brings {t}', boon: 'Blessings', boonLead: 'Choose one. Each gives and each takes, for this run', boonSkip: 'Skip and play', up: 'Gain', down: 'Cost', book: 'Book', bookShare: '{n}% complete', b_beasts: 'Beasts', b_arms: 'Weapons', b_fused: 'Evolutions', b_masks: 'Masks', b_maps: 'Streets', unknown: 'Not met yet', b_titles: 'Titles', wear: 'Wear title', code: 'Challenge', codeCopy: 'Copy challenge', codeCopied: 'Copied', codeLead: 'Paste a friend’s code to play the same street, hero, weapon and beasts. The score is only in the code. There is no online ranking', codeGo: 'Accept', codeBad: 'That code can’t be read. Check that all of it was copied', codeShows: '{m}, {t}, {h}, {w}. Beat {s} points', codeIs: 'Target: {n} points', codeWon: 'You win! Theirs {a}, yours {b}', codeLost: '{d} points short. Theirs {a}, yours {b}', codePlace: 'Paste a code', noSave: 'This browser blocks saving. Progress is lost when you close the page', saveAgain: 'Try again', saveOk: 'Saving works again', badSave: 'Your old save could not be read. It was set aside, not deleted',
+        goals: 'Almost there', g_book: 'Book of New Year', g_endless: 'Endless: reach wave {n}', fellHow: 'Felled by {n}: {m}', fellCrowd: 'Surrounded by beasts', how_claws: 'claws', how_slam: 'stomp', how_charge: 'charge', how_touch: 'touch', how_mark: 'attack', lesson_crowd: 'Dash out first, and keep your ultimate for the thickest crowd', lesson_still: 'Standing still makes the beasts bolder. Walk in circles and let your weapon work', lesson_king_claws: 'The gap between the two claw marks is safe. Stand in the middle', lesson_king_slam: 'When the red circle shows, walk away from him', lesson_king_touch: 'Even his touch hurts. Keep one step away', wave_1: 'Wave 1 is for walking: circle around and let your weapons work', wave_2: 'Step aside when the lion charges. It leaves a big chest', wave_3: 'Max out one weapon first, then build the others', wave_4: 'Save your dash for the drum’s red ring', wave_5: 'Cards say what evolves a weapon. Get both halves', wave_6: 'Keep your ultimate for the thickest crowd', wave_7: 'Watch the red on the ground and save your ultimate for the king', fastest: 'Clear time', bestIs: 'best {n}', toBest: 'best {n}, {d} short', newBest: 'New best', streakBest: 'Best streak', killsN: 'Beasts cleared', fateToday: 'Stick of the day', fateGo: 'Take it', fateDone: 'Come true', fatePay: 'reward {n} coins', goalClear: 'Clear any street', goalWave: 'Reach wave {n}', fateIs: 'Stick: {n}', boonIs: 'Blessing: {n}', fateCame: 'stick of the day {n}', days: 'Day {n} of your New Year', dayGift: 'Day {n}: {t}', giftCoins: '{n} coins', giftTitle: 'title: {n}', nextGift: 'Day {n} brings {t}', boon: 'Blessings', boonLead: 'Choose one. Each gives and each takes, for this run', boonSkip: 'Skip and play', up: 'Gain', down: 'Cost', book: 'Book', bookShare: '{n}% complete', b_beasts: 'Beasts', b_arms: 'Weapons', b_fused: 'Evolutions', b_masks: 'Masks', b_maps: 'Streets', unknown: 'Not met yet', b_titles: 'Titles', wear: 'Wear title', code: 'Challenge', codeCopy: 'Copy challenge', codeCopied: 'Copied', codeLead: 'Paste a friend’s code to play the same street, hero, weapon and beasts. The score is only in the code. There is no online ranking', codeGo: 'Accept', codeBad: 'That code can’t be read. Check that all of it was copied', codeShows: '{m}, {t}, {h}, {w}. Beat {s} points', codeIs: 'Target: {n} points', codeWon: 'You win! Theirs {a}, yours {b}', codeLost: '{d} points short. Theirs {a}, yours {b}', codePlace: 'Paste a code', noSave: 'This browser blocks saving. Progress is lost when you close the page', saveAgain: 'Try again', saveOk: 'Saving works again', badSave: 'Your old save could not be read. It was set aside, not deleted',
         endlessShort: 'Clear a street',
         endlessNew: 'How long can you last',
         then: ', ', onlyKing: 'Only the King is left',
-        w_cannon: 'CANNON', w_ring: 'PILI PA!', w_evolve: 'CHOSEN', w_fuse: 'EVOLVED', w_splash: 'SPLASH', w_anvil: 'ANVIL', w_charge: 'CHARGE', w_iron: 'IRON BLOOM',
+        w_cannon: 'CANNON', w_ring: 'PILI PA!', w_evolve: 'CHOSEN', w_fuse: 'EVOLVED', w_pearl: 'PEARL', w_pillar: 'PILLAR', w_cloud: 'CLOUD STEP', w_dragons: 'FOUR SEAS',
         arm: 'Weapon',
         evolveNow: 'Evolve',
         pairWith: 'Evolves with', easeTag: 'Easier night', p_dash: 'Space, Shift or left-click',
@@ -601,7 +589,7 @@
         tab_drill: 'Practice',
         tab_stars: 'Weapon Stars',
         tab_pets: 'Beasts',
-        tab_smith: 'Forge',
+        tab_forms: 'Forms',
         drillLead: 'One step at a time, and every step shows',
         stepN: 'Step {n}',
        
@@ -665,9 +653,9 @@
     "name": "悶炮",
     "text": "加分關聯動：圈裡的鞭炮等引爆時一起炸"
   },
-  "hammer": {
-    "name": "震圈",
-    "text": "加分關聯動：砸在圈內，把外面的獸震進來"
+  "spear": {
+    "name": "掃進來",
+    "text": "加分關聯動：在圈邊橫掃，把外面的獸掃進圈裡"
   }
 });
   Object.assign(W.en.links, {
@@ -683,9 +671,9 @@
     "name": "Slow Fuse",
     "text": "Bonus link: bangers in the ring wait and blow up with it"
   },
-  "hammer": {
-    "name": "Ring Shock",
-    "text": "Bonus link: slam inside to shake beasts into the ring"
+  "spear": {
+    "name": "Sweep In",
+    "text": "Bonus link: sweep by the ring to throw beasts into it"
   }
 });
   Object.assign(W.zh.links, {
@@ -712,18 +700,6 @@
   "bee": {
     "name": "三面開花",
     "text": "加分關聯動：引爆時三盞燈各射 4 發"
-  },
-  "chain": {
-    "name": "燒紅",
-    "text": "加分關聯動：鐵球掃過燈繩會燒紅"
-  },
-  "bellows": {
-    "name": "搧旺",
-    "text": "加分關聯動：鼓風讓餘燼往外長"
-  },
-  "ladle": {
-    "name": "開花",
-    "text": "加分關聯動：引爆時圈內鐵水一起開花"
   }
 });
   Object.assign(W.en.links, {
@@ -750,18 +726,6 @@
   "bee": {
     "name": "Three Hives",
     "text": "Bonus link: each lamp fires 4 rockets at the blast"
-  },
-  "chain": {
-    "name": "Red Hot",
-    "text": "Bonus link: the ball glows red after crossing the rope"
-  },
-  "bellows": {
-    "name": "Fan the Embers",
-    "text": "Bonus link: hot air spreads the embers"
-  },
-  "ladle": {
-    "name": "Full Bloom",
-    "text": "Bonus link: molten iron in the ring blooms at the blast"
   }
 });
   W.zh.luck = {
@@ -797,25 +761,13 @@
     "熟練",
     "威力 +20%。燈陣裡吹進圈的距離 1.5 倍，精英多受 45%"
   ],
-  "hammer": [
+  "spear": [
     "熟練",
-    "威力 +20%。燈陣裡震波一次跑兩圈，邊外 75 內都算"
+    "威力 +20%。燈陣邊外 75 內的獸都會被掃進去"
   ],
   "bee": [
     "熟練",
     "威力 +20%。燈陣裡每盞燈 6 支"
-  ],
-  "chain": [
-    "熟練",
-    "威力 +20%。燈陣裡燒紅 6 秒"
-  ],
-  "bellows": [
-    "熟練",
-    "威力 +20%。燈陣裡餘燼往外長 60"
-  ],
-  "ladle": [
-    "熟練",
-    "威力 +20%。燈陣裡開花後原地再留一灘小的"
   ],
   "rest": [
     "燈下喘口氣",
@@ -827,7 +779,7 @@
   ],
   "net": [
     "收網",
-    "漩渦或鐵砧放在拉緊的圈裡，冷卻少 5 秒"
+    "漩渦或盤龍柱放在拉緊的圈裡，冷卻少 5 秒"
   ],
   "joy": [
     "雙喜臨門",
@@ -899,25 +851,13 @@
     "Well Practised",
     "+20% damage. In a ring: push 50% farther, +45% vs elites"
   ],
-  "hammer": [
+  "spear": [
     "Well Practised",
-    "+20% damage. In a ring: two shocks within 75"
+    "+20% damage. In a ring: sweeps in beasts within 75"
   ],
   "bee": [
     "Well Practised",
     "+20% damage. In a ring: 6 rockets per lamp"
-  ],
-  "chain": [
-    "Well Practised",
-    "+20% damage. In a ring: stay hot 6 seconds"
-  ],
-  "bellows": [
-    "Well Practised",
-    "+20% damage. In a ring: expand 60 units"
-  ],
-  "ladle": [
-    "Well Practised",
-    "+20% damage. In a ring: leave a small pool after each bloom"
   ],
   "rest": [
     "Lamplight Rest",
@@ -929,7 +869,7 @@
   ],
   "net": [
     "Haul the Net",
-    "Whirl or Anvil inside a tight ring cools down 5 seconds sooner"
+    "Whirl or Dragon Pillar inside a tight ring cools down 5 seconds sooner"
   ],
   "joy": [
     "Double Joy",
@@ -968,15 +908,51 @@
   "feast": ["Full House","Every weapon you hold gains a level"],
   "table": ["Five Blessings","+5% damage for every weapon you hold"]
 };
-  W.zh.helperSays={bee:'每發打中再散出兩顆小星',chain:'再多一顆鐵球，兩顆一起甩',bellows:'熱風吹過，外圍留下一圈火線',ladle:'鐵水連成一條河'};
-  W.en.helperSays={bee:'Every hit throws two more small stars',chain:'A second iron ball swings along',bellows:'Each gust leaves a ring of heat at its edge',ladle:'Spilled iron runs together into a river'};
+  W.zh.helperSays={bee:'每發打中再散出兩顆小星'};
+  W.en.helperSays={bee:'Every hit throws two more small stars'};
   /* On cards: what a number is. And on the pause page: where her full health comes from */
-  W.zh.gains={dmg:'傷害',n:'數量',size:'範圍',turn:'轉一圈秒數',every:'間隔秒數',fuse:'引爆秒數',stay:'停留秒數',pierce:'穿過',hops:'彈跳',arc:'角度',ball:'鐵球',bag:'每袋銅錢',speed:'速度',reach:'範圍',life:'生命上限',rest:'間隔',crit:'暴擊率',taken:'受到傷害',magnet:'吸取範圍',more:'每輪多',mend:'機率'};
-  W.en.gains={dmg:'Damage',n:'Count',size:'Range',turn:'Seconds a turn',every:'Seconds between',fuse:'Fuse seconds',stay:'Seconds it stays',pierce:'Pierces',hops:'Bounces',arc:'Degrees',ball:'Ball size',bag:'Coins a bag',speed:'Speed',reach:'Range',life:'Max health',rest:'Wait',crit:'Critical',taken:'Damage taken',magnet:'Pickup range',more:'More a round',mend:'Chance'};
+  W.zh.gains={dmg:'傷害',n:'數量',size:'範圍',turn:'轉一圈秒數',every:'間隔秒數',fuse:'引爆秒數',stay:'停留秒數',pierce:'穿過',hops:'彈跳',arc:'角度',sweep:'橫掃範圍',bag:'每袋銅錢',speed:'速度',reach:'範圍',life:'生命上限',rest:'間隔',crit:'暴擊率',taken:'受到傷害',magnet:'吸取範圍',more:'每輪多',mend:'機率'};
+  W.en.gains={dmg:'Damage',n:'Count',size:'Range',turn:'Seconds a turn',every:'Seconds between',fuse:'Fuse seconds',stay:'Seconds it stays',pierce:'Pierces',hops:'Bounces',arc:'Degrees',sweep:'Sweep radius',bag:'Coins a bag',speed:'Speed',reach:'Range',life:'Max health',rest:'Wait',crit:'Critical',taken:'Damage taken',magnet:'Pickup range',more:'More a round',mend:'Chance'};
   W.zh.health={base:'起始',drill:'練功',mask:'面具',fate:'每日籤',boon:'祈福',peach:'長壽桃',carp:'燈陣獎勵'};
   W.en.health={base:'base',drill:'practice',mask:'mask',fate:'daily stick',boon:'blessing',peach:'peach',carp:'ring bonus'};
-  W.zh.helperNames={bee:'滿天星',chain:'雙星錘',bellows:'八方熱風',ladle:'鐵水長河'};
-  W.en.helperNames={bee:'Sky of Stars',chain:'Twin Comets',bellows:'Hot Winds',ladle:'River of Iron'};
+  W.zh.helperNames={bee:'滿天星'};
+  W.en.helperNames={bee:'Sky of Stars'};
+  W.zh.scenes = {
+    door: { name: '開門大吉', text: '廟前空地，走過去就能打破年貨甕，裡面有東西' },
+    opera: { name: '戲台鑼鼓', text: '站上鑼墊敲一下，周圍的年獸全部定住' },
+    snow: { name: '梅林落雪', text: '結冰的地面你滑得快，年獸走得慢' },
+    riddle: { name: '燈謎迷宮', text: '燈牆擋路，站上炮架就會往最擠的地方連發九炮' },
+    blaze: { name: '火燒年關', text: '地上冒橘圈就是要噴火，引年獸過去燒' },
+    open: { name: '夜市開張', text: '攤車之間兩條長巷，路邊的包裹都能打破' },
+    rain: { name: '雨夜小吃街', text: '閃電會打在水窪上，水窪裡的年獸也走不快' },
+    fair: { name: '套圈圈遊戲場', text: '踩拉炮機就連發九炮，氣球也能戳破' },
+    dark: { name: '停電夜', text: '站到發電機旁點亮它，小心花車從中間大路衝過來' },
+    feast: { name: '辦桌流水席', text: '敲開席鑼定住年獸，蒸籠冒氣的圓圈會噴熱氣' },
+    bridge: { name: '水燈小橋', text: '三座橋連著兩岸，橋上最容易被夾住' },
+    quay: { name: '漁港碼頭', text: '大浪會捲上岸邊，把年獸沖走' },
+    reeds: { name: '蘆葦沙洲', text: '陣風會吹著大家走，蘆葦叢裡的年獸走不快' },
+    ferry: { name: '霧中渡口', text: '霧很濃，點亮火盆照路，靠近的年獸會被燒' },
+    altar: { name: '龍舟祭壇', text: '守住中間的祭壇，龍舟會沿河衝過橋上的一切' }
+  };
+  W.en.scenes = {
+    door: { name: 'Open Gates', text: 'An open yard. Walk into the jars to break them, there is something in each' },
+    opera: { name: 'Opera Stage', text: 'Stand on the gong mat and every beast around you freezes' },
+    snow: { name: 'Snow on Plum Trees', text: 'You slide faster on ice, the beasts walk slower' },
+    riddle: { name: 'Riddle Maze', text: 'Lantern walls block the way. Stand on a rack to fire nine shells where they crowd' },
+    blaze: { name: 'New Year Blaze', text: 'An orange circle means fire is coming. Lead the beasts into it' },
+    open: { name: 'Market Opens', text: 'Two long lanes between the stalls. Every parcel can be broken' },
+    rain: { name: 'Rainy Food Street', text: 'Lightning strikes the puddles, and beasts in them are slow' },
+    fair: { name: 'Ring Toss Fair', text: 'Step on a party popper for nine shells. Balloons pop too' },
+    dark: { name: 'Blackout', text: 'Stand by a generator to light it. Watch for the float on the main road' },
+    feast: { name: 'Street Banquet', text: 'Hit the dinner gong to freeze them. Steam bursts out of the marked circles' },
+    bridge: { name: 'Lantern Bridges', text: 'Three bridges join the banks. They can trap you there' },
+    quay: { name: 'Fishing Quay', text: 'Great waves roll over the quay and wash the beasts away' },
+    reeds: { name: 'Reed Sandbar', text: 'Gusts push everyone along, and beasts are slow in the reeds' },
+    ferry: { name: 'Foggy Ferry', text: 'Light the braziers to see. Beasts that come near them burn' },
+    altar: { name: 'Dragon Boat Altar', text: 'Hold the altar. Dragon boats race down the canals over anything on the bridges' }
+  };
+  Object.assign(W.zh.ui, { levelPick: '換關卡', levelSheet: '選關卡', fateChip: '今日籤', otherLevel: '選別關', onward: '下一關：{n}', laterArms: '升級時還會出現 {n} 種', by_place: '場景機關', level_s: '第 {n} 關 {s}', gale: '起風了，順著風走', rumble_float: '花車要來了，離開大路', rumble_dragonboat: '龍舟要來了，離開橋面', rumble_wave: '大浪要來了，離開岸邊', killedByPlace: '被場景機關打到' });
+  Object.assign(W.en.ui, { levelPick: 'Change', levelSheet: 'Pick a level', fateChip: 'Luck', otherLevel: 'Levels', onward: 'Next: {n}', laterArms: '{n} more turn up as you level', by_place: 'The place itself', level_s: 'Level {n} {s}', gale: 'A gust! Move with it', rumble_float: 'A float is coming. Leave the main road', rumble_dragonboat: 'A dragon boat is coming. Leave the bridge', rumble_wave: 'A great wave is coming. Leave the edge', killedByPlace: 'Caught by the place itself' });
   W.zh.toys=["打開看看", "踩下去，或引獸來踩", "站著吃點東西，別站太久", "敲一下，全街停兩秒"]; W.zh.ui.by_toy='鞭炮串';
   W.en.toys=["Open it and see", "Step on it, or let the beasts do it", "Stand here to heal. Not for long", "Hit it and the street stops for 2 seconds"]; W.en.ui.by_toy='Firecracker String';
   W.zh.names.jump="撲跳獸"; W.zh.book.jump={"say": "看到紅圈就走開，牠跳完要喘一下", "how": "在第 2 級以上的街道遇見牠"};

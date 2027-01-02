@@ -35,7 +35,7 @@ test('cracker caches eight then releases in order or immediately on timeout',()=
   s.lampSet=triangle();const q=b();s.holdBomb(q);s.lampSet.status='lost';assert.equal(s.holdBomb(q),false);assert.equal(q.r,10);
 });
 test('hammer pulls across the boundary and respects cooldown',()=>{
-  const s=setup('hammer'),e=s.spawn('nian',0,-112,{hp:80,max:80});
+  const s=setup('spear'),e=s.spawn('nian',0,-112,{hp:80,max:80});
   s.shockLink(0,0);s.shockLink(0,0);assert.equal(e.hp,56);assert.ok(e.ky>0);
 });
 test('coin pays marked beasts outward and not inward',()=>{
@@ -64,17 +64,4 @@ test('fan directs elite inward and adds 30 percent',()=>{
 test('bee launches exactly four per corner',()=>{
  const s=setup('fire');s.gain('bee',false);s.closeLamps(s.lampSet);
  assert.equal(s.shots.filter(q=>q.link).length,12);
-});
-test('chain hot for four seconds with 18 tick throttle',()=>{
- const s=setup('hammer');s.gain('chain',false);const e=s.spawn('nian',0,-100,{hp:100});s.rebuild();
- const b={x:0,y:-100,r:20};s.heatBall(b);s.heatBall(b);assert.equal(b.hot,240);assert.equal(e.hp,100-PN.D3.LINK.heatHit*s.power(s.has('chain')));
-});
-test('bellows expands each ring once',()=>{
- const s=setup('hammer');s.gain('bellows',false);s.p.x=s.p.y=0;
- const r=s.leaveEmbers(s.lampSet,0),y=r.pts[2].y;s.spreadFire();s.spreadFire();
- assert.equal(r.pts[2].y,y+40);
-});
-test('ladle schedules nearest pool first',()=>{
- const s=setup('hammer');s.gain('ladle',false);s.pools=[{x:0,y:20,fuse:-1},{x:0,y:-30,fuse:-1}];
- s.closeLamps(s.lampSet);assert.equal(s.pools[1].fuse,0);assert.ok(s.pools[0].fuse>0);
 });

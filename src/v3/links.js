@@ -60,12 +60,6 @@
         if(!l.full)l.r*=T.lightScale;
         l.full=true;l.t=0;l.next=this.tick+T.lightGap; this.signalLink('lantern',ring);
       }
-      if(this.has('ladle')) {
-        const d=p=>Math.hypot(p.x-ring.x,p.y-ring.y);
-        const pools=this.pools.filter(p=>!p.out && p.fuse<0 && PN.within3(g.pts,p.x,p.y)).sort((a,b)=>d(a)-d(b));
-        pools.forEach((p,i)=>{p.fuse=i*T.poolGap;p.link=true;});
-        if(pools.length)this.signalLink('ladle',ring);
-      }
       if (g.cache) {
         g.cache.forEach((b,i)=>{ b.fireAt=this.tick+i*T.gap; b.r*=T.blast; b.link=true; });
         this.signalLink('cracker',ring);
@@ -79,14 +73,14 @@
       this.shockReady=this.tick+T.cool;
       const cx=(P[0].x+P[1].x+P[2].x)/3, cy=(P[0].y+P[1].y+P[2].y)/3;
       for(const e of this.foes) {
-        if(e.dead || !T.mobile.includes(e.type) || this.inRing(P,e) || edge(e)>(this.luck.hammer?PN.D3.LUCK.boost.hammer:T.pull)) continue;
-        if(this.luck.hammer){
+        if(e.dead || !T.mobile.includes(e.type) || this.inRing(P,e) || edge(e)>(this.luck.spear?PN.D3.LUCK.boost.spear:T.pull)) continue;
+        if(this.luck.spear){
           const uid=e.id;
-          this.after(0.16,()=>{if(!e.dead && uid===e.id)this.linkDamage('hammer',e,T.shock);});
+          this.after(0.16,()=>{if(!e.dead && uid===e.id)this.linkDamage('spear',e,T.shock);});
         }
-        if(!this.linkDamage('hammer',e,T.shock)) this.push(e,cx-e.x,cy-e.y,Math.hypot(cx-e.x,cy-e.y)/PN.D3.FOES[e.type].knock);
+        if(!this.linkDamage('spear',e,T.shock)) this.push(e,cx-e.x,cy-e.y,Math.hypot(cx-e.x,cy-e.y)/PN.D3.FOES[e.type].knock);
       }
-      this.signalLink('hammer',g);
+      this.signalLink('spear',g);
     },
     rekindle(r) {
       if(!r.burnEnd) {
@@ -157,30 +151,6 @@
         this.shoot('bee',p.x,p.y,a,B.speed,B.life,B.dmg[k]*this.power(w),B.pierce[k],B.r*this.wide,'bee').link=true;
       }
       this.signalLink('bee',r);
-    },
-    heatBall(b) {
-      const g=this.tight;
-      if(g && PN.segment3(b.x,b.y,g.pts[g.visited[0]],g.pts[g.visited[1]])<=b.r+PN.D3.LAMP.rope/2) {
-        if(!(b.hot>this.tick))this.signalLink('chain',g);
-        b.hot=this.tick+(this.luck.chain?PN.D3.LUCK.boost.chain:T.heat);
-      }
-      if(!(b.hot>this.tick))return;
-      this.temper(b.x,b.y,b.r);
-      for(const e of this.around(b.x,b.y,b.r).slice()) if(this.tick>=e.nextHeat) {
-        e.nextHeat=this.tick+T.heatGap; this.linkDamage('chain',e,T.heatHit);
-      }
-    },
-    spreadFire() {
-      for(const r of this.embers) {
-        if(r.spread || r.until<=this.tick || Math.hypot(this.p.x-r.x,this.p.y-r.y)>T.windRange) continue;
-        r.spread=true;
-        for(const p of r.pts) {
-          const d=Math.hypot(p.x-r.x,p.y-r.y)||1;
-          p.x+=(p.x-r.x)*(this.luck.bellows?PN.D3.LUCK.boost.bellows:T.expand)/d;p.y+=(p.y-r.y)*(this.luck.bellows?PN.D3.LUCK.boost.bellows:T.expand)/d;
-        }
-        for(const e of this.foes)if(this.inRing(r.pts,e))this.linkDamage('bellows',e,T.windHit);
-        this.signalLink('bellows',r);
-      }
     },
     trailStep() {
       if(!this.trails.length)return;
