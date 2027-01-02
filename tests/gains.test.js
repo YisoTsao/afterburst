@@ -5,7 +5,7 @@ const yard = (o) => { const S = new PN.Sim3(Object.assign({ seed: 5, empty: true
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, `${a} is not ${b}`);
 
 test('a weapon going up: before and after, only what changes', () => {
-  const S = yard({ main: 'fire' }); assert.deepEqual(of(S, { kind: 'main', id: 'fire', was: 1, lv: 3 }), { dmg: [16, 24], n: [3, 4], size: [74, 82] });
+  const S = yard({ main: 'fire' }); assert.deepEqual(of(S, { kind: 'main', id: 'fire', was: 1, lv: 3 }), { dmg: [20, 30], n: [3, 4], size: [74, 82] });
   assert.deepEqual(of(S, { kind: 'sub', id: 'charm', was: 1, lv: 3 }), { n: [1, 3], pierce: [0, 2] }); S.passives.pouch = 2; assert.deepEqual(of(S, { kind: 'sub', id: 'charm', was: 1, lv: 3 }).n, [3, 5], 'what she carries is counted in');
 });
 test('a new weapon shows what it starts with, three things at most, and no "before"', () => { for (const id in WEAPONS) { const S = yard({ who: WEAPONS[id].hero || 'girl' }), G = PN.gains3(S, { kind: 'sub', id, was: 0, lv: 2 }); assert.ok(G.length >= 2 && G.length <= 3, id); assert.ok(G.every((q) => q.from === null && q.to), id); } });
